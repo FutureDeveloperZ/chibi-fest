@@ -8,7 +8,7 @@ const assets = new Map();
 // NKAS stores the rig and textures in GLB, with Unity-space animation channels in SDP.
 async function readPack(id) {
 	const response = await fetch("/models/" + encodeURIComponent(id) + ".sdp");
-	if (!response.ok) throw Error("Could not load the model " + id + ".");
+	if (!response.ok) throw Error(`Could not load model ${id} (HTTP ${response.status}).`);
 	const bytes = await response.arrayBuffer();
 	const data = new DataView(bytes);
 	if (data.getUint32(0) !== 0x53445031) throw Error("Invalid character pack.");

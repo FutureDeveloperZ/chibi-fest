@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 import { catalog } from './catalog.mjs';
 import { closeInventory } from './inventory.mjs';
-import { serveAsset } from './assets.mjs';
+import { checkModelStorage, serveAsset } from './assets.mjs';
 import { clientId, practiceEnabled, failure, exchangeCode, discordSession, practiceSession, issueSession } from './auth.mjs';
 import { createRoom, join, disconnect, command, tick, snapshot } from './match.mjs';
 
@@ -52,7 +52,7 @@ async function handle(req, res) {
     return json(res, 200, issueSession(sessions, session));
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') throw failure(405, 'Method unavailable.');
-  if (await serveAsset(path, res)) return;
+  if (await serveAsset(path, res, req.method)) return;
   let filename;
   try { filename = resolve(dist, '.' + decodeURIComponent(path === '/' ? '/index.html' : path)); }
   catch { throw failure(400, 'Invalid path.'); }
@@ -150,7 +150,10 @@ const loop = setInterval(() => {
 
 const port = Number(process.env.PORT || 3101);
 const host = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
-http.listen(port, host, () => console.info('Battle Royale server listening on port', http.address().port));
+http.listen(port, host, () => {
+  console.info('Battle Royale server listening on port', http.address().port);
+  void checkModelStorage();
+});
 async function shutdown() {
   clearInterval(loop);
   for (const ws of sockets.clients) ws.terminate();

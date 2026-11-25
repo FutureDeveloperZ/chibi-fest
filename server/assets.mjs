@@ -1,21 +1,42 @@
-import { open } from "node:fs/promises";
-import { join } from "node:path";
+import { access, open } from "node:fs/promises";
+import { constants } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pipeline } from "node:stream/promises";
 
-const root =
-	process.env.MODEL_DIR ||
-	fileURLToPath(new URL("../../assets/nkas-chibi/", import.meta.url));
+const root = resolve(process.env.MODEL_DIR ||
+	fileURLToPath(new URL("../../assets/nkas-chibi/", import.meta.url)));
 
-export async function serveAsset(pathname, response) {
+const packPath = id => join(root, id, id + ".sdp");
+const loggedFailures = new Set();
+function logFailure(id, error) {
+	const code = error.code ?? error.name;
+	const key = id + ":" + code;
+	if (loggedFailures.has(key)) return;
+	loggedFailures.add(key);
+	console.warn("[models] Pack unavailable", { id, path: packPath(id), code });
+}
+
+export async function checkModelStorage() {
+	console.info("[models] Model directory", { path: root });
+	try {
+		await access(packPath("c010_00"), constants.R_OK);
+		console.info("[models] Rapi pack is readable");
+	} catch (error) {
+		logFailure("c010_00", error);
+	}
+}
+
+export async function serveAsset(pathname, response, method) {
 	const match = /^\/models\/(c\d{3,4}_\d{2})\.sdp$/.exec(pathname);
 	if (!match) return false;
 	const id = match[1];
 	let file;
 	try {
-		file = await open(join(root, id, id + ".sdp"));
+		file = await open(packPath(id));
 	} catch (error) {
-		if (error.code !== "ENOENT") throw error;
+		logFailure(id, error);
+		if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
 		response.writeHead(404).end();
 		return true;
 	}
@@ -26,9 +47,13 @@ export async function serveAsset(pathname, response) {
 			"Content-Length": size,
 			"Cache-Control": "public, max-age=86400",
 		});
-		await pipeline(file.createReadStream({ autoClose: false }), response);
+		if (method === "HEAD") response.end();
+		else await pipeline(file.createReadStream({ autoClose: false }), response);
 	} catch (error) {
-		if (!response.destroyed) throw error;
+		if (!response.destroyed) {
+			logFailure(id, error);
+			throw error;
+		}
 	} finally {
 		await file.close();
 	}
