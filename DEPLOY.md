@@ -36,6 +36,19 @@ Mount each directory using Coolify **Persistent Storage → Directory Mount**. M
 
 [Coolify Dockerfile builds](https://coolify.io/docs/applications/builds/dockerfile) · [Persistent storage](https://coolify.io/docs/knowledge-base/persistent-storage)
 
+## Cloudflare Tunnel origin
+
+The container listens on `0.0.0.0:3101` by default. In Cloudflare Zero Trust, add a **Published application** route with your public hostname, for example `br.example.com`, and an HTTP service reachable from `cloudflared`.
+
+| Where cloudflared runs | Service URL |
+| --- | --- |
+| On the Coolify host, with container port 3101 published to host loopback | `http://127.0.0.1:3101` |
+| In a container on the same Docker network as the game | `http://<game-container-network-alias>:3101` |
+
+Use the Cloudflare public hostname in Discord’s URL Mapping. If the tunnel routes directly to the game, it supplies public HTTPS. The Coolify app does not need a separate public HTTPS listener for that route. Keep the origin port private.
+
+[Cloudflare Tunnel routing](https://developers.cloudflare.com/tunnel/concepts/routing/)
+
 ## 3. Configure Discord
 
 1. Open the Enikk application in the Discord Developer Portal. Under **OAuth2 → Redirects**, add `https://127.0.0.1` for the Embedded App SDK OAuth flow.
