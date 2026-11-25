@@ -23,10 +23,12 @@ Mount each directory using Coolify **Persistent Storage → Directory Mount**. M
    | --- | --- |
    | `DISCORD_CLIENT_ID` | Enikk Discord application ID |
    | `DISCORD_CLIENT_SECRET` | OAuth2 client secret for that same application |
-   | `DISCORD_BOT_TOKEN` | Bot token for that same application |
+   | `DISCORD_BOT_TOKEN` | Optional. Enables Discord-backed Activity membership verification |
    | `MONGODB_URI` | Connection URI reachable from the Coolify container |
    | `MONGODB_DB` | The database Enikk uses, normally `enikk` |
    | `OWNER_IDS` | Optional comma-separated Discord IDs matching Enikk's ban exceptions |
+
+   OAuth sign-in and inventory access work without a bot token. In that mode the server verifies the player’s Discord identity and uses the instance ID provided by the client to group the room.
 
    Use a MongoDB account with read access to `wishInventories` and `bans`. Use the Mongo service hostname or a reachable database endpoint. A container's loopback points to that container. Leave `ALLOW_PRACTICE` unset in production. The Dockerfile supplies `MODEL_DIR`, `HOST`, and `PORT`.
 

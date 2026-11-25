@@ -31,9 +31,9 @@ The blue ring marks the safe zone. Buildings, barricades and other solid cover s
 ## Run as a Discord Activity
 
 1. Use the application that owns Enikk, enable Activities in the Developer Portal, and configure the OAuth2 redirect URI as described in [Discord's Activity guide](https://docs.discord.com/developers/activities/building-an-activity). Enikk preserves the Activity's global entry point when registering its slash commands.
-2. Copy `.env.example` to `.env` or set the server environment directly. Supply the application ID, OAuth client secret, bot token and Enikk MongoDB connection. The game reads `wishInventories` and `bans` in the configured database. An account with read access is sufficient. Set `OWNER_IDS` to match the bot's ban exceptions.
+2. Copy `.env.example` to `.env` or set the server environment directly. Supply the application ID, OAuth client secret and Enikk MongoDB connection. The game reads `wishInventories` and `bans` in the configured database. An account with read access is sufficient. Set `OWNER_IDS` to match the bot's ban exceptions.
 3. Run `pnpm build`, then `NODE_ENV=production pnpm start`. Serve the Node process through HTTPS with WebSocket upgrades at `/socket`. Point Discord's root URL mapping at that origin. The same process serves the frontend, portraits, model packs, API and sockets. Use one instance for this version. Restarting it ends active rooms.
-4. Launch the Activity from Discord's App Launcher. Invite other players into the same Activity instance. The server verifies Discord identity and instance membership before reading the commander's inventory.
+4. Launch the Activity from Discord's App Launcher. Invite other players into the same Activity instance. The server verifies Discord identity before reading the commander's inventory. Set the optional bot token to also verify Activity instance membership with Discord.
 
 Discord players can browse every installed model. Recruiting a Nikke through `/wish-simulation` unlocks that character and its modeled outfits for the next session. Separately recruitable versions have their own wish IDs. Models without a wish-pool match can be previewed and used in practice. Inventory access is read-only.
 

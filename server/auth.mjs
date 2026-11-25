@@ -23,7 +23,7 @@ async function discordJSON(endpoint, init) {
 }
 
 export async function exchangeCode(code) {
-  if (!clientId || !secret || !botToken) throw failure(503, 'The server needs Discord Activity credentials.');
+  if (!clientId || !secret) throw failure(503, 'The server needs Discord Activity credentials.');
   if (typeof code !== 'string' || !code || code.length > 1024) throw failure(400, 'Invalid authorization code.');
   const data = await discordJSON('/oauth2/token', { method: 'POST', body: new URLSearchParams({
     client_id: clientId, client_secret: secret, grant_type: 'authorization_code', code,
@@ -33,18 +33,20 @@ export async function exchangeCode(code) {
 }
 
 export async function discordSession(token, instance) {
-  if (!clientId || !botToken) throw failure(503, 'The server needs Discord Activity credentials.');
+  if (!clientId) throw failure(503, 'The server needs Discord Activity credentials.');
   if (typeof token !== 'string' || !token || token.length > 2048 || typeof instance !== 'string' ||
       !/^[a-zA-Z0-9_-]{1,200}$/.test(instance)) throw failure(400, 'Invalid Discord session.');
-  const [oauth, activity] = await Promise.all([
-    discordJSON('/oauth2/@me', { headers: { Authorization: 'Bearer ' + token } }),
-    discordJSON('/applications/' + clientId + '/activity-instances/' + instance,
-      { headers: { Authorization: 'Bot ' + botToken } }),
-  ]);
-  if (oauth.application?.id !== clientId || typeof oauth.user?.id !== 'string' ||
-      activity.application_id !== clientId || activity.instance_id !== instance ||
-      !Array.isArray(activity.users) || !activity.users.includes(oauth.user.id)) {
-    throw failure(403, 'Join this Activity through Discord to enter its lobby.');
+  const oauth = await discordJSON('/oauth2/@me', { headers: { Authorization: 'Bearer ' + token } });
+  if (oauth.application?.id !== clientId || typeof oauth.user?.id !== 'string') {
+    throw failure(403, 'Discord could not verify your sign-in for this application.');
+  }
+  if (botToken) {
+    const activity = await discordJSON('/applications/' + clientId + '/activity-instances/' + instance,
+      { headers: { Authorization: 'Bot ' + botToken } });
+    if (activity.application_id !== clientId || activity.instance_id !== instance ||
+        !Array.isArray(activity.users) || !activity.users.includes(oauth.user.id)) {
+      throw failure(403, 'Join this Activity through Discord to enter its lobby.');
+    }
   }
   const roster = await getRoster(oauth.user.id);
   return { id: oauth.user.id, name: oauth.user.global_name || oauth.user.username,
