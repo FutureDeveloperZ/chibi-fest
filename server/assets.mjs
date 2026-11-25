@@ -1,11 +1,12 @@
 import { access, open } from "node:fs/promises";
-import { constants } from "node:fs";
+import { constants, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pipeline } from "node:stream/promises";
 
+const bundledRoot = fileURLToPath(new URL("../assets/nkas-chibi/", import.meta.url));
 const root = resolve(process.env.MODEL_DIR ||
-	fileURLToPath(new URL("../../assets/nkas-chibi/", import.meta.url)));
+	(existsSync(bundledRoot) ? bundledRoot : fileURLToPath(new URL("../../assets/nkas-chibi/", import.meta.url))));
 
 const packPath = id => join(root, id, id + ".sdp");
 const loggedFailures = new Set();

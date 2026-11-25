@@ -39,7 +39,7 @@ Discord players can browse every installed model. Recruiting a Nikke through `/w
 
 ## Assets
 
-The checked-in roster lists 397 model variants. The server streams their existing SDP files from `../assets/nkas-chibi/<id>/<id>.sdp`. The embedded GLB carries the mesh and textures. The browser reads idle, movement, firing and defeat animation tracks from the same pack on demand. To deploy, mount the extracted directory and set `MODEL_DIR` to its absolute path. The Vite build does not copy the full model collection.
+The checked-in roster lists 397 model variants. The server streams their existing SDP files from `assets/nkas-chibi/<id>/<id>.sdp` in a repository checkout. The embedded GLB carries the mesh and textures. The browser reads idle, movement, firing and defeat animation tracks from the same pack on demand. The Docker image bundles the SDP packs and detached gun meshes. Leave `MODEL_DIR` unset in Coolify to use the image default.
 
 For a fresh asset checkout, the parent project's `tools/extract_chibis.py` downloads the packs. To rebuild the roster after adding models, pass an NKAS `nikke_list.json` to `python tools/prepare-roster.py`. The tool reads installed variants and resolves wish IDs by character resource ID. See its `--help` for portrait options. Portrait generation uses Pillow.
 

@@ -1,17 +1,15 @@
 # Deploy to Coolify and Discord
 
-## 1. Put the game assets on the Coolify server
+## 1. Deploy the bundled models
 
-This repository contains the game code and catalogs. Copy the existing asset directories to the Coolify host using your usual private file transfer. The extracted model packs are under `Nikke Shooter/assets/nkas-chibi`. The other three directories are under `Nikke Shooter/battle-royale/public`.
+The repository includes the character SDP packs under `assets/nkas-chibi` and the detached gun GLBs under `public/guns`. The Dockerfile copies both into the image. Remove any old Coolify mounts at `/assets/nkas-chibi` and `/app/dist/guns` so they do not hide the bundled files, and leave `MODEL_DIR` unset to use the image default.
+
+Lobby artwork and portraits can still be supplied from private storage. If you already mounted them, keep those mounts.
 
 | Coolify host directory (example) | Container mount |
 | --- | --- |
-| `/srv/nikke-br/nkas-chibi` | `/assets/nkas-chibi` |
 | `/srv/nikke-br/art` | `/app/dist/art` |
-| `/srv/nikke-br/guns` | `/app/dist/guns` |
 | `/srv/nikke-br/portraits` | `/app/dist/portraits` |
-
-Mount each directory using Coolify **Persistent Storage → Directory Mount**. Make the files readable and directories traversable by the container user. Confirm the first mount contains paths like `c010_00/c010_00.sdp`, with no extra directory level. For local development in a fresh checkout, put the last three directories back under `public/` and set `MODEL_DIR` if the packs are elsewhere.
 
 ## 2. Configure Coolify
 

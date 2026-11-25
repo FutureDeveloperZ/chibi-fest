@@ -4,7 +4,6 @@ dist/
 .env.*
 !.env.example
 
-# Deployment supplies the existing media from private storage.
+# Optional lobby artwork is supplied separately.
 /public/art/
-/public/guns/
 /public/portraits/
