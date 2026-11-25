@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Deployment supplies the existing media from private storage.
+/public/art/
+/public/guns/
+/public/portraits/

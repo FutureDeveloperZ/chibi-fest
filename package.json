@@ -1,0 +1,20 @@
+{
+  "name": "wings-of-victory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": { "node": ">=22.9.0" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env tools/dev.mjs",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.mjs"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "^2.0.0",
+    "mongodb": "^7.0.0",
+    "three": "^0.180.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": { "vite": "^6.4.3" }
+}
