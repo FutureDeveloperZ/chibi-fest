@@ -1,3 +1,4 @@
+import { createGameFeel } from "./game-feel.js";
 import { settings } from "./settings.js";
 import { createRockets } from "./rockets.js";
 import { battleAudio } from "./battle-audio.js";
@@ -22,6 +23,21 @@ export function createField(canvas, actions) {
 	const scene = new THREE.Scene();
 	createWorld(scene);
 	const rocketEffects = createRockets(scene);
+	const feel = createGameFeel();
+	const feedback = document.createElement("div");
+	feedback.className = "wv-impact-feedback";
+	feedback.setAttribute("aria-hidden", "true");
+	canvas.parentElement.append(feedback);
+	const hitmarker = document.createElement("div");
+	hitmarker.className = "wv-hitmarker";
+	hitmarker.setAttribute("aria-hidden", "true");
+	canvas.parentElement.append(hitmarker);
+	let damageAnimation, hitAnimation;
+	function pulse(node, previous, duration) {
+		previous?.cancel();
+		return node.animate([{ opacity: 1 }, { opacity: 0 }], { duration });
+	}
+	const seenImpacts = new Set();
 	const carrier = createCarrier();
 	scene.add(carrier);
 	const camera = new THREE.PerspectiveCamera(76, 1, 0.045, 400);
@@ -102,7 +118,7 @@ export function createField(canvas, actions) {
 				ammoMeshes.delete(id);
 			}
 	}
-	function gunSlot(parent, x, y, z, scale) {
+	function gunSlot(parent, x, y, z, scale, onReady) {
 		const mount = new THREE.Group();
 		mount.position.set(x, y, z);
 		mount.scale.setScalar(scale);
@@ -122,6 +138,7 @@ export function createField(canvas, actions) {
 						if (equipped !== key || !mount.parent) return gun.dispose();
 						model = gun;
 						mount.add(gun.object);
+						onReady?.();
 					})
 					.catch((e) => actions.error(e.message));
 		}
@@ -138,7 +155,7 @@ export function createField(canvas, actions) {
 			},
 		};
 	}
-	const hands = gunSlot(camera, 0.19, -0.23, -0.47, 0.73);
+	const hands = gunSlot(camera, 0.19, -0.23, -0.47, 0.73, () => feel.equip());
 	const beacon = new THREE.MeshBasicMaterial({
 		color: 0x71e3ec,
 		transparent: true,
@@ -366,6 +383,7 @@ export function createField(canvas, actions) {
 	function turn(dx, dy) {
 		if (Math.abs(dx) > 180 || Math.abs(dy) > 180) return;
 		const speed = 0.003 * settings.sensitivity * (scoped ? 0.42 : 1);
+		feel.look(dx, dy);
 		yaw -= dx * speed;
 		pitch = THREE.MathUtils.clamp(pitch - dy * speed, -1.38, 1.38);
 	}
@@ -487,8 +505,40 @@ export function createField(canvas, actions) {
 		camera.position.y += aboard ? 2.55 : 1.55;
 		camera.rotation.y = Math.PI + (tracked === self ? yaw : tracked.data.yaw);
 		camera.rotation.x = tracked === self ? pitch : tracked.data.pitch || 0;
+		camera.rotation.z = 0;
+		const definition = WEAPONS[tracked.data.weapon];
+		const reloadProgress =
+			tracked.data.reloadLeft > 0 && definition
+				? 1 - tracked.data.reloadLeft / definition.reloadTime
+				: 0;
+		const reloadMotion =
+			tracked.data.reloadLeft > 0
+				? Math.sin(Math.PI * Math.min(1, (reloadProgress + 0.08) / 0.95))
+				: 0;
+		const motion = feel.update(dt, {
+			moving: !paused && !aboard && tracked.moving,
+			grounded: tracked.data.grounded,
+			scoped,
+			reload: reloadMotion,
+			reduced: settings.reducedMotion,
+		});
+		if (!aboard && tracked.data.alive) {
+			camera.position.x += motion.shakeX;
+			camera.position.y += motion.bob + motion.shakeY;
+			camera.rotation.z = motion.roll;
+		}
 		hands.equip(aboard || !tracked.data.grounded ? null : tracked.data.weapon);
-		hands.mount.position.z = -0.47 + 0.45 * tracked.flashing;
+		hands.mount.position.set(
+			0.19 + motion.swayX,
+			-0.23 - motion.lower - motion.swayY + motion.bob * 0.35,
+			-0.47 + motion.kick * 0.055,
+		);
+		hands.mount.rotation.set(
+			motion.kick * 0.055,
+			-motion.swayX * 0.7,
+			motion.reloadRoll,
+		);
+		camera.updateMatrixWorld(true);
 		if (tracked.shot.visible && hands.loaded) showMuzzle(tracked, hands);
 		battleAudio.carrier(aboard);
 		if (
@@ -511,7 +561,8 @@ export function createField(canvas, actions) {
 				camera.aspect = w / h;
 				camera.updateProjectionMatrix();
 			}
-			const fov = scoped ? 28 : 76;
+			const targetFov = scoped ? 28 : 76 + motion.fov;
+			const fov = THREE.MathUtils.damp(camera.fov, targetFov, 20, dt);
 			if (camera.fov !== fov) {
 				camera.fov = fov;
 				camera.updateProjectionMatrix();
@@ -568,6 +619,10 @@ export function createField(canvas, actions) {
 				cancelAnimationFrame(frame);
 			}
 			match = null;
+			feel.reset();
+			seenImpacts.clear();
+			damageAnimation?.cancel();
+			hitAnimation?.cancel();
 			for (const [key, a] of players) removePlayer(key, a);
 			hands.equip(null);
 			battleAudio.carrier(false);
@@ -577,6 +632,18 @@ export function createField(canvas, actions) {
 		const starting = !match;
 		match = state;
 		const me = state.players.find((p) => p.id === id);
+		if (me?.alive)
+			for (const impact of state.impacts ?? []) {
+				if (seenImpacts.has(impact.id)) continue;
+				seenImpacts.add(impact.id);
+				const distance = Math.hypot(
+					me.x - impact.x,
+					me.y - impact.y,
+					me.z - impact.z,
+				);
+				if (distance < 24) feel.impact((1 - distance / 24) * 0.65);
+			}
+		if (seenImpacts.size > 512) seenImpacts.clear();
 		updateLoot(
 			state.loot ?? [],
 			me?.alive ? me : state.players.find((p) => p.alive),
@@ -591,6 +658,8 @@ export function createField(canvas, actions) {
 				!p.aboard && Math.hypot(p.x - a.data.x, p.z - a.data.z) > 0.035;
 			if (p.shots > a.count) {
 				a.flashing = 0.14;
+				if (p.id === id && p.alive)
+					feel.shot(WEAPONS[p.shotWeapon]?.weaponClass);
 				a.count = p.shots;
 				a.shotFrom = new THREE.Vector3(p.x, p.y + 1.55, p.z);
 				a.shotEnds = (p.shotRays ?? []).map(({ yaw, pitch, length }) =>
@@ -606,6 +675,29 @@ export function createField(canvas, actions) {
 					WEAPONS[p.shotWeapon]?.weaponClass,
 					p.id === id ? 0 : camera.position.distanceTo(a.shotFrom),
 				);
+			}
+			if (p.id === id && !starting) {
+				if (p.hp < a.data.hp) {
+					feel.impact(Math.min(0.65, 0.22 + (a.data.hp - p.hp) * 0.008));
+					damageAnimation = pulse(
+						feedback,
+						damageAnimation,
+						settings.reducedMotion ? 160 : 340,
+					);
+				}
+				if ((p.hits ?? 0) > (a.data.hits ?? 0)) {
+					hitmarker.classList.toggle("is-kill", p.kills > a.data.kills);
+					hitAnimation = pulse(
+						hitmarker,
+						hitAnimation,
+						p.kills > a.data.kills ? 400 : 180,
+					);
+				}
+				if (p.weapon !== a.data.weapon && p.weapon) feel.equip();
+				if (p.grounded && !a.data.grounded && !a.data.aboard) {
+					feel.land();
+					battleAudio.step();
+				}
 			}
 			a.data = p;
 		}

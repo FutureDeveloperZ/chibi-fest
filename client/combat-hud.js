@@ -14,7 +14,9 @@ export function createCombatHud(root, actions) {
 	const crosshair = find(".wv-crosshair");
 	const focus = find(".wv-focus-hint");
 
-	let firePointer = null;
+	let firePointer = null,
+		previousPlayer = null,
+		ammoPulse;
 	function stopFire(event) {
 		if (
 			firePointer === null ||
@@ -45,6 +47,19 @@ export function createCombatHud(root, actions) {
 		const grounded = deployed && me.grounded;
 		const definition = WEAPONS[me?.weapon];
 		const reloading = me?.reloadLeft > 0;
+		if (
+			me &&
+			previousPlayer?.id === me.id &&
+			(me.weapon !== previousPlayer.weapon ||
+				me.reserve > previousPlayer.reserve ||
+				me.ammo > previousPlayer.ammo)
+		) {
+			ammoPulse?.cancel();
+			ammoPulse = ammo.animate([{ color: "#71e3ec" }, { color: "#ffffff" }], {
+				duration: 300,
+			});
+		}
+		previousPlayer = me;
 		const firingAllowed = grounded && definition && !mapOpen;
 		crosshair.hidden = !deployed || mapOpen;
 		panel.hidden = !deployed;

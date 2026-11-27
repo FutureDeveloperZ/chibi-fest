@@ -39,6 +39,7 @@ function makePlayer(id, name, modelId, bot = false) {
 		shotYaw: 0,
 		aboard: false,
 		kills: 0,
+		hits: 0,
 		shots: 0,
 		shotLength: 0,
 		shotRays: [],
@@ -322,6 +323,8 @@ export function command(room, session, msg, botModels) {
 }
 
 function damage(p, amount, attacker) {
+	if (attacker && p.alive && amount > 0)
+		attacker.hits = (attacker.hits ?? 0) + 1;
 	p.hp = Math.max(0, p.hp - amount);
 	if (p.hp === 0 && p.alive) {
 		p.alive = false;

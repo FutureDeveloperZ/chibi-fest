@@ -280,13 +280,16 @@ export function createUI(root, actions) {
 		} else if (name === "settings") {
 			const body = el(".wv-panel-body");
 			body.innerHTML =
-				'<label>Look sensitivity <input type="range" min=".3" max="2.5" step=".05"></label><label><input type="checkbox"> Game sound</label>';
-			const [sensitivity, sound] = body.querySelectorAll("input");
+				'<label>Look sensitivity <input type="range" min=".3" max="2.5" step=".05"></label><label><input type="checkbox"> Game sound</label><label><input type="checkbox"> Reduce camera motion</label>';
+			const [sensitivity, sound, reducedMotion] =
+				body.querySelectorAll("input");
 			sensitivity.value = settings.sensitivity;
 			sound.checked = settings.sound;
+			reducedMotion.checked = settings.reducedMotion;
 			body.oninput = () => {
 				settings.sensitivity = Number(sensitivity.value);
 				settings.sound = sound.checked;
+				settings.reducedMotion = reducedMotion.checked;
 				saveSettings();
 			};
 		} else fillRoom();
