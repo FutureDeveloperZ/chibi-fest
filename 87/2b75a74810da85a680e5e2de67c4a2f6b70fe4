@@ -1,0 +1,21 @@
+client/flooded-building.js
+  s_81e41d38941580::t_c4277981bbbaeb 1-143
+client/lobby-environment.js
+  s_81e41d38941580::t_c4277981bbbaeb 1,141,147-162,164-193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "872b75a74810da85a680e5e2de67c4a2f6b70fe4",
+  "prompts": {},
+  "sessions": {
+    "s_81e41d38941580": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e91-9aeb-7e40-a1c1-b63f6663689c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
