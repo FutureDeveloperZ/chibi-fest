@@ -1,3 +1,4 @@
+import { createFloodedBuilding } from "./flooded-building.js";
 import { createHarborWater } from "./harbor-water.js";
 import * as THREE from "three";
 import { urbanMaterials } from "./city-materials.js";
@@ -137,114 +138,60 @@ export function createLobbyEnvironment(scene) {
 	const water = createHarborWater(scene, footprints);
 	const sea = water.mesh;
 	for (const [index, ruin] of ruins.entries()) {
-		const group = new THREE.Group();
-		const part = (x, y, z, w, h, d, color) => {
-			const mesh = box(x, y, z, w, h, d, color);
-			group.add(mesh);
-			return mesh;
-		};
-		const { w, d, h } = ruin;
-		const floors = Math.floor(h / 1.65);
-		// Exposed columns and staggered broken slabs retain an irregular silhouette.
-		for (const side of [-1, 1]) {
-			for (const end of [-1, 1]) {
-				const height = h - (side === 1 && end === 1 ? 2.3 : 0);
-				part(
-					side * (w / 2 - 0.16),
-					height / 2,
-					end * (d / 2 - 0.16),
-					0.28,
-					height,
-					0.28,
-					"#83918c",
-				);
-			}
-		}
-		for (let floor = 0; floor <= floors; floor++) {
-			const y = floor * 1.65,
-				broken = floor >= floors - 1;
-			part(-w * 0.15, y, 0, w * 0.7, 0.17, d, "#a1aaa3");
-			if (!broken)
-				part(w * 0.35, y, -d * 0.2, w * 0.3, 0.17, d * 0.6, "#929e99");
-			if (floor === floors) continue;
-			for (const side of [-1, 1]) {
-				part(
-					-w * 0.17,
-					y + 0.48,
-					(side * d) / 2,
-					w * 0.66,
-					0.66,
-					0.18,
-					"#88948d",
-				);
-				if ((floor + index) % 3 !== 0) {
-					part(
-						-w * 0.17,
-						y + 1.08,
-						side * (d / 2 - 0.035),
-						w * 0.53,
-						0.52,
-						0.07,
-						"#3b535a",
-					);
-					part(
-						-w * 0.17,
-						y + 1.08,
-						side * (d / 2 + 0.015),
-						0.05,
-						0.55,
-						0.08,
-						"#71847e",
-					);
-				}
-				for (let bar = 0; bar < 3; bar++) {
-					const rebar = part(
-						w * (0.2 + bar * 0.11),
-						y + 0.3,
-						side * d * 0.35,
-						0.035,
-						0.7,
-						0.035,
-						"#695c4f",
-					);
-					rebar.rotation.z = 0.24 + bar * 0.15;
-				}
-			}
-			part(-w / 2, y + 0.6, 0, 0.2, 1.1, d, "#697f79");
-		}
-		for (let slab = 0; slab < 3; slab++) {
-			const debris = part(
-				(slab - 1) * w * 0.36,
-				0.4 + slab * 0.3,
-				d * 0.35,
-				w * 0.7,
-				0.22,
-				d * 0.35,
-				"#929f98",
-			);
-			debris.rotation.set(0.15 + slab * 0.23, 0, (slab - 1) * 0.3);
-		}
-		group.position.set(ruin.x, -ruin.sink, ruin.z);
-		group.rotation.set(index % 2 ? 0.05 : -0.07, index * 0.12, ruin.lean);
+		const group = createFloodedBuilding(box, ruin, index);
 		scene.add(group);
 		group.updateMatrixWorld(true);
 		for (const mesh of [...group.children]) scene.attach(mesh);
 		scene.remove(group);
 	}
-	for (let n = 0; n < 22; n++) {
-		const x = -52 + n * 4.5,
-			z = -82,
-			h = 3 + random() * 13;
-		box(x, h / 2 - 1, z, 3.3, h, 5, n % 3 ? "#a4b1af" : "#748b96");
-		for (let f = 1; f < h - 0.2; f += 1.3) {
-			for (let col = -1; col <= 1; col++) {
-				if ((n + col + f) % 7 < 1) continue;
-				box(x + col * 0.85, f - 1, z + 2.52, 0.52, 0.67, 0.04, "#506c7b");
+	// Uneven city blocks recede into the haze instead of forming a flat skyline row.
+	const cityClusters = [
+		{ x: -46, z: -88, count: 5 },
+		{ x: -24, z: -103, count: 4 },
+		{ x: -3, z: -86, count: 6 },
+		{ x: 22, z: -108, count: 5 },
+		{ x: 44, z: -84, count: 5 },
+	];
+	for (const cluster of cityClusters) {
+		for (let n = 0; n < cluster.count; n++) {
+			const w = 2.7 + random() * 3.4,
+				d = 3.5 + random() * 4,
+				h = 4 + random() * 16;
+			const block = new THREE.Group();
+			function cityPart(x, y, z, width, height, depth, color) {
+				block.add(box(x, y, z, width, height, depth, color));
 			}
-			box(x, f + 0.12, z + 2.57, 3.3, 0.12, 0.12, "#afbab3");
+			cityPart(0, h / 2 - 1, 0, w, h, d, n % 3 ? "#a4b1af" : "#748b96");
+			const columns = Math.max(2, Math.floor(w / 0.9));
+			for (let f = 1; f < h - 0.2; f += 1.3) {
+				for (let col = 0; col < columns; col++) {
+					if (random() < 0.18) continue;
+					cityPart(
+						(col - (columns - 1) / 2) * (w / columns),
+						f - 1,
+						d / 2 + 0.025,
+						0.52,
+						0.67,
+						0.04,
+						"#506c7b",
+					);
+				}
+				cityPart(0, f + 0.12, d / 2 + 0.07, w, 0.12, 0.12, "#afbab3");
+			}
+			cityPart(w * 0.2, h - 1, d * 0.25, w * 0.35, 0.7, d * 0.3, "#778b91");
+			if (random() > 0.5)
+				cityPart(-w * 0.25, h - 0.5, 0, 0.18, 1.6, 0.18, "#85999d");
+			block.position.set(
+				cluster.x + (random() - 0.5) * 18,
+				0,
+				cluster.z + (random() - 0.5) * 24,
+			);
+			block.rotation.y = (random() - 0.5) * 0.6;
+			scene.add(block);
+			block.updateMatrixWorld(true);
+			for (const mesh of [...block.children]) scene.attach(mesh);
+			scene.remove(block);
 		}
-		box(x + 0.8, h - 1, z + 1.3, 0.15, 0.7, 0.15, "#778b91");
-		box(x - 0.9, h - 0.5, z, 0.18, 1.6, 0.18, "#85999d");
 	}
 	// Warehouse district on the left, weathered apartment blocks further inland.
 	for (let i = 0; i < 17; i++) {
