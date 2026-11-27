@@ -1,0 +1,21 @@
+DEPLOY.md
+  s_81e41d38941580::t_583533a19eed24 3,5,7
+public/art/Fira-OFL.txt
+  s_81e41d38941580::t_4c2cb0f45b2d46 1-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1e7ab67856460323858ef262a6f49ee61e612ef1",
+  "prompts": {},
+  "sessions": {
+    "s_81e41d38941580": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e91-9aeb-7e40-a1c1-b63f6663689c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
