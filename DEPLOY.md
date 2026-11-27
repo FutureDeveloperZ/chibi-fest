@@ -1,15 +1,10 @@
 # Deploy to Coolify and Discord
 
-## 1. Deploy the bundled models
+## 1. Deploy the bundled assets
 
-The repository includes the character SDP packs under `assets/nkas-chibi` and the detached gun GLBs under `public/guns`. The Dockerfile copies both into the image. Remove any old Coolify mounts at `/assets/nkas-chibi` and `/app/dist/guns` so they do not hide the bundled files, and leave `MODEL_DIR` unset to use the image default.
+The repository includes character packs, gun models, portraits, artwork, and fonts. The Dockerfile copies them into the image.
 
-Lobby artwork and portraits can still be supplied from private storage. If you already mounted them, keep those mounts.
-
-| Coolify host directory (example) | Container mount |
-| --- | --- |
-| `/srv/nikke-br/art` | `/app/dist/art` |
-| `/srv/nikke-br/portraits` | `/app/dist/portraits` |
+Remove old Coolify directory mounts at `/assets/nkas-chibi`, `/app/dist/guns`, `/app/dist/art`, and `/app/dist/portraits` if you created them, so they do not hide the bundled files. Leave `MODEL_DIR` unset to use the image default.
 
 ## 2. Configure Coolify
 

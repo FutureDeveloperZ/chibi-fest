@@ -3,7 +3,3 @@ dist/
 .env
 .env.*
 !.env.example
-
-# Optional lobby artwork is supplied separately.
-/public/art/
-/public/portraits/
