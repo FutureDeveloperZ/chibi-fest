@@ -1,3 +1,4 @@
+import { createHarborWater } from "./harbor-water.js";
 import * as THREE from "three";
 import { urbanMaterials } from "./city-materials.js";
 import { seeded } from "./field-surface.js";
@@ -119,48 +120,117 @@ export function createLobbyEnvironment(scene) {
 			scene.add(bush);
 		}
 	}
-	const waveTime = { value: 0 };
-	const seaMaterial = new THREE.ShaderMaterial({
-		uniforms: {
-			time: waveTime,
-			deep: { value: new THREE.Color("#326c82") },
-			crest: { value: new THREE.Color("#acc9c9") },
-		},
-		vertexShader: `
-			uniform float time;
-			varying vec3 world;
-			void main(){
-				vec3 p=position;
-				p.z+=sin(p.x*.28+time*.5)*.025+sin(p.y*.7+time*.3)*.012;
-				vec4 w=modelMatrix*vec4(p,1.);
-				world=w.xyz;
-				gl_Position=projectionMatrix*viewMatrix*w;
-			}`,
-		fragmentShader: `
-			uniform float time;
-			uniform vec3 deep;
-			uniform vec3 crest;
-			varying vec3 world;
-			void main(){
-				float ripple=sin(world.x*1.8+world.z*5.+time*.8)*.5+.5;
-				float fine=sin(world.x*8.+sin(world.z*2.4)+time)*.5+.5;
-				float fresnel=pow(1.-clamp(normalize(cameraPosition-world).y,0.,1.),3.);
-				vec3 color=mix(deep,crest,fresnel*.5+ripple*.07);
-				color+=vec3(.11,.12,.1)*pow(fine*ripple,12.);
-				float haze=smoothstep(35.,120.,distance(cameraPosition,world));
-				color=mix(color,vec3(.58,.69,.72),haze);
-				gl_FragColor=vec4(color,1.);
-				#include <tonemapping_fragment>
-				#include <colorspace_fragment>
-			}`,
-	});
-	const sea = new THREE.Mesh(
-		new THREE.PlaneGeometry(240, 160, 80, 60),
-		seaMaterial,
-	);
-	sea.rotation.x = -Math.PI / 2;
-	sea.position.set(0, -0.82, -73);
-	scene.add(sea);
+	const ruins = [
+		{ x: -13, z: -24, w: 3.6, d: 4.8, h: 9, lean: -0.18, sink: 1.9 },
+		{ x: -6, z: -38, w: 4.4, d: 5, h: 11, lean: 0.24, sink: 3.2 },
+		{ x: 6, z: -30, w: 3.8, d: 4.5, h: 8, lean: -0.3, sink: 2.4 },
+		{ x: 15, z: -43, w: 4.2, d: 5.2, h: 13, lean: 0.12, sink: 3.5 },
+		{ x: -21, z: -45, w: 5, d: 5, h: 7, lean: -0.38, sink: 2.6 },
+	];
+	const footprints = ruins.map(({ x, z, w, d }) => ({
+		x,
+		z,
+		w: w + 1,
+		d: d + 1,
+	}));
+	for (const x of [23, 34, 45]) footprints.push({ x, z: -16, w: 8, d: 12 });
+	const water = createHarborWater(scene, footprints);
+	const sea = water.mesh;
+	for (const [index, ruin] of ruins.entries()) {
+		const group = new THREE.Group();
+		const part = (x, y, z, w, h, d, color) => {
+			const mesh = box(x, y, z, w, h, d, color);
+			group.add(mesh);
+			return mesh;
+		};
+		const { w, d, h } = ruin;
+		const floors = Math.floor(h / 1.65);
+		// Exposed columns and staggered broken slabs retain an irregular silhouette.
+		for (const side of [-1, 1]) {
+			for (const end of [-1, 1]) {
+				const height = h - (side === 1 && end === 1 ? 2.3 : 0);
+				part(
+					side * (w / 2 - 0.16),
+					height / 2,
+					end * (d / 2 - 0.16),
+					0.28,
+					height,
+					0.28,
+					"#83918c",
+				);
+			}
+		}
+		for (let floor = 0; floor <= floors; floor++) {
+			const y = floor * 1.65,
+				broken = floor >= floors - 1;
+			part(-w * 0.15, y, 0, w * 0.7, 0.17, d, "#a1aaa3");
+			if (!broken)
+				part(w * 0.35, y, -d * 0.2, w * 0.3, 0.17, d * 0.6, "#929e99");
+			if (floor === floors) continue;
+			for (const side of [-1, 1]) {
+				part(
+					-w * 0.17,
+					y + 0.48,
+					(side * d) / 2,
+					w * 0.66,
+					0.66,
+					0.18,
+					"#88948d",
+				);
+				if ((floor + index) % 3 !== 0) {
+					part(
+						-w * 0.17,
+						y + 1.08,
+						side * (d / 2 - 0.035),
+						w * 0.53,
+						0.52,
+						0.07,
+						"#3b535a",
+					);
+					part(
+						-w * 0.17,
+						y + 1.08,
+						side * (d / 2 + 0.015),
+						0.05,
+						0.55,
+						0.08,
+						"#71847e",
+					);
+				}
+				for (let bar = 0; bar < 3; bar++) {
+					const rebar = part(
+						w * (0.2 + bar * 0.11),
+						y + 0.3,
+						side * d * 0.35,
+						0.035,
+						0.7,
+						0.035,
+						"#695c4f",
+					);
+					rebar.rotation.z = 0.24 + bar * 0.15;
+				}
+			}
+			part(-w / 2, y + 0.6, 0, 0.2, 1.1, d, "#697f79");
+		}
+		for (let slab = 0; slab < 3; slab++) {
+			const debris = part(
+				(slab - 1) * w * 0.36,
+				0.4 + slab * 0.3,
+				d * 0.35,
+				w * 0.7,
+				0.22,
+				d * 0.35,
+				"#929f98",
+			);
+			debris.rotation.set(0.15 + slab * 0.23, 0, (slab - 1) * 0.3);
+		}
+		group.position.set(ruin.x, -ruin.sink, ruin.z);
+		group.rotation.set(index % 2 ? 0.05 : -0.07, index * 0.12, ruin.lean);
+		scene.add(group);
+		group.updateMatrixWorld(true);
+		for (const mesh of [...group.children]) scene.attach(mesh);
+		scene.remove(group);
+	}
 	for (let n = 0; n < 22; n++) {
 		const x = -52 + n * 4.5,
 			z = -82,
@@ -175,18 +245,6 @@ export function createLobbyEnvironment(scene) {
 		}
 		box(x + 0.8, h - 1, z + 1.3, 0.15, 0.7, 0.15, "#778b91");
 		box(x - 0.9, h - 0.5, z, 0.18, 1.6, 0.18, "#85999d");
-	}
-	for (let i = 0; i < 46; i++) {
-		const z = -7 - i * 0.78;
-		box(
-			Math.sin(i * 3.7) * 23,
-			-0.65,
-			z,
-			2.5 + i * 0.14,
-			0.015,
-			0.05,
-			"#90b8bd",
-		);
 	}
 	// Warehouse district on the left, weathered apartment blocks further inland.
 	for (let i = 0; i < 17; i++) {
@@ -325,7 +383,7 @@ export function createLobbyEnvironment(scene) {
 	return {
 		pads,
 		update(time) {
-			waveTime.value = time;
+			water.update(time);
 		},
 	};
 }
