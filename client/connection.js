@@ -96,7 +96,7 @@ export async function connectGame({ onState = () => {}, onStatus = () => {}, onE
     get state() { return state; },
     select(modelId) { send('select', { modelId }); },
     ready() { send('ready'); },
-    mode(mode) { send('mode', {mode}); },
+    setMode(mode) { send('mode', {mode}); },
     pickup() { send('pickup'); },
     reload() { send('reload'); },
     drop() { send('drop'); },

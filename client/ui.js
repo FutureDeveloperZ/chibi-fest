@@ -59,13 +59,16 @@ export function createUI(root, actions) {
       </header>
       <div class="wv-body">
         <nav class="wv-lobby-nav" aria-label="Lobby"><button data-act="maps">Maps</button><button data-act="roster">Locker</button><button data-act="settings">Settings</button></nav>
+        <aside class="wv-lobby-intel"><p>Wings of Victory</p><h1>Surface<br>operations.</h1><div class="wv-intel-rule"></div><span>Your Nikke</span><strong data-role="selected-name">Select in Locker</strong><button data-act="roster">Change Nikke</button></aside>
         <div class="wv-party-stage"><canvas class="wv-party-models" aria-hidden="true"></canvas><div class="wv-party" aria-label="Party slots"></div></div>
         <div class="wv-ready-controls">
+          <button class="wv-location-card" data-act="maps"><span>Current map</span><strong>Surface</strong><small>Ruined city &amp; South Harbor</small></button>
           <label>Match mode <select aria-label="Match mode" disabled><option value="solo">Solo</option><option value="squads">Squads</option></select></label>
           <button class="wv-deploy" data-act="ready" disabled>Ready Up</button>
           <p data-role="host-note"></p>
         </div>
       </div>
+      <footer class="wv-lobby-footer"><span>Surface operations</span><span>Party <b data-role="party-count">1 / 5</b></span><button data-act="invite">Invite friends +</button></footer>
     </div>
     <div class="wv-field-overlay" hidden>
       <div class="wv-match-top"><button class="wv-map-button" data-act="map" aria-label="Open field map"><kbd>M</kbd> Map</button>
@@ -147,7 +150,7 @@ export function createUI(root, actions) {
 				const slot = make("button", "wv-party-slot");
 				slot.dataset.act = local ? "roster" : player ? "room" : "invite";
 				slot.append(
-					...(unit ? [] : [portrait()]),
+					...(unit ? [] : [make("i", "wv-party-plus", "+")]),
 					make(
 						"strong",
 						"",
@@ -163,14 +166,13 @@ export function createUI(root, actions) {
 							(local ? "You" : player.name) + (player.ready ? " · Ready" : ""),
 						),
 					);
-				if (unit)
-					models.push({
-						playerId: player.id,
-						modelId: unit.id,
-						element: slot,
-						local,
-						index: i,
-					});
+				models.push({
+					playerId: player?.id ?? "empty-" + i,
+					modelId: unit?.id,
+					element: slot,
+					local,
+					index: i,
+				});
 				return slot;
 			}),
 		);
@@ -392,6 +394,10 @@ export function createUI(root, actions) {
 		combatHud(state, me, map.open);
 		if (lobby) {
 			activeId = me?.modelId;
+			role("selected-name").textContent =
+				items.get(activeId)?.name ?? "Select in Locker";
+			role("party-count").textContent =
+				state.players.filter((p) => !p.bot && p.connected).length + " / 5";
 			renderParty(state, me);
 			role("count").textContent = state.players.filter(
 				(p) => !p.bot && p.connected,

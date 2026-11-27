@@ -1378,40 +1378,491 @@
 	}
 }
 
-.wv-match-summary { margin-left: auto; }
+.wv-match-summary {
+	margin-left: auto;
+}
 @media (pointer: fine) {
-	.wv .wv-map-button, .wv-drop { display: none; }
+	.wv .wv-map-button,
+	.wv-drop {
+		display: none;
+	}
 }
 
 @media (pointer: coarse) {
-	.wv .wv-map-button { position: fixed; bottom: 16px; left: 16px; }
+	.wv .wv-map-button {
+		position: fixed;
+		bottom: 16px;
+		left: 16px;
+	}
 }
 
+.wv-panel-body label {
+	display: block;
+	margin: 0.9rem 0;
+}
+.wv-roster-body .wv-detail {
+	order: -1;
+}
+@media (min-width: 521px), (orientation: landscape) {
+	.wv-roster-body {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+	}
+}
+.wv-scope {
+	display: none;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(
+		circle at center,
+		transparent 0 39vmin,
+		#080b0e 39.5vmin
+	);
+}
+.wv-scoped .wv-scope {
+	display: block;
+}
+.wv-map-preview {
+	display: block;
+	width: min(100%, 32rem);
+	height: auto;
+	margin-top: 1rem;
+}
+.wv-map-legend .map-ammo::before {
+	background: #bdde8b;
+}
+
+/* Full-screen harbor lobby. Controls frame the squad instead of covering it. */
 .wv-lobby {
-	background: linear-gradient(155deg,#27353bcc,#101a21f6), url("/art/wings-of-victory.webp") center 38% / cover;
+	background: #819ba9;
+	overflow: hidden;
 }
-.wv-lobby-nav { display:flex; gap:.65rem; margin-bottom:clamp(1rem,4vh,3rem); }
-.wv .wv-lobby-nav button { padding:.65rem 1.15rem; border:1px solid #91a2a580; background:#1c282ed9; }
-.wv-party { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(.35rem,1.8vw,1.4rem); }
-.wv .wv-party-slot { min-width:0; display:grid; align-content:end; gap:.4rem; position:relative; isolation:isolate; overflow:hidden; text-align:left; min-height:clamp(8rem,43vh,29rem); padding:clamp(.35rem,1.2vw,1rem); border:1px solid #8fa4a980; background:linear-gradient(160deg,#304750,#17242b); }
-.wv-party-slot img { position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 25%; }
-.wv-party-slot strong,.wv-party-slot span { background:#12232bea; padding:.25rem; overflow-wrap:anywhere; }
-.wv .wv-party-slot:first-child { border-color:#eec568; }
-.wv-ready-controls { display:grid; justify-items:start; gap:.6rem; margin-top:clamp(1rem,4vh,3rem); }
-.wv-ready-controls select { margin-left:.4rem; padding:.4rem; color:#e8eeee; background:#23343e; }
-.wv-panel-body label { display:block; margin:.9rem 0; }
-.wv-roster-body .wv-detail { order:-1; }
-@media (min-width:521px),(orientation:landscape) {
-	.wv-roster-body { grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); }
+.wv-lobby .wv-body {
+	position: absolute;
+	inset: 0;
+	padding: 0;
+	max-width: none;
 }
-.wv-scope { display:none; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at center,transparent 0 39vmin,#080b0e 39.5vmin); }
-.wv-scoped .wv-scope { display:block; }
-.wv-map-preview { display:block; width:min(100%,32rem); height:auto; margin-top:1rem; }
-.wv-map-legend .map-ammo::before { background:#bdde8b; }
-
-.wv-party-stage { position: relative; isolation: isolate; }
-.wv-party-models { position: absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
-.wv .wv-party-slot { isolation:auto; }
-.wv-party-slot > strong, .wv-party-slot > span { position:relative; z-index:2; }
-.wv .wv-party-slot:first-child { border-color:#8fa4a980; }
-.wv .wv-party-slot:nth-child(3) { border-color:#eec568; }
+.wv-lobby .wv-bar {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 5;
+	min-height: 76px;
+	padding: 14px 30px;
+	background: linear-gradient(#0c1c2df5, #0c1c2da0);
+	border-bottom: 1px solid #c7e6ed33;
+}
+.wv-party-stage {
+	position: absolute;
+	inset: 0;
+}
+.wv-party-models {
+	width: 100%;
+	height: 100%;
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.wv-party {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+.wv .wv-party-slot {
+	position: absolute;
+	min-height: 0;
+	height: auto;
+	padding: 8px 10px;
+	transform: translate(-50%, 19px);
+	text-align: center;
+	pointer-events: auto;
+	border: 0;
+	border-radius: 0;
+	background: #0b2134cf;
+	color: #edf6f7;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+}
+.wv .wv-party-slot:hover {
+	background: #12364ae8;
+}
+.wv-party-slot strong {
+	font-size: 14px;
+	line-height: 1.1;
+	background: none;
+	padding: 0;
+	overflow-wrap: anywhere;
+}
+.wv-party-slot span {
+	font-size: 11px;
+	color: #c0d3db;
+	background: none;
+	padding: 0;
+}
+.wv .wv-party-slot:nth-child(3) {
+	border-bottom: 2px solid #a9eeff;
+}
+.wv-party-plus {
+	position: absolute;
+	bottom: 67px;
+	font-style: normal;
+	font-size: 27px;
+	line-height: 32px;
+	width: 34px;
+	height: 34px;
+	border: 1px solid #d4eaf0a8;
+	background: #1532489c;
+	transform: rotate(-5deg);
+}
+.wv-lobby-nav {
+	position: absolute;
+	left: 50%;
+	top: 23px;
+	transform: translateX(-50%);
+	display: flex;
+	gap: 8px;
+	z-index: 7;
+}
+.wv .wv-lobby-nav button {
+	padding: 8px 16px;
+	background: none;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	font-size: 16px;
+	font-weight: 700;
+	text-shadow: 0 1px 10px #000;
+}
+.wv .wv-lobby-nav button:hover {
+	border-color: #edcf85;
+	background: #aec0cb18;
+}
+.wv-lobby-intel {
+	position: absolute;
+	z-index: 3;
+	left: 34px;
+	top: 18%;
+	max-width: 210px;
+	color: #f0f5f2;
+	text-shadow: 0 2px 15px #102838;
+}
+.wv-lobby-intel > p {
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	color: #d6e8eb;
+}
+.wv-lobby-intel h1 {
+	font:
+		800 italic clamp(29px, 3.2vw, 54px) / 0.96 "Ark Display",
+		sans-serif;
+	margin: 12px 0 22px;
+}
+.wv-intel-rule {
+	width: 32px;
+	height: 3px;
+	background: #f6cf79;
+	margin-bottom: 24px;
+}
+.wv-lobby-intel > span {
+	display: block;
+	font-size: 12px;
+	color: #d2e1e5;
+}
+.wv-lobby-intel > strong {
+	display: block;
+	font-size: 22px;
+	margin: 6px 0 10px;
+}
+.wv .wv-lobby-intel button {
+	border: 1px solid #bdcdd16b;
+	padding: 7px 12px;
+	background: #132c3cb8;
+	font-size: 12px;
+}
+.wv-ready-controls {
+	position: absolute;
+	bottom: 82px;
+	right: 32px;
+	z-index: 4;
+	width: 240px;
+	display: grid;
+	gap: 9px;
+	background: #102a3ee8;
+	border: 1px solid #c6e1e62b;
+	padding: 15px;
+}
+.wv .wv-location-card {
+	text-align: left;
+	min-height: 100px;
+	padding: 13px;
+	background: linear-gradient(120deg, #567982, #203a4c);
+	border-left: 2px solid #b5dce4;
+}
+.wv-location-card span {
+	display: block;
+	font-size: 11px;
+	color: #e1e8dd;
+}
+.wv-location-card strong {
+	display: block;
+	font-size: 30px;
+	line-height: 1.1;
+	margin: 6px 0;
+}
+.wv-location-card small {
+	font-size: 11px;
+	color: #d2e0e2;
+}
+.wv-ready-controls label {
+	font-size: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.wv-ready-controls select {
+	margin: 0;
+	padding: 7px 10px;
+	min-width: 100px;
+	background: #203c50;
+	color: #f2f6f7;
+	border: 1px solid #a3bfc16b;
+}
+.wv .wv-ready-controls .wv-deploy {
+	width: 100%;
+	min-height: 51px;
+	justify-content: center;
+	margin: 3px 0;
+	font-size: 23px;
+	font-weight: 700;
+	background: #f7d16f;
+	color: #172a37;
+	clip-path: polygon(0 0, 100% 0, 100% 77%, 94% 100%, 0 100%);
+}
+.wv-ready-controls p {
+	font-size: 11px;
+	line-height: 1.35;
+	color: #c0d3db;
+}
+.wv-lobby-footer {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	padding: 13px 30px;
+	background: #102233ee;
+	border-top: 1px solid #b0ccd42b;
+	font-size: 12px;
+}
+.wv-lobby-footer > span:first-child {
+	margin-right: auto;
+	color: #a5c1cd;
+}
+.wv .wv-lobby-footer button {
+	border-left: 1px solid #bdd1d34d;
+	padding-left: 22px;
+}
+@media (max-width: 1100px) {
+	.wv-lobby-intel {
+		left: 23px;
+		max-width: 155px;
+	}
+	.wv-ready-controls {
+		right: 20px;
+		width: 196px;
+		padding: 11px;
+		bottom: 72px;
+	}
+	.wv-lobby .wv-brand > span {
+		display: none;
+	}
+}
+@media (max-width: 760px) {
+	.wv-lobby .wv-bar {
+		min-height: 59px;
+		padding: 10px 14px;
+	}
+	.wv-lobby-nav {
+		top: 15px;
+		gap: 1px;
+	}
+	.wv .wv-lobby-nav button {
+		font-size: 13px;
+		padding: 5px 9px;
+	}
+	.wv-lobby .wv-mode {
+		display: none;
+	}
+	.wv-lobby-intel {
+		top: 85px;
+		left: 17px;
+		max-width: 150px;
+	}
+	.wv-lobby-intel h1 {
+		font-size: 29px;
+		margin: 7px 0 12px;
+	}
+	.wv-intel-rule {
+		margin-bottom: 12px;
+	}
+	.wv-ready-controls {
+		width: 166px;
+		right: 13px;
+		bottom: 61px;
+		gap: 6px;
+		padding: 9px;
+	}
+	.wv .wv-location-card {
+		min-height: 64px;
+		padding: 7px;
+	}
+	.wv-location-card strong {
+		font-size: 22px;
+	}
+	.wv .wv-ready-controls .wv-deploy {
+		min-height: 39px;
+		font-size: 18px;
+	}
+	.wv-lobby-footer {
+		padding: 10px 14px;
+		font-size: 11px;
+		gap: 10px;
+	}
+	.wv-party-slot strong {
+		font-size: 12px;
+	}
+	.wv-party-slot span {
+		font-size: 10px;
+	}
+}
+@media (max-width: 520px) and (orientation: portrait) {
+	.wv-lobby .wv-brand img {
+		width: 54px;
+		height: 24px;
+	}
+	.wv-lobby .wv-bar-right {
+		gap: 1px;
+	}
+	.wv-lobby-nav {
+		top: 14px;
+	}
+	.wv .wv-lobby-nav button {
+		font-size: 12px;
+		padding: 5px 7px;
+	}
+	.wv-lobby-intel {
+		top: 83px;
+		max-width: 200px;
+	}
+	.wv-lobby-intel h1 {
+		font-size: 32px;
+	}
+	.wv-lobby-intel > span,
+	.wv-lobby-intel > strong,
+	.wv-lobby-intel button,
+	.wv-intel-rule {
+		display: none;
+	}
+	.wv-ready-controls {
+		left: 14px;
+		right: 14px;
+		bottom: 55px;
+		width: auto;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		gap: 7px;
+	}
+	.wv .wv-location-card {
+		grid-row: span 2;
+	}
+	.wv-ready-controls label {
+		font-size: 10px;
+	}
+	.wv-ready-controls select {
+		min-width: 70px;
+		padding: 4px;
+	}
+	.wv-ready-controls p {
+		grid-column: 1 / -1;
+	}
+	.wv .wv-party-slot {
+		padding: 5px 3px;
+		max-width: 95px;
+	}
+	.wv-party-plus {
+		bottom: 55px;
+	}
+	.wv-lobby-footer > span:first-child {
+		font-size: 10px;
+	}
+}
+@media (max-height: 530px) and (orientation: landscape) {
+	.wv-lobby-intel {
+		top: 79px;
+	}
+	.wv-lobby-intel h1 {
+		font-size: 30px;
+	}
+	.wv-lobby-intel > span,
+	.wv-lobby-intel > strong,
+	.wv-lobby-intel button,
+	.wv-intel-rule {
+		display: none;
+	}
+	.wv-ready-controls {
+		bottom: 47px;
+		width: 155px;
+	}
+	.wv .wv-location-card {
+		min-height: 45px;
+		padding: 5px;
+	}
+	.wv-location-card strong {
+		font-size: 19px;
+		margin: 0;
+	}
+	.wv-location-card small {
+		display: none;
+	}
+	.wv-ready-controls p {
+		font-size: 10px;
+	}
+	.wv .wv-ready-controls .wv-deploy {
+		min-height: 32px;
+		font-size: 17px;
+	}
+}
+.wv-lobby-intel {
+	padding: 17px 18px;
+	background: linear-gradient(100deg, #132c3cbd, #132c3c00);
+	max-width: 235px;
+}
+.wv-lobby-intel h1 {
+	font-size: clamp(29px, 3.2vw, 49px);
+}
+.wv .wv-party-slot {
+	min-height: 44px;
+}
+.wv .wv-lobby-nav button {
+	min-height: 44px;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+	.wv-lobby-intel {
+		padding: 12px 14px;
+		max-width: 200px;
+	}
+	.wv-lobby-intel h1 {
+		font-size: 29px;
+	}
+	.wv-lobby-nav {
+		top: 4px;
+	}
+	.wv .wv-party-slot {
+		max-width: 96px;
+	}
+}
