@@ -1,0 +1,31 @@
+client/combat-hud.js
+  s_81e41d38941580::t_0e00ceba8340fe 17-19,50-62
+client/ui.css
+  s_81e41d38941580::t_0e00ceba8340fe 1869-1906
+client/ui.js
+  s_81e41d38941580::t_0e00ceba8340fe 283-285,288,292
+client/game-feel.js
+  s_81e41d38941580::t_0e00ceba8340fe 1-72
+client/field.js
+  s_81e41d38941580::t_0e00ceba8340fe 1,26-40,121,141,158,386,508-529,531-541,564-565,622-625,635-646,661-662,679-701
+client/settings.js
+  s_81e41d38941580::t_0e00ceba8340fe 3-6,11-14
+server/match.mjs
+  s_81e41d38941580::t_0e00ceba8340fe 42,326-327
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a131017a23ac0259db365cb4d7462e39c918ef70",
+  "prompts": {},
+  "sessions": {
+    "s_81e41d38941580": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e91-9aeb-7e40-a1c1-b63f6663689c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
