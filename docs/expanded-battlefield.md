@@ -1,0 +1,13 @@
+# Expanded battlefield
+
+Player promise: drop from Wings of Victory into a ruined city, find a weapon, and survive a 100-combatant battle. Movement, aiming, looting and choosing safe routes remain the primary decisions. Losing names the attacker and returning to the lobby permits another match.
+
+Core loop: land near a district, collect a weapon and ammunition, use buildings as cover while the safe zone contracts, and eliminate opposition to win. Bot fill brings a room to 100 combatants. Solo players compete individually; squads form in join order, five per team. This does not matchmake across Discord Activity instances.
+
+Level plan: 540 by 540 playable units, nine connected city neighborhoods, and the southeast harbor. The carrier crosses the enlarged city over 30 seconds; the carrier flies at 96 units and bots glide toward individual landing sectors throughout the route. 420 weapons and 240 ammunition boxes support dispersed landings. The zone closes over five minutes, with loot concentrated near the carrier route as well as across the city. Roads continue beyond the play boundary into scenery and fog; harbor roads terminate at the quay.
+
+Performance boundaries: simulation remains 20 Hz with up to five catch-up steps after a delayed server update, snapshots publish at 10 Hz with nearby opponents, teammates and global counts instead of the entire combat roster, and only the nearest 32 remote characters within 125 units receive full animated models. Spatial collision buckets and a six-search-per-tick navigation budget bound bot work. Terrain instances are grouped into 72-unit chunks for frustum culling. The 100-human limit is capacity, not a guarantee of performance on an untested host or client. Load-test the deployment and real Discord clients before advertising 100-user production support.
+
+Mouse capture requires a user click. The first click captures without firing; the next fires. Esc, focus loss or opening the full map releases capture and stops firing. The resume prompt returns until the next capture click. Touch aiming remains separate.
+
+Terrain uses six gentle height-field rises, reaching about six units. Roads and building aprons flatten to the original elevation. Rendering, movement, loot placement and projectile collisions sample the same height function. C toggles crouch, Ctrl holds it, and touch has a Crouch button. Crouching lowers the camera and hitbox, reduces movement to 4.5 units/second, and uses a cover pose where available. Rockets launch at 42 units/second with downward acceleration of 4.5 units/second squared. Mouse down/up events support holding right-click scope and firing left-click simultaneously.

@@ -1,3 +1,6 @@
+import { installLiveEditor } from "./editor/live-entry.js";
+import { getLobbyLayout, setLobbyLayout } from "../shared/lobby-layout.js";
+import { applyLobbyUI } from "./lobby-layout-ui.js";
 import { battleAudio } from "./battle-audio.js";
 import { connectGame } from "./connection.js";
 import { createUI } from "./ui.js";
@@ -9,6 +12,10 @@ let partyStage,
 	pendingParty,
 	partyEntries = [];
 let connection, field, preview, pendingField, latest, activePreview;
+installLiveEditor({
+	pause: (open) => field?.map(open),
+	profile: () => latest?.phase ?? "lobby",
+});
 function render(snapshot) {
 	latest = snapshot;
 	if (!connection) return;
@@ -38,6 +45,8 @@ const ui = createUI(document.querySelector("#app"), {
 	ready: () => connection?.ready(),
 	mode: (value) => connection?.setMode(value),
 	scope: () => field?.scope(),
+	crouch: () => field?.crouch(),
+	sprint: (value) => field?.sprint(value),
 	drop: () => connection?.drop(),
 	replay: () => connection?.replay(),
 	async invite() {
@@ -89,3 +98,18 @@ async function openLobby() {
 	}
 }
 void openLobby();
+
+applyLobbyUI(document.querySelector("#app"), getLobbyLayout());
+setInterval(async () => {
+	if (document.hidden || latest?.phase !== "lobby") return;
+	try {
+		const response = await fetch("/api/lobby-layout");
+		if (response.ok) {
+			const next = await response.json();
+			if (JSON.stringify(next) !== JSON.stringify(getLobbyLayout())) {
+				setLobbyLayout(next);
+				applyLobbyUI(document.querySelector("#app"), next);
+			}
+		}
+	} catch {}
+}, 3000);

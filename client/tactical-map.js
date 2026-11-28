@@ -1,9 +1,9 @@
+import { getMapRoads, regionAt, isWater } from "../shared/region-map.js";
 import {
 	DISTRICTS,
+	HILLS,
 	OBSTACLES,
 	WORLD_HALF,
-	ROAD_X,
-	ROAD_Z,
 	carrierPosition,
 } from "../shared/world.js";
 
@@ -19,13 +19,23 @@ function baseMap() {
 	ctx.save();
 	ctx.scale(SIZE / (2 * WORLD_HALF), SIZE / (2 * WORLD_HALF));
 	ctx.translate(WORLD_HALF, WORLD_HALF);
-	ctx.fillStyle = "#4a5858";
-	for (const x of ROAD_X)
-		ctx.fillRect(x - 5.15, -WORLD_HALF, 10.3, 2 * WORLD_HALF);
-	for (const z of ROAD_Z)
-		ctx.fillRect(-WORLD_HALF, z - 5.15, 2 * WORLD_HALF, 10.3);
+	for (let z = -WORLD_HALF; z < WORLD_HALF; z += 5)
+		for (let x = -WORLD_HALF; x < WORLD_HALF; x += 5) {
+			ctx.fillStyle = isWater(x, z) ? "#244a5b" : regionAt(x, z).color;
+			ctx.fillRect(x, z, 5, 5);
+		}
+	ctx.lineCap = "round";
+	for (const road of getMapRoads()) {
+		ctx.beginPath();
+		road.points.forEach(([x, z], i) =>
+			i ? ctx.lineTo(x, z) : ctx.moveTo(x, z),
+		);
+		ctx.lineWidth = road.width;
+		ctx.strokeStyle = "#a3afb0";
+		ctx.stroke();
+	}
 	ctx.fillStyle = "#7a8985";
-	for (const { x, z, w, d } of OBSTACLES)
+	for (const { x, z, w, d } of OBSTACLES.filter((o) => o.blocking))
 		ctx.fillRect(x - w / 2, z - d / 2, w, d);
 	ctx.restore();
 	ctx.strokeStyle = "#b2d7d22a";

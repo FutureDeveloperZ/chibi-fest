@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "editor": {
+    "version": 1,
+    "metadata": {
+      "thumbnail": "",
+      "name": "Surface",
+      "author": "",
+      "description": "",
+      "maxPlayers": 100,
+      "modes": [
+        "solo",
+        "squads"
+      ]
+    },
+    "layers": [
+      {
+        "id": "default",
+        "name": "Default",
+        "visible": true,
+        "locked": false,
+        "color": "#70c7ff"
+      }
+    ],
+    "objects": [],
+    "environment": {
+      "exposure": 1.05,
+      "bloom": false,
+      "skyColor": "#acc0c4",
+      "sun": 1,
+      "ambient": 1,
+      "fog": 1,
+      "time": 12,
+      "weather": "clear",
+      "waterLevel": -1.65,
+      "mapHalfSize": 360
+    },
+    "rules": {
+      "noDamage": true,
+      "noBuild": true,
+      "fallReset": -20,
+      "movement": true
+    }
+  },
+  "camera": {
+    "x": 0,
+    "y": 3.65,
+    "z": 12.7,
+    "targetY": 1.15,
+    "fov": 36
+  },
+  "lighting": {
+    "exposure": 1.05,
+    "sun": 2.7,
+    "ambient": 2.5
+  },
+  "scene": {
+    "waterY": -0.82,
+    "cityVisible": true,
+    "cityX": 0,
+    "cityY": 0,
+    "cityZ": 0,
+    "cityScale": 1,
+    "waterVisible": true,
+    "carrierVisible": true,
+    "carrierX": 15,
+    "carrierY": 7,
+    "carrierZ": -58,
+    "carrierScale": 0.9
+  },
+  "slots": [
+    {
+      "x": -3.9,
+      "y": 0.075,
+      "z": -1.8,
+      "scale": 1.05,
+      "yaw": 0
+    },
+    {
+      "x": -2.05,
+      "y": 0.075,
+      "z": -0.65,
+      "scale": 1.05,
+      "yaw": 0
+    },
+    {
+      "x": 0,
+      "y": 0.075,
+      "z": 1.15,
+      "scale": 1.18,
+      "yaw": 0
+    },
+    {
+      "x": 2.05,
+      "y": 0.075,
+      "z": -0.65,
+      "scale": 1.05,
+      "yaw": 0
+    },
+    {
+      "x": 3.9,
+      "y": 0.075,
+      "z": -1.8,
+      "scale": 1.05,
+      "yaw": 0
+    }
+  ],
+  "ui": {
+    "navX": 50,
+    "navY": 3,
+    "intelX": 3,
+    "intelY": 18,
+    "readyX": 77,
+    "readyY": 55,
+    "readyWidth": 240,
+    "intelVisible": true,
+    "footerVisible": true,
+    "title": "Surface\noperations.",
+    "subtitle": "Wings of Victory",
+    "accent": "#edcf85"
+  },
+  "props": []
+}

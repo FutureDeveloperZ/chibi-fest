@@ -1,6 +1,6 @@
 # Wings of Victory
 
-A first-person Three.js battle royale for Enikk's Discord Activity. Up to five commanders share a room. The host selects Solo or Squads. A match starts when everyone in the party readies up. Simulated opponents fill the remaining slots up to six. In Squads the party fights together against the training units.
+A first-person Three.js battle royale for Enikk's Discord Activity, with 100 player slots and training bots filling unused slots. Squads have up to five commanders. Matches start when the connected party readies up.
 
 ## Play locally
 
@@ -15,7 +15,7 @@ Open the local address printed by Vite. Open **Locker**, preview and equip a Nik
 
 | Control | Action |
 | --- | --- |
-| Space or **Drop now** | Jump from Wings of Victory. The carrier drops remaining players at the end of its flight. |
+| Space | Jump from Wings of Victory. The carrier drops remaining players at the end of its flight. |
 | WASD or arrow keys | Move relative to the camera, including while descending. |
 | Pointer and primary button | Aim and hold to fire on the ground. |
 | E | Equip the nearest ground weapon, or swap with your current weapon. |
@@ -24,7 +24,7 @@ Open the local address printed by Vite. Open **Locker**, preview and equip a Nik
 | M | Open or close the full field map. Escape also closes it. |
 | Touch | Drag left to move and right to look. Use the Fire, Equip, Reload and Map buttons. |
 
-Every round starts unarmed. The city gets 48 randomized weapon pickups drawn from 208 distinct textured gun models. Ground loot and first-person weapons use the same detached GLBs. Equipped weapons drop when their carrier is eliminated. Click the field to capture the mouse. Press Escape to release it.
+Every round starts unarmed. The city gets 420 randomized weapon pickups drawn from 208 distinct textured gun models. Ground loot and first-person weapons use the same detached GLBs. Equipped weapons drop when their carrier is eliminated. Click the field to capture the mouse. Press Escape to release it. If capture is blocked, free-cursor aiming remains available; hold Alt to recenter without turning.
 
 The blue ring marks the safe zone. Buildings, barricades and other solid cover stop shots. The zone closes until there is a winner or no survivors.
 
@@ -44,3 +44,47 @@ The checked-in roster lists 397 model variants. The server streams their existin
 For a fresh asset checkout, the parent project's `tools/extract_chibis.py` downloads the packs. To rebuild the roster after adding models, pass an NKAS `nikke_list.json` to `python tools/prepare-roster.py`. The tool reads installed variants and resolves wish IDs by character resource ID. See its `--help` for portrait options. Portrait generation uses Pillow.
 
 The carrier illustration comes from the supplied reference. Character models and portraits originate from the existing NKAS and Enikk assets.
+
+
+## Four-region map and local editor
+
+The 720m play area follows the supplied map sketch: City Forest northwest, Harbor northeast, Crystal City southwest, and Ark City southeast. It uses the complete 334-model local library, curved connecting roads, harbor piers, forest hills, crystal formations and the Arkbuster/carrier landmarks. Extracted environment art remains in the private parent `map-lab` directory; it is not part of the frontend build.
+
+From the parent workspace, prepare the shared-atlas pack:
+
+```sh
+tools/.map-venv/bin/python tools/prepare_full_br_map.py
+```
+
+Set `MAP_ASSET_DIR` to the resulting `map-lab/br-map` folder when running elsewhere. The pack contains geometry and 34 shared texture files. Missing models retain visible fallback boxes.
+
+Open `/dev`, or use **Maps → Open map dev** in a local practice lobby. Spectator flight and walking use the same map/height/collision data as the game. WASD moves, right-drag looks without requiring mouse capture, Shift speeds up movement, Space/Q fly vertically, V changes mode, and M opens the full map. Click props to inspect them; enable collision bounds to review solid proxies.
+
+Expand **Map editor** to edit:
+
+- **Select** props; move, rotate or uniformly scale with the gizmo or numeric fields. Keys 1/2/3 change gizmo mode. Shift-click selects several for deletion. Toggle a prop's solid collision if appropriate.
+- **Place** a searched model by clicking the ground. Duplicate, delete, or create a row with count, spacing and direction controls.
+- **Raise / Lower / Flatten / Smooth** terrain by dragging a brush. Radius, strength and flatten height are adjustable.
+- **Road / Water / Land** draws points on the surface. Enter or **Finish** commits the drawing; Escape cancels it. Road width is adjustable. Existing roads and drawn areas can be removed.
+- **Undo / Redo** restores edits. Ctrl/Cmd+Z undoes; Shift+Ctrl/Cmd+Z redoes.
+- **Save draft / Load draft** stores a layout on this machine. **Export / Import JSON** transfers a layout. Geometry and images stay in the asset pack; JSON stores placements and terrain/road/water edits.
+- **Apply to local game** saves the draft, rebuilds shared collision and bot navigation, and resets local matches. Connected game clients reload the updated layout. Applying requires enough walkable land for a match.
+
+Draft and applied layouts default to `map-lab/editor/draft.json` and `applied.json`; override with `MAP_EDITOR_DIR`. Startup restores the last applied layout. Browser storage also keeps a working draft. Saving/applying is restricted to loopback requests and local origins. Production additionally requires `ALLOW_MAP_EDITOR=true`; this does not enable public editing. Use a local port forward for a remote server.
+
+Building and prop collision is generated from the extracted model triangles as 0.75 m surface cells. The server uses the fitted cells for movement and projectile cover, leaving visible gaps passable. Select a prop and enable collision bounds to inspect its fitted shapes. Terrain sections use the editable shared height field.
+After restaging the private map library, run `python tools/build_map_colliders.py` from the parent `Nikke Shooter` directory to regenerate `shared/model-colliders.json`.
+
+## Lobby editor
+
+Open `/dev/lobby`, or follow **Lobby editor** from the map dev header. It previews the actual lobby UI and real chibi models without joining a match. Adjust camera/FOV, exposure and lights, background city transform/visibility, carrier transform/visibility, water height, each of the five character slots, title/subtitle/accent, and menu/Ready-panel placement. Alt-drag the menu, title or Ready panel to position them. Added environment props have position, scale and yaw controls. Preview party size and the local character can be changed independently of the saved layout.
+
+Undo/redo, JSON export/import and draft save/load are available. **Apply to lobby** persists the layout; existing lobby views update automatically within a few seconds without resetting active matches. Layouts are stored alongside map drafts as `lobby-draft.json` and `lobby-applied.json`. Local editor access restrictions also apply here.
+
+## Sprinting and stamina
+
+Hold **Shift** while moving on the ground to sprint, or hold **Sprint** on touch controls. Normal movement is 10 units/s; sprinting is 16. Stamina starts at 100, drains at 22/s while actually sprinting, and regenerates at 16/s after 1.25 seconds of rest. Exhaustion requires recovery to 25 before sprinting resumes. Crouching, scoping, shooting, reloading and airborne movement prevent sprinting. Speed, drain and recovery are authoritative on the server. The HUD shows stamina and exhaustion; sprinting also increases footstep cadence and character run-animation speed. Reduced-motion settings suppress the sprint FOV effect.
+
+### Shared editor workspace
+
+The map and lobby workspaces now share a hierarchy, inspector, layers, command history, asset thumbnails, backups, menus, camera/gizmo tools and import/export. Press F2 in a local game to open the workspace. The map editor includes an isolated combat playtest; lobby variants can be saved and scheduled. See `docs/EDITOR_ARCHITECTURE.md` for controls, formats, setup and current limits.

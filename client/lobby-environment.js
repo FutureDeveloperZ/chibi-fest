@@ -54,7 +54,8 @@ export function createLobbyEnvironment(scene) {
 		}),
 	);
 	scene.add(sky);
-	scene.add(new THREE.HemisphereLight("#d8edff", "#7d8a87", 2.5));
+	const ambient = new THREE.HemisphereLight("#d8edff", "#7d8a87", 2.5);
+	scene.add(ambient);
 	const sun = new THREE.DirectionalLight("#fff1cc", 2.7);
 	sun.position.set(-12, 20, 12);
 	sun.castShadow = true;
@@ -71,6 +72,7 @@ export function createLobbyEnvironment(scene) {
 	scene.add(sun);
 	const geometry = new THREE.BoxGeometry();
 	const materials = new Map();
+	let cityPhase = false;
 	function box(x, y, z, w, h, d, color) {
 		if (!materials.has(color))
 			materials.set(
@@ -80,6 +82,7 @@ export function createLobbyEnvironment(scene) {
 		const mesh = new THREE.Mesh(geometry, materials.get(color));
 		mesh.position.set(x, y, z);
 		mesh.scale.set(w, h, d);
+		mesh.userData.lobbyLayer = cityPhase ? "city" : "stage";
 		mesh.castShadow = true;
 		mesh.receiveShadow = true;
 		scene.add(mesh);
@@ -137,6 +140,7 @@ export function createLobbyEnvironment(scene) {
 	for (const x of [23, 34, 45]) footprints.push({ x, z: -16, w: 8, d: 12 });
 	const water = createHarborWater(scene, footprints);
 	const sea = water.mesh;
+	cityPhase = true;
 	for (const [index, ruin] of ruins.entries()) {
 		const group = createFloodedBuilding(box, ruin, index);
 		scene.add(group);
@@ -222,6 +226,7 @@ export function createLobbyEnvironment(scene) {
 		box(x, 7.3, -22, 0.08, 5, 0.08, "#536774");
 		box(x, 4.4, -22, 0.65, 0.4, 0.6, "#586567");
 	}
+	cityPhase = false;
 	const carrier = createCarrier();
 	carrier.scale.setScalar(0.9);
 	carrier.position.set(15, 7, -58);
@@ -306,7 +311,8 @@ export function createLobbyEnvironment(scene) {
 	const groups = new Map();
 	for (const mesh of [...scene.children]) {
 		if (!mesh.isMesh || mesh === sky || mesh === sea) continue;
-		const key = mesh.geometry.uuid + mesh.material.uuid;
+		const key =
+			mesh.geometry.uuid + mesh.material.uuid + mesh.userData.lobbyLayer;
 		if (!groups.has(key)) groups.set(key, []);
 		groups.get(key).push(mesh);
 	}
@@ -317,6 +323,7 @@ export function createLobbyEnvironment(scene) {
 			meshes[0].material,
 			meshes.length,
 		);
+		batch.userData.lobbyLayer = meshes[0].userData.lobbyLayer;
 		batch.castShadow = meshes[0].castShadow;
 		batch.receiveShadow = meshes[0].receiveShadow;
 		meshes.forEach((mesh, i) => {
@@ -327,8 +334,46 @@ export function createLobbyEnvironment(scene) {
 		batch.computeBoundingSphere();
 		scene.add(batch);
 	}
+	const cityRoot = new THREE.Group();
+	cityRoot.name = "Lobby background city";
+	scene.add(cityRoot);
+	for (const node of [...scene.children])
+		if (node.userData.lobbyLayer === "city") cityRoot.attach(node);
 	return {
 		pads,
+		applyLayout(layout) {
+			cityRoot.visible = layout.scene.cityVisible;
+			cityRoot.position.set(
+				layout.scene.cityX,
+				layout.scene.cityY,
+				layout.scene.cityZ,
+			);
+			cityRoot.scale.setScalar(layout.scene.cityScale);
+			const shapes = sea.material.uniforms.structures.value;
+			for (let i = 0; i < shapes.length; i++) {
+				const b = footprints[i];
+				if (b && layout.scene.cityVisible)
+					shapes[i].set(
+						b.x * layout.scene.cityScale + layout.scene.cityX,
+						b.z * layout.scene.cityScale + layout.scene.cityZ,
+						(b.w * layout.scene.cityScale) / 2,
+						(b.d * layout.scene.cityScale) / 2,
+					);
+				else shapes[i].set(1000, 1000, 0, 0);
+			}
+
+			ambient.intensity = layout.lighting.ambient;
+			sun.intensity = layout.lighting.sun;
+			sea.visible = layout.scene.waterVisible;
+			sea.position.y = layout.scene.waterY;
+			carrier.visible = layout.scene.carrierVisible;
+			carrier.position.set(
+				layout.scene.carrierX,
+				layout.scene.carrierY,
+				layout.scene.carrierZ,
+			);
+			carrier.scale.setScalar(layout.scene.carrierScale);
+		},
 		update(time) {
 			water.update(time);
 		},
