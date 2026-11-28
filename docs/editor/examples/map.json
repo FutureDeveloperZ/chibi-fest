@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "editor": {
+    "version": 1,
+    "metadata": {
+      "thumbnail": "",
+      "name": "Surface",
+      "author": "",
+      "description": "",
+      "maxPlayers": 100,
+      "modes": [
+        "solo",
+        "squads"
+      ]
+    },
+    "layers": [
+      {
+        "id": "default",
+        "name": "Default",
+        "visible": true,
+        "locked": false,
+        "color": "#70c7ff"
+      }
+    ],
+    "objects": [],
+    "environment": {
+      "exposure": 1.05,
+      "bloom": false,
+      "skyColor": "#acc0c4",
+      "sun": 1,
+      "ambient": 1,
+      "fog": 1,
+      "time": 12,
+      "weather": "clear",
+      "waterLevel": -1.65,
+      "mapHalfSize": 360
+    },
+    "rules": {
+      "noDamage": true,
+      "noBuild": true,
+      "fallReset": -20,
+      "movement": true
+    }
+  },
+  "props": {},
+  "added": [],
+  "terrain": [],
+  "paint": [],
+  "roads": [],
+  "removedRoads": [],
+  "water": []
+}

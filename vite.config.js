@@ -18,6 +18,7 @@ export default defineConfig({
 			"/api": backend,
 			"/socket": { target: backend, ws: true },
 			"/models": backend,
+			"/environment": backend,
 		},
 	},
 	build: {

@@ -1,0 +1,373 @@
+:root {
+	font-family: Arial, sans-serif;
+	color: #e7eeed;
+	background: #101a1f;
+	color-scheme: dark;
+}
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+}
+.map-dev {
+	height: 100dvh;
+	display: grid;
+	grid-template-columns: 280px 1fr;
+	grid-template-rows: 64px 1fr 42px;
+	overflow: hidden;
+}
+.dev-header {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 12px 20px;
+	background: #142329;
+	border-bottom: 1px solid #52696c;
+}
+.dev-header h1 {
+	margin: 0;
+	font-size: 19px;
+	letter-spacing: 1px;
+}
+.dev-header small {
+	color: #7edce3;
+}
+.dev-header a {
+	margin-left: auto;
+	color: #c6dddd;
+	text-decoration: none;
+	font-size: 13px;
+}
+.dev-controls {
+	background: #142329;
+	padding: 20px;
+	overflow: auto;
+	border-right: 1px solid #52696c;
+}
+.dev-eyebrow {
+	font-size: 11px;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: #87a7ab;
+	margin: 0 0 12px;
+}
+.dev-mode {
+	display: flex;
+	margin-bottom: 22px;
+	gap: 6px;
+}
+button,
+select {
+	font: inherit;
+	color: inherit;
+	border: 1px solid #526e73;
+	background: #22373d;
+	padding: 10px 12px;
+	cursor: pointer;
+}
+button:hover {
+	background: #34535a;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+	outline: 2px solid #74e6f0;
+	outline-offset: 3px;
+}
+button[aria-pressed="true"] {
+	background: #8ee1e4;
+	color: #132a31;
+	border-color: #8ee1e4;
+}
+.dev-mode button {
+	flex: 1;
+}
+.dev-regions {
+	display: grid;
+	gap: 7px;
+	margin: 0 0 24px;
+}
+.dev-regions button {
+	text-align: left;
+	border-left: 3px solid var(--region, #8ee1e4);
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+.dev-regions small {
+	font-size: 11px;
+	line-height: 1.4;
+	color: #b5c4c4;
+}
+.dev-options {
+	font-size: 13px;
+	display: grid;
+	gap: 12px;
+	margin-bottom: 24px;
+}
+.dev-options label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.dev-options input[type="range"] {
+	width: 130px;
+}
+.dev-inspect {
+	font-size: 12px;
+	color: #acc1c4;
+	line-height: 1.7;
+	overflow-wrap: anywhere;
+}
+.dev-inspect strong {
+	color: #eef7f4;
+	font-size: 13px;
+}
+.dev-view {
+	position: relative;
+	min-width: 0;
+	min-height: 0;
+	background: #a1b9be;
+}
+.dev-view canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+}
+.dev-loading {
+	position: absolute;
+	left: 24px;
+	top: 22px;
+	padding: 10px 14px;
+	background: #142329e8;
+	color: #cbeef0;
+	font-size: 13px;
+	pointer-events: none;
+}
+.dev-look {
+	position: absolute;
+	right: 18px;
+	top: 18px;
+	font-size: 12px;
+	background: #142329dc;
+}
+.dev-help {
+	position: absolute;
+	bottom: 16px;
+	left: 20px;
+	right: 20px;
+	max-width: 620px;
+	color: #eef5f2;
+	padding: 10px 14px;
+	background: #142329db;
+	font-size: 12px;
+	line-height: 1.7;
+	pointer-events: none;
+}
+.dev-crosshair {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	color: #e6fffc;
+	pointer-events: none;
+	font-size: 18px;
+}
+.dev-footer {
+	grid-column: 1 / -1;
+	padding: 12px 20px;
+	background: #101c21;
+	font-family: monospace;
+	font-size: 12px;
+	color: #9bb7bd;
+	display: flex;
+	justify-content: space-between;
+}
+.dev-map-dialog {
+	width: min(850px, 95vw);
+	padding: 18px;
+	background: #142329;
+	border: 1px solid #6b9098;
+}
+.dev-map-dialog::backdrop {
+	background: #071116bd;
+}
+.dev-map-dialog header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 12px;
+}
+.dev-map-dialog canvas {
+	width: 100%;
+	height: auto;
+	max-height: 75vh;
+	object-fit: contain;
+}
+.dev-map-dialog h2 {
+	font-size: 17px;
+	margin: 0;
+}
+@media (max-width: 760px) {
+	.map-dev {
+		grid-template-columns: 205px 1fr;
+	}
+	.dev-controls {
+		padding: 12px;
+	}
+	.dev-header {
+		gap: 10px;
+		padding: 10px;
+	}
+	.dev-header h1 {
+		font-size: 15px;
+	}
+	.dev-header small {
+		display: none;
+	}
+	.dev-regions small {
+		display: none;
+	}
+	.dev-help {
+		left: 8px;
+		bottom: 8px;
+		font-size: 10px;
+	}
+	.dev-look {
+		font-size: 10px;
+		padding: 8px;
+	}
+	.dev-options input[type="range"] {
+		width: 80px;
+	}
+	.dev-footer {
+		font-size: 10px;
+		padding: 12px 8px;
+	}
+	.dev-inspect {
+		font-size: 10px;
+	}
+}
+.dev-editor {
+	border-top: 1px solid #456068;
+	border-bottom: 1px solid #456068;
+	margin: 0 0 18px;
+	padding: 12px 0;
+	font-size: 12px;
+}
+.dev-editor summary {
+	cursor: pointer;
+	font-weight: 700;
+	padding: 5px 0;
+}
+.dev-editor-note {
+	font-size: 11px;
+	line-height: 1.5;
+	color: #a5d9de;
+	min-height: 32px;
+}
+.dev-editor-tools {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 4px;
+}
+.dev-editor button {
+	padding: 7px;
+	font-size: 11px;
+}
+.dev-editor-palette {
+	display: grid;
+	gap: 6px;
+	margin: 12px 0;
+}
+.dev-editor input,
+.dev-editor select {
+	min-width: 0;
+	width: 100%;
+	border: 1px solid #49656c;
+	background: #1b3037;
+	color: #e4f4f1;
+	padding: 6px;
+	font: inherit;
+}
+.dev-editor-palette select[size] {
+	height: 124px;
+	font-size: 10px;
+}
+.dev-editor small {
+	display: block;
+	overflow-wrap: anywhere;
+	font-size: 10px;
+	color: #9fb5b9;
+	line-height: 1.5;
+}
+.dev-edit-options,
+.dev-edit-transform {
+	margin: 10px 0;
+}
+.dev-editor label {
+	display: grid;
+	grid-template-columns: 1fr 75px;
+	align-items: center;
+	gap: 8px;
+	margin: 7px 0;
+}
+.dev-editor input[type="checkbox"] {
+	width: auto;
+	justify-self: start;
+}
+.dev-editor-actions {
+	display: flex;
+	gap: 4px;
+	margin: 6px 0;
+}
+.dev-editor-actions button {
+	flex: 1;
+}
+.dev-transform-values {
+	display: grid;
+	gap: 1px;
+}
+.dev-editor [data-selected] {
+	overflow-wrap: anywhere;
+	font-size: 10px;
+}
+.dev-editor-apply {
+	width: 100%;
+	background: #d8c27d;
+	color: #1d292b !important;
+	border-color: #e9d99b;
+	margin: 8px 0;
+}
+.dev-edit-options > button,
+.dev-edit-transform > button {
+	width: 100%;
+	margin: 5px 0;
+}
+.dev-edit-options select {
+	font-size: 10px;
+}
+.dev-editor [data-gizmo] {
+	font-size: 10px;
+}
+.dev-region-bookmarks {
+	margin: 10px 0 18px;
+}
+.dev-region-bookmarks summary {
+	font-size: 12px;
+	padding-bottom: 10px;
+	cursor: pointer;
+}
+
+.dev-editor label:has(input[type="checkbox"]) {
+	display: flex;
+	gap: 8px;
+	line-height: 1.5;
+}
+.dev-editor button:disabled,
+.dev-editor input:disabled {
+	opacity: 0.45;
+	cursor: default;
+}

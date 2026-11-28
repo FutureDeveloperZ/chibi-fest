@@ -6,6 +6,7 @@ RUN pnpm install --frozen-lockfile
 COPY index.html vite.config.js ./
 COPY client ./client
 COPY shared ./shared
+COPY server ./server
 COPY public ./public
 RUN pnpm build && pnpm prune --prod
 

@@ -1,3 +1,4 @@
+import { MAX_PLAYERS } from "../shared/world.js";
 import { settings, saveSettings } from "./settings.js";
 import "./ui.css";
 import { createTacticalMap } from "./tactical-map.js";
@@ -62,25 +63,25 @@ export function createUI(root, actions) {
         <aside class="wv-lobby-intel"><p>Wings of Victory</p><h1>Surface<br>operations.</h1><div class="wv-intel-rule"></div><span>Your Nikke</span><strong data-role="selected-name">Select in Locker</strong><button data-act="roster">Change Nikke</button></aside>
         <div class="wv-party-stage"><canvas class="wv-party-models" aria-hidden="true"></canvas><div class="wv-party" aria-label="Party slots"></div></div>
         <div class="wv-ready-controls">
-          <button class="wv-location-card" data-act="maps"><span>Current map</span><strong>Surface</strong><small>Ruined city &amp; South Harbor</small></button>
+          <button class="wv-location-card" data-act="maps"><span>Current map</span><strong>Surface</strong><small>City Forest · Harbor · Crystal · Ark</small></button>
           <label>Match mode <select aria-label="Match mode" disabled><option value="solo">Solo</option><option value="squads">Squads</option></select></label>
           <button class="wv-deploy" data-act="ready" disabled>Ready Up</button>
           <p data-role="host-note"></p>
         </div>
       </div>
-      <footer class="wv-lobby-footer"><span>Surface operations</span><span>Party <b data-role="party-count">1 / 5</b></span><button data-act="invite">Invite friends +</button></footer>
+      <footer class="wv-lobby-footer"><span>Surface operations</span><span>Room <b data-role="party-count">1 / 100</b></span><button data-act="invite">Invite friends +</button></footer>
     </div>
-    <div class="wv-field-overlay" hidden>
+    <div class="wv-field-overlay" hidden><button class="wv-sprint" data-act="sprint" hidden>Sprint</button>
       <div class="wv-match-top"><button class="wv-map-button" data-act="map" aria-label="Open field map"><kbd>M</kbd> Map</button>
       <div class="wv-match-summary"><strong data-role="phase"></strong><span data-role="timer"></span></div></div>
-      <div class="wv-hp"><span data-role="hud-name"></span><b data-role="hp"></b><i><span></span></i></div>
+      <div class="wv-stamina" hidden><span>STAMINA</span><progress max="100" value="100" aria-label="Sprint stamina"></progress><small></small></div><div class="wv-hp"><span data-role="hud-name"></span><b data-role="hp"></b><i><span></span></i></div>
       <div class="wv-drop" hidden><strong>Wings of Victory</strong><button class="wv-deploy" data-act="drop">Drop now ${ico("arrow")}</button></div>
       <div class="wv-scope" aria-hidden="true"></div>
       <div class="wv-crosshair" aria-hidden="true" hidden></div>
       <div class="wv-focus-hint" hidden>Click to capture the mouse · Esc releases it</div>
       <div class="wv-pickup" hidden><kbd>E</kbd><strong></strong></div>
       <div class="wv-weapon" hidden><strong data-role="weapon"></strong><b data-role="ammo"></b><span><kbd>R</kbd> <span data-role="reload-note"></span></span></div>
-      <div id="touch-controls"><button data-act="pickup" hidden>Equip</button><button data-act="reload" hidden>Reload</button><button data-act="scope" hidden>Scope</button><button data-act="fire" hidden>Fire</button></div>
+      <div id="touch-controls"><button data-act="pickup" hidden>Equip</button><button data-act="reload" hidden>Reload</button><button data-act="scope" hidden>Scope</button><button data-act="crouch" hidden>Crouch</button><button data-act="fire" hidden>Fire</button></div>
     </div>
     <div class="wv-result" hidden><div class="wv-result-box"><p>Battle results</p><h2 data-role="result-title"></h2><p data-role="result-detail"></p><button class="wv-deploy" data-act="replay">Return to lobby ${ico("arrow")}</button></div></div>
     <dialog class="wv-map" aria-labelledby="wv-map-title"><div class="wv-dialog-bar"><h2 id="wv-map-title">Field map</h2><button class="wv-icon-button" data-act="close-map" aria-label="Close map">${ico("cross")}</button></div><div class="wv-map-stage"><canvas width="768" height="768" aria-label="Field map showing districts, weapon pickups, your position and the safe zone"></canvas></div><div class="wv-map-legend"><span class="map-me">You</span><span class="map-loot">Weapon</span><span class="map-ammo">Ammo</span><span class="map-zone">Safe zone</span></div></dialog>
@@ -167,6 +168,7 @@ export function createUI(root, actions) {
 						),
 					);
 				models.push({
+					name: player?.name ?? "Commander",
 					playerId: player?.id ?? "empty-" + i,
 					modelId: unit?.id,
 					element: slot,
@@ -273,10 +275,13 @@ export function createUI(root, actions) {
 		panel.dataset.panel = name;
 		if (help) {
 			el(".wv-panel-body").innerHTML =
-				'<p>Choose a Nikke and board Wings of Victory. You land unarmed. Find a weapon and stay inside the shrinking safe zone.</p><dl><dt>Drop</dt><dd>Space</dd><dt>Move</dt><dd>W A S D or arrow keys</dd><dt>Look</dt><dd>Click the field to capture the mouse. Press Escape to release it.</dd><dt>Fire</dt><dd>Hold the primary mouse button</dd><dt>Equip</dt><dd>E near a weapon to pick it up or swap</dd><dt>Scope</dt><dd>Hold right-click with a sniper rifle</dd><dt>Reload</dt><dd>R. Collect ammo boxes with E.</dd><dt>Field map</dt><dd>M to open or close</dd></dl><p class="wv-touch-help">On touchscreens, drag on the left to move and the right to aim. Tap Equip near a weapon, hold Fire to shoot, and tap Reload to refill the magazine.</p>';
+				'<p>Choose a Nikke and board Wings of Victory. You land unarmed. Find a weapon and stay inside the shrinking safe zone.</p><dl><dt>Drop</dt><dd>Space</dd><dt>Move</dt><dd>W A S D or arrow keys</dd><dt>Look</dt><dd>Click the field to capture the mouse. Press Escape to release it. If capture is blocked, move the cursor over the field to aim; hold Alt while recentering the cursor.</dd><dt>Fire</dt><dd>Hold the primary mouse button</dd><dt>Equip</dt><dd>E near a weapon to pick it up or swap</dd><dt>Scope</dt><dd>Hold right-click with a sniper rifle</dd><dt>Crouch</dt><dd>C to toggle, or hold Ctrl</dd><dt>Sprint</dt><dd>Hold Shift. Stamina regenerates after resting.</dd><dt>Reload</dt><dd>R. Collect ammo boxes with E.</dd><dt>Field map</dt><dd>M to open or close</dd></dl><p class="wv-touch-help">On touchscreens, drag on the left to move and the right to aim. Tap Equip near a weapon, hold Fire to shoot, and tap Reload to refill the magazine, and tap Crouch to lower your stance.</p>';
 		} else if (name === "maps") {
 			el(".wv-panel-body").innerHTML =
-				'<h3>Surface</h3><p>Ruined city and South Harbor</p><canvas class="wv-map-preview" aria-label="Surface map preview"></canvas>';
+				'<h3>Surface / four regions</h3><p>City Forest northwest · Harbor northeast · Crystal City southwest · Ark City southeast</p><canvas class="wv-map-preview" aria-label="Surface map preview"></canvas>' +
+				(connection?.mode === "practice"
+					? '<p><a href="/dev" target="_blank" rel="noopener" style="color:#7edce3">Open map dev · Spectator / Walking</a></p>'
+					: "");
 		} else if (name === "settings") {
 			const body = el(".wv-panel-body");
 			body.innerHTML =
@@ -341,6 +346,7 @@ export function createUI(root, actions) {
 			case "pickup":
 			case "reload":
 			case "ready":
+			case "crouch":
 			case "scope":
 			case "drop":
 			case "replay":
@@ -400,7 +406,9 @@ export function createUI(root, actions) {
 			role("selected-name").textContent =
 				items.get(activeId)?.name ?? "Select in Locker";
 			role("party-count").textContent =
-				state.players.filter((p) => !p.bot && p.connected).length + " / 5";
+				state.players.filter((p) => !p.bot && p.connected).length +
+				" / " +
+				MAX_PLAYERS;
 			renderParty(state, me);
 			role("count").textContent = state.players.filter(
 				(p) => !p.bot && p.connected,
@@ -412,14 +420,15 @@ export function createUI(root, actions) {
 			role("host-note").textContent = !activeId
 				? "Select a Nikke in the Locker."
 				: me?.ready
-					? "Waiting for your party to ready up."
+					? "Waiting for players in this room to ready up."
 					: state.mode === "squads"
-						? "Your party fights together."
+						? "Players form squads of five in join order."
 						: "Every player for themselves.";
 			if (panel.open && panel.dataset.panel === "room") fillRoom();
 			return;
 		}
-		const alive = state.players.filter((p) => p.alive).length;
+		const alive =
+			state.aliveCount ?? state.players.filter((p) => p.alive).length;
 		role("phase").textContent =
 			state.phase === "carrier"
 				? "Carrier in flight"
@@ -456,7 +465,7 @@ export function createUI(root, actions) {
 						: "Operation complete";
 			role("result-detail").textContent =
 				(state.winningTeam
-					? state.winningTeam === "party"
+					? state.winningTeam === me?.team
 						? "Your squad wins."
 						: "The opposing squad wins."
 					: winner

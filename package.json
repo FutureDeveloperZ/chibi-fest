@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.33.2",
-  "engines": { "node": ">=22.9.0" },
+  "engines": {
+    "node": ">=22.9.0"
+  },
   "scripts": {
     "dev": "node --env-file-if-exists=.env tools/dev.mjs",
     "build": "vite build",
@@ -13,8 +15,10 @@
   "dependencies": {
     "@discord/embedded-app-sdk": "^2.0.0",
     "mongodb": "^7.0.0",
-    "three": "^0.180.0",
+    "three": "^0.187.0",
     "ws": "^8.18.0"
   },
-  "devDependencies": { "vite": "^6.4.3" }
+  "devDependencies": {
+    "vite": "^6.4.3"
+  }
 }

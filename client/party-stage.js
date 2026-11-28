@@ -1,3 +1,7 @@
+import { createLobbyFeatures } from "./editor/lobby-features.js";
+import { getLobbyLayout } from "../shared/lobby-layout.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { CITY_ASSETS } from "../shared/city-assets.js";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { loadCharacter } from "./models.js";
@@ -23,14 +27,27 @@ export function createPartyStage(canvas, onError) {
 	scene.environmentIntensity = 0.18;
 	room.dispose();
 	pmrem.dispose();
-	const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 180);
+	const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
+	const lobbyFeatures = createLobbyFeatures(scene, camera, canvas);
 	const slots = new Map(),
 		projected = new THREE.Vector3();
+	const props = new Map(),
+		loader = new GLTFLoader(),
+		propCache = new Map();
+	let appliedLayout = null;
 	let frame = 0,
 		last = 0,
 		entries = [];
 
 	function draw(now) {
+		const layout = getLobbyLayout();
+		environment.applyLayout(layout);
+		lobbyFeatures.update(layout, entries);
+		renderer.toneMappingExposure = layout.lighting.exposure;
+		if (appliedLayout !== layout) {
+			appliedLayout = layout;
+			syncProps(layout);
+		}
 		const dt = Math.min((now - last) / 1000, 0.05);
 		last = now;
 		environment.update(now / 1000);
@@ -48,17 +65,28 @@ export function createPartyStage(canvas, onError) {
 				renderer.setSize(w, h, false);
 			camera.aspect = w / h;
 			const narrow = w / h < 1.2;
-			camera.position.set(0, narrow ? 4.2 : 3.65, narrow ? 17 : 12.7);
-			camera.lookAt(0, narrow ? 1.1 : 1.15, 0);
-			camera.fov = narrow ? 44 : 36;
+			if (!camera.userData.editorOverride) {
+				camera.position.set(
+					layout.camera.x,
+					layout.camera.y + (narrow ? 0.55 : 0),
+					layout.camera.z * (narrow ? 1.34 : 1),
+				);
+				camera.lookAt(0, layout.camera.targetY, 0);
+				camera.fov = layout.camera.fov + (narrow ? 8 : 0);
+			}
 			camera.updateProjectionMatrix();
 			camera.updateMatrixWorld();
 			for (const entry of entries) {
 				entry.element.dataset.occupied = String(Boolean(entry.modelId));
-				const pos = PARTY_POSITIONS[entry.index];
-				pads[entry.index].group.position.x = pos[0] * (narrow ? 0.68 : 1);
+				const cfg = layout.slots[entry.index],
+					pos = [cfg.x, cfg.y, cfg.z];
+				pads[entry.index].group.position.set(
+					pos[0] * (narrow ? 0.68 : 1),
+					pos[1] - 0.075,
+					pos[2],
+				);
 				projected
-					.set(pos[0] * (narrow ? 0.68 : 1), 0.06, pos[2])
+					.set(pos[0] * (narrow ? 0.68 : 1), pos[1], pos[2])
 					.project(camera);
 				entry.element.style.left = ((projected.x + 1) * w) / 2 + "px";
 				entry.element.style.top = ((1 - projected.y) * h) / 2 + "px";
@@ -69,22 +97,82 @@ export function createPartyStage(canvas, onError) {
 				if (!slot.model) continue;
 				slot.model.update(dt);
 				slot.model.object.position.set(
-					PARTY_POSITIONS[slot.index][0] * (narrow ? 0.68 : 1),
-					0.075,
-					PARTY_POSITIONS[slot.index][2],
+					layout.slots[slot.index].x * (narrow ? 0.68 : 1),
+					layout.slots[slot.index].y,
+					layout.slots[slot.index].z,
 				);
+				slot.model.object.scale.setScalar(layout.slots[slot.index].scale);
 				// All faces point to the camera's horizontal bearing, including side positions.
-				slot.model.object.rotation.y = Math.atan2(
-					camera.position.x - slot.model.object.position.x,
-					camera.position.z - slot.model.object.position.z,
-				);
+				slot.model.object.rotation.y =
+					Math.atan2(
+						camera.position.x - slot.model.object.position.x,
+						camera.position.z - slot.model.object.position.z,
+					) + THREE.MathUtils.degToRad(layout.slots[slot.index].yaw);
 			}
 			renderer.render(scene, camera);
 		}
 		frame = requestAnimationFrame(draw);
 	}
 
-	return (next) => {
+	async function syncProps(layout) {
+		for (const [id, model] of props)
+			if (!layout.props.some((p) => p.id === id)) {
+				scene.remove(model);
+				props.delete(id);
+			}
+		for (const item of layout.props) {
+			let model = props.get(item.id);
+			if (model && model.userData.lobbyAssetId !== item.assetId) {
+				scene.remove(model);
+				props.delete(item.id);
+				model = null;
+			}
+			if (!model) {
+				const a = CITY_ASSETS.find((a) => a.id === item.assetId);
+				const url = `/environment/${a.id}.glb?v=${a.packSha256?.slice(0, 12) ?? a.sha256.slice(0, 12)}`;
+				if (!propCache.has(url)) propCache.set(url, loader.loadAsync(url));
+				try {
+					const gltf = await propCache.get(url);
+					if (
+						!getLobbyLayout().props.some(
+							(p) => p.id === item.id && p.assetId === item.assetId,
+						)
+					)
+						continue;
+					model = props.get(item.id);
+					if (model) continue;
+					model = gltf.scene.clone(true);
+					model.userData.lobbyAssetId = item.assetId;
+					model.traverse((o) => {
+						if (o.material)
+							for (const m of [].concat(o.material)) {
+								m.vertexColors = false;
+							}
+					});
+					props.set(item.id, model);
+					scene.add(model);
+				} catch (error) {
+					onError(error.message);
+					continue;
+				}
+			}
+			const live = getLobbyLayout().props.find((p) => p.id === item.id);
+			if (live) {
+				const record = getLobbyLayout().editor?.objects.find(
+					(o) => o.id === item.id,
+				);
+				model.visible =
+					!record ||
+					!getLobbyLayout().editor.layers.some(
+						(l) => l.id === record.layer && !l.visible,
+					);
+				model.position.set(live.x, live.y, live.z);
+				model.scale.setScalar(live.scale);
+				model.rotation.y = THREE.MathUtils.degToRad(live.yaw);
+			}
+		}
+	}
+	const update = (next) => {
 		entries = next;
 		const occupied = new Set(
 			next.filter((e) => e.modelId).map((e) => e.playerId),
@@ -137,4 +225,13 @@ export function createPartyStage(canvas, onError) {
 			frame = 0;
 		}
 	};
+	update.inspect = { scene, camera, renderer, slots, props };
+	update.dispose = () => {
+		cancelAnimationFrame(frame);
+		lobbyFeatures.dispose();
+		for (const slot of slots.values()) slot.model?.dispose();
+		lighting.dispose();
+		renderer.dispose();
+	};
+	return update;
 }

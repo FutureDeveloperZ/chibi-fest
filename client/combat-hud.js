@@ -1,8 +1,12 @@
+import { terrainHeight } from "../shared/world.js";
 import { WEAPONS, PICKUP_RADIUS } from "../shared/weapons.js";
 
 export function createCombatHud(root, actions) {
 	const find = (selector) => root.querySelector(selector);
+	const sprint = find('[data-act="sprint"]'),
+		stamina = find(".wv-stamina");
 	const fire = find('[data-act="fire"]');
+	const crouch = find('[data-act="crouch"]');
 	const scope = find('[data-act="scope"]');
 	const reload = find('[data-act="reload"]');
 	const equip = find('[data-act="pickup"]');
@@ -14,6 +18,21 @@ export function createCombatHud(root, actions) {
 	const crosshair = find(".wv-crosshair");
 	const focus = find(".wv-focus-hint");
 
+	let sprintPointer = null;
+	sprint.addEventListener("pointerdown", (e) => {
+		if (e.button !== 0) return;
+		e.preventDefault();
+		sprintPointer = e.pointerId;
+		sprint.setPointerCapture(e.pointerId);
+		actions.sprint?.(true);
+	});
+	const stopSprint = () => {
+		sprintPointer = null;
+		actions.sprint?.(false);
+	};
+	for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+		sprint.addEventListener(type, stopSprint);
+	window.addEventListener("blur", stopSprint);
 	let firePointer = null,
 		previousPlayer = null,
 		ammoPulse;
@@ -45,6 +64,20 @@ export function createCombatHud(root, actions) {
 		const deployed =
 			me?.alive && !me.aboard && ["carrier", "battle"].includes(state.phase);
 		const grounded = deployed && me.grounded;
+		stamina.hidden = !deployed;
+		stamina.querySelector("progress").value = me?.stamina ?? 100;
+		stamina.querySelector("small").textContent = me?.exhausted
+			? "Recovering"
+			: me?.sprinting
+				? "Sprinting"
+				: "Shift to sprint";
+		stamina.dataset.exhausted = String(Boolean(me?.exhausted));
+		sprint.hidden = !grounded;
+		sprint.disabled = Boolean(me?.exhausted || me?.crouching);
+		if (!grounded || sprint.disabled) stopSprint();
+		crouch.hidden = !grounded;
+		crouch.textContent = me?.crouching ? "Stand" : "Crouch";
+		crouch.setAttribute("aria-pressed", String(Boolean(me?.crouching)));
 		const definition = WEAPONS[me?.weapon];
 		const reloading = me?.reloadLeft > 0;
 		if (
@@ -63,7 +96,7 @@ export function createCombatHud(root, actions) {
 		const firingAllowed = grounded && definition && !mapOpen;
 		crosshair.hidden = !deployed || mapOpen;
 		panel.hidden = !deployed;
-		focus.hidden = !grounded || mapOpen || Boolean(definition);
+		focus.hidden = true;
 		fire.hidden = !firingAllowed;
 		scope.hidden = !grounded || definition?.weaponClass !== "SR";
 		if (!firingAllowed) stopFire();
@@ -75,7 +108,7 @@ export function createCombatHud(root, actions) {
 			me.ammo >= definition.magazine;
 		let nearby = null,
 			distance = Infinity;
-		if (grounded && me.y <= 0.1)
+		if (grounded && me.y <= terrainHeight(me.x, me.z) + 0.2)
 			for (const item of state.loot ?? []) {
 				const range = Math.hypot(me.x - item.x, me.z - item.z);
 				if (range <= PICKUP_RADIUS && range < distance) {
@@ -83,7 +116,7 @@ export function createCombatHud(root, actions) {
 					distance = range;
 				}
 			}
-		if (grounded && me.y <= 0.1 && me.reserve < 180)
+		if (grounded && me.y <= terrainHeight(me.x, me.z) + 0.2 && me.reserve < 180)
 			for (const box of state.ammoBoxes ?? []) {
 				const range = Math.hypot(me.x - box.x, me.z - box.z);
 				if (range <= PICKUP_RADIUS && range <= distance) {

@@ -8,7 +8,8 @@ const assets = new Map();
 // NKAS stores the rig and textures in GLB, with Unity-space animation channels in SDP.
 async function readPack(id) {
 	const response = await fetch("/models/" + encodeURIComponent(id) + ".sdp");
-	if (!response.ok) throw Error(`Could not load model ${id} (HTTP ${response.status}).`);
+	if (!response.ok)
+		throw Error(`Could not load model ${id} (HTTP ${response.status}).`);
 	const bytes = await response.arrayBuffer();
 	const data = new DataView(bytes);
 	if (data.getUint32(0) !== 0x53445031) throw Error("Invalid character pack.");
@@ -53,6 +54,9 @@ async function readPack(id) {
 	const candidates = {
 		idle: ["idle", "idle_01", "idle1", "talk_idle", "cover_idle"],
 		run: ["run", "walk"],
+		crouch: ["crouch", "cover_idle", "cover_idle_01"],
+		crouchShot: ["cover_shot", "crouch_shot"],
+		crouchRun: ["crouch_walk", "cover_move", "cover_walk", "walk_crouch"],
 		shot: ["shot", "cover_shot"],
 		death: ["death", "cover_death", "stun"],
 	};
@@ -139,7 +143,10 @@ export async function acquireCharacterPack(id) {
 	};
 }
 
-export async function loadCharacter(id, { unarmed = false, faceCamera = false } = {}) {
+export async function loadCharacter(
+	id,
+	{ unarmed = false, faceCamera = false } = {},
+) {
 	const { source, release } = await acquireCharacterPack(id);
 	const rig = clone(source.scene);
 	function setVisibleParts(clip) {
@@ -175,14 +182,18 @@ export async function loadCharacter(id, { unarmed = false, faceCamera = false } 
 	rig.updateMatrixWorld(true);
 	if (faceCamera) {
 		const eyes = {};
-		rig.traverse(node => {
-			const match = /^eye([LR])_bone(?:01)?$/i.exec(node.userData.name ?? node.name);
+		rig.traverse((node) => {
+			const match = /^eye([LR])_bone(?:01)?$/i.exec(
+				node.userData.name ?? node.name,
+			);
 			if (match) eyes[match[1].toUpperCase()] = node;
 		});
 		if (eyes.L && eyes.R) {
-			const axis = eyes.L.getWorldPosition(new THREE.Vector3())
-				.sub(eyes.R.getWorldPosition(new THREE.Vector3()));
-			if (Math.hypot(axis.x,axis.z) > .001) rig.rotation.y += Math.atan2(axis.z,axis.x);
+			const axis = eyes.L.getWorldPosition(new THREE.Vector3()).sub(
+				eyes.R.getWorldPosition(new THREE.Vector3()),
+			);
+			if (Math.hypot(axis.x, axis.z) > 0.001)
+				rig.rotation.y += Math.atan2(axis.z, axis.x);
 		} else {
 			rig.rotation.y = Math.PI;
 		}
@@ -214,6 +225,7 @@ export async function loadCharacter(id, { unarmed = false, faceCamera = false } 
 	return {
 		weaponSocket: weaponBone ? weaponSocket : null,
 		object: pivot,
+		hasAnimation: (key) => source.clips.has(key),
 		play,
 		update: (dt) => mixer.update(dt),
 		dispose() {

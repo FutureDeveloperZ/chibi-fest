@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://br.wolfies.org/editor-layout.schema.json",
+  "title": "Wings of Victory editor layout",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "version",
+        "props",
+        "added",
+        "terrain",
+        "roads",
+        "removedRoads",
+        "water"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "props": {
+          "type": "object"
+        },
+        "added": {
+          "type": "array",
+          "maxItems": 3000
+        },
+        "terrain": {
+          "type": "array",
+          "maxItems": 2000
+        },
+        "roads": {
+          "type": "array",
+          "maxItems": 150
+        },
+        "removedRoads": {
+          "type": "array"
+        },
+        "water": {
+          "type": "array",
+          "maxItems": 150
+        },
+        "editor": {
+          "$ref": "#/$defs/editor"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "version",
+        "camera",
+        "lighting",
+        "scene",
+        "slots",
+        "ui",
+        "props"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "props": {
+          "type": "array",
+          "maxItems": 100
+        },
+        "slots": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "editor": {
+          "$ref": "#/$defs/editor"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "editor": {
+      "type": "object",
+      "required": [
+        "version",
+        "metadata",
+        "layers",
+        "objects",
+        "environment",
+        "rules"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "metadata": {
+          "type": "object",
+          "required": [
+            "name",
+            "author",
+            "description",
+            "maxPlayers",
+            "modes"
+          ]
+        },
+        "layers": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "visible",
+              "locked",
+              "color"
+            ]
+          }
+        },
+        "objects": {
+          "type": "array",
+          "maxItems": 6000,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "name",
+              "layer",
+              "x",
+              "y",
+              "z"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "layer": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "properties": {
+                "type": "object"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "z": {
+                "type": "number"
+              },
+              "scale": {
+                "type": "number"
+              },
+              "yaw": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "environment": {
+          "type": "object"
+        },
+        "rules": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
