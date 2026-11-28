@@ -1,0 +1,157 @@
+client/editor/markers.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-97
+client/editor/workspace.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-190
+shared/stamina.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-38
+shared/region-map.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-528
+shared/world.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-24,26-159,161-165,171-179,183-184,187,193-235,238-288,307
+client/entry.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-40
+docs/editor/layout.schema.json
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-180
+client/lobby-editor.css
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-137
+client/ui.css
+  s_81e41d38941580::t_2f86a4dfc87e5f 1907-1980
+docs/editor/examples/map.json
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-52
+shared/model-colliders.json
+  s_81e41d38941580::t_2f86a4dfc87e5f 1
+docs/editor/examples/lobby.json
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-123
+client/editor/import.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-29
+shared/city-placement.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-79
+vite.config.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 21
+client/main.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-3,15-18,48-49,101-115
+client/editor/viewport.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-432
+client/tactical-map.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1,4,22-36,38
+client/lobby-editor.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-574
+client/editor/assets.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-175
+server/index.mjs
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-32,36-58,61-66,70-84,88-160,163-166,168-181,185-186,189-190,193-258,261-263,265-300,304-306,308-309,312-316,318-319
+client/editor/shell.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-234
+server/match.mjs
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-4,9-14,20-21,23,38-41,50,79,86,102-106,139-140,142,182,229-232,235-262,271-281,284,286-289,293,301,310-344,352-387,403-406,422,440-441,460-467,472,484,503,506,521,523,530,541-546,555,557-563,581,612,618,632-633,656-670,674,679-685,691-727,729-740,744-749,753,762-763,765,771,774,784-795,804,814-815,820-823,828,848-849,865,872-878,890-891,893-917,919-925,937-941,943-947,971-997,1008-1023
+client/editor/variants.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-108
+client/editor/playtest.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-133
+shared/map-edit-state.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-30
+client/dev-map.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-699
+client/editor/lobby-features.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-157
+client/models.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 11-12,57-59,146-149,185-188,192-196,228
+server/environment.mjs
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-54
+server/map-editor.mjs
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-105
+client/editor/validate.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-95
+client/world.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-2,4-12,20-24,26-27,30-40,42-51,53-54,58-78,80-81,83-89,92-103,107,110-135,140-158,160-173,177-205,207-233,236-257,263-287,289-292,295,297-321,326-373,375-377,381-396,402-428,430-439,441-457,462-481,485-496,500-542,548-570,573-595,598-618,620-645,649-660,668,673-677,679,683-686,688-700,702-703,705-708,711-716,718-730,732-748,750-752,754-786,788-791,793,795,798-810,815-816,819-823,826-836,841-849,851-856,858-863,865-873,878-899,901-925,927-954,957-964,966-977
+client/field.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1,6,25-28,40-68,76,138,141-142,146,216-220,343-357,367-370,383,385,402-405,424-435,450-458,460-462,465-485,488,498,500,516,522,524-528,536-542,558-569,571-577,597-602,604-621,667,680-684,691,715-718,726-729,749,779-797,799-802,804,814,861,868-870,874-876,878-886
+client/map-editor.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-909
+client/editor/validation-worker.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-18
+shared/city-assets.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-4149
+shared/lobby-layout.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-152
+client/editor/live-entry.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-49
+docs/expanded-battlefield.md
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-13
+client/dev-map.css
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-373
+index.html
+  s_81e41d38941580::t_2f86a4dfc87e5f 3
+client/editor/shell.css
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-309
+client/editor/panels.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-78
+client/forest-canopies.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-51
+client/ruins.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 2,5-12,17-38,41-67,71-85,87,91-99,101-125,128-133,135-164,167-177,184-186,188-197,199-208,211-213,215-225,227-236,238-257,264-273,275-300,302-314,317-337,341-342,344-374,378-400,402-403,406-433,435-451,454,458-465,467-468
+server/lobby-editor.mjs
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-95
+client/editor/environment-render.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-43
+shared/editor-document.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-204
+.env.example
+  s_81e41d38941580::t_2f86a4dfc87e5f 16-22
+client/ui.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1,66,72,74,77,84,171,278,281-284,349,409-411,423,425,430-431,468
+MAP_DESIGN.md
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-14
+Dockerfile
+  s_81e41d38941580::t_2f86a4dfc87e5f 9
+client/connection.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 2-17,21-33,37-74,77-95,97-100,102-195
+client/editor/objects.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-438
+README.md
+  s_81e41d38941580::t_2f86a4dfc87e5f 3,18,27,47-90
+client/editor/core.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-229
+client/city-assets.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-167
+client/lobby-environment.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 57-58,75,85,143,229,314-315,326,337-341,344-376
+client/field-surface.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 2,12,14,17-19,21-38,40-46,48-55,58-76,78-82,85-96,99-107,110-122,124-130,132-144,149-157,160-169,171-180,182-183,185-189,192-193
+client/lobby-layout-ui.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-46
+docs/EDITOR_ARCHITECTURE.md
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-70
+package.json
+  s_81e41d38941580::t_2f86a4dfc87e5f 7-9,18,21-23
+server/lobby-variants.mjs
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-101
+shared/editor-gameplay.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-52
+client/combat-hud.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1,6-7,9,21-35,67-80,99,111,119
+shared/map-edit-validation.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-115
+client/region-world.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-284
+client/party-stage.js
+  s_81e41d38941580::t_2f86a4dfc87e5f 1-4,30-31,34-37,43-50,68-76,81-87,89,100-102,104,106-110,117-175,228-236
+pnpm-lock.yaml
+  s_81e41d38941580::t_4cad03fce4cac9 18-19,455-456,833
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "872a98b9e70768f8c693f6c4be528d09e57d4962",
+  "prompts": {},
+  "sessions": {
+    "s_81e41d38941580": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e91-9aeb-7e40-a1c1-b63f6663689c",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
