@@ -130,7 +130,9 @@ export function validateEditorDocument(value) {
 			y: number(o.y, -1200, 1200),
 			z: number(o.z, -1200, 1200),
 			scale: number(o.scale ?? 1, 0.05, 12),
+			pitch: number(o.pitch ?? 0, -10000, 10000),
 			yaw: number(o.yaw ?? 0, -10000, 10000),
+			roll: number(o.roll ?? 0, -10000, 10000),
 			properties: clean(o.properties ?? {}),
 		};
 	});

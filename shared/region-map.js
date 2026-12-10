@@ -206,7 +206,7 @@ export function getMapRoads() {
 			...MAP_ROADS.map((r, i) => ({ ...r, id: "base-road-" + i })).filter(
 				(r) => !edits.removedRoads.includes(r.id),
 			),
-			...edits.roads.map((r) => ({ ...curve(r.points, r.width), id: r.id })),
+			...edits.roads.map((r) => ({ ...r, ...curve(r.points, r.width) })),
 		];
 	}
 	return cachedRoads;
@@ -265,9 +265,27 @@ export function regionAt(x, z) {
 			? REGIONS[2]
 			: REGIONS[3];
 }
+export function chunkKeyAt(x, z) {
+	const sceneryHalf = MAP_HALF + 180;
+	const width = (sceneryHalf * 2) / 9;
+	const ix = Math.floor((x + sceneryHalf) / width);
+	const iz = Math.floor((z + sceneryHalf) / width);
+	if (ix < 0 || ix > 8 || iz < 0 || iz > 8) return null;
+	return `${ix},${iz}`;
+}
+export function isChunkRemoved(x, z) {
+	const removed = getMapEdits().removedChunks;
+	if (!removed?.length) return false;
+	const key = chunkKeyAt(x, z);
+	return key !== null && removed.includes(key);
+}
 export function isWater(x, z) {
-	for (const area of [...getMapEdits().water].reverse())
+	if (isChunkRemoved(x, z)) return true;
+	const areas = getMapEdits().water;
+	for (let i = areas.length - 1; i >= 0; i--) {
+		const area = areas[i];
 		if (inPolygon(x, z, area.points)) return area.water;
+	}
 	if (
 		Math.abs(x) > MAP_HALF + 85 + 25 * Math.sin(z * 0.02) ||
 		Math.abs(z) > MAP_HALF + 95 + 30 * Math.sin(x * 0.02)
@@ -285,18 +303,18 @@ export const MAP_HILLS = [
 	{ x: -90, z: 290, radius: 65, height: 4 },
 ];
 function baseGroundHeight(x, z) {
-	if (isWater(x, z)) return -3.2;
 	let y = 0;
 	for (const h of MAP_HILLS) {
 		const r = ((x - h.x) ** 2 + (z - h.z) ** 2) / h.radius ** 2;
 		if (r < 1) y += h.height * (1 - r) ** 2;
 	}
+	if (y === 0) return 0;
 	const blend = Math.max(0, Math.min(1, roadDistance(x, z) / 13));
 	return y * blend * blend * (3 - 2 * blend);
 }
 export function groundHeight(x, z) {
+	if (isWater(x, z)) return -3.2;
 	let height = baseGroundHeight(x, z);
-	if (isWater(x, z)) return height;
 	for (const stroke of getMapEdits().terrain) {
 		const distance = Math.hypot(x - stroke.x, z - stroke.z) / stroke.radius;
 		if (distance >= 1) continue;

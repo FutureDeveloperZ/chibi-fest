@@ -28,6 +28,18 @@ Every round starts unarmed. The city gets 420 randomized weapon pickups drawn fr
 
 The blue ring marks the safe zone. Buildings, barricades and other solid cover stop shots. The zone closes until there is a winner or no survivors.
 
+## Zombies
+
+Choose a map in the lobby and select **Play Zombies**, or open `/gamemodes/zombies`. Battle Royale is currently locked for development. Nacht der Untoten is a two-storey airfield bunker. Sump Nine, First Light Freight, and Isolation Ward each have a separate layout, window approaches, and lighting.
+
+Corrupted Nikkes tear planks from boarded windows and climb inside. Multiple attackers can strip a barrier faster. Aim at a nearby window and hold **E** to rebuild one plank at a time. Spend points to open doors and reach new wall guns and the Pack-a-Punch bench.
+
+Press **E** at a wall gun to buy it or refill a gun you own. Your first new gun goes into the second slot. Switch guns with **Q** or the reserve weapon button. When both slots are full, buying a different gun replaces the equipped weapon. Pack-a-Punch improves the equipped gun and gives it a pulsing purple finish that stays with it when holstered.
+
+Waves increase enemy count, health, and movement speed. Collect drops by walking over them. The drops cycle through Max Ammo, Double Points, Overcharge for one-shot kills, and Emergency Rebuild. Use **Esc** to pause. On touchscreens, drag left to move and right to aim, then use the on-screen controls.
+
+Each run is local to the tab. `gamemodes/zombies/` owns the bunker, navigation, wave rules, and economy. The mode reuses the Battle Royale combat HUD, gun and character loaders, combat audio, weapon profiles, reload and spread logic, and stamina.
+
 ## Run as a Discord Activity
 
 1. Use the application that owns Enikk, enable Activities in the Developer Portal, and configure the OAuth2 redirect URI as described in [Discord's Activity guide](https://docs.discord.com/developers/activities/building-an-activity). Enikk preserves the Activity's global entry point when registering its slash commands.

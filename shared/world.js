@@ -17,11 +17,48 @@ export const SQUAD_SIZE = 5;
 export const ROAD_X = [];
 export const ROAD_Z = [];
 export const DISTRICTS = REGIONS;
-const BASE_OBSTACLES = createRegionObstacles();
+const modelsById = new Map(CITY_ASSETS.map((a) => [a.id, a]));
+export const BASE_OBSTACLES = createRegionObstacles();
 export const OBSTACLES = BASE_OBSTACLES.map((o) => ({
 	...o,
 	collisionBoxes: MODEL_COLLIDERS[o.assetId] ?? null,
 }));
+
+function buildObstacleRecord(o, edits) {
+	const a = modelsById.get(o.assetId);
+	const patch = { ...o, ...edits.props?.[o.id] };
+	const scale = patch.scale ?? o.assetScale ?? 1,
+		pitch = patch.pitch ?? o.assetPitch ?? 0,
+		yaw = patch.yaw ?? o.assetYaw ?? 0,
+		roll = patch.roll ?? o.assetRoll ?? 0;
+	const c = Math.abs(Math.cos(yaw)),
+		s = Math.abs(Math.sin(yaw));
+	const base = groundHeight(patch.x ?? o.x, patch.z ?? o.z);
+	const originalSink = (o.assetY ?? o.baseY ?? 0) - (o.baseY ?? 0);
+	const y =
+		patch.y ??
+		(o.blocking === false && !o.canopy ? (o.assetY ?? base) : base + originalSink);
+	return {
+		...o,
+		...patch,
+		assetScale: scale,
+		assetPitch: pitch,
+		assetYaw: yaw,
+		assetRoll: roll,
+		assetY: y,
+		baseY: base,
+		visualW: (a.size.x * c + a.size.z * s) * scale,
+		visualD: (a.size.x * s + a.size.z * c) * scale,
+		w: o.canopy
+			? 0.65 * scale
+			: Math.max(0.1, (a.size.x * c + a.size.z * s) * scale),
+		d: o.canopy
+			? 0.65 * scale
+			: Math.max(0.1, (a.size.x * s + a.size.z * c) * scale),
+		h: y + a.size.y * scale,
+		collisionBoxes: MODEL_COLLIDERS[o.assetId] ?? null,
+	};
+}
 
 const cell = 18;
 const buckets = new Map();
@@ -46,6 +83,31 @@ function indexObstacles() {
 	}
 }
 indexObstacles();
+export function updateSingleObstacle(edits, id) {
+	setMapEdits(edits);
+	const idx = OBSTACLES.findIndex((o) => o.id === id);
+	if (idx < 0) return null;
+	const base =
+		BASE_OBSTACLES.find((o) => o.id === id) ??
+		edits.added?.find((o) => o.id === id) ??
+		OBSTACLES[idx];
+	const next = buildObstacleRecord(
+		base.kind
+			? base
+			: {
+					...base,
+					kind: "prop",
+					region: "custom",
+					blocking: (edits.props?.[id]?.blocking ?? base.blocking) !== false,
+					baseY: 0,
+					canopy: false,
+				},
+		edits,
+	);
+	OBSTACLES[idx] = next;
+	indexObstacles();
+	return next;
+}
 export function applyWorldEdits(edits) {
 	setMapHalf(edits.editor?.environment.mapHalfSize ?? 360);
 	WORLD_HALF = MAP_HALF;
@@ -58,13 +120,12 @@ export function applyWorldEdits(edits) {
 			)
 			.map((o) => o.id),
 	);
-	const models = new Map(CITY_ASSETS.map((a) => [a.id, a]));
 	const records = BASE_OBSTACLES.map((o) => ({
 		...o,
 		...edits.props?.[o.id],
 	})).filter((o) => !o.removed && !hidden.has(o.id));
 	for (const added of edits.added ?? [])
-		if (!hidden.has(added.id))
+		if (!hidden.has(added.id) && !edits.props?.[added.id]?.removed)
 			records.push({
 				...added,
 				...edits.props?.[added.id],
@@ -78,38 +139,7 @@ export function applyWorldEdits(edits) {
 	OBSTACLES.splice(
 		0,
 		OBSTACLES.length,
-		...records.map((o) => {
-			const a = models.get(o.assetId),
-				patch = { ...o, ...edits.props?.[o.id] };
-			const scale = patch.scale ?? o.assetScale ?? 1,
-				yaw = patch.yaw ?? o.assetYaw ?? 0;
-			const c = Math.abs(Math.cos(yaw)),
-				s = Math.abs(Math.sin(yaw));
-			const base = groundHeight(o.x, o.z);
-			const originalSink = (o.assetY ?? o.baseY ?? 0) - (o.baseY ?? 0);
-			const y =
-				patch.y ??
-				(o.blocking === false && !o.canopy
-					? (o.assetY ?? base)
-					: base + originalSink);
-			return {
-				...o,
-				assetScale: scale,
-				assetYaw: yaw,
-				assetY: y,
-				baseY: base,
-				visualW: (a.size.x * c + a.size.z * s) * scale,
-				visualD: (a.size.x * s + a.size.z * c) * scale,
-				w: o.canopy
-					? 0.65 * scale
-					: Math.max(0.1, (a.size.x * c + a.size.z * s) * scale),
-				d: o.canopy
-					? 0.65 * scale
-					: Math.max(0.1, (a.size.x * s + a.size.z * c) * scale),
-				h: y + a.size.y * scale,
-				collisionBoxes: MODEL_COLLIDERS[o.assetId] ?? null,
-			};
-		}),
+		...records.map((o) => buildObstacleRecord(o, edits)),
 	);
 	indexObstacles();
 }

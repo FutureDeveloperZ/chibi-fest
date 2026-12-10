@@ -8,8 +8,9 @@ export function makeDockablePanels(shell, profile) {
 	for (const panel of shell.querySelectorAll(
 		".editor-object-tools>details,.editor-assets",
 	)) {
-		const summary = panel.querySelector("summary"),
-			id = summary.textContent,
+		const summary = panel.querySelector("summary");
+		if (!summary) continue;
+		const id = summary.textContent,
 			state = saved[id] ?? {};
 		if (state.open !== undefined) panel.open = state.open;
 		const dock = document.createElement("button");

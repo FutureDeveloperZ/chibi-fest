@@ -25,7 +25,7 @@ export default defineConfig({
 		rollupOptions: {
 			output: {
 				manualChunks: {
-					three: ["three"],
+					babylon: ["@babylonjs/core", "@babylonjs/loaders"],
 					discord: ["@discord/embedded-app-sdk"],
 				},
 			},

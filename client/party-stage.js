@@ -1,49 +1,59 @@
-import { createLobbyFeatures } from "./editor/lobby-features.js";
-import { getLobbyLayout } from "../shared/lobby-layout.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import {
+	FreeCamera,
+	Matrix,
+	Quaternion,
+	SceneLoader,
+	Tools,
+	TransformNode,
+	Vector3,
+} from "@babylonjs/core";
+import "@babylonjs/loaders/glTF/index.js";
 import { CITY_ASSETS } from "../shared/city-assets.js";
-import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { loadCharacter } from "./models.js";
+import { getLobbyLayout } from "../shared/lobby-layout.js";
+import { createBabylonEngine } from "./babylon-engine.js";
+import { createLobbyFeatures } from "./editor/lobby-features.js";
 import {
 	createLobbyEnvironment,
 	PARTY_POSITIONS,
 } from "./lobby-environment.js";
+import { loadCharacter } from "./models.js";
 
 export function createPartyStage(canvas, onError) {
-	const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-	renderer.toneMapping = THREE.ACESFilmicToneMapping;
-	renderer.toneMappingExposure = 1.05;
-	renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-	renderer.shadowMap.enabled = true;
-	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-	const scene = new THREE.Scene();
+	const { engine, scene } = createBabylonEngine(canvas, { antialias: true });
 	const environment = createLobbyEnvironment(scene);
 	const pads = environment.pads;
-	const room = new RoomEnvironment();
-	const pmrem = new THREE.PMREMGenerator(renderer);
-	const lighting = pmrem.fromScene(room, 0.04);
-	scene.environment = lighting.texture;
-	scene.environmentIntensity = 0.18;
-	room.dispose();
-	pmrem.dispose();
-	const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 400);
+
+	const camera = new FreeCamera("partyCamera", new Vector3(0, 1.8, 8), scene);
+	camera.fov = Tools.ToRadians(36);
+	camera.minZ = 0.1;
+	camera.maxZ = 400;
+	camera.metadata = {};
+	camera.userData = camera.metadata;
+	scene.activeCamera = camera;
+
 	const lobbyFeatures = createLobbyFeatures(scene, camera, canvas);
-	const slots = new Map(),
-		projected = new THREE.Vector3();
-	const props = new Map(),
-		loader = new GLTFLoader(),
-		propCache = new Map();
+	const slots = new Map();
+	const props = new Map();
+	const propCache = new Map();
+
+	const targetVec = new Vector3();
+	const worldPos = new Vector3();
+	const projected = new Vector3();
+
 	let appliedLayout = null;
-	let frame = 0,
-		last = 0,
-		entries = [];
+	let frame = 0;
+	let last = 0;
+	let lastWidth = 0;
+	let lastHeight = 0;
+	let disposed = false;
+	let entries = [];
 
 	function draw(now) {
+		if (disposed) return;
 		const layout = getLobbyLayout();
 		environment.applyLayout(layout);
 		lobbyFeatures.update(layout, entries);
-		renderer.toneMappingExposure = layout.lighting.exposure;
+		scene.imageProcessingConfiguration.exposure = layout.lighting.exposure;
 		if (appliedLayout !== layout) {
 			appliedLayout = layout;
 			syncProps(layout);
@@ -58,81 +68,108 @@ export function createPartyStage(canvas, onError) {
 		const w = canvas.clientWidth,
 			h = canvas.clientHeight;
 		if (w && h) {
-			if (
-				canvas.width !== Math.floor(w * renderer.getPixelRatio()) ||
-				canvas.height !== Math.floor(h * renderer.getPixelRatio())
-			)
-				renderer.setSize(w, h, false);
-			camera.aspect = w / h;
+			if (w !== lastWidth || h !== lastHeight) {
+				lastWidth = w;
+				lastHeight = h;
+				engine.resize();
+			}
 			const narrow = w / h < 1.2;
-			if (!camera.userData.editorOverride) {
+			if (!(camera.metadata?.editorOverride || camera.userData?.editorOverride)) {
 				camera.position.set(
 					layout.camera.x,
 					layout.camera.y + (narrow ? 0.55 : 0),
 					layout.camera.z * (narrow ? 1.34 : 1),
 				);
-				camera.lookAt(0, layout.camera.targetY, 0);
-				camera.fov = layout.camera.fov + (narrow ? 8 : 0);
+				targetVec.set(0, layout.camera.targetY, 0);
+				camera.setTarget(targetVec);
+				camera.fov = Tools.ToRadians(layout.camera.fov + (narrow ? 8 : 0));
 			}
-			camera.updateProjectionMatrix();
-			camera.updateMatrixWorld();
+			camera.getViewMatrix(true);
+			camera.getProjectionMatrix(true);
+			scene.updateTransformMatrix(true);
+			const transformMatrix = scene.getTransformMatrix();
+			const viewport = camera.viewport.toGlobal(w, h);
+
 			for (const entry of entries) {
 				entry.element.dataset.occupied = String(Boolean(entry.modelId));
-				const cfg = layout.slots[entry.index],
-					pos = [cfg.x, cfg.y, cfg.z];
-				pads[entry.index].group.position.set(
-					pos[0] * (narrow ? 0.68 : 1),
-					pos[1] - 0.075,
-					pos[2],
+				const cfg = layout.slots[entry.index];
+				const px = cfg.x * (narrow ? 0.68 : 1);
+				pads[entry.index].group.position.set(px, cfg.y - 0.075, cfg.z);
+				worldPos.set(px, cfg.y, cfg.z);
+				Vector3.ProjectToRef(
+					worldPos,
+					Matrix.IdentityReadOnly,
+					transformMatrix,
+					viewport,
+					projected,
 				);
-				projected
-					.set(pos[0] * (narrow ? 0.68 : 1), pos[1], pos[2])
-					.project(camera);
-				entry.element.style.left = ((projected.x + 1) * w) / 2 + "px";
-				entry.element.style.top = ((1 - projected.y) * h) / 2 + "px";
-				entry.element.style.width =
-					(narrow ? (entry.local ? 96 : 72) : entry.local ? 150 : 126) + "px";
+				entry.element.style.left = `${projected.x}px`;
+				entry.element.style.top = `${projected.y}px`;
+				entry.element.style.width = `${narrow ? (entry.local ? 96 : 72) : entry.local ? 150 : 126}px`;
 			}
 			for (const slot of slots.values()) {
 				if (!slot.model) continue;
 				slot.model.update(dt);
+				const cfg = layout.slots[slot.index];
 				slot.model.object.position.set(
-					layout.slots[slot.index].x * (narrow ? 0.68 : 1),
-					layout.slots[slot.index].y,
-					layout.slots[slot.index].z,
+					cfg.x * (narrow ? 0.68 : 1),
+					cfg.y,
+					cfg.z,
 				);
-				slot.model.object.scale.setScalar(layout.slots[slot.index].scale);
+				slot.model.object.scaling.setAll(cfg.scale);
 				// All faces point to the camera's horizontal bearing, including side positions.
 				slot.model.object.rotation.y =
 					Math.atan2(
 						camera.position.x - slot.model.object.position.x,
 						camera.position.z - slot.model.object.position.z,
-					) + THREE.MathUtils.degToRad(layout.slots[slot.index].yaw);
+					) + Tools.ToRadians(cfg.yaw);
 			}
-			renderer.render(scene, camera);
+			scene.render();
 		}
 		frame = requestAnimationFrame(draw);
 	}
 
+	function disposeProp(id, model) {
+		model.metadata?.instantiated?.dispose();
+		model.dispose();
+		props.delete(id);
+	}
+
 	async function syncProps(layout) {
-		for (const [id, model] of props)
+		if (disposed) return;
+		for (const [id, model] of props) {
 			if (!layout.props.some((p) => p.id === id)) {
-				scene.remove(model);
-				props.delete(id);
+				disposeProp(id, model);
 			}
+		}
 		for (const item of layout.props) {
 			let model = props.get(item.id);
-			if (model && model.userData.lobbyAssetId !== item.assetId) {
-				scene.remove(model);
-				props.delete(item.id);
+			if (model && model.metadata?.lobbyAssetId !== item.assetId) {
+				disposeProp(item.id, model);
 				model = null;
 			}
 			if (!model) {
-				const a = CITY_ASSETS.find((a) => a.id === item.assetId);
+				const a = CITY_ASSETS.find((entry) => entry.id === item.assetId);
+				if (!a) continue;
 				const url = `/environment/${a.id}.glb?v=${a.packSha256?.slice(0, 12) ?? a.sha256.slice(0, 12)}`;
-				if (!propCache.has(url)) propCache.set(url, loader.loadAsync(url));
+				if (!propCache.has(url)) {
+					propCache.set(
+						url,
+						SceneLoader.LoadAssetContainerAsync(
+							"",
+							url,
+							scene,
+							undefined,
+							".glb",
+						).catch((error) => {
+							propCache.delete(url);
+							throw error;
+						}),
+					);
+				}
 				try {
-					const gltf = await propCache.get(url);
+					const container = await propCache.get(url);
+					if (disposed) return;
 					if (
 						!getLobbyLayout().props.some(
 							(p) => p.id === item.id && p.assetId === item.assetId,
@@ -141,38 +178,63 @@ export function createPartyStage(canvas, onError) {
 						continue;
 					model = props.get(item.id);
 					if (model) continue;
-					model = gltf.scene.clone(true);
-					model.userData.lobbyAssetId = item.assetId;
-					model.traverse((o) => {
-						if (o.material)
-							for (const m of [].concat(o.material)) {
-								m.vertexColors = false;
-							}
-					});
+
+					const instantiated = container.instantiateModelsToScene(
+						(name) => name,
+						false,
+						{ doNotInstantiate: false },
+					);
+					model = new TransformNode(`lobbyProp_${item.id}`, scene);
+					for (const root of instantiated.rootNodes) {
+						root.parent = model;
+					}
+					const meta = {
+						lobbyAssetId: item.assetId,
+						editorObject: item.id,
+						instantiated,
+					};
+					model.metadata = meta;
+					model.userData = meta;
+					for (const mesh of model.getChildMeshes(false)) {
+						mesh.useVertexColors = false;
+						mesh.receiveShadows = true;
+						mesh.metadata = {
+							...(mesh.metadata || {}),
+							lobbyAssetId: item.assetId,
+							editorObject: item.id,
+						};
+						mesh.userData = mesh.metadata;
+					}
 					props.set(item.id, model);
-					scene.add(model);
 				} catch (error) {
-					onError(error.message);
+					if (!disposed) onError(error.message);
 					continue;
 				}
 			}
 			const live = getLobbyLayout().props.find((p) => p.id === item.id);
-			if (live) {
+			if (live && model && !model.isDisposed()) {
 				const record = getLobbyLayout().editor?.objects.find(
 					(o) => o.id === item.id,
 				);
-				model.visible =
+				const visible =
 					!record ||
 					!getLobbyLayout().editor.layers.some(
 						(l) => l.id === record.layer && !l.visible,
 					);
+				model.setEnabled(visible);
 				model.position.set(live.x, live.y, live.z);
-				model.scale.setScalar(live.scale);
-				model.rotation.y = THREE.MathUtils.degToRad(live.yaw);
+				model.scaling.setAll(live.scale);
+				model.rotationQuaternion = Quaternion.RotationYawPitchRoll(
+					Tools.ToRadians(live.yaw ?? 0),
+					Tools.ToRadians(live.pitch ?? 0),
+					Tools.ToRadians(live.roll ?? 0),
+				);
 			}
 		}
 	}
+
 	const update = (next) => {
+		if (disposed) return;
 		entries = next;
 		const occupied = new Set(
 			next.filter((e) => e.modelId).map((e) => e.playerId),
@@ -188,7 +250,7 @@ export function createPartyStage(canvas, onError) {
 		}
 		for (const entry of next) {
 			const pad = pads[entry.index];
-			pad.top.material.opacity = entry.local
+			pad.top.material.alpha = entry.local
 				? 0.28
 				: entry.modelId
 					? 0.12
@@ -201,20 +263,20 @@ export function createPartyStage(canvas, onError) {
 			}
 			const slot = { ...entry, model: null };
 			slots.set(entry.playerId, slot);
-			loadCharacter(entry.modelId, { faceCamera: true })
+			loadCharacter(entry.modelId, { faceCamera: true, scene })
 				.then((model) => {
-					if (slots.get(entry.playerId) !== slot) {
+					if (disposed || slots.get(entry.playerId) !== slot) {
 						model.dispose();
 						return;
 					}
 					slot.model = model;
-					model.object.position.fromArray(PARTY_POSITIONS[slot.index]);
-					model.object.position.y = 0.075;
-					model.object.scale.setScalar(slot.local ? 1.18 : 1.05);
-					scene.add(model.object);
+					const [x, , z] = PARTY_POSITIONS[slot.index];
+					model.object.position.set(x, 0.075, z);
+					model.object.scaling.setAll(slot.local ? 1.18 : 1.05);
 				})
 				.catch((error) => {
-					if (slots.get(entry.playerId) === slot) onError(error.message);
+					if (!disposed && slots.get(entry.playerId) === slot)
+						onError(error.message);
 				});
 		}
 		if (next.length && !frame) {
@@ -225,13 +287,30 @@ export function createPartyStage(canvas, onError) {
 			frame = 0;
 		}
 	};
-	update.inspect = { scene, camera, renderer, slots, props };
+
+	update.inspect = {
+		engine,
+		scene,
+		camera,
+		renderer: { domElement: canvas },
+		slots,
+		props,
+	};
 	update.dispose = () => {
+		if (disposed) return;
+		disposed = true;
 		cancelAnimationFrame(frame);
+		frame = 0;
 		lobbyFeatures.dispose();
 		for (const slot of slots.values()) slot.model?.dispose();
-		lighting.dispose();
-		renderer.dispose();
+		slots.clear();
+		for (const [id, model] of [...props]) disposeProp(id, model);
+		for (const promise of propCache.values()) {
+			promise.then((container) => container.dispose()).catch(() => {});
+		}
+		propCache.clear();
+		scene.dispose();
+		engine.dispose();
 	};
 	return update;
 }

@@ -75,7 +75,7 @@ export class EditorAdapter {
 	exportMap() {
 		return structuredClone(this.read());
 	}
-	async loadMap(json, { propagateGroups = false } = {}) {
+	async loadMap(json, { propagateGroups = false, editObjects = propagateGroups } = {}) {
 		let value = this.validate(structuredClone(json));
 		if (propagateGroups) {
 			const before = new Map(
@@ -114,11 +114,41 @@ export class EditorAdapter {
 			}
 			value = this.validate(value);
 		}
-		await this.write(value);
+		await this.write(value, { editObjects });
 		this.observe("Load / edit document");
 		this.events.emit("change", value);
 	}
 }
+export async function readStartupDraft(profile, validate) {
+	try {
+		const local = localStorage.getItem(`wv-${profile}-draft`);
+		if (local) return validate(JSON.parse(local));
+	} catch {
+		// A corrupt or unavailable browser draft should not block startup.
+	}
+	try {
+		const response = await fetch(`/api/${profile}-draft`, { cache: "no-store" });
+		if (response.ok) {
+			const draft = await response.json();
+			if (draft) return validate(draft);
+		}
+	} catch {
+		// Local draft APIs may be disabled on this host.
+	}
+	try {
+		for (const backup of await backups(profile)) {
+			try {
+				return validate(backup.data);
+			} catch {
+				// Try the previous backup.
+			}
+		}
+	} catch {
+		// IndexedDB is optional.
+	}
+	return null;
+}
+
 function database() {
 	return new Promise((resolve, reject) => {
 		const request = indexedDB.open("wv-editor", 1);

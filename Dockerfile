@@ -5,6 +5,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY index.html vite.config.js ./
 COPY client ./client
+COPY gamemodes ./gamemodes
 COPY shared ./shared
 COPY server ./server
 COPY public ./public

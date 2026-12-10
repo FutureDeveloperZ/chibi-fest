@@ -8,15 +8,18 @@ importers:
 
   .:
     dependencies:
+      '@babylonjs/core':
+        specifier: ^9.38.0
+        version: 9.38.0
+      '@babylonjs/loaders':
+        specifier: ^9.38.0
+        version: 9.38.0(@babylonjs/core@9.38.0)(babylonjs-gltf2interface@9.38.0)
       '@discord/embedded-app-sdk':
         specifier: ^2.0.0
         version: 2.5.0
       mongodb:
         specifier: ^7.0.0
         version: 7.9.1
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
       ws:
         specifier: ^8.18.0
         version: 8.23.0
@@ -26,6 +29,15 @@ importers:
         version: 6.4.6
 
 packages:
+
+  '@babylonjs/core@9.38.0':
+    resolution: {integrity: sha512-P1ezKHwPmalJ/ywh3ePzIBr1t8e8pWypZ+dakrlsUmzmoU9jeXc/yzDfnxr0PQsy1MV9NBcrQh5RuLY3kaUtNg==}
+
+  '@babylonjs/loaders@9.38.0':
+    resolution: {integrity: sha512-kYAnlnEasPpxqeTN8KntRw+DUNvvN+Snt+uhjggVir7i0qc4HGp0uM6rNlT3H2YShonipsRdY1Mz0ZQLryR9mw==}
+    peerDependencies:
+      '@babylonjs/core': ^9.0.0
+      babylonjs-gltf2interface: ^9.0.0
 
   '@discord/embedded-app-sdk@2.5.0':
     resolution: {integrity: sha512-FNoe5PbSkoKEbqPubaBmq6tlEMOftMjR3gu55YrdrrKmBfKKM4i9P/Z+Zxl0RZdJcKviBwVcTyYMMPM/aGex/w==}
@@ -350,6 +362,9 @@ packages:
   '@types/whatwg-url@13.0.0':
     resolution: {integrity: sha512-N8WXpbE6Wgri7KUSvrmQcqrMllKZ9uxkYWMt+mCSGwNc0Hsw9VQTW7ApqI4XNrx6/SaM2QQJCzMPDEXE058s+Q==}
 
+  babylonjs-gltf2interface@9.38.0:
+    resolution: {integrity: sha512-FWxuPgI1HGhV5PjFdtaYj2DdN6v9IEVOrh9eYwVsaxsyZCrK+eS/5I49a05pK7rBAznSKFAjNFdsjZQikbxT6A==}
+
   big-integer@1.6.52:
     resolution: {integrity: sha512-QxD8cf2eVqJOOz63z6JIN9BzvVs/dlySa5HGSBH5xtR8dPteIRQnBxxKqkNTiT6jbDTF6jAfrd4oMcND9RGbQg==}
     engines: {node: '>=0.6'}
@@ -452,9 +467,6 @@ packages:
   sparse-bitfield@3.0.3:
     resolution: {integrity: sha512-kvzhi7vqKTfkh0PZU+2D2PIllw2ymqJKujUcyPMd9Y75Nv4nPbGJZXNhxsgdQab2BmlDct1YnfQCguEvHr7VsQ==}
 
-  three@0.187.0:
-    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
-
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
@@ -531,6 +543,13 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@babylonjs/core@9.38.0': {}
+
+  '@babylonjs/loaders@9.38.0(@babylonjs/core@9.38.0)(babylonjs-gltf2interface@9.38.0)':
+    dependencies:
+      '@babylonjs/core': 9.38.0
+      babylonjs-gltf2interface: 9.38.0
 
   '@discord/embedded-app-sdk@2.5.0':
     dependencies:
@@ -719,6 +738,8 @@ snapshots:
     dependencies:
       '@types/webidl-conversions': 7.0.3
 
+  babylonjs-gltf2interface@9.38.0: {}
+
   big-integer@1.6.52: {}
 
   bson@7.3.4: {}
@@ -829,8 +850,6 @@ snapshots:
   sparse-bitfield@3.0.3:
     dependencies:
       memory-pager: 1.5.0
-
-  three@0.187.0: {}
 
   tinyglobby@0.2.17:
     dependencies:

@@ -2,7 +2,7 @@ import { parseEditorFile } from "./editor/import.js";
 import { attachEditorViewport } from "./editor/viewport.js";
 import "./dev-map.css";
 import "./lobby-editor.css";
-import { EditorAdapter } from "./editor/core.js";
+import { EditorAdapter, readStartupDraft } from "./editor/core.js";
 import { mountEditorShell } from "./editor/shell.js";
 import { createUI } from "./ui.js";
 import { createPartyStage } from "./party-stage.js";
@@ -23,7 +23,8 @@ export async function openLobbyEditor(root) {
 		previewRoot = q("[data-lobby-preview]"),
 		status = q(".lobby-editor-status");
 	let adapter = null;
-	let layout = structuredClone(getLobbyLayout()),
+	let layout = (await readStartupDraft("lobby", validateLobbyLayout))
+			?? structuredClone(getLobbyLayout()),
 		ui,
 		preview,
 		party,
@@ -247,7 +248,7 @@ export async function openLobbyEditor(root) {
 			["yaw", -360, 360, 5],
 		]) {
 			const label = document.createElement("label");
-			label.textContent = key;
+			label.textContent = ["pitch", "yaw", "roll"].includes(key) ? key + " (°)" : key;
 			const field = document.createElement("input");
 			Object.assign(field, {
 				type: "number",
@@ -317,13 +318,13 @@ export async function openLobbyEditor(root) {
 		q("[data-prop-fields]").replaceChildren();
 		q("[data-delete-prop]").disabled = !target;
 		if (!target) return;
-		for (const key of ["x", "y", "z", "scale", "yaw"]) {
+		for (const key of ["x", "y", "z", "scale", "pitch", "yaw", "roll"]) {
 			const label = document.createElement("label");
-			label.textContent = key;
+			label.textContent = ["pitch", "yaw", "roll"].includes(key) ? key + " (°)" : key;
 			const field = document.createElement("input");
 			field.type = "number";
 			field.step = key === "scale" ? ".05" : ".5";
-			field.value = target[key];
+			field.value = target[key] ?? 0;
 			field.dataset.prop = key;
 			field.onchange = () =>
 				change(() => {
@@ -503,7 +504,9 @@ export async function openLobbyEditor(root) {
 						y: live.y,
 						z: live.z,
 						scale: live.scale,
+						pitch: ((live.pitch ?? 0) * Math.PI) / 180,
 						yaw: (live.yaw * Math.PI) / 180,
+						roll: ((live.roll ?? 0) * Math.PI) / 180,
 					});
 			}
 			for (const p of value.props)
@@ -518,7 +521,9 @@ export async function openLobbyEditor(root) {
 						y: p.y,
 						z: p.z,
 						scale: p.scale,
+						pitch: ((p.pitch ?? 0) * Math.PI) / 180,
 						yaw: (p.yaw * Math.PI) / 180,
+						roll: ((p.roll ?? 0) * Math.PI) / 180,
 						properties: { assetId: p.assetId },
 					});
 			return value;
@@ -535,12 +540,15 @@ export async function openLobbyEditor(root) {
 					y: o.y,
 					z: o.z,
 					scale: o.scale,
+					pitch: ((o.pitch ?? 0) * 180) / Math.PI,
 					yaw: (o.yaw * 180) / Math.PI,
+					roll: ((o.roll ?? 0) * 180) / Math.PI,
 				}));
 			value = validateLobbyLayout(value);
 			layout = value;
 			sync();
 			refreshFields();
+			refreshProps();
 		},
 		undo: () => history(undo, redo),
 		redo: () => history(redo, undo),

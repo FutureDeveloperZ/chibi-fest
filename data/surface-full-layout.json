@@ -1,0 +1,8291 @@
+{
+  "version": 1,
+  "editor": {
+    "version": 1,
+    "metadata": {
+      "thumbnail": "",
+      "name": "The Surface (Full)",
+      "author": "",
+      "description": "Compact 400 m Surface: walled Ark with four gates, Forest Ruins, Crystal City, eastern Port cove, broken highways. Every prop is snapped to the terrain.",
+      "maxPlayers": 100,
+      "modes": [
+        "solo",
+        "squads"
+      ]
+    },
+    "layers": [
+      {
+        "id": "default",
+        "name": "Default",
+        "visible": true,
+        "locked": false,
+        "color": "#70c7ff"
+      },
+      {
+        "id": "surface-pois",
+        "name": "Surface landmarks",
+        "visible": true,
+        "locked": false,
+        "color": "#efdc9a"
+      }
+    ],
+    "objects": [
+      {
+        "id": "compact-ark",
+        "name": "The Ark",
+        "type": "poi",
+        "layer": "surface-pois",
+        "parent": null,
+        "tags": [],
+        "x": -14,
+        "y": 0,
+        "z": -70,
+        "scale": 1,
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0,
+        "properties": {
+          "radius": 80,
+          "color": "#dfae75",
+          "description": "Walled square compound · 4 gates"
+        }
+      },
+      {
+        "id": "compact-forest",
+        "name": "Forest Ruins",
+        "type": "poi",
+        "layer": "surface-pois",
+        "parent": null,
+        "tags": [],
+        "x": -116,
+        "y": 0,
+        "z": -132,
+        "scale": 1,
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0,
+        "properties": {
+          "radius": 44,
+          "color": "#8db983",
+          "description": "Overgrown hilltop blocks"
+        }
+      },
+      {
+        "id": "compact-port",
+        "name": "Port",
+        "type": "poi",
+        "layer": "surface-pois",
+        "parent": null,
+        "tags": [],
+        "x": 112,
+        "y": 0,
+        "z": -62,
+        "scale": 1,
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0,
+        "properties": {
+          "radius": 44,
+          "color": "#71b9d6",
+          "description": "Curved cove & angled piers"
+        }
+      },
+      {
+        "id": "compact-crystal",
+        "name": "Crystal City",
+        "type": "poi",
+        "layer": "surface-pois",
+        "parent": null,
+        "tags": [],
+        "x": -116,
+        "y": 0,
+        "z": 134,
+        "scale": 1,
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0,
+        "properties": {
+          "radius": 44,
+          "color": "#bd9bdf",
+          "description": "Shattered crystal ridge"
+        }
+      },
+      {
+        "id": "compact-headland",
+        "name": "South Headland",
+        "type": "poi",
+        "layer": "surface-pois",
+        "parent": null,
+        "tags": [],
+        "x": 64,
+        "y": 0,
+        "z": 144,
+        "scale": 1,
+        "pitch": 0,
+        "yaw": 0,
+        "roll": 0,
+        "properties": {
+          "radius": 26,
+          "color": "#efdc9a",
+          "description": "Coastal lookout road"
+        }
+      }
+    ],
+    "environment": {
+      "exposure": 1.05,
+      "bloom": false,
+      "skyColor": "#acc0c4",
+      "waterLevel": -1.65,
+      "mapHalfSize": 200,
+      "sun": 1,
+      "ambient": 1,
+      "fog": 1,
+      "time": 12,
+      "weather": "clear"
+    },
+    "rules": {
+      "noDamage": true,
+      "noBuild": true,
+      "fallReset": -20,
+      "movement": true
+    }
+  },
+  "props": {
+    "base:fcbg_cityforest_mothership_01_var:0": {
+      "x": 234,
+      "z": -88,
+      "scale": 1.9,
+      "yaw": 1.6908
+    },
+    "base:fcbg_crystalcityforest_001_ship_01:0": {
+      "x": 164,
+      "z": -48,
+      "scale": 1.38,
+      "yaw": 1.3908
+    },
+    "base:fcbg_crystalcityforest_001_ship_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_arkbuster_wreck:0": {
+      "x": -14,
+      "y": -0.04,
+      "z": 6,
+      "scale": 2,
+      "yaw": -0.42
+    },
+    "base:fcbg_cityforestcrystal_main_building_01:0": {
+      "x": -133.8,
+      "z": 112.4,
+      "scale": 0.824,
+      "yaw": 2.618,
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_coinrush_01:0": {
+      "x": 30.7,
+      "y": -0.04,
+      "z": -53.1,
+      "scale": 1.13,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_building_05:0": {
+      "x": -107.3,
+      "y": -0.04,
+      "z": -98.3,
+      "scale": 1.581,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_main_building_02:0": {
+      "x": 134.9,
+      "y": -0.04,
+      "z": 158.7,
+      "scale": 2.444,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_coinrush_03:0": {
+      "x": -74.3,
+      "y": -0.04,
+      "z": 29.1,
+      "scale": 2.113,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_16:0": {
+      "x": -56.8,
+      "y": -0.04,
+      "z": -45,
+      "scale": 2.188,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforest_002_building_07:0": {
+      "x": -74,
+      "y": -0.04,
+      "z": -92.2,
+      "scale": 2.421,
+      "yaw": 2.0944
+    },
+    "base:fcbg_arkcity_001_coinrush_07:0": {
+      "x": -76.3,
+      "y": -0.04,
+      "z": -17.7,
+      "scale": 2.295,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_001_coinrush_08:0": {
+      "x": 44.5,
+      "y": -0.04,
+      "z": 45.5,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_cityforest_002_building_06:0": {
+      "x": 6.7,
+      "z": -133.1,
+      "scale": 2.52,
+      "yaw": 1.0472,
+      "removed": true
+    },
+    "base:fabg_arkcity_001_building_23:0": {
+      "x": 43.3,
+      "y": -0.04,
+      "z": 22.7,
+      "scale": 1.67,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_building_21:0": {
+      "x": -72.3,
+      "y": -0.04,
+      "z": 68.7,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_14:0": {
+      "x": 5.8,
+      "y": -0.04,
+      "z": -34.8,
+      "scale": 2.081,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_05:0": {
+      "x": 43.5,
+      "y": -0.04,
+      "z": 68.9,
+      "scale": 1.87,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_building_26:0": {
+      "x": -56.7,
+      "y": -0.04,
+      "z": -20.9,
+      "scale": 2.304,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_10:0": {
+      "x": 15.7,
+      "y": -0.04,
+      "z": 49.5,
+      "scale": 2.304,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_building_24:0": {
+      "x": 38.8,
+      "y": -0.04,
+      "z": -12.6,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_13:0": {
+      "x": -33.7,
+      "y": -0.04,
+      "z": 67.7,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_12:0": {
+      "x": -73.5,
+      "y": -0.04,
+      "z": -48.5,
+      "scale": 2.304,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_building_17:0": {
+      "x": -52,
+      "y": -0.04,
+      "z": 69.4,
+      "scale": 1.99,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_coinrush_02:0": {
+      "x": -51.5,
+      "y": -0.04,
+      "z": 47.1,
+      "scale": 2.304,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforest_building_02:0": {
+      "x": 10.3,
+      "y": -0.368,
+      "z": -130.3,
+      "scale": 2.52,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_building_11:0": {
+      "x": 25.8,
+      "y": -0.04,
+      "z": -30.8,
+      "scale": 2.304,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_15:0": {
+      "x": -102.6,
+      "y": -0.04,
+      "z": 102,
+      "scale": 1.971,
+      "yaw": 2.618
+    },
+    "base:fcbg_arkcity_building_19:0": {
+      "x": -36.4,
+      "y": -0.04,
+      "z": -32.2,
+      "scale": 2.304,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforest_002_building_28:0": {
+      "x": -66.1,
+      "y": -2.89,
+      "z": -142.7,
+      "scale": 2.52,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_20:0": {
+      "x": 26.9,
+      "y": -0.04,
+      "z": 23.5,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_06:0": {
+      "x": 4.8,
+      "y": -0.04,
+      "z": 68.6,
+      "scale": 2.304,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_building_22:0": {
+      "x": -42.1,
+      "y": -0.04,
+      "z": -57.1,
+      "scale": 2.304,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_building_04:0": {
+      "x": 9.4,
+      "y": -0.04,
+      "z": -56.8,
+      "scale": 2.207,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_01:0": {
+      "x": 48.2,
+      "y": -0.04,
+      "z": -31.6,
+      "scale": 2.274,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_23:0": {
+      "x": -51,
+      "y": -0.04,
+      "z": 29.2,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_26:0": {
+      "x": -71.3,
+      "y": -0.04,
+      "z": 51.7,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_coinrush_09:0": {
+      "x": 26,
+      "y": -0.04,
+      "z": 70.6,
+      "scale": 2.304,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_coinrush_04:0": {
+      "x": -33.1,
+      "y": -0.04,
+      "z": 48.3,
+      "scale": 2.304,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_28:0": {
+      "x": -79.2,
+      "y": -0.04,
+      "z": 141,
+      "scale": 2.376,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_building_18:0": {
+      "x": 77.8,
+      "y": -0.04,
+      "z": 158,
+      "scale": 2.376,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_building_29:0": {
+      "x": 51,
+      "y": -0.04,
+      "z": -49.2,
+      "scale": 2.304,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_coinrush_06:0": {
+      "x": 95.5,
+      "y": -0.04,
+      "z": 170.9,
+      "scale": 2.376,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforest_002_building_15:0": {
+      "x": -15.6,
+      "z": -177.8,
+      "scale": 2.52,
+      "yaw": 3.6652,
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_25:0": {
+      "x": -2.7,
+      "y": -0.04,
+      "z": 122.7,
+      "scale": 2.376,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_building_25:0": {
+      "x": -125.4,
+      "y": -0.04,
+      "z": 114,
+      "scale": 2.376,
+      "yaw": 5.236
+    },
+    "base:fcbg_arkcity_building_27:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_24:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_04:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_08:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_24:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_20:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_18:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_22:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_09:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_19:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_train_station_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_train_station_04:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barrier_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_airport_01:0": {
+      "x": 67.9,
+      "y": -0.04,
+      "z": -179.5,
+      "scale": 0.38,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_dam_01:0": {
+      "x": -27.9,
+      "y": -0.04,
+      "z": 121.5,
+      "scale": 0.38,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_elevator_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_train_station_03:0": {
+      "x": 54.5,
+      "y": -0.04,
+      "z": 67.5,
+      "scale": 0.38,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_train_station_05:0": {
+      "x": 54.3,
+      "y": -0.04,
+      "z": -9.1,
+      "scale": 0.384,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_train_station_01:0": {
+      "x": -61.2,
+      "y": -0.04,
+      "z": -5,
+      "scale": 0.417,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_policestation_01:0": {
+      "x": -28.6,
+      "y": -0.04,
+      "z": -58,
+      "scale": 0.457,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_bgstone_33:0": {
+      "x": -182.2,
+      "y": -7.048,
+      "z": 94.8,
+      "scale": 0.49,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_barrier_01:0": {
+      "x": -63.5,
+      "y": -0.04,
+      "z": -63.7,
+      "scale": 0.568,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01_off_var:0": {
+      "x": -100.4,
+      "y": -0.04,
+      "z": 35.4,
+      "scale": 0.577,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01:0": {
+      "x": 36.7,
+      "y": -0.04,
+      "z": 102.1,
+      "scale": 0.577,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_10:0": {
+      "x": 9.9,
+      "y": -0.04,
+      "z": 92.9,
+      "scale": 0.715,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_port_09:0": {
+      "x": 85.1,
+      "y": -0.04,
+      "z": -66.3,
+      "scale": 0.813,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforest_000_ba01_01:0": {
+      "x": -107.3,
+      "y": -0.04,
+      "z": -149.5,
+      "scale": 0.795,
+      "yaw": 5.7596
+    },
+    "base:fcbg_arkcity_001_bridge_01:0": {
+      "removed": true
+    },
+    "base:febg_factory_001_crane_01:0": {
+      "x": 94,
+      "y": -0.04,
+      "z": -84,
+      "scale": 1.3,
+      "yaw": -0.15
+    },
+    "base:fcbg_arkcity_001_elevator_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_port_08:0": {
+      "x": 105.1,
+      "y": -0.04,
+      "z": -178.3,
+      "scale": 0.937,
+      "yaw": 5.236
+    },
+    "base:fcbg_arkcity_001_garbage_06:0": {
+      "x": -2.2,
+      "y": -0.04,
+      "z": 52,
+      "scale": 0.888,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_003_bridge_01:0": {
+      "x": -139.7,
+      "y": -0.161,
+      "z": -19.1,
+      "scale": 0.968,
+      "yaw": 5.236
+    },
+    "base:febg_factory_001_crane_02:0": {
+      "x": 98,
+      "y": -0.04,
+      "z": -32,
+      "scale": 1.3,
+      "yaw": 1.3708
+    },
+    "base:fcbg_cityforestcrystal_001_container_02:0": {
+      "x": 76.7,
+      "y": -0.04,
+      "z": -34.3,
+      "scale": 0.952,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_machine_02:0": {
+      "x": 134,
+      "y": -0.04,
+      "z": 183,
+      "scale": 0.967,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_container_01:0": {
+      "x": 94.1,
+      "y": -0.04,
+      "z": 25.5,
+      "scale": 1.011,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_27:0": {
+      "x": -55.1,
+      "y": -0.04,
+      "z": 142.7,
+      "scale": 1.064,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_panel_01:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_13:0": {
+      "x": 96,
+      "y": -0.04,
+      "z": 150.2,
+      "scale": 1.108,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_port_01:0": {
+      "x": 76,
+      "y": -0.04,
+      "z": 19.8,
+      "scale": 1.224,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforest_003_airplane_03:0": {
+      "x": -112.7,
+      "y": -0.04,
+      "z": -40.5,
+      "scale": 2.16,
+      "yaw": 5.7596
+    },
+    "base:fcbg_arkcity_001_tent_01:0": {
+      "x": 23.7,
+      "y": -0.04,
+      "z": -14.1,
+      "scale": 1.147,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_container_03:0": {
+      "x": 110.3,
+      "y": -0.04,
+      "z": 23.3,
+      "scale": 1.148,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_wall_01:0": {
+      "x": 35.4,
+      "y": -0.04,
+      "z": 90.4,
+      "scale": 1.192,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_crain_01:0": {
+      "x": -134,
+      "y": -0.04,
+      "z": 96.2,
+      "scale": 1.247,
+      "yaw": 5.236
+    },
+    "base:fcbg_common_crystal_15:0": {
+      "x": -121.7,
+      "y": -0.04,
+      "z": 156.5,
+      "scale": 1.299,
+      "yaw": 0.5236
+    },
+    "base:fcbg_arkcity_001_cargo_01:0": {
+      "x": -71.3,
+      "y": -0.04,
+      "z": -34.7,
+      "scale": 1.306,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_cliff_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_cargo_02:0": {
+      "x": 25.4,
+      "y": -0.04,
+      "z": 40.4,
+      "scale": 1.338,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_002_airport_02:0": {
+      "x": -127,
+      "y": -0.04,
+      "z": -124,
+      "scale": 1.111,
+      "yaw": 1.0472
+    },
+    "base:fcbg_arkcity_001_stationentrance_01:0": {
+      "x": -76.7,
+      "y": -0.04,
+      "z": -62.5,
+      "scale": 1.247,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_stationentrance_02:0": {
+      "x": 1.2,
+      "y": -0.04,
+      "z": 41.4,
+      "scale": 1.247,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_013_airport_01:0": {
+      "x": -19.2,
+      "y": -0.04,
+      "z": -117,
+      "scale": 1.321,
+      "yaw": 0.5236
+    },
+    "base:fcbg_common_crystal_12:0": {
+      "x": -151.4,
+      "y": -0.04,
+      "z": 105.6,
+      "scale": 1.384,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_14:0": {
+      "x": -118,
+      "y": -0.04,
+      "z": 91,
+      "scale": 1.401,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_train_station_06:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_panel_02:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_11:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_breakwater_01:0": {
+      "x": 92.7,
+      "y": -0.04,
+      "z": 72.1,
+      "scale": 1.589,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_stair_01:0": {
+      "x": 98.2,
+      "y": -0.04,
+      "z": 184.8,
+      "scale": 1.483,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_17:0": {
+      "x": 36.6,
+      "y": -0.04,
+      "z": 169.2,
+      "scale": 1.509,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_sign_11:0": {
+      "x": -84,
+      "y": -0.04,
+      "z": -43.8,
+      "scale": 1.521,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_barrier_02:0": {
+      "x": 14.6,
+      "y": -0.04,
+      "z": 36.4,
+      "scale": 1.53,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_traffic_lights_03:0": {
+      "x": -4.1,
+      "y": -0.04,
+      "z": 64.1,
+      "scale": 0.986,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_car_01:0": {
+      "x": -33,
+      "y": -0.04,
+      "z": -42.4,
+      "scale": 2.052,
+      "yaw": 3.1416
+    },
+    "base:fabg_arkcity_001_barricade_06:0": {
+      "x": -60.4,
+      "y": -0.04,
+      "z": -60.6,
+      "scale": 1.63,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_24:0": {
+      "x": 127.8,
+      "y": -0.04,
+      "z": 137.2,
+      "scale": 1.648,
+      "yaw": 3.6652
+    },
+    "base:fcbg_common_crystal_22:0": {
+      "x": -52.7,
+      "y": -0.04,
+      "z": 92.7,
+      "scale": 1.658,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforest_003_airplane_02:0": {
+      "x": 57.6,
+      "y": -0.208,
+      "z": -90.2,
+      "scale": 2.16,
+      "yaw": 2.618
+    },
+    "base:fcbg_arkcity_001_garbage_07:0": {
+      "x": -53.7,
+      "y": -0.04,
+      "z": 18.1,
+      "scale": 1.079,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_wall_02:0": {
+      "x": 11,
+      "y": -0.04,
+      "z": 185.2,
+      "scale": 1.746,
+      "yaw": 0
+    },
+    "base:fcbg_common_crystal_21:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_stone_01:0": {
+      "x": 31.2,
+      "y": -0.217,
+      "z": -140.2,
+      "scale": 1.731,
+      "yaw": 5.236
+    },
+    "base:fcbg_arkcity_pedestrian_overpass_01:0": {
+      "x": 55.2,
+      "y": -0.04,
+      "z": 21.8,
+      "scale": 1.797,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_18:0": {
+      "x": -68.8,
+      "y": -0.04,
+      "z": 155.8,
+      "scale": 1.802,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforest_002_car_05:0": {
+      "x": -118.5,
+      "y": -0.04,
+      "z": -179.9,
+      "scale": 2.16,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_gastanks_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_car_02:0": {
+      "x": -7.2,
+      "y": -0.04,
+      "z": -99.4,
+      "scale": 2.16,
+      "yaw": 4.1888
+    },
+    "base:fcbg_arkcity_001_cargo_03:0": {
+      "removed": true
+    },
+    "base:fabg_arkcity_001_barricade_05:0": {
+      "x": 30.8,
+      "y": -0.04,
+      "z": 42.6,
+      "scale": 1.896,
+      "yaw": 0
+    },
+    "base:fcbg_cityforest_000_car_01:0": {
+      "x": 16.6,
+      "y": -0.313,
+      "z": -178.8,
+      "scale": 2.16,
+      "yaw": 5.236
+    },
+    "base:fcbg_arkcity_traffic_lights_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_02:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_16:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_barricade_02:0": {
+      "x": 52.4,
+      "y": -0.04,
+      "z": -59.8,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_crystalcityforest_001_container_01:0": {
+      "x": 73.4,
+      "y": -0.04,
+      "z": -67.2,
+      "scale": 1.804,
+      "yaw": 4.7124
+    },
+    "base:fcbg_crystalcityforest_001_container_02:0": {
+      "x": 77.2,
+      "y": -0.04,
+      "z": 39.4,
+      "scale": 1.804,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforest_003_airplane_04:0": {
+      "x": -116.6,
+      "y": -0.04,
+      "z": 4,
+      "scale": 2.16,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_barrier_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_panel_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_leaf_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_013_weaponcar_01:0": {
+      "x": 66.1,
+      "z": -106.5,
+      "scale": 2.16,
+      "yaw": 3.6652,
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_airplane_01:0": {
+      "x": -87.9,
+      "y": -0.04,
+      "z": -139.3,
+      "scale": 2.16,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforest_002_airport_04:0": {
+      "x": -91.4,
+      "y": -0.04,
+      "z": -180.4,
+      "scale": 2,
+      "yaw": 4.7124
+    },
+    "base:fcbg_crystalcityforest_001_container_03:0": {
+      "x": 88.6,
+      "y": -0.04,
+      "z": -167.6,
+      "scale": 1.804,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforest_013_weaponcar_03:0": {
+      "x": 1.9,
+      "z": -177.9,
+      "scale": 2.16,
+      "yaw": 2.618,
+      "removed": true
+    },
+    "base:fcbg_cityforest_013_weaponcar_02:0": {
+      "x": -59.6,
+      "y": -0.04,
+      "z": -181.4,
+      "scale": 2.16,
+      "yaw": 0.5236
+    },
+    "base:fcbg_arkcity_electric_machine_05:0": {
+      "x": 5.8,
+      "y": -0.04,
+      "z": -47.2,
+      "scale": 1.9,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_001_concrete_03:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_03:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_sign_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_traffic_lights_04:0": {
+      "x": -54.8,
+      "y": -0.04,
+      "z": 58.6,
+      "scale": 1.184,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_metal_01:0": {
+      "x": 28.4,
+      "y": -0.04,
+      "z": 59,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_cityforest_002_traffic_lights_01:0": {
+      "x": 28.2,
+      "y": -0.04,
+      "z": -85.2,
+      "scale": 1.756,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_storage_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_patrol_car_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_concrete_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_traffic_lights_01:0": {
+      "x": -178.5,
+      "y": -0.04,
+      "z": -101.5,
+      "scale": 2,
+      "yaw": 2.0944
+    },
+    "base:fcbg_arkcity_gastanks_01:0": {
+      "x": -39.4,
+      "y": -0.04,
+      "z": -22.8,
+      "scale": 1.647,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforest_002_airport_03:0": {
+      "x": -151.4,
+      "y": -0.04,
+      "z": -33.6,
+      "scale": 1.832,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforest_002_traffic_lights_02:0": {
+      "x": -54.1,
+      "y": -0.04,
+      "z": -129.5,
+      "scale": 2,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_20:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_04:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_sign_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_barricade_01:0": {
+      "x": 15.5,
+      "y": -0.04,
+      "z": -19.9,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_car_05:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_lamp_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_car_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_car_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_car_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_tent_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_sign_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_car_06:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_03:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_port_07:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_port_02:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_23:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_04:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_car_04:0": {
+      "x": -19.6,
+      "y": -1.04,
+      "z": -175.4,
+      "scale": 2.16,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_traffic_lights_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_concrete_02:0": {
+      "x": 53.9,
+      "y": -0.04,
+      "z": -19.1,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_electric_machine_04:0": {
+      "x": -29.4,
+      "y": -0.04,
+      "z": -50.8,
+      "scale": 1.9,
+      "yaw": 3.1416
+    },
+    "base:fcbg_crystalcityforest_001_car_03:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_01:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_04:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_car_01:0": {
+      "x": -176.7,
+      "y": -1.04,
+      "z": 11.9,
+      "scale": 2.16,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_barricade_01:0": {
+      "x": -80.3,
+      "y": -0.04,
+      "z": -34.9,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_barricade_03:0": {
+      "x": 14.4,
+      "y": -0.04,
+      "z": 64.2,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_crystalcityforest_001_port_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_car_02:0": {
+      "x": -102.8,
+      "y": -0.04,
+      "z": -23.8,
+      "scale": 2.16,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_barricade_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_car_03:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_26:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_sign_01:0": {
+      "x": -1.9,
+      "y": -0.04,
+      "z": -60.9,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_etc_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_train_station_07:0": {
+      "x": 14.7,
+      "y": -0.04,
+      "z": 30.1,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_003_car_01:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_grass_01:0": {
+      "removed": true
+    },
+    "base:fabg_arkcity_001_barricade_01:0": {
+      "x": -25.8,
+      "y": -0.04,
+      "z": -31.2,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_traffic_lights_06:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_metal_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_08:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_flowerpot_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_013_weaponcar_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_13:0": {
+      "x": -53.9,
+      "y": -0.04,
+      "z": -63.7,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_stair_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_11:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_10:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_vendingmachine_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_electric_machine_02:0": {
+      "x": -74.7,
+      "y": -0.04,
+      "z": -1.7,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_barricade_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_metal_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_09:0": {
+      "x": 36.6,
+      "y": -0.04,
+      "z": -30.8,
+      "scale": 1.721,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_tent_03:0": {
+      "x": 23.3,
+      "y": -0.04,
+      "z": -4.9,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_common_crystal_08:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_19:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_port_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_chair_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_03:0": {
+      "x": -80.6,
+      "y": -0.04,
+      "z": -1.6,
+      "scale": 1.9,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_stone_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_flowerpot_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_stone_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_tool_box_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_07:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_09:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_cargo_04:0": {
+      "x": 37.5,
+      "y": -0.04,
+      "z": -25.1,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_sign_08:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_vendingmachine_02:0": {
+      "x": 14.9,
+      "y": -0.04,
+      "z": 70.7,
+      "scale": 1.9,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_vendingmachine_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_10:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_cargo_05:0": {
+      "x": 13.5,
+      "y": -0.04,
+      "z": -47.9,
+      "scale": 1.9,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_07:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_02:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_09:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_flag_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_grass_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_05:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_etc_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_etc_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_09:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_06:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_06:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_train_station_08:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_04:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_25:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_electric_machine_06:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_04:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_vendingmachine_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_notebook_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_box_02:0": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_06:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_vendingmachine_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_12:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_roadsign_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_cactus_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_08:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_box_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_gastanks_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_etc_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_05:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_notebook_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_vendingmachine_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_12:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_etc_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_fire_extinguisher_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_drum_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_05:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_traffic_lights_05:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sign_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_etc_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_etc_03:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_port_06:0": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_port_05:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_13:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_electric_machine_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_16:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_02:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_electric_machine_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_terminalglass_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_04:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_terminalglass_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_can_03:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_can_03:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_can_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_can_01:0": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_can_01:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_can_02:0": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_coinrush_06:1": {
+      "x": 23.3,
+      "y": -0.04,
+      "z": 102.7,
+      "scale": 2.115,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_building_02:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_03:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_08:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_09:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_15:1": {
+      "x": -138.8,
+      "y": -0.313,
+      "z": 27.8,
+      "scale": 1.852,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_building_24:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_05:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_06:1": {
+      "x": -31.6,
+      "z": -137.4,
+      "scale": 2.167,
+      "yaw": 0,
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_07:1": {
+      "x": -139.5,
+      "y": -0.04,
+      "z": -99.7,
+      "scale": 2.203,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforest_002_building_15:1": {
+      "x": -180.9,
+      "z": -170.7,
+      "scale": 2.268,
+      "yaw": 3.1416,
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_18:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_19:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_20:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_22:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_24:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_28:1": {
+      "x": -74.6,
+      "y": -2.491,
+      "z": -180.8,
+      "scale": 2.167,
+      "yaw": 0
+    },
+    "base:fcbg_cityforest_building_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_02:1": {
+      "x": 50.6,
+      "z": -137.6,
+      "scale": 2.646,
+      "yaw": 3.1416,
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_05:1": {
+      "x": -152,
+      "z": -177.8,
+      "scale": 1.581,
+      "yaw": 5.236,
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_01:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_02:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_03:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_04:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_05:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_06:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_07:1": {
+      "x": -52.4,
+      "y": -0.04,
+      "z": -4.6,
+      "scale": 0.971,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_sandbag_01:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_02:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_03:1": {
+      "x": -45.7,
+      "y": -0.04,
+      "z": -40.3,
+      "scale": 2.109,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_sandbag_04:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_05:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_main_building_01:1": {
+      "x": 61.2,
+      "y": -0.04,
+      "z": 105.8,
+      "scale": 0.775,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_main_building_02:1": {
+      "x": 112.4,
+      "y": -0.04,
+      "z": 93,
+      "scale": 2.224,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_barricade_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barrier_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_bgstone_33:1": {
+      "x": -183.6,
+      "y": -7.118,
+      "z": 67,
+      "scale": 0.495,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_cactus_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_cliff_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_container_01:1": {
+      "x": 83.4,
+      "y": -0.04,
+      "z": -50.4,
+      "scale": 0.94,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_container_02:1": {
+      "x": 125.6,
+      "y": -0.04,
+      "z": 73.4,
+      "scale": 0.8,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_container_03:1": {
+      "x": 98.6,
+      "y": -0.04,
+      "z": -60.4,
+      "scale": 0.953,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_crain_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01_off_var:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_05:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_dam_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_flowerpot_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_grass_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_roadsign_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_05:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_06:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_07:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_08:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_09:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_storage_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_traffic_lights_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_03:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_01:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_02:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_03:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_04:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_05:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_06:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_07:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_08:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_09:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_10:1": {
+      "x": -148.8,
+      "y": -0.04,
+      "z": 116.6,
+      "scale": 0.722,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_11:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_12:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_13:1": {
+      "x": 16.8,
+      "y": -0.04,
+      "z": 134.6,
+      "scale": 1.152,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_14:1": {
+      "x": -70.4,
+      "y": -0.04,
+      "z": 96.2,
+      "scale": 1.555,
+      "yaw": 5.7596
+    },
+    "base:fcbg_common_crystal_15:1": {
+      "x": -101.6,
+      "y": -0.04,
+      "z": 115,
+      "scale": 1.299,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_16:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_17:1": {
+      "x": 28,
+      "y": -0.04,
+      "z": 183.4,
+      "scale": 1.63,
+      "yaw": 3.6652
+    },
+    "base:fcbg_common_crystal_18:1": {
+      "x": 104,
+      "y": -0.04,
+      "z": 114.6,
+      "scale": 1.964,
+      "yaw": 3.6652
+    },
+    "base:fcbg_common_crystal_19:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_20:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_21:1": {
+      "x": 143.6,
+      "y": -0.04,
+      "z": 117,
+      "scale": 1.862,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_22:1": {
+      "x": -18.9,
+      "y": -0.04,
+      "z": 136.5,
+      "scale": 1.791,
+      "yaw": 5.7596
+    },
+    "base:fcbg_common_crystal_23:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_24:1": {
+      "x": -35,
+      "z": 185.2,
+      "scale": 1.681,
+      "yaw": 0.5236,
+      "removed": true
+    },
+    "base:fcbg_common_crystal_25:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_26:1": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_27:1": {
+      "x": -108.2,
+      "y": -0.04,
+      "z": 156.8,
+      "scale": 1.181,
+      "yaw": 2.618
+    },
+    "base:fcbg_crystalcityforest_001_car_01:1": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_02:1": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_03:1": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_04:1": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_container_01:1": {
+      "x": 115,
+      "y": -0.04,
+      "z": 72.8,
+      "scale": 1.606,
+      "yaw": 3.6652
+    },
+    "base:fcbg_crystalcityforest_001_container_02:1": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_container_03:1": {
+      "x": 81.3,
+      "y": -0.04,
+      "z": -20.1,
+      "scale": 1.966,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_grass_01:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_03:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_04:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_flowerpot_01:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_01:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_stone_01:1": {
+      "x": 28.4,
+      "y": -0.221,
+      "z": -127,
+      "scale": 1.661,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforest_000_stone_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_02:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_05:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_02:1": {
+      "x": -100.7,
+      "y": -0.04,
+      "z": -15.7,
+      "scale": 1.901,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforest_003_stone_03:1": {
+      "x": -102.6,
+      "y": -0.04,
+      "z": -180.4,
+      "scale": 1.883,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforest_003_stone_04:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_05:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_08:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_09:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_10:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_11:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_12:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_13:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_16:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_leaf_03:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_01:1": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_03:1": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_coinrush_06:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_03:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_building_09:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_05:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_06:2": {
+      "x": -41.9,
+      "z": -179.3,
+      "scale": 2.092,
+      "yaw": 3.1416,
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_07:2": {
+      "x": -175.6,
+      "z": -148.6,
+      "scale": 2.276,
+      "yaw": 4.7124,
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_15:2": {
+      "x": -108.8,
+      "y": -0.04,
+      "z": -79.4,
+      "scale": 2.192,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforest_002_building_18:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_19:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_20:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_22:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_24:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_002_building_28:2": {
+      "x": -46.3,
+      "y": -2.405,
+      "z": -87.3,
+      "scale": 2.092,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforest_building_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_02:2": {
+      "x": -140.7,
+      "z": 5.9,
+      "scale": 2.621,
+      "yaw": 5.7596,
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_building_05:2": {
+      "x": -113.9,
+      "y": -0.04,
+      "z": -58.9,
+      "scale": 1.534,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_001_garbage_01:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_02:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_03:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_04:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_05:2": {
+      "x": -22.5,
+      "y": -0.04,
+      "z": -49.1,
+      "scale": 2.071,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_001_garbage_06:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_07:2": {
+      "x": -36.6,
+      "y": -0.04,
+      "z": 36.4,
+      "scale": 0.982,
+      "yaw": 1.5708
+    },
+    "base:fcbg_arkcity_001_sandbag_01:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_02:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_03:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_04:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_05:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_main_building_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_main_building_02:2": {
+      "x": -110.1,
+      "y": -0.04,
+      "z": 70.9,
+      "scale": 2.297,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_barricade_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barrier_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_bgstone_33:2": {
+      "x": -132.6,
+      "y": -7.048,
+      "z": 82.4,
+      "scale": 0.49,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforestcrystal_001_cactus_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_cliff_01:2": {
+      "x": 54,
+      "y": -11.8,
+      "z": 184.6,
+      "scale": 1.282,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_container_01:2": {
+      "x": 82.2,
+      "y": -0.04,
+      "z": -9.6,
+      "scale": 0.93,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_container_02:2": {
+      "x": 76.1,
+      "y": -0.04,
+      "z": 65.9,
+      "scale": 1.057,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_container_03:2": {
+      "x": 99.7,
+      "y": -0.04,
+      "z": 49.5,
+      "scale": 0.987,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_crain_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01_off_var:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_05:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_dam_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_flowerpot_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_grass_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_roadsign_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_05:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_06:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_07:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_08:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_09:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_storage_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_traffic_lights_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_02:2": {
+      "x": 87.6,
+      "y": -0.04,
+      "z": 181,
+      "scale": 1.607,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_wall_03:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_01:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_02:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_03:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_04:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_05:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_06:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_07:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_08:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_09:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_10:2": {
+      "x": 119.5,
+      "y": -0.04,
+      "z": 182.5,
+      "scale": 0.744,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_11:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_12:2": {
+      "x": -14,
+      "y": -0.04,
+      "z": 111.4,
+      "scale": 1.522,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_13:2": {
+      "x": -8,
+      "y": -0.04,
+      "z": 178.2,
+      "scale": 1.164,
+      "yaw": 4.1888
+    },
+    "base:fcbg_common_crystal_14:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_15:2": {
+      "x": -65,
+      "y": -0.04,
+      "z": 184.8,
+      "scale": 1.26,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_16:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_17:2": {
+      "x": 111.7,
+      "y": -0.04,
+      "z": 148.7,
+      "scale": 1.645,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_18:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_19:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_20:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_21:2": {
+      "x": 91.7,
+      "y": -0.04,
+      "z": 97.5,
+      "scale": 1.915,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_22:2": {
+      "x": 24.3,
+      "y": -0.04,
+      "z": 168.5,
+      "scale": 1.807,
+      "yaw": 4.1888
+    },
+    "base:fcbg_common_crystal_23:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_24:2": {
+      "x": -149.7,
+      "y": -0.04,
+      "z": 95.3,
+      "scale": 1.632,
+      "yaw": 0
+    },
+    "base:fcbg_common_crystal_25:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_26:2": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_27:2": {
+      "x": -80.4,
+      "y": -0.04,
+      "z": 157.4,
+      "scale": 1.17,
+      "yaw": 0
+    },
+    "base:fcbg_crystalcityforest_001_car_01:2": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_02:2": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_03:2": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_04:2": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_container_01:2": {
+      "x": 117.2,
+      "y": -0.04,
+      "z": 35.8,
+      "scale": 1.588,
+      "yaw": 2.0944
+    },
+    "base:fcbg_crystalcityforest_001_container_02:2": {
+      "x": 106.2,
+      "y": -0.04,
+      "z": -162,
+      "scale": 1.966,
+      "yaw": 3.1416
+    },
+    "base:fcbg_crystalcityforest_001_container_03:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_grass_01:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_03:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_04:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_flowerpot_01:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_01:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_stone_01:2": {
+      "x": -181.9,
+      "y": -0.04,
+      "z": -74.5,
+      "scale": 1.609,
+      "yaw": 0
+    },
+    "base:fcbg_cityforest_000_stone_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_02:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_05:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_02:2": {
+      "x": -97,
+      "y": -0.04,
+      "z": -111.2,
+      "scale": 1.918,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforest_003_stone_03:2": {
+      "x": -181.2,
+      "y": -0.04,
+      "z": -39,
+      "scale": 1.866,
+      "yaw": 5.236
+    },
+    "base:fcbg_cityforest_003_stone_04:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_05:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_08:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_09:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_10:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_11:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_12:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_13:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_16:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_leaf_03:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_01:2": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_03:2": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_01:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_02:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_03:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_04:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_05:3": {
+      "x": -22.8,
+      "y": -0.04,
+      "z": -42.6,
+      "scale": 2.09,
+      "yaw": 4.7124
+    },
+    "base:fcbg_arkcity_001_garbage_06:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_07:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_01:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_02:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_03:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_04:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_05:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barricade_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barrier_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_bgstone_33:3": {
+      "x": -33,
+      "y": -6.977,
+      "z": 135.6,
+      "scale": 0.485,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_cactus_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_cliff_01:3": {
+      "x": 21.3,
+      "y": -11.912,
+      "z": 92.3,
+      "scale": 1.294,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_container_01:3": {
+      "x": 87.3,
+      "y": -0.04,
+      "z": 43.9,
+      "scale": 0.92,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_container_02:3": {
+      "x": 87.9,
+      "y": -0.04,
+      "z": -185.1,
+      "scale": 0.781,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_container_03:3": {
+      "x": 104.6,
+      "y": -0.04,
+      "z": 37.2,
+      "scale": 0.976,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_crain_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01_off_var:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_04:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_05:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_dam_01:3": {
+      "x": 88.5,
+      "y": -0.04,
+      "z": 107.5,
+      "scale": 0.38,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_flowerpot_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_grass_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_roadsign_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_04:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_04:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_05:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_06:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_07:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_08:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_09:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_storage_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_traffic_lights_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_03:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_01:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_02:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_03:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_04:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_05:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_06:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_07:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_08:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_09:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_10:3": {
+      "x": -111.1,
+      "y": -0.04,
+      "z": 48.3,
+      "scale": 0.737,
+      "yaw": 2.618
+    },
+    "base:fcbg_common_crystal_11:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_12:3": {
+      "x": -179,
+      "z": 141.6,
+      "scale": 1.508,
+      "yaw": 4.7124,
+      "removed": true
+    },
+    "base:fcbg_common_crystal_13:3": {
+      "x": 49.3,
+      "y": -0.04,
+      "z": 174.7,
+      "scale": 1.175,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_14:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_15:3": {
+      "x": 113.5,
+      "y": -0.04,
+      "z": 158.5,
+      "scale": 1.273,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_16:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_17:3": {
+      "x": 89.5,
+      "y": -0.04,
+      "z": 116.1,
+      "scale": 1.66,
+      "yaw": 0
+    },
+    "base:fcbg_common_crystal_18:3": {
+      "x": -183.3,
+      "z": 184.1,
+      "scale": 2,
+      "yaw": 0.5236,
+      "removed": true
+    },
+    "base:fcbg_common_crystal_19:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_20:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_21:3": {
+      "x": -183.8,
+      "y": -0.04,
+      "z": 116,
+      "scale": 1.897,
+      "yaw": 4.7124
+    },
+    "base:fcbg_common_crystal_22:3": {
+      "x": 71.3,
+      "y": -0.04,
+      "z": 179.5,
+      "scale": 1.824,
+      "yaw": 2.618
+    },
+    "base:fcbg_common_crystal_23:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_24:3": {
+      "x": -181,
+      "y": -0.04,
+      "z": 80,
+      "scale": 1.648,
+      "yaw": 0
+    },
+    "base:fcbg_common_crystal_25:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_26:3": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_27:3": {
+      "x": 0,
+      "y": -0.04,
+      "z": 143.4,
+      "scale": 1.16,
+      "yaw": 2.618
+    },
+    "base:fcbg_crystalcityforest_001_car_01:3": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_02:3": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_03:3": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_04:3": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_container_01:3": {
+      "x": 75.8,
+      "y": -0.04,
+      "z": 81.6,
+      "scale": 1.569,
+      "yaw": 4.7124
+    },
+    "base:fcbg_crystalcityforest_001_container_02:3": {
+      "x": 85.9,
+      "y": -0.05,
+      "z": -116.7,
+      "scale": 1.984,
+      "yaw": 1.0472
+    },
+    "base:fcbg_crystalcityforest_001_container_03:3": {
+      "x": 87.7,
+      "y": -0.04,
+      "z": -102.1,
+      "scale": 2.002,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_grass_01:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_03:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_04:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_flowerpot_01:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_01:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_stone_01:3": {
+      "x": 38.8,
+      "y": -0.04,
+      "z": -179.8,
+      "scale": 1.627,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforest_000_stone_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_02:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_04:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_05:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_02:3": {
+      "x": -130.5,
+      "y": -0.04,
+      "z": -73.1,
+      "scale": 1.936,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforest_003_stone_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_04:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_05:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_08:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_09:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_10:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_11:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_12:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_13:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_16:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_leaf_03:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_01:3": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_03:3": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_01:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_02:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_03:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_04:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_garbage_05:4": {
+      "x": -83.4,
+      "y": -0.04,
+      "z": 48,
+      "scale": 2.033,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_garbage_07:4": {
+      "x": -83,
+      "y": -0.04,
+      "z": 56.4,
+      "scale": 0.917,
+      "yaw": 3.1416
+    },
+    "base:fcbg_arkcity_001_sandbag_01:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_02:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_03:4": {
+      "x": -1.8,
+      "y": -0.04,
+      "z": -53.2,
+      "scale": 2.052,
+      "yaw": 0
+    },
+    "base:fcbg_arkcity_001_sandbag_04:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_sandbag_05:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barricade_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_barrier_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_bgstone_33:4": {
+      "x": 110.2,
+      "y": -7.468,
+      "z": 169.6,
+      "scale": 0.519,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_cactus_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_cliff_01:4": {
+      "x": -86.8,
+      "y": -12.024,
+      "z": 105,
+      "scale": 1.306,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_container_01:4": {
+      "x": 115.9,
+      "y": -0.04,
+      "z": 60.1,
+      "scale": 0.991,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_container_02:4": {
+      "x": 78.8,
+      "y": -0.04,
+      "z": -86.2,
+      "scale": 0.829,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforestcrystal_001_container_03:4": {
+      "x": 100.2,
+      "y": -0.04,
+      "z": 60.8,
+      "scale": 1.263,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_crain_01:4": {
+      "x": -84.7,
+      "y": -0.04,
+      "z": 93.1,
+      "scale": 1.172,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_01_off_var:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_04:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_crystal_05:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_dam_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_flowerpot_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_grass_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_machine_02:4": {
+      "x": -149.1,
+      "y": -0.043,
+      "z": 46.7,
+      "scale": 1.073,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_roadsign_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_sign_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stair_04:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_04:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_05:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_06:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_07:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_08:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_stone_09:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_storage_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_traffic_lights_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_vendingmachine_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_wall_03:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_01:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_02:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_03:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_04:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_05:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_06:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_07:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_08:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_09:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_10:4": {
+      "x": 140.6,
+      "y": -0.04,
+      "z": 138.4,
+      "scale": 0.701,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_11:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_12:4": {
+      "x": -181.1,
+      "y": -0.398,
+      "z": 33.5,
+      "scale": 1.411,
+      "yaw": 3.6652
+    },
+    "base:fcbg_common_crystal_13:4": {
+      "x": 8.9,
+      "y": -0.04,
+      "z": 173.9,
+      "scale": 1.186,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_14:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_15:4": {
+      "x": -74,
+      "y": -0.04,
+      "z": 110.2,
+      "scale": 1.234,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_16:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_17:4": {
+      "x": -182.7,
+      "y": -0.04,
+      "z": 46.7,
+      "scale": 1.554,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_18:4": {
+      "x": 137.5,
+      "y": -0.04,
+      "z": 127.7,
+      "scale": 1.91,
+      "yaw": 0
+    },
+    "base:fcbg_common_crystal_19:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_20:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_21:4": {
+      "x": 60,
+      "y": -0.04,
+      "z": 162.2,
+      "scale": 1.95,
+      "yaw": 1.5708
+    },
+    "base:fcbg_common_crystal_22:4": {
+      "x": -92.7,
+      "y": -0.04,
+      "z": 149.1,
+      "scale": 1.708,
+      "yaw": 3.1416
+    },
+    "base:fcbg_common_crystal_23:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_24:4": {
+      "x": -65.4,
+      "y": -0.04,
+      "z": 141.6,
+      "scale": 1.731,
+      "yaw": 4.1888
+    },
+    "base:fcbg_common_crystal_25:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_26:4": {
+      "removed": true
+    },
+    "base:fcbg_common_crystal_27:4": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_01:4": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_02:4": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_03:4": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_car_04:4": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_container_01:4": {
+      "removed": true
+    },
+    "base:fcbg_crystalcityforest_001_container_02:4": {
+      "x": 112.5,
+      "y": -0.04,
+      "z": 46.7,
+      "scale": 1.93,
+      "yaw": 1.5708
+    },
+    "base:fcbg_crystalcityforest_001_container_03:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_grass_01:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_03:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_001_stone_04:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_flowerpot_01:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_01:4": {
+      "removed": true
+    },
+    "base:fcbg_arkcity_stone_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_000_stone_01:4": {
+      "x": 14.6,
+      "y": -0.04,
+      "z": -79.6,
+      "scale": 1.575,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_000_stone_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_02:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_04:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_grass_05:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_02:4": {
+      "x": 67.2,
+      "y": -0.347,
+      "z": -140.2,
+      "scale": 1.813,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforest_003_stone_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_04:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_05:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_08:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_09:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_10:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_11:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_12:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_13:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_stone_16:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_tree_leaf_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_01:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforest_003_treeprop_03:4": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:5": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:6": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:7": {
+      "x": -181,
+      "z": -64,
+      "scale": 1.38,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:8": {
+      "x": 36.7,
+      "z": -104.3,
+      "scale": 1.509,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:9": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:10": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:11": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:12": {
+      "x": 51.5,
+      "z": -108.3,
+      "scale": 1.426,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:13": {
+      "x": -176.3,
+      "z": -66.9,
+      "scale": 1.555,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:14": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:15": {
+      "x": 26.7,
+      "z": -179.1,
+      "scale": 1.38,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:16": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:17": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:18": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:19": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:20": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:21": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:22": {
+      "x": -109.7,
+      "z": -19.9,
+      "scale": 1.509,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:23": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:24": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:25": {
+      "x": -7.3,
+      "z": -89.9,
+      "scale": 1.555,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:26": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:27": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:28": {
+      "x": 18.8,
+      "z": -115,
+      "scale": 1.426,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:29": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:30": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:31": {
+      "x": -135.4,
+      "z": -183.6,
+      "scale": 1.38,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:32": {
+      "x": -135.1,
+      "z": -122.9,
+      "scale": 1.509,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:33": {
+      "x": -72.6,
+      "z": -153.6,
+      "scale": 1.389,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:34": {
+      "x": -130.5,
+      "z": -17.5,
+      "scale": 1.518,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:35": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:36": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:37": {
+      "x": -176.7,
+      "z": -54.9,
+      "scale": 1.389,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:38": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:39": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:40": {
+      "x": -39.5,
+      "z": -125.7,
+      "scale": 1.518,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:41": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:42": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:43": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:44": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:45": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:46": {
+      "x": -58.6,
+      "z": -170.4,
+      "scale": 1.435,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:47": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:48": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:49": {
+      "x": 56.7,
+      "z": -109.1,
+      "scale": 1.389,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:50": {
+      "x": -29.4,
+      "z": -171.6,
+      "scale": 1.518,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:51": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:52": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:53": {
+      "x": -55.1,
+      "z": -100.5,
+      "scale": 1.472,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:54": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:55": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:56": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:57": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:58": {
+      "x": -112.8,
+      "z": 11.4,
+      "scale": 1.472,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:59": {
+      "x": -184.1,
+      "z": -50.7,
+      "scale": 1.343,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:60": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:61": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:62": {
+      "x": -39.4,
+      "z": -167.2,
+      "scale": 1.555,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:63": {
+      "x": -141.8,
+      "z": -123.2,
+      "scale": 1.426,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:64": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:65": {
+      "x": -47.3,
+      "z": -128.3,
+      "scale": 1.5,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:66": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:67": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:68": {
+      "x": 64.4,
+      "z": -77,
+      "scale": 1.371,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:69": {
+      "x": -109.5,
+      "z": -27.7,
+      "scale": 1.417,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:70": {
+      "x": -18.1,
+      "z": -129.9,
+      "scale": 1.546,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:71": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:72": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:73": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:74": {
+      "x": -25.9,
+      "z": -126.5,
+      "scale": 1.463,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:75": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:76": {
+      "x": -64.8,
+      "z": -128.2,
+      "scale": 1.546,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:77": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:78": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:79": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:80": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:81": {
+      "x": -180.9,
+      "z": -55.1,
+      "scale": 1.417,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:82": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:83": {
+      "x": -107.7,
+      "z": -109.1,
+      "scale": 1.509,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:84": {
+      "x": -31.2,
+      "z": -118.2,
+      "scale": 1.38,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:85": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:86": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:87": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:88": {
+      "x": -117.5,
+      "z": -146.1,
+      "scale": 1.38,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:89": {
+      "x": -69.5,
+      "z": -128.9,
+      "scale": 1.509,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:90": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:91": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:92": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:93": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:94": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:95": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:96": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:97": {
+      "x": 30,
+      "z": -93,
+      "scale": 1.509,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:98": {
+      "x": -118.8,
+      "z": -111.4,
+      "scale": 1.38,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:99": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:100": {
+      "x": 54.7,
+      "z": -100.3,
+      "scale": 1.555,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:101": {
+      "x": -146.7,
+      "z": -164.1,
+      "scale": 1.426,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:102": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:103": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:104": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:105": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:106": {
+      "x": -87.9,
+      "z": -158.1,
+      "scale": 1.435,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:107": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:108": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:109": {
+      "x": -13.5,
+      "z": -136.9,
+      "scale": 1.481,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:110": {
+      "x": -54.2,
+      "z": -134,
+      "scale": 1.352,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:111": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:112": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:113": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:114": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:115": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:116": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:117": {
+      "x": -108.6,
+      "z": -24,
+      "scale": 1.389,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:118": {
+      "x": -182.2,
+      "z": -28.8,
+      "scale": 1.518,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:119": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:120": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:121": {
+      "x": 33.3,
+      "z": -100.1,
+      "scale": 1.472,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:122": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:123": {
+      "x": -86,
+      "z": -153.8,
+      "scale": 1.481,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:124": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:125": {
+      "x": -124,
+      "z": -72.6,
+      "scale": 1.472,
+      "yaw": 5.236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:126": {
+      "x": -132.4,
+      "z": -177.4,
+      "scale": 1.343,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:127": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:128": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:129": {
+      "x": 37.6,
+      "z": -153.8,
+      "scale": 1.389,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:130": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:131": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:132": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:133": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:134": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:135": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:136": {
+      "x": 1.2,
+      "z": -112.2,
+      "scale": 1.426,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:137": {
+      "x": -185.7,
+      "z": -86.3,
+      "scale": 1.555,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:138": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:139": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:140": {
+      "x": -182.8,
+      "z": -114.2,
+      "scale": 1.343,
+      "yaw": 5.236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:141": {
+      "x": -173.8,
+      "z": -184.8,
+      "scale": 1.472,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:142": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:143": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:144": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:145": {
+      "x": -118.1,
+      "z": -106.3,
+      "scale": 1.509,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:146": {
+      "x": 57.5,
+      "z": -150.7,
+      "scale": 1.38,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:147": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:148": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:149": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:150": {
+      "x": 12,
+      "z": -109.8,
+      "scale": 1.463,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:151": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:152": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:153": {
+      "x": -114.2,
+      "z": -118.4,
+      "scale": 1.343,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:154": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:155": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:156": {
+      "x": -61.5,
+      "z": -131.7,
+      "scale": 1.463,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:157": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:158": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:159": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:160": {
+      "x": -97.5,
+      "z": -148.9,
+      "scale": 1.38,
+      "yaw": 5.236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:161": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:162": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:163": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:164": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:165": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:166": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:167": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:168": {
+      "x": -32.2,
+      "z": -121.6,
+      "scale": 1.527,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:169": {
+      "x": 48.6,
+      "z": -149.6,
+      "scale": 1.398,
+      "yaw": 5.236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:170": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:171": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:172": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:173": {
+      "x": 41.3,
+      "z": -91.3,
+      "scale": 1.481,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:174": {
+      "x": 43.7,
+      "z": -102.1,
+      "scale": 1.352,
+      "yaw": 4.1888
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:175": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:176": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:177": {
+      "x": 36.1,
+      "z": -123.7,
+      "scale": 1.398,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:178": {
+      "x": 49,
+      "z": -174.8,
+      "scale": 1.527,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:179": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:180": {
+      "x": -110.1,
+      "z": -182.7,
+      "scale": 1.352,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:181": {
+      "x": -96,
+      "z": -55.8,
+      "scale": 1.481,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:182": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:183": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:184": {
+      "x": -36.2,
+      "z": -125.6,
+      "scale": 1.435,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:185": {
+      "x": -98.1,
+      "z": -34.7,
+      "scale": 1.417,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:186": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:187": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:188": {
+      "x": -92.9,
+      "z": -77.1,
+      "scale": 1.546,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:189": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:190": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:191": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:192": {
+      "x": 44.1,
+      "z": -78.5,
+      "scale": 1.463,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:193": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:194": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:195": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:196": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:197": {
+      "x": 57.9,
+      "z": -79.1,
+      "scale": 1.518,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:198": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:199": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:200": {
+      "x": -184.1,
+      "z": -119.9,
+      "scale": 1.389,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:201": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:202": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:203": {
+      "x": -152.4,
+      "z": -10.2,
+      "scale": 1.343,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:204": {
+      "x": -33.4,
+      "z": -93.6,
+      "scale": 1.472,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:205": {
+      "x": -177,
+      "z": -179.6,
+      "scale": 1.362,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:206": {
+      "x": -26.5,
+      "z": -79.5,
+      "scale": 1.49,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:207": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:208": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:209": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:210": {
+      "x": 49.8,
+      "z": -75.6,
+      "scale": 1.408,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:211": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:212": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:213": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:214": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:215": {
+      "x": -129,
+      "z": -184,
+      "scale": 1.536,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:216": {
+      "x": -181,
+      "z": -185.6,
+      "scale": 1.408,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:217": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:218": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:219": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:220": {
+      "x": 52.2,
+      "z": -171.2,
+      "scale": 1.49,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:221": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:222": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:223": {
+      "x": -141.3,
+      "z": -75.9,
+      "scale": 1.371,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:224": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:225": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:226": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:227": {
+      "x": -97,
+      "z": -46.8,
+      "scale": 1.426,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:228": {
+      "x": -151.5,
+      "z": -20.9,
+      "scale": 1.555,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:229": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:230": {
+      "x": -26.7,
+      "z": -148.9,
+      "scale": 1.38,
+      "yaw": 2.0944
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:231": {
+      "x": -13.2,
+      "z": -107.8,
+      "scale": 1.509,
+      "yaw": 2.618
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:232": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:233": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:234": {
+      "x": -139.9,
+      "z": -79.3,
+      "scale": 1.463,
+      "yaw": 3.1416
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:235": {
+      "x": -178.1,
+      "z": -87.5,
+      "scale": 1.343,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:236": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:237": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:238": {
+      "x": -84.3,
+      "z": -148.9,
+      "scale": 1.555,
+      "yaw": 4.7124
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:239": {
+      "x": -176.6,
+      "z": -93.2,
+      "scale": 1.426,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:240": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:241": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:242": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:243": {
+      "x": -120.1,
+      "z": 11.7,
+      "scale": 1.509,
+      "yaw": 0.5236
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:244": {
+      "x": -35.7,
+      "z": -121.1,
+      "scale": 1.38,
+      "yaw": 1.0472
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:245": {
+      "x": -131.1,
+      "z": -48.1,
+      "scale": 1.417,
+      "yaw": 5.7596
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:246": {
+      "x": -170,
+      "z": -129,
+      "scale": 1.546,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:247": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:248": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:249": {
+      "x": 9.8,
+      "z": -153.2,
+      "scale": 1.5,
+      "yaw": 0
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:250": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:251": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:252": {
+      "x": -131.3,
+      "z": -52.3,
+      "scale": 1.371,
+      "yaw": 1.5708
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:253": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:254": {
+      "x": -119.6,
+      "z": -151.4,
+      "scale": 1.38,
+      "yaw": 3.6652
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:255": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:256": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:257": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:258": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:259": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:260": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:261": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:262": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:263": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:264": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:265": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:266": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:267": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:268": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:269": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:270": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:271": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:272": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:273": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:274": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:275": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:276": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:277": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:278": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:279": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:280": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:281": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:282": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:283": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:284": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:285": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:286": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:287": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:288": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:289": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:290": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:291": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:292": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:293": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:294": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:295": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:296": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:297": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:298": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:299": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:300": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:301": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:302": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:303": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:304": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:305": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:306": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:307": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:308": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:309": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:310": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:311": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:312": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:313": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:314": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:315": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:316": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:317": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:318": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:319": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:320": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:321": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:322": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:323": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:324": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:325": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:326": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:327": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:328": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:329": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:330": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:331": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:332": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:333": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:334": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:335": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:336": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:337": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:338": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:339": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:340": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:341": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:342": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:343": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:344": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:345": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:346": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:347": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:348": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:349": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:350": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:351": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:352": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:353": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:354": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:355": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:356": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:357": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:358": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:359": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:360": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:361": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:362": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:363": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:364": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:365": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:366": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:367": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:368": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:369": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:370": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:371": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:372": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:373": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:374": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:375": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:376": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:377": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:378": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:379": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:380": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:381": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:382": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:383": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:384": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:385": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:386": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:387": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:388": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:389": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:390": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:391": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:392": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:393": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:394": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:395": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:396": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:397": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:398": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:399": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:400": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:401": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:402": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:403": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:404": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:405": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:406": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:407": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:408": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:409": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:410": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:411": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:412": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:413": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:414": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:415": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:416": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:417": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:418": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:419": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:420": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:421": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:422": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:423": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:424": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:425": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:426": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:427": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:428": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:429": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:430": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:431": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:432": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:433": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:434": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:435": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:436": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:437": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:438": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:439": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:440": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:441": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:442": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:443": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:444": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:445": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:446": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:447": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:448": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:449": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:450": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:451": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:452": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:453": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:454": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:455": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:456": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:457": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:458": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:459": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:460": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:461": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:462": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:463": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:464": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:465": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:466": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:467": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:468": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:469": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:470": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:471": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:472": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:473": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:474": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:475": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:476": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:477": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:478": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:479": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:480": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:481": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:482": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:483": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:484": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:485": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:486": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:487": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:488": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:489": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:490": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:491": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:492": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:493": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:494": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:495": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:496": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:497": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:498": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:499": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:500": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:501": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:502": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:503": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:504": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:505": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:506": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:507": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:508": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:509": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:510": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:511": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:512": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:513": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:514": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:515": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:516": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:517": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:518": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:519": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:520": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:521": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:522": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:523": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:524": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:525": {
+      "removed": true
+    },
+    "base:fcbg_cityforestcrystal_001_tree_01:526": {
+      "removed": true
+    }
+  },
+  "added": [
+    {
+      "id": "custom:ark-corner-nw",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": -90,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.4,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-corner-ne",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": 62,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.4,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-corner-se",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": 62,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.4,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-corner-sw",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": -90,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.4,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-n-w",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": -28,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-n-e",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": 0,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-s-w",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": -28,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-s-e",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": 0,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-w-n",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": -90,
+      "z": -8,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-w-s",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": -90,
+      "z": 20,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-e-n",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": 62,
+      "z": -8,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-gate-pillar-e-s",
+      "assetId": "fcbg_arkcity_001_barrier_03",
+      "x": 62,
+      "z": 20,
+      "y": -0.04,
+      "scale": 1.25,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-n-0",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -78,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-s-0",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -78,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-w-0",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -90,
+      "z": -58,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-e-0",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 62,
+      "z": -58,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-n-1",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -59,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-s-1",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -59,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-w-1",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -90,
+      "z": -39,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-e-1",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 62,
+      "z": -39,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-n-2",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -40,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-s-2",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -40,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-w-2",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -90,
+      "z": -20,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-e-2",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 62,
+      "z": -20,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-n-3",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 12,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-s-3",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 12,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-w-3",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -90,
+      "z": 32,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-e-3",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 62,
+      "z": 32,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-n-4",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 31,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-s-4",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 31,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-w-4",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -90,
+      "z": 51,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-e-4",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 62,
+      "z": 51,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-n-5",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 50,
+      "z": -70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-s-5",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 50,
+      "z": 82,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-w-5",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": -90,
+      "z": 70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ark-wall-e-5",
+      "assetId": "fcbg_arkcity_001_barrier_01",
+      "x": 62,
+      "z": 70,
+      "y": -0.04,
+      "scale": 1.13,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-n-rubble",
+      "assetId": "fcbg_arkcity_001_garbage_06",
+      "x": -16,
+      "z": -161,
+      "y": -1.04,
+      "scale": 0.9,
+      "yaw": 0.6,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-n-car1",
+      "assetId": "fcbg_arkcity_car_01",
+      "x": -34,
+      "z": -157,
+      "y": -1.04,
+      "scale": 1.35,
+      "yaw": 1.1,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-n-car2",
+      "assetId": "fcbg_arkcity_car_04",
+      "x": 6,
+      "z": -163,
+      "y": -0.974,
+      "scale": 1.4,
+      "yaw": -0.7,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-w-rubble",
+      "assetId": "fcbg_arkcity_001_garbage_06",
+      "x": -165,
+      "z": 10,
+      "y": -1.04,
+      "scale": 0.95,
+      "yaw": 1.4,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-w-car1",
+      "assetId": "fcbg_arkcity_car_02",
+      "x": -162,
+      "z": -12,
+      "y": -0.672,
+      "scale": 1.45,
+      "yaw": 0.4,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-w-car2",
+      "assetId": "fcbg_arkcity_car_05",
+      "x": -166,
+      "z": 30,
+      "y": -0.56,
+      "scale": 1.4,
+      "yaw": -1.2,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-wg-barricade",
+      "assetId": "fcbg_arkcity_barricade_01",
+      "x": -128,
+      "z": -22,
+      "y": -0.04,
+      "scale": 1.5,
+      "yaw": 0.7,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-wg-car",
+      "assetId": "fcbg_arkcity_car_03",
+      "x": -135,
+      "z": -32,
+      "y": -0.04,
+      "scale": 1.4,
+      "yaw": -0.5,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-s-crystal1",
+      "assetId": "fcbg_cityforestcrystal_001_crystal_01",
+      "x": -36,
+      "z": 164,
+      "y": 2.051,
+      "scale": 0.85,
+      "yaw": 0.3,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-s-crystal2",
+      "assetId": "fcbg_cityforestcrystal_001_crystal_04",
+      "x": -58,
+      "z": 168,
+      "y": 0.18,
+      "scale": 1.6,
+      "yaw": 1.2,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-s-crystal3",
+      "assetId": "fcbg_cityforestcrystal_001_crystal_04",
+      "x": -12,
+      "z": 160,
+      "y": 0.025,
+      "scale": 1.5,
+      "yaw": -0.8,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-ne-car",
+      "assetId": "fcbg_arkcity_car_06",
+      "x": 54,
+      "z": -120,
+      "y": -1.04,
+      "scale": 1.45,
+      "yaw": 0.9,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-ne-rubble",
+      "assetId": "fcbg_arkcity_001_garbage_07",
+      "x": 66,
+      "z": -126,
+      "y": -1.04,
+      "scale": 1.2,
+      "yaw": -0.4,
+      "blocking": true
+    },
+    {
+      "id": "custom:ruin-pier-container",
+      "assetId": "fcbg_cityforestcrystal_001_container_01",
+      "x": 170,
+      "z": 0,
+      "y": -0.04,
+      "scale": 0.95,
+      "yaw": 0.55,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-0",
+      "assetId": "fcbg_arkcity_001_sandbag_01",
+      "x": 71,
+      "z": -5,
+      "y": -0.04,
+      "scale": 1.6,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-1",
+      "assetId": "fcbg_cityforest_003_car_02",
+      "x": 91.05,
+      "z": -9.1,
+      "y": -0.04,
+      "scale": 2.2,
+      "yaw": 0.3439,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-2",
+      "assetId": "fcbg_arkcity_car_03",
+      "x": -99.33,
+      "z": 139.64,
+      "y": -0.04,
+      "scale": 2.2,
+      "yaw": -2.9119,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-3",
+      "assetId": "fcbg_arkcity_building_03",
+      "x": -43.7,
+      "z": -45.5,
+      "y": -0.04,
+      "scale": 2.117,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-4",
+      "assetId": "fcbg_arkcity_building_09",
+      "x": 26.7,
+      "z": 51.7,
+      "y": -0.04,
+      "scale": 2.246,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-5",
+      "assetId": "fcbg_arkcity_001_vendingmachine_02",
+      "x": 37.7,
+      "z": -35.7,
+      "y": -0.04,
+      "scale": 1.958,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-6",
+      "assetId": "fcbg_arkcity_001_vendingmachine_01",
+      "x": 5.9,
+      "z": -23.1,
+      "y": -0.04,
+      "scale": 2.332,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-7",
+      "assetId": "fcbg_arkcity_001_etc_04",
+      "x": -47.2,
+      "z": 58.6,
+      "y": -0.04,
+      "scale": 2.002,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-8",
+      "assetId": "fcbg_arkcity_001_etc_03",
+      "x": -6.8,
+      "z": 72.6,
+      "y": -0.04,
+      "scale": 2.376,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-9",
+      "assetId": "fcbg_arkcity_001_etc_02",
+      "x": -83.4,
+      "z": -55.2,
+      "y": -0.04,
+      "scale": 1.889,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-10",
+      "assetId": "fcbg_arkcity_001_etc_01",
+      "x": 5.8,
+      "z": 34.8,
+      "y": -0.04,
+      "scale": 2.244,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-11",
+      "assetId": "fcbg_arkcity_001_gastanks_01",
+      "x": -68.6,
+      "z": -60,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-12",
+      "assetId": "fcbg_arkcity_stone_01",
+      "x": -20.7,
+      "z": -57.3,
+      "y": -0.04,
+      "scale": 1.78,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-13",
+      "assetId": "fcbg_arkcity_stone_02",
+      "x": 54.7,
+      "z": 14.1,
+      "y": -0.04,
+      "scale": 2.12,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-14",
+      "assetId": "fcbg_arkcity_barricade_02",
+      "x": 6.2,
+      "z": 55.6,
+      "y": -0.04,
+      "scale": 2.112,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-15",
+      "assetId": "fcbg_arkcity_001_drum_01",
+      "x": -1.5,
+      "z": -48.1,
+      "y": -0.04,
+      "scale": 1.936,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-16",
+      "assetId": "fcbg_arkcity_vendingmachine_01",
+      "x": -41.1,
+      "z": 29.5,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-17",
+      "assetId": "fcbg_arkcity_001_sandbag_05",
+      "x": 30.1,
+      "z": 34.3,
+      "y": -0.04,
+      "scale": 1.936,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-18",
+      "assetId": "fcbg_arkcity_001_sandbag_04",
+      "x": -61.3,
+      "z": 35.3,
+      "y": -0.04,
+      "scale": 2.31,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-19",
+      "assetId": "fcbg_arkcity_001_sandbag_01",
+      "x": 52.1,
+      "z": -63.3,
+      "y": -0.04,
+      "scale": 2.376,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-20",
+      "assetId": "fcbg_arkcity_001_sandbag_02",
+      "x": 22,
+      "z": 33,
+      "y": -0.04,
+      "scale": 2.442,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-21",
+      "assetId": "fcbg_arkcity_electric_machine_01",
+      "x": -60.9,
+      "z": 22.5,
+      "y": -0.04,
+      "scale": 2.31,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-22",
+      "assetId": "fcbg_arkcity_electric_machine_03",
+      "x": -69.1,
+      "z": -2.9,
+      "y": -0.04,
+      "scale": 2.002,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-23",
+      "assetId": "fcbg_arkcity_electric_machine_06",
+      "x": 18.5,
+      "z": -14.1,
+      "y": -0.04,
+      "scale": 2.244,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-24",
+      "assetId": "fcbg_arkcity_001_tool_box_01",
+      "x": -32.8,
+      "z": -24.2,
+      "y": -0.04,
+      "scale": 1.936,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-25",
+      "assetId": "fcbg_arkcity_001_fire_extinguisher_01",
+      "x": 6.5,
+      "z": 46.7,
+      "y": -0.04,
+      "scale": 2.156,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-26",
+      "assetId": "fcbg_arkcity_001_sign_01",
+      "x": 10.6,
+      "z": 31.2,
+      "y": -0.04,
+      "scale": 2.134,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-27",
+      "assetId": "fcbg_arkcity_001_sign_02",
+      "x": -83.5,
+      "z": -59.7,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-28",
+      "assetId": "fcbg_arkcity_001_lamp_01",
+      "x": -60.7,
+      "z": 16.7,
+      "y": -0.04,
+      "scale": 0.852,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-29",
+      "assetId": "fcbg_arkcity_001_sign_03",
+      "x": -23,
+      "z": -26.4,
+      "y": -0.04,
+      "scale": 2.178,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-30",
+      "assetId": "fcbg_arkcity_001_sign_04",
+      "x": -66.4,
+      "z": 43.4,
+      "y": -0.04,
+      "scale": 2.024,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-31",
+      "assetId": "fcbg_arkcity_001_sign_12",
+      "x": -47,
+      "z": -35.2,
+      "y": -0.04,
+      "scale": 1.958,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-32",
+      "assetId": "fcbg_arkcity_001_sign_05",
+      "x": -23.6,
+      "z": 45.4,
+      "y": -0.04,
+      "scale": 2.398,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-33",
+      "assetId": "fcbg_arkcity_001_sign_06",
+      "x": 18.6,
+      "z": 63.2,
+      "y": -0.04,
+      "scale": 2.42,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-34",
+      "assetId": "fcbg_arkcity_001_sign_10",
+      "x": 34.2,
+      "z": -21.2,
+      "y": -0.04,
+      "scale": 1.466,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-35",
+      "assetId": "fcbg_arkcity_001_sign_08",
+      "x": 23.3,
+      "z": -21.3,
+      "y": -0.04,
+      "scale": 2.112,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-36",
+      "assetId": "fcbg_arkcity_etc_03",
+      "x": -83.8,
+      "z": -33.6,
+      "y": -0.04,
+      "scale": 2.376,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-37",
+      "assetId": "fcbg_arkcity_etc_02",
+      "x": -46.7,
+      "z": 19.9,
+      "y": -0.04,
+      "scale": 2.222,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-38",
+      "assetId": "fcbg_arkcity_etc_01",
+      "x": 45.5,
+      "z": -2.7,
+      "y": -0.04,
+      "scale": 2.244,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-39",
+      "assetId": "fcbg_arkcity_001_train_station_08",
+      "x": -21.7,
+      "z": -63.9,
+      "y": -0.04,
+      "scale": 2.024,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-40",
+      "assetId": "fcbg_arkcity_001_garbage_04",
+      "x": -47.2,
+      "z": -32.2,
+      "y": -0.04,
+      "scale": 2.332,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-41",
+      "assetId": "fcbg_arkcity_001_garbage_02",
+      "x": -6.6,
+      "z": 44.4,
+      "y": -0.04,
+      "scale": 2.024,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-42",
+      "assetId": "fcbg_arkcity_001_garbage_03",
+      "x": -44.4,
+      "z": -16.2,
+      "y": -0.04,
+      "scale": 2.398,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-43",
+      "assetId": "fcbg_arkcity_001_garbage_01",
+      "x": 9.7,
+      "z": -22.9,
+      "y": -0.04,
+      "scale": 2.09,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-44",
+      "assetId": "fcbg_arkcity_traffic_lights_06",
+      "x": -22.6,
+      "z": -37.2,
+      "y": -0.04,
+      "scale": 1.473,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-45",
+      "assetId": "fcbg_cityforest_building_03",
+      "x": -140.9,
+      "z": -57.5,
+      "y": -0.04,
+      "scale": 2.375,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-46",
+      "assetId": "fcbg_cityforest_002_building_24",
+      "x": -158.4,
+      "z": -21.4,
+      "y": -0.218,
+      "scale": 2.228,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-47",
+      "assetId": "fcbg_cityforest_002_building_22",
+      "x": -154.6,
+      "z": -46.4,
+      "y": -0.04,
+      "scale": 2.472,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-48",
+      "assetId": "fcbg_cityforest_002_building_18",
+      "x": 52.1,
+      "z": -181.7,
+      "y": -0.04,
+      "scale": 2.203,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-49",
+      "assetId": "fcbg_cityforest_002_building_19",
+      "x": 45.8,
+      "z": -120,
+      "y": -1.04,
+      "scale": 2.619,
+      "yaw": 2.618,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-50",
+      "assetId": "fcbg_cityforest_002_building_20",
+      "x": -49.7,
+      "z": -146.7,
+      "y": -0.057,
+      "scale": 2.717,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-51",
+      "assetId": "fcbg_cityforest_002_sign_01",
+      "x": 37.7,
+      "z": -82.1,
+      "y": -0.04,
+      "scale": 1.981,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-52",
+      "assetId": "fcbg_cityforest_003_stone_09",
+      "x": -114.3,
+      "z": -66.5,
+      "y": -0.04,
+      "scale": 1.8,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-53",
+      "assetId": "fcbg_cityforest_003_stone_08",
+      "x": 7.3,
+      "z": -113.7,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 2.618,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-54",
+      "assetId": "fcbg_cityforest_003_can_01",
+      "x": -33.6,
+      "z": -80.6,
+      "y": -0.04,
+      "scale": 2.398,
+      "yaw": 5.236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-55",
+      "assetId": "fcbg_cityforest_003_can_02",
+      "x": -56.4,
+      "z": -123.8,
+      "y": -0.04,
+      "scale": 2.244,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-56",
+      "assetId": "fcbg_cityforest_003_can_03",
+      "x": -184.7,
+      "z": -81.3,
+      "y": -0.04,
+      "scale": 2.09,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-57",
+      "assetId": "fcbg_cityforest_003_stone_01",
+      "x": 1,
+      "z": -108,
+      "y": -0.04,
+      "scale": 1.96,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-58",
+      "assetId": "fcbg_cityforest_003_stone_05",
+      "x": 0.8,
+      "z": -154.6,
+      "y": -1.04,
+      "scale": 2.04,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-59",
+      "assetId": "fcbg_cityforest_003_stone_04",
+      "x": -143.2,
+      "z": -67.8,
+      "y": -0.04,
+      "scale": 1.9,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-60",
+      "assetId": "fcbg_cityforest_000_stone_02",
+      "x": -79.7,
+      "z": -149.5,
+      "y": -0.04,
+      "scale": 2.08,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-61",
+      "assetId": "fcbg_cityforest_003_vendingmachine_02",
+      "x": -114.1,
+      "z": -107.5,
+      "y": -0.04,
+      "scale": 2.288,
+      "yaw": 3.6652,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-62",
+      "assetId": "fcbg_cityforest_003_vendingmachine_01",
+      "x": -95.7,
+      "z": -85.1,
+      "y": -0.04,
+      "scale": 2.354,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-63",
+      "assetId": "fcbg_cityforest_000_metal_01",
+      "x": 45.8,
+      "z": -110.4,
+      "y": -1.04,
+      "scale": 2.222,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-64",
+      "assetId": "fcbg_cityforest_003_stone_10",
+      "x": -90.9,
+      "z": -153.5,
+      "y": -0.04,
+      "scale": 1.92,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-65",
+      "assetId": "fcbg_cityforest_003_stone_11",
+      "x": -32.1,
+      "z": -85.5,
+      "y": -0.04,
+      "scale": 1.78,
+      "yaw": 3.6652,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-66",
+      "assetId": "fcbg_cityforest_003_stone_12",
+      "x": -174.1,
+      "z": -27.5,
+      "y": -0.04,
+      "scale": 2.12,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-67",
+      "assetId": "fcbg_cityforest_003_stone_13",
+      "x": 16,
+      "z": -155,
+      "y": -0.171,
+      "scale": 1.98,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-68",
+      "assetId": "fcbg_cityforest_003_stone_16",
+      "x": -142,
+      "z": -40.2,
+      "y": -0.04,
+      "scale": 2.04,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-69",
+      "assetId": "fcbg_cityforest_003_treeprop_01",
+      "x": 65.9,
+      "z": -147.1,
+      "y": -0.051,
+      "scale": 2.08,
+      "yaw": 5.236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-70",
+      "assetId": "fcbg_cityforest_003_treeprop_03",
+      "x": -183.2,
+      "z": -22.2,
+      "y": -0.04,
+      "scale": 1.8,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-71",
+      "assetId": "fcbg_cityforest_003_grass_04",
+      "x": 25.7,
+      "z": -154.9,
+      "y": -0.04,
+      "scale": 2.08,
+      "yaw": 5.236,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-72",
+      "assetId": "fcbg_cityforest_003_grass_05",
+      "x": -117.9,
+      "z": -122.9,
+      "y": -0.04,
+      "scale": 1.94,
+      "yaw": 4.1888,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-73",
+      "assetId": "fcbg_cityforest_003_metal_01",
+      "x": -49.6,
+      "z": -103,
+      "y": -0.04,
+      "scale": 2.376,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-74",
+      "assetId": "fcbg_cityforest_003_grass_01",
+      "x": 14.2,
+      "z": -160.8,
+      "y": -0.287,
+      "scale": 1.86,
+      "yaw": 5.7596,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-75",
+      "assetId": "fcbg_cityforest_003_grass_02",
+      "x": -124.1,
+      "z": 0.5,
+      "y": -0.04,
+      "scale": 2.2,
+      "yaw": 1.5708,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-76",
+      "assetId": "fcbg_cityforest_003_grass_03",
+      "x": -149.8,
+      "z": -62.4,
+      "y": -0.04,
+      "scale": 2.06,
+      "yaw": 2.618,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-77",
+      "assetId": "fcbg_cityforest_003_stone_03",
+      "x": -159.8,
+      "z": -0.8,
+      "y": -1.04,
+      "scale": 1.92,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-78",
+      "assetId": "fcbg_cityforest_003_stone_02",
+      "x": -154.4,
+      "z": -162.2,
+      "y": 4.274,
+      "scale": 1.78,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-79",
+      "assetId": "fcbg_cityforest_002_airport_03",
+      "x": -150.4,
+      "z": -78.2,
+      "y": -0.04,
+      "scale": 1.958,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-80",
+      "assetId": "fcbg_cityforest_003_traffic_lights_01",
+      "x": -174.3,
+      "z": -18.9,
+      "y": -0.348,
+      "scale": 2.42,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-81",
+      "assetId": "fcbg_cityforest_013_airport_01",
+      "x": -155.3,
+      "z": -66.3,
+      "y": -0.04,
+      "scale": 1.8,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-82",
+      "assetId": "fcbg_cityforest_002_sign_01",
+      "x": -185.1,
+      "z": -16.9,
+      "y": -0.087,
+      "scale": 1.765,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-83",
+      "assetId": "fcbg_cityforest_003_stone_09",
+      "x": 62.2,
+      "z": -117.2,
+      "y": -1.04,
+      "scale": 2.02,
+      "yaw": 2.618,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-84",
+      "assetId": "fcbg_cityforest_003_stone_08",
+      "x": -181.3,
+      "z": -88.3,
+      "y": -0.04,
+      "scale": 1.76,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-85",
+      "assetId": "fcbg_cityforest_003_can_01",
+      "x": -39.5,
+      "z": -100.9,
+      "y": -0.04,
+      "scale": 2.156,
+      "yaw": 3.6652,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-86",
+      "assetId": "fcbg_cityforest_003_can_02",
+      "x": -170.7,
+      "z": -115.3,
+      "y": 0.212,
+      "scale": 1.958,
+      "yaw": 5.236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-87",
+      "assetId": "fcbg_cityforest_003_car_01",
+      "x": -133.7,
+      "z": -41.5,
+      "y": -0.04,
+      "scale": 2.134,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-88",
+      "assetId": "fcbg_cityforest_003_car_03",
+      "x": -43,
+      "z": -159.6,
+      "y": -0.365,
+      "scale": 2.354,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-89",
+      "assetId": "fcbg_cityforest_013_weaponcar_04",
+      "x": -4.9,
+      "z": -162.7,
+      "y": -1.04,
+      "scale": 2.222,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-90",
+      "assetId": "fcbg_cityforest_002_car_01",
+      "x": -78.3,
+      "z": -141.7,
+      "y": -0.04,
+      "scale": 2.068,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-91",
+      "assetId": "fcbg_cityforest_003_car_02",
+      "x": -146.2,
+      "z": -45.2,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-92",
+      "assetId": "fcbg_cityforest_013_weaponcar_01",
+      "x": 27.1,
+      "z": -152.3,
+      "y": -0.04,
+      "scale": 1.936,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-93",
+      "assetId": "fcbg_cityforestcrystal_001_vendingmachine_02",
+      "x": -92.1,
+      "z": 137.7,
+      "y": -0.04,
+      "scale": 1.76,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-94",
+      "assetId": "fcbg_cityforestcrystal_001_vendingmachine_01",
+      "x": -13.3,
+      "z": 103.3,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-95",
+      "assetId": "fcbg_cityforestcrystal_001_stone_03",
+      "x": -61.4,
+      "z": 108.4,
+      "y": -0.04,
+      "scale": 1.92,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-96",
+      "assetId": "fcbg_cityforestcrystal_001_stone_02",
+      "x": -86.8,
+      "z": 118.2,
+      "y": -0.04,
+      "scale": 2.1,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-97",
+      "assetId": "fcbg_cityforestcrystal_001_stone_01",
+      "x": 71.9,
+      "z": 131.3,
+      "y": -0.04,
+      "scale": 1.96,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-98",
+      "assetId": "fcbg_cityforestcrystal_001_port_07",
+      "x": -43.5,
+      "z": 130.3,
+      "y": -0.04,
+      "scale": 1.663,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-99",
+      "assetId": "fcbg_cityforestcrystal_001_stone_07",
+      "x": -155.3,
+      "z": 27.3,
+      "y": -0.641,
+      "scale": 2.16,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-100",
+      "assetId": "fcbg_cityforestcrystal_001_stone_06",
+      "x": -163.8,
+      "z": 43.6,
+      "y": -0.04,
+      "scale": 2.02,
+      "yaw": 2.618,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-101",
+      "assetId": "fcbg_cityforestcrystal_001_stone_05",
+      "x": -41.5,
+      "z": 135.9,
+      "y": -0.04,
+      "scale": 2.04,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-102",
+      "assetId": "fcbg_cityforestcrystal_001_stone_04",
+      "x": 76.6,
+      "z": 149.2,
+      "y": -0.04,
+      "scale": 1.9,
+      "yaw": 5.236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-103",
+      "assetId": "fcbg_cityforestcrystal_001_storage_01",
+      "x": -121.1,
+      "z": 18.7,
+      "y": -0.04,
+      "scale": 1.3351640465224859,
+      "yaw": 5.236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-104",
+      "assetId": "fcbg_cityforestcrystal_001_stone_09",
+      "x": -134.6,
+      "z": 162,
+      "y": 1.201,
+      "scale": 1.8,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-105",
+      "assetId": "fcbg_cityforestcrystal_001_stone_08",
+      "x": -4,
+      "z": 163.8,
+      "y": -0.04,
+      "scale": 1.82,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-106",
+      "assetId": "fcbg_common_crystal_23",
+      "x": -71.7,
+      "z": 169.3,
+      "y": -0.04,
+      "scale": 1.92,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-107",
+      "assetId": "fcbg_common_crystal_20",
+      "x": 36.3,
+      "z": 114.5,
+      "y": -0.04,
+      "scale": 2.14,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-108",
+      "assetId": "fcbg_common_crystal_26",
+      "x": -45.7,
+      "z": 123.3,
+      "y": -0.04,
+      "scale": 1.86,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-109",
+      "assetId": "fcbg_common_crystal_25",
+      "x": -68.3,
+      "z": 176.3,
+      "y": -0.04,
+      "scale": 2.04,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-110",
+      "assetId": "fcbg_crystalcityforest_001_port_03",
+      "x": -98.4,
+      "z": 51.4,
+      "y": -0.04,
+      "scale": 2.112,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-111",
+      "assetId": "fcbg_crystalcityforest_001_port_06",
+      "x": -99.8,
+      "z": 88,
+      "y": -0.04,
+      "scale": 2.046,
+      "yaw": 2.618,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-112",
+      "assetId": "fcbg_cityforestcrystal_001_machine_01",
+      "x": 18.5,
+      "z": 143.1,
+      "y": -0.04,
+      "scale": 1.8,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-113",
+      "assetId": "fcbg_crystalcityforest_001_port_05",
+      "x": 27,
+      "z": 144.8,
+      "y": -0.04,
+      "scale": 2.42,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-114",
+      "assetId": "fcbg_crystalcityforest_001_port_04",
+      "x": -33.2,
+      "z": 113,
+      "y": -0.04,
+      "scale": 2.09,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-115",
+      "assetId": "fcbg_cityforestcrystal_001_storage_01",
+      "x": -129.4,
+      "z": 66.8,
+      "y": -0.04,
+      "scale": 2.12,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-116",
+      "assetId": "fcbg_cityforestcrystal_001_stair_03",
+      "x": 85.6,
+      "z": 124.2,
+      "y": -0.04,
+      "scale": 1.92,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-117",
+      "assetId": "fcbg_cityforestcrystal_001_stair_02",
+      "x": -148.4,
+      "z": 31,
+      "y": -0.338,
+      "scale": 1.78,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-118",
+      "assetId": "fcbg_crystalcityforest_001_car_04",
+      "x": 47,
+      "z": 161.6,
+      "y": -0.04,
+      "scale": 1.76,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-119",
+      "assetId": "fcbg_cityforestcrystal_001_stair_04",
+      "x": -76.5,
+      "z": 182.5,
+      "y": -0.04,
+      "scale": 1.9,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-120",
+      "assetId": "fcbg_cityforestcrystal_001_grass_01",
+      "x": -53.2,
+      "z": 140.2,
+      "y": -0.04,
+      "scale": 2.02,
+      "yaw": 1.5708,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-121",
+      "assetId": "fcbg_crystalcityforest_001_car_01",
+      "x": 76.5,
+      "z": 167.9,
+      "y": -0.04,
+      "scale": 2.02,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-122",
+      "assetId": "fcbg_crystalcityforest_001_car_02",
+      "x": 0.5,
+      "z": 156.3,
+      "y": -0.04,
+      "scale": 1.88,
+      "yaw": 2.618,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-123",
+      "assetId": "fcbg_cityforestcrystal_001_roadsign_01",
+      "x": 25.8,
+      "z": 134,
+      "y": -0.04,
+      "scale": 1.8,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-124",
+      "assetId": "fcbg_crystalcityforest_001_car_03",
+      "x": -94.5,
+      "z": 160.1,
+      "y": -0.04,
+      "scale": 2.22,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-125",
+      "assetId": "fcbg_common_crystal_05",
+      "x": -109.9,
+      "z": 143.9,
+      "y": -0.04,
+      "scale": 2,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-126",
+      "assetId": "fcbg_common_crystal_04",
+      "x": -55.9,
+      "z": 129.9,
+      "y": -0.04,
+      "scale": 1.86,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-127",
+      "assetId": "fcbg_common_crystal_07",
+      "x": 6.9,
+      "z": 160.3,
+      "y": -0.04,
+      "scale": 2.2,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-128",
+      "assetId": "fcbg_common_crystal_06",
+      "x": 0.3,
+      "z": 134.9,
+      "y": -0.04,
+      "scale": 2.06,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-129",
+      "assetId": "fcbg_common_crystal_09",
+      "x": -42.4,
+      "z": 140.2,
+      "y": 0.117,
+      "scale": 1.92,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-130",
+      "assetId": "fcbg_common_crystal_08",
+      "x": -184.5,
+      "z": 103.3,
+      "y": -0.04,
+      "scale": 1.78,
+      "yaw": 3.1416,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-131",
+      "assetId": "fcbg_common_crystal_23",
+      "x": 82.8,
+      "z": 93.4,
+      "y": -0.04,
+      "scale": 0.9755559180461968,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-132",
+      "assetId": "fcbg_common_crystal_16",
+      "x": -87.8,
+      "z": 183.6,
+      "y": -0.04,
+      "scale": 1.829,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-133",
+      "assetId": "fcbg_common_crystal_11",
+      "x": -155.3,
+      "z": 60.1,
+      "y": -0.04,
+      "scale": 1.211,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-134",
+      "assetId": "fcbg_cityforestcrystal_001_flowerpot_01",
+      "x": -55.3,
+      "z": 138.9,
+      "y": -0.04,
+      "scale": 1.86,
+      "yaw": 2.618,
+      "blocking": false
+    },
+    {
+      "id": "custom:dress-135",
+      "assetId": "fcbg_cityforestcrystal_001_traffic_lights_01",
+      "x": -122.1,
+      "z": 184.5,
+      "y": -0.04,
+      "scale": 2.04,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-136",
+      "assetId": "fcbg_cityforestcrystal_001_cactus_01",
+      "x": 82.4,
+      "z": 185.8,
+      "y": -0.04,
+      "scale": 2.12,
+      "yaw": 1.0472,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-137",
+      "assetId": "fcbg_arkcity_001_cargo_03",
+      "x": 81.9,
+      "z": -135.9,
+      "y": -0.25,
+      "scale": 2.42,
+      "yaw": 2.0944,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-138",
+      "assetId": "fcbg_arkcity_001_box_01",
+      "x": 95.4,
+      "z": 80.4,
+      "y": -0.04,
+      "scale": 2.31,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-139",
+      "assetId": "fcbg_arkcity_001_box_02",
+      "x": 93,
+      "z": -140.4,
+      "y": -0.04,
+      "scale": 2.156,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-140",
+      "assetId": "fcbg_cityforestcrystal_001_port_09",
+      "x": 86.8,
+      "z": -36.6,
+      "y": -0.04,
+      "scale": 1.091,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-141",
+      "assetId": "fcbg_cityforestcrystal_001_port_07",
+      "x": 89.9,
+      "z": 54.9,
+      "y": -0.04,
+      "scale": 1.663,
+      "yaw": 5.7596,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-142",
+      "assetId": "fcbg_cityforestcrystal_001_storage_01",
+      "x": 72.4,
+      "z": -47.4,
+      "y": -0.04,
+      "scale": 1.3351536232031591,
+      "yaw": 4.1888,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-143",
+      "assetId": "fcbg_cityforestcrystal_001_port_01",
+      "x": 99.4,
+      "z": -19.6,
+      "y": -0.04,
+      "scale": 1.523,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-144",
+      "assetId": "fcbg_crystalcityforest_001_port_03",
+      "x": 94.8,
+      "z": 17,
+      "y": -0.04,
+      "scale": 2.112,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-145",
+      "assetId": "fcbg_cityforestcrystal_001_container_03",
+      "x": 99.7,
+      "z": -47.3,
+      "y": -0.04,
+      "scale": 1.428,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-146",
+      "assetId": "fcbg_crystalcityforest_001_port_06",
+      "x": 78.3,
+      "z": 53.7,
+      "y": -0.04,
+      "scale": 2.046,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-147",
+      "assetId": "fcbg_crystalcityforest_001_port_05",
+      "x": 125.8,
+      "z": 61.6,
+      "y": -0.04,
+      "scale": 2.42,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-148",
+      "assetId": "fcbg_crystalcityforest_001_port_04",
+      "x": 101.2,
+      "z": -69.4,
+      "y": -0.04,
+      "scale": 2.09,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-149",
+      "assetId": "fcbg_arkcity_001_tool_box_01",
+      "x": 98.6,
+      "z": -165.6,
+      "y": -0.04,
+      "scale": 1.936,
+      "yaw": 1.5708,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-150",
+      "assetId": "fcbg_crystalcityforest_001_container_01",
+      "x": 95.6,
+      "z": 37,
+      "y": -0.04,
+      "scale": 1.92,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-151",
+      "assetId": "fcbg_crystalcityforest_001_container_03",
+      "x": 107.9,
+      "z": 9.7,
+      "y": -0.04,
+      "scale": 1.96,
+      "yaw": 4.1888,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-152",
+      "assetId": "fcbg_crystalcityforest_001_container_02",
+      "x": 88.5,
+      "z": -177.3,
+      "y": -0.04,
+      "scale": 1.98,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-153",
+      "assetId": "fcbg_arkcity_001_cargo_05",
+      "x": 122.2,
+      "z": -22,
+      "y": -0.04,
+      "scale": 2.288,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-154",
+      "assetId": "fcbg_arkcity_001_cargo_04",
+      "x": 70.8,
+      "z": -116.6,
+      "y": -0.783,
+      "scale": 2.134,
+      "yaw": 3.6652,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-155",
+      "assetId": "fcbg_arkcity_001_cargo_01",
+      "x": 78.2,
+      "z": -174.4,
+      "y": -0.04,
+      "scale": 1.718,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-156",
+      "assetId": "fcbg_arkcity_001_cargo_02",
+      "x": 85,
+      "z": -108.8,
+      "y": -0.064,
+      "scale": 1.813,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-157",
+      "assetId": "fcbg_arkcity_001_box_01",
+      "x": 82.9,
+      "z": 82.3,
+      "y": -0.04,
+      "scale": 2.068,
+      "yaw": 0.5236,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-158",
+      "assetId": "fcbg_arkcity_001_box_02",
+      "x": 73.5,
+      "z": -72.7,
+      "y": -0.04,
+      "scale": 2.398,
+      "yaw": 4.7124,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-159",
+      "assetId": "fcbg_cityforestcrystal_001_port_07",
+      "x": 70.9,
+      "z": -58.9,
+      "y": -0.04,
+      "scale": 1.854,
+      "yaw": 0,
+      "blocking": true
+    },
+    {
+      "id": "custom:dress-160",
+      "assetId": "fcbg_cityforestcrystal_001_storage_01",
+      "x": 88.1,
+      "z": 86.7,
+      "y": -0.04,
+      "scale": 0.8892618280386723,
+      "yaw": 3.1416,
+      "blocking": true
+    }
+  ],
+  "terrain": [
+    {
+      "x": -166,
+      "z": -162,
+      "radius": 54,
+      "strength": 5,
+      "mode": "raise",
+      "level": 0
+    },
+    {
+      "x": -168,
+      "z": 162,
+      "radius": 50,
+      "strength": 4.5,
+      "mode": "raise",
+      "level": 0
+    },
+    {
+      "x": -14,
+      "z": 6,
+      "radius": 96,
+      "strength": 1,
+      "mode": "flatten",
+      "level": 0
+    },
+    {
+      "x": -14,
+      "z": -160,
+      "radius": 35,
+      "strength": -1.6,
+      "mode": "raise",
+      "level": 0
+    },
+    {
+      "x": 54,
+      "z": -120,
+      "radius": 28,
+      "strength": -1.4,
+      "mode": "raise",
+      "level": 0
+    },
+    {
+      "x": -164,
+      "z": 8,
+      "radius": 33,
+      "strength": -1.2,
+      "mode": "raise",
+      "level": 0
+    },
+    {
+      "x": -36,
+      "z": 164,
+      "radius": 30,
+      "strength": 3,
+      "mode": "raise",
+      "level": 0
+    }
+  ],
+  "paint": [
+    {
+      "x": -130,
+      "z": -130,
+      "radius": 80,
+      "texture": "grass"
+    },
+    {
+      "x": -20,
+      "z": -155,
+      "radius": 62,
+      "texture": "grass"
+    },
+    {
+      "x": -155,
+      "z": -45,
+      "radius": 52,
+      "texture": "grass"
+    },
+    {
+      "x": -130,
+      "z": 130,
+      "radius": 80,
+      "texture": "rock"
+    },
+    {
+      "x": -10,
+      "z": 158,
+      "radius": 60,
+      "texture": "rock"
+    },
+    {
+      "x": -155,
+      "z": 55,
+      "radius": 50,
+      "texture": "rock"
+    },
+    {
+      "x": 122,
+      "z": -100,
+      "radius": 62,
+      "texture": "sand"
+    },
+    {
+      "x": 130,
+      "z": 10,
+      "radius": 58,
+      "texture": "sand"
+    },
+    {
+      "x": 138,
+      "z": 100,
+      "radius": 50,
+      "texture": "sand"
+    }
+  ],
+  "roads": [
+    {
+      "id": "ark-inner-plaza",
+      "points": [
+        [
+          15,
+          6
+        ],
+        [
+          11.1,
+          19
+        ],
+        [
+          0.5,
+          28.5
+        ],
+        [
+          -14,
+          32
+        ],
+        [
+          -28.5,
+          28.5
+        ],
+        [
+          -39.1,
+          19
+        ],
+        [
+          -43,
+          6
+        ],
+        [
+          -39.1,
+          -7
+        ],
+        [
+          -28.5,
+          -16.5
+        ],
+        [
+          -14,
+          -20
+        ],
+        [
+          0.5,
+          -16.5
+        ],
+        [
+          11.1,
+          -7
+        ],
+        [
+          15,
+          6
+        ]
+      ],
+      "width": 9
+    },
+    {
+      "id": "gate-north-forest",
+      "points": [
+        [
+          -14,
+          -20
+        ],
+        [
+          -14,
+          -70
+        ],
+        [
+          -34,
+          -108
+        ],
+        [
+          -92,
+          -124
+        ],
+        [
+          -154,
+          -152
+        ]
+      ],
+      "width": 11
+    },
+    {
+      "id": "gate-north-port-stub",
+      "points": [
+        [
+          -14,
+          -70
+        ],
+        [
+          18,
+          -104
+        ],
+        [
+          34,
+          -112
+        ]
+      ],
+      "width": 10,
+      "damagedEnd": true
+    },
+    {
+      "id": "gate-east-port",
+      "points": [
+        [
+          15,
+          6
+        ],
+        [
+          62,
+          6
+        ],
+        [
+          90,
+          2
+        ],
+        [
+          114,
+          -8
+        ]
+      ],
+      "width": 11
+    },
+    {
+      "id": "gate-south-headland",
+      "points": [
+        [
+          -14,
+          32
+        ],
+        [
+          -14,
+          82
+        ],
+        [
+          18,
+          118
+        ],
+        [
+          64,
+          144
+        ]
+      ],
+      "width": 11
+    },
+    {
+      "id": "gate-south-crystal",
+      "points": [
+        [
+          -14,
+          82
+        ],
+        [
+          -56,
+          118
+        ],
+        [
+          -116,
+          134
+        ],
+        [
+          -160,
+          164
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "id": "gate-west-forest-stub",
+      "points": [
+        [
+          -43,
+          6
+        ],
+        [
+          -90,
+          6
+        ],
+        [
+          -118,
+          -12
+        ]
+      ],
+      "width": 10,
+      "damagedEnd": true
+    },
+    {
+      "id": "gate-west-crystal",
+      "points": [
+        [
+          -90,
+          6
+        ],
+        [
+          -128,
+          46
+        ],
+        [
+          -168,
+          96
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "id": "loop-north-w",
+      "points": [
+        [
+          -154,
+          -152
+        ],
+        [
+          -102,
+          -168
+        ],
+        [
+          -58,
+          -161
+        ]
+      ],
+      "width": 10,
+      "damagedEnd": true
+    },
+    {
+      "id": "loop-north-e",
+      "points": [
+        [
+          30,
+          -163
+        ],
+        [
+          68,
+          -158
+        ],
+        [
+          102,
+          -150
+        ]
+      ],
+      "width": 10,
+      "damagedStart": true
+    },
+    {
+      "id": "loop-west-n",
+      "points": [
+        [
+          -154,
+          -152
+        ],
+        [
+          -168,
+          -78
+        ],
+        [
+          -166,
+          -34
+        ]
+      ],
+      "width": 10,
+      "damagedEnd": true
+    },
+    {
+      "id": "loop-west-s",
+      "points": [
+        [
+          -166,
+          52
+        ],
+        [
+          -168,
+          96
+        ],
+        [
+          -160,
+          164
+        ]
+      ],
+      "width": 10,
+      "damagedStart": true
+    },
+    {
+      "id": "loop-south-w",
+      "points": [
+        [
+          -160,
+          164
+        ],
+        [
+          -122,
+          173
+        ],
+        [
+          -86,
+          171
+        ]
+      ],
+      "width": 10,
+      "damagedEnd": true
+    },
+    {
+      "id": "loop-south-e",
+      "points": [
+        [
+          16,
+          155
+        ],
+        [
+          64,
+          144
+        ],
+        [
+          126,
+          118
+        ],
+        [
+          138,
+          66
+        ],
+        [
+          114,
+          -8
+        ]
+      ],
+      "width": 10,
+      "damagedStart": true
+    },
+    {
+      "id": "port-promenade",
+      "points": [
+        [
+          102,
+          -150
+        ],
+        [
+          104,
+          -110
+        ],
+        [
+          112,
+          -62
+        ],
+        [
+          114,
+          -8
+        ]
+      ],
+      "width": 10
+    },
+    {
+      "id": "pier-north-road",
+      "points": [
+        [
+          104,
+          -114
+        ],
+        [
+          142,
+          -108
+        ],
+        [
+          176,
+          -102
+        ]
+      ],
+      "width": 8
+    },
+    {
+      "id": "pier-south-road",
+      "points": [
+        [
+          114,
+          -12
+        ],
+        [
+          140,
+          -6
+        ],
+        [
+          156,
+          -3
+        ]
+      ],
+      "width": 8,
+      "damagedEnd": true
+    }
+  ],
+  "removedRoads": [
+    "base-road-0",
+    "base-road-1",
+    "base-road-2",
+    "base-road-3",
+    "base-road-4",
+    "base-road-5",
+    "base-road-6",
+    "base-road-7",
+    "base-road-8",
+    "base-road-9",
+    "base-road-10",
+    "base-road-11",
+    "base-road-12",
+    "base-road-13",
+    "base-road-14",
+    "base-road-15",
+    "base-road-16",
+    "base-road-17",
+    "base-road-18"
+  ],
+  "water": [
+    {
+      "id": "east-cove",
+      "points": [
+        [
+          124,
+          -215
+        ],
+        [
+          215,
+          -215
+        ],
+        [
+          215,
+          78
+        ],
+        [
+          152,
+          78
+        ],
+        [
+          138,
+          42
+        ],
+        [
+          130,
+          2
+        ],
+        [
+          122,
+          -46
+        ],
+        [
+          114,
+          -104
+        ],
+        [
+          110,
+          -158
+        ]
+      ],
+      "water": true
+    },
+    {
+      "id": "pier-north",
+      "points": [
+        [
+          102,
+          -126
+        ],
+        [
+          182,
+          -114
+        ],
+        [
+          180,
+          -90
+        ],
+        [
+          100,
+          -102
+        ]
+      ],
+      "water": false
+    },
+    {
+      "id": "pier-south",
+      "points": [
+        [
+          116,
+          -24
+        ],
+        [
+          186,
+          -10
+        ],
+        [
+          182,
+          14
+        ],
+        [
+          112,
+          0
+        ]
+      ],
+      "water": false
+    }
+  ],
+  "removedChunks": []
+}

@@ -9,6 +9,7 @@ export const emptyMapEdits = () => ({
 	roads: [],
 	removedRoads: [],
 	water: [],
+	removedChunks: [],
 });
 let current = emptyMapEdits();
 export const getMapEdits = () => current;

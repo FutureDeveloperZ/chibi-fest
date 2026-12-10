@@ -38,17 +38,17 @@ export function defaultLobbyLayout() {
 		})),
 		ui: {
 			navX: 50,
-			navY: 3,
+			navY: 2.2,
 			intelX: 3,
-			intelY: 18,
+			intelY: 16,
 			readyX: 77,
-			readyY: 55,
-			readyWidth: 240,
+			readyY: 47,
+			readyWidth: 276,
 			intelVisible: true,
 			footerVisible: true,
 			title: "Surface\noperations.",
 			subtitle: "Wings of Victory",
-			accent: "#edcf85",
+			accent: "#ff5c28",
 		},
 		props: [],
 	};
@@ -145,7 +145,9 @@ export function validateLobbyLayout(value) {
 			y: num(p.y, -10, 60),
 			z: num(p.z, -140, 30),
 			scale: num(p.scale, 0.05, 10),
+			pitch: num(p.pitch ?? 0, -360, 360),
 			yaw: num(p.yaw, -360, 360),
+			roll: num(p.roll ?? 0, -360, 360),
 		};
 	});
 	return out;

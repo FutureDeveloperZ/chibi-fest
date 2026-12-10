@@ -13,9 +13,10 @@
     "start": "node --env-file-if-exists=.env server/index.mjs"
   },
   "dependencies": {
+    "@babylonjs/core": "^9.38.0",
+    "@babylonjs/loaders": "^9.38.0",
     "@discord/embedded-app-sdk": "^2.0.0",
     "mongodb": "^7.0.0",
-    "three": "^0.187.0",
     "ws": "^8.18.0"
   },
   "devDependencies": {

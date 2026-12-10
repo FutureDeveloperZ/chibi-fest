@@ -1,8 +1,13 @@
-import * as THREE from "three";
+import { EngineStore, TransformNode } from "@babylonjs/core";
 
 // Every floor, wall and window uses the same structural grid before the ruin is tilted.
-export function createFloodedBuilding(box, ruin, index) {
-	const group = new THREE.Group();
+export function createFloodedBuilding(
+	box,
+	ruin,
+	index,
+	scene = EngineStore.LastCreatedScene,
+) {
+	const group = new TransformNode(`floodedBuilding_${index}`, scene);
 	const { w, d, h } = ruin;
 	const floors = Math.max(3, Math.round(h / 1.9));
 	const story = h / floors;
@@ -15,7 +20,7 @@ export function createFloodedBuilding(box, ruin, index) {
 		frame = "#657b7d";
 	function part(x, y, z, width, height, depth, color) {
 		const mesh = box(x, y, z, width, height, depth, color);
-		group.add(mesh);
+		mesh.parent = group;
 		return mesh;
 	}
 	part(0, 0.15, 0, w, 0.3, d, "#747f76");
@@ -52,7 +57,7 @@ export function createFloodedBuilding(box, ruin, index) {
 						center,
 						(head + base + story) / 2,
 						bay,
-						story - 0.0 - (head - base),
+						story - (head - base),
 						wall,
 						exterior,
 					);

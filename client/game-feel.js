@@ -12,7 +12,6 @@ export function createGameFeel() {
 		swayY = 0;
 	const result = {
 		bob: 0,
-		roll: 0,
 		shakeX: 0,
 		shakeY: 0,
 		kick: 0,
@@ -57,7 +56,6 @@ export function createGameFeel() {
 			const shake = trauma * trauma * motion;
 			result.bob =
 				(Math.sin(stride * 2) * 0.015 * bob - landing * 0.085) * motion;
-			result.roll = Math.sin(time * 43 + 1.7) * shake * 0.014;
 			result.shakeX = Math.sin(time * 53) * shake * 0.035;
 			result.shakeY = Math.sin(time * 61 + 2) * shake * 0.025;
 			result.kick = kick * (reduced ? 0.35 : 1);

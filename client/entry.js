@@ -1,4 +1,9 @@
 async function open() {
+	if (location.pathname.replace(/\/$/, "") === "/gamemodes/zombies") {
+		const { openZombies } = await import("../gamemodes/zombies/mode.js");
+		openZombies(document.querySelector("#app"));
+		return;
+	}
 	const [{ applyWorldEdits }, { emptyMapEdits }] = await Promise.all([
 		import("../shared/world.js"),
 		import("../shared/map-edit-state.js"),

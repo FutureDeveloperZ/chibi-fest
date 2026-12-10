@@ -1,3 +1,4 @@
+import { advanceReload, shotAngles, startReload } from "../shared/combat.js";
 import { getMapEdits } from "../shared/map-edit-state.js";
 import { gameplayObjects, editorStorm } from "../shared/editor-gameplay.js";
 import { STAMINA, canSprint, updateStamina } from "../shared/stamina.js";
@@ -205,14 +206,7 @@ function pickup(room, p) {
 	p.reloadLeft = 0;
 }
 function reload(p) {
-	if (
-		p.weapon &&
-		p.alive &&
-		p.reserve > 0 &&
-		!p.reloadLeft &&
-		p.ammo < WEAPONS[p.weapon].magazine
-	)
-		p.reloadLeft = WEAPONS[p.weapon].reloadTime;
+	startReload(p, WEAPONS[p.weapon]);
 }
 
 function start(room, botModels) {
@@ -606,8 +600,6 @@ function advanceRockets(room) {
 function shoot(room, p) {
 	const weapon = WEAPONS[p.weapon];
 	if (!weapon || !p.ammo || p.reloadLeft) return;
-	const spread =
-		weapon.weaponClass === "SR" && p.scoped ? 0 : (weapon.spread ?? 0);
 	if (weapon.weaponClass === "RL") {
 		const speed = 42,
 			planar = speed * Math.cos(p.pitch);
@@ -627,18 +619,9 @@ function shoot(room, p) {
 	p.shotRays =
 		weapon.weaponClass === "RL"
 			? []
-			: Array.from({ length: weapon.pellets ?? 1 }, () => {
-					const angle = Math.random() * Math.PI * 2;
-					const radius =
-						Math.sqrt(Math.random()) * spread * (p.crouching ? 0.75 : 1);
-					return fireRay(
-						room,
-						p,
-						weapon,
-						p.yaw + Math.cos(angle) * radius,
-						clamp(p.pitch + Math.sin(angle) * radius, -1.4, 1.4),
-					);
-				});
+			: shotAngles(p, weapon).map(({ yaw, pitch }) =>
+					fireRay(room, p, weapon, yaw, pitch),
+				);
 	const first = p.shotRays[0];
 	p.shots++;
 	p.ammo--;
@@ -684,8 +667,8 @@ function buildWalkable() {
 }
 let walkable = buildWalkable();
 const cellIndex = (x, z) => {
-	const col = Math.round((x + BOUND) / cellSize),
-		row = Math.round((z + BOUND) / cellSize);
+	const col = clamp(Math.round((x + BOUND) / cellSize), 0, gridSize - 1),
+		row = clamp(Math.round((z + BOUND) / cellSize), 0, gridSize - 1);
 	return row * gridSize + col;
 };
 let botPaths = new WeakMap();
@@ -725,24 +708,68 @@ export function rebuildNavigation() {
 let previousCells = new Int32Array(walkable.length);
 let routeQueue = new Int32Array(walkable.length);
 let pathBudget = 0;
+
+function nearestNavigationCell(point, footY) {
+	const origin = cellIndex(point.x, point.z);
+	if (walkable[origin]) return origin;
+	let best = -1,
+		distance = Infinity;
+	const col = origin % gridSize,
+		row = Math.floor(origin / gridSize);
+	for (let z = Math.max(0, row - 2); z <= Math.min(gridSize - 1, row + 2); z++) {
+		for (let x = Math.max(0, col - 2); x <= Math.min(gridSize - 1, col + 2); x++) {
+			const index = z * gridSize + x;
+			if (!walkable[index]) continue;
+			const center = cellPosition(index);
+			const dx = center.x - point.x,
+				dz = center.z - point.z;
+			const distanceSquared = dx * dx + dz * dz;
+			if (distanceSquared < distance) {
+				if (footY !== undefined) {
+					const length = Math.sqrt(distanceSquared);
+					if (
+						coverDistance({ x: point.x, y: footY + 0.6, z: point.z }, dx / length, dz / length, 0, length) < length ||
+						isBlocked(point.x + dx / 2, point.z + dz / 2, 0.65)
+					)
+						continue;
+				}
+				distance = distanceSquared;
+				best = index;
+			}
+		}
+	}
+	return best;
+}
+
+function directBotRoute(p, target) {
+	const dx = target.x - p.x,
+		dz = target.z - p.z,
+		distance = Math.hypot(dx, dz);
+	if (distance < 0.1) return true;
+	const steps = Math.ceil(distance / (cellSize / 2));
+	for (let i = 1; i <= steps; i++) {
+		if (!walkable[cellIndex(p.x + (dx * i) / steps, p.z + (dz * i) / steps)])
+			return false;
+	}
+	return (
+		coverDistance({ x: p.x, y: p.y + 0.6, z: p.z }, dx / distance, dz / distance, 0, distance) >= distance
+	);
+}
+
 function routeBot(room, p, target) {
-	const distance = Math.hypot(target.x - p.x, target.z - p.z);
-	if (
-		distance < 0.1 ||
-		coverDistance(
-			{ x: p.x, y: p.y + 0.6, z: p.z },
-			(target.x - p.x) / distance,
-			(target.z - p.z) / distance,
-			0,
-			distance,
-		) >= distance
-	)
+	if (directBotRoute(p, target)) {
+		botPaths.delete(p);
 		return target;
-	const start = cellIndex(p.x, p.z),
-		goal = cellIndex(target.x, target.z);
+	}
 	let route = botPaths.get(p);
-	if ((!route || route.until < room.clock) && pathBudget > 0) {
+	if (
+		pathBudget > 0 &&
+		(!route || route.until < room.clock || Math.hypot(target.x - route.x, target.z - route.z) > 9)
+	) {
 		pathBudget--;
+		const start = nearestNavigationCell(p, p.y),
+			goal = nearestNavigationCell(target);
+		if (start < 0 || goal < 0) return p;
 		const previous = previousCells.fill(-1);
 		const queue = routeQueue;
 		let count = 1;
@@ -768,7 +795,8 @@ function routeBot(room, p, target) {
 		const path = [];
 		for (let at = closest; at !== start; at = previous[at])
 			path.push(cellPosition(at));
-		route = { path, goal, until: room.clock + 1.8 };
+		if (start !== cellIndex(p.x, p.z)) path.push(cellPosition(start));
+		route = { path, x: target.x, z: target.z, until: room.clock + 1.8 };
 		botPaths.set(p, route);
 	}
 	if (!route) return p;
@@ -777,7 +805,7 @@ function routeBot(room, p, target) {
 		Math.hypot(route.path.at(-1).x - p.x, route.path.at(-1).z - p.z) < 0.75
 	)
 		route.path.pop();
-	return route.path.at(-1) ?? target;
+	return route.path.at(-1) ?? p;
 }
 
 function steerBot(room, p) {
@@ -815,15 +843,16 @@ function steerBot(room, p) {
 		Math.hypot(p.x - room.zone.x, p.z - room.zone.z) > room.zone.radius * 0.74;
 	const gun = !p.weapon && nearestLoot(room, p);
 	const ammo = p.weapon && !p.ammo && !p.reserve && nearestAmmo(room, p);
-	const target = ammo || gun || (outside || !nearest ? room.zone : nearest);
+	const target = outside ? room.zone : ammo || gun || nearest || room.zone;
 	const yaw = Math.atan2(target.x - p.x, target.z - p.z);
 	const pitch = Math.atan2(
 		nearest === target ? target.y + eyeHeight(target) - p.y - eyeHeight(p) : 0,
 		distance,
 	);
 	const visible =
-		nearest &&
+		p.weapon &&
 		target === nearest &&
+		distance < 33 &&
 		coverDistance(
 			{ x: p.x, y: p.y + eyeHeight(p), z: p.z },
 			Math.sin(yaw),
@@ -831,16 +860,17 @@ function steerBot(room, p) {
 			Math.tan(pitch),
 			distance,
 		) >= distance;
-	const fire = p.weapon && visible && distance < 33;
-	const travel = !visible ? routeBot(room, p, target) : target;
-	const heading = Math.atan2(travel.x - p.x, travel.z - p.z);
+	const fire = Boolean(visible);
 	const advancing = outside || !fire || distance > 8;
+	const travel = advancing ? routeBot(room, p, target) : p;
+	const heading = Math.atan2(travel.x - p.x, travel.z - p.z);
+	const moving = Math.hypot(travel.x - p.x, travel.z - p.z) > 0.1;
 	return {
-		dx: advancing ? Math.sin(heading) : 0,
-		dz: advancing ? Math.cos(heading) : 0,
-		yaw,
-		pitch,
-		firing: Boolean(fire),
+		dx: moving ? Math.sin(heading) : 0,
+		dz: moving ? Math.cos(heading) : 0,
+		yaw: moving && !fire ? heading : yaw,
+		pitch: fire ? pitch : 0,
+		firing: fire,
 	};
 }
 
@@ -925,14 +955,7 @@ export function tick(room) {
 				damage(p, STEP * Math.max(1, Number(volume.properties.damage) || 100));
 		if (p.bot && (!p.weapon || (!p.ammo && !p.reserve))) pickup(room, p);
 		if (p.bot && p.weapon && !p.ammo) reload(p);
-		if (p.reloadLeft) {
-			p.reloadLeft = Math.max(0, p.reloadLeft - STEP);
-			if (!p.reloadLeft && p.weapon) {
-				const rounds = Math.min(p.reserve, WEAPONS[p.weapon].magazine - p.ammo);
-				p.ammo += rounds;
-				p.reserve -= rounds;
-			}
-		}
+		advanceReload(p, WEAPONS[p.weapon], STEP);
 		p.cooldown = Math.max(-STEP, p.cooldown - STEP);
 		if (
 			Math.abs(p.y - surfaceHeight(p.x, p.z)) < 0.01 &&

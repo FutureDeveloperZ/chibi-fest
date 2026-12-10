@@ -33,7 +33,9 @@ function patch(v) {
 	for (const k of ["x", "y", "z"])
 		if (k in v) out[k] = number(v[k], -1200, 1200);
 	if ("scale" in v) out.scale = number(v.scale, 0.05, 12);
+	if ("pitch" in v) out.pitch = number(v.pitch, -10000, 10000);
 	if ("yaw" in v) out.yaw = number(v.yaw, -10000, 10000);
+	if ("roll" in v) out.roll = number(v.roll, -10000, 10000);
 	if ("removed" in v) out.removed = v.removed === true;
 	if ("blocking" in v) out.blocking = v.blocking !== false;
 	return out;
@@ -104,6 +106,8 @@ export function validateMapEdits(v) {
 		id: id(r.id),
 		points: points(r.points, 2),
 		width: number(r.width, 3, 40),
+		...(r.damagedStart === true ? { damagedStart: true } : {}),
+		...(r.damagedEnd === true ? { damagedEnd: true } : {}),
 	}));
 	out.removedRoads = v.removedRoads.map(id);
 	out.water = v.water.map((w) => ({
@@ -111,5 +115,18 @@ export function validateMapEdits(v) {
 		points: points(w.points, 3),
 		water: w.water !== false,
 	}));
+	if (v.removedChunks !== undefined) {
+		if (!Array.isArray(v.removedChunks) || v.removedChunks.length > 81)
+			throw Error("Invalid removedChunks list");
+		out.removedChunks = [
+			...new Set(
+				v.removedChunks.map((key) => {
+					if (typeof key !== "string" || !/^[0-8],[0-8]$/.test(key))
+						throw Error("Invalid terrain chunk key");
+					return key;
+				}),
+			),
+		];
+	}
 	return out;
 }

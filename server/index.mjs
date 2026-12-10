@@ -136,7 +136,9 @@ async function handle(req, res) {
 					path === "/" ||
 						path === "/dev" ||
 						path === "/dev/lobby" ||
-						path === "/dev/playtest"
+						path === "/dev/playtest" ||
+						path === "/gamemodes/zombies" ||
+						path === "/gamemodes/zombies/"
 						? "/index.html"
 						: path,
 				),
@@ -241,6 +243,7 @@ sockets.on("connection", (ws) => {
 		}
 		if (room.peers.get(session.id) !== ws) return;
 		try {
+			if (msg.type === "ready") throw Error("Battle Royale is in development.");
 			command(room.game, session, msg, botModels);
 			if (["select", "ready", "mode", "replay", "drop"].includes(msg.type))
 				publish(room);
