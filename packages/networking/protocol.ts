@@ -1,0 +1,164 @@
+import type { Match, Mode, Player, GameEvent } from '../simulation/types'
+
+export interface RequestRoom {
+  kind: 'public' | 'create' | 'join'
+  name: string
+  character: string
+  mode: Mode
+  map: number
+  code?: string
+}
+export interface Member {
+  slot: number
+  name: string
+  character: string
+  connected: boolean
+  ready: boolean
+}
+export interface Room {
+  code: string
+  public: boolean
+  mode: Mode
+  map: number
+  leader: number
+  self: number
+  players: Member[]
+  playing: boolean
+}
+export type Message =
+  | { kind: 'room'; room: Room; ticket: string }
+  | { kind: 'start' | 'end'; match: Match; slot: number }
+  | { kind: 'frame'; frame: Frame }
+  | { kind: 'cancel' }
+  | { kind: 'error'; message: string }
+
+// Send fixed-order tuples so frequently repeated player properties need no keys.
+const keys = [
+  'x',
+  'z',
+  'vx',
+  'vz',
+  'aimX',
+  'aimZ',
+  'hp',
+  'shield',
+  'kills',
+  'deaths',
+  'respawn',
+  'protection',
+  'score',
+  'ammo',
+  'reserve',
+  'maxAmmo',
+  'weapon',
+  'reload',
+  'dash',
+  'active',
+  'skill',
+  'burst',
+  'grenade',
+  'height',
+  'points',
+  'interacting',
+  'upgraded',
+  'holster',
+  'boost',
+  'slow',
+  'overclock',
+  'empowered',
+  'cooldown',
+  'spin',
+  'dashTicks',
+  'kit',
+  'dashX',
+  'dashZ',
+] as const satisfies readonly (keyof Player)[]
+const fields = [
+  'tick',
+  'time',
+  'scores',
+  'cube',
+  'phase',
+  'round',
+  'bullets',
+  'radius',
+  'chains',
+  'stations',
+  'double',
+  'purge',
+  'pending',
+  'nextSpawn',
+] as const satisfies readonly (keyof Match)[]
+type Row = Player[keyof Player][]
+type Frame = {
+  state: Partial<Match>
+  actors: Row[]
+  events: GameEvent[]
+  removed?: number[]
+  added?: Match['pickups']
+}
+function samePickup(a: Match['pickups'][number], b: Match['pickups'][number]) {
+  return a.x === b.x && a.z === b.z && a.kind === b.kind && a.cd === b.cd
+}
+function quantize(value: Player[keyof Player]) {
+  return typeof value === 'number' ? Math.round(value * 1000) / 1000 : value
+}
+
+/** One encoder per room. Keyframes and reconnects restore a full baseline. */
+export function encoder() {
+  let prior: Row[] = []
+  let pickups: Match['pickups'] = []
+  return (match: Match, events: GameEvent[], full: boolean): Frame => {
+    const state: Partial<Match> = {}
+    for (const key of fields) Object.assign(state, { [key]: match[key] })
+    // Royale loot is removed in place and drops append. Match in order to avoid
+    // retransmitting hundreds of identical world coordinates after one pickup.
+    const removed: number[] = []
+    let added: Match['pickups'] | undefined
+    if (full || match.mode !== 'royale') state.pickups = match.pickups
+    else {
+      let cursor = 0
+      for (let i = 0; i < pickups.length; i++) {
+        if (cursor < match.pickups.length && samePickup(pickups[i], match.pickups[cursor])) cursor++
+        else removed.push(i)
+      }
+      if (cursor < match.pickups.length) added = match.pickups.slice(cursor)
+    }
+    if (match.mode === 'royale') pickups = match.pickups.slice()
+    const actors = match.players.map((p, i) => {
+      const row = keys.map((key) => quantize(p[key]))
+      const before = prior[i]
+      prior[i] = row
+      if (!before || full) return row
+      const changed: Row = []
+      for (let j = 0; j < row.length; j++)
+        if (row[j] !== before[j] || (keys[j] === 'holster' && row[j])) {
+          changed.push(j, row[j])
+        }
+      return changed.length >= row.length ? row : changed
+    })
+    return { state, actors, events, removed: removed.length ? removed : undefined, added }
+  }
+}
+export function applyFrame(last: Match, frame: Frame): Match {
+  const players = last.players.map((p, i) => {
+    const values = frame.actors[i]
+    if (!values.length) return p
+    const copy = { ...p }
+    if (values.length === keys.length) {
+      for (let j = 0; j < keys.length; j++) Reflect.set(copy, keys[j], values[j])
+    } else {
+      for (let j = 0; j < values.length; j += 2)
+        Reflect.set(copy, keys[Number(values[j])], values[j + 1])
+    }
+    return copy
+  })
+  const result = { ...last, ...frame.state, players, events: frame.events }
+  if (frame.removed || frame.added) {
+    result.pickups = last.pickups.slice()
+    if (frame.removed)
+      for (let i = frame.removed.length - 1; i >= 0; i--) result.pickups.splice(frame.removed[i], 1)
+    if (frame.added) result.pickups.push(...frame.added)
+  }
+  return result
+}

@@ -1,0 +1,200 @@
+import { randomBytes, randomInt } from 'node:crypto'
+import { WebSocket } from 'ws'
+import { createMatch, step } from '../../packages/simulation/index'
+import { rules, type Input, type Match, type Mode } from '../../packages/simulation/types'
+import { encoder, type Message, type Member } from '../../packages/networking/protocol'
+
+export interface Seat {
+  ticket: string
+  member: Member
+  socket: WebSocket | null
+  input: Input
+  received: number
+  expiry?: ReturnType<typeof setTimeout>
+}
+export interface Limits {
+  players: number
+  grace: number
+  countdown: number
+}
+
+const neutral = (): Input => ({ x: 0, z: 0, aimX: 0, aimZ: 0 })
+export function send(socket: WebSocket | null, packet: Message) {
+  if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(packet))
+}
+
+export class Party {
+  seats: Seat[] = []
+  match: Match | null = null
+  leader = 0
+  private timer?: ReturnType<typeof setInterval>
+  private startTime = 0
+  private lastTick = 0
+  private encode = encoder()
+  private forceFull = true
+  private events: Match['events'] = []
+  constructor(
+    readonly code: string,
+    readonly mode: Mode,
+    readonly map: number,
+    readonly listed: boolean,
+    private limits: Limits,
+    private destroy: () => void,
+  ) {}
+  get full() {
+    return this.seats.length >= Math.min(this.limits.players, rules[this.mode].players)
+  }
+  attach(socket: WebSocket, name: string, character: string) {
+    const seat: Seat = {
+      ticket: randomBytes(24).toString('hex'),
+      socket,
+      received: 0,
+      input: neutral(),
+      member: { slot: this.seats.length, name, character, ready: false, connected: true },
+    }
+    this.seats.push(seat)
+    this.publish()
+    return seat
+  }
+  resume(socket: WebSocket, seat: Seat) {
+    clearTimeout(seat.expiry)
+    this.forceFull = true
+    seat.socket = socket
+    seat.member.connected = true
+    this.publish()
+    if (this.match) send(socket, { kind: 'start', match: this.match, slot: seat.member.slot })
+    this.schedule()
+  }
+  private publish() {
+    const players = this.seats.map((seat) => seat.member)
+    if (!this.seats[this.leader]?.socket)
+      this.leader = Math.max(
+        0,
+        this.seats.findIndex((s) => s.socket),
+      )
+    for (const seat of this.seats)
+      send(seat.socket, {
+        kind: 'room',
+        ticket: seat.ticket,
+        room: {
+          code: this.code,
+          public: this.listed,
+          mode: this.mode,
+          map: this.map,
+          leader: this.leader,
+          self: seat.member.slot,
+          players,
+          playing: !!this.match,
+        },
+      })
+  }
+  ready(seat: Seat, value: boolean) {
+    if (this.match || seat.member.ready === value) return
+    seat.member.ready = value
+    if (this.seats.length >= 2 && this.seats.every((s) => s.socket && s.member.ready)) {
+      this.forceFull = true
+      this.match = createMatch({
+        mode: this.mode,
+        map: this.map,
+        characters: this.seats.map((s) => s.member.character),
+        humans: this.seats.length,
+        seed: randomInt(1, 0x7fffffff),
+      })
+      this.startTime = this.lastTick = performance.now() + this.limits.countdown
+      this.publish()
+      for (const s of this.seats)
+        send(s.socket, { kind: 'start', match: this.match, slot: s.member.slot })
+      this.schedule()
+    } else this.publish()
+  }
+  private schedule() {
+    if (!this.timer && this.match) this.timer = setInterval(() => this.pump(), 16)
+  }
+  private pump() {
+    const state = this.match
+    const now = performance.now()
+    if (!state || now < this.startTime) return
+    const interval = 1000 / 60
+    this.lastTick = Math.max(now - interval * 6, this.lastTick)
+    while (now - this.lastTick >= interval) {
+      this.lastTick += interval
+      step(
+        state,
+        this.seats.map((s) => (now - s.received > 300 ? neutral() : s.input)),
+      )
+      this.events.push(...state.events)
+      if (state.over) {
+        this.finish(true)
+        return
+      }
+      if (state.tick % 3 === 0) {
+        const payload = JSON.stringify(
+          {
+            kind: 'frame',
+            frame: this.encode(
+              state,
+              this.events,
+              this.forceFull || state.tick % (state.mode === 'royale' ? 300 : 60) === 0,
+            ),
+          },
+          (_, v) =>
+            typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v,
+        )
+        this.forceFull = false
+        for (const { socket } of this.seats)
+          if (socket?.readyState === WebSocket.OPEN) {
+            if (socket.bufferedAmount < 131072) socket.send(payload)
+            else this.forceFull = true
+          }
+        this.events = []
+      }
+    }
+  }
+  private stop() {
+    clearInterval(this.timer)
+    this.timer = undefined
+  }
+  finish(complete = false) {
+    if (!this.match) return
+    this.stop()
+    for (const s of this.seats) {
+      s.member.ready = false
+      s.input = neutral()
+      send(
+        s.socket,
+        complete ? { kind: 'end', match: this.match, slot: s.member.slot } : { kind: 'cancel' },
+      )
+    }
+    this.encode = encoder()
+    this.match = null
+    this.events = []
+    this.publish()
+  }
+  detach(seat: Seat, immediate: boolean) {
+    seat.member.connected = false
+    seat.member.ready = false
+    seat.socket = null
+    seat.input = neutral()
+    if (!this.seats.some((s) => s.socket)) this.stop()
+    const next = this.seats.find((s) => s.socket)
+    if (seat.member.slot === this.leader && next) this.leader = next.member.slot
+    if (immediate) this.remove(seat)
+    else {
+      seat.expiry = setTimeout(() => this.remove(seat), this.limits.grace)
+      this.publish()
+    }
+  }
+  private remove(seat: Seat) {
+    this.finish()
+    const leader = this.seats[this.leader]
+    this.seats = this.seats.filter((s) => s !== seat)
+    this.seats.forEach((s, i) => (s.member.slot = i))
+    this.leader = Math.max(0, this.seats.indexOf(leader))
+    if (this.seats.length) this.publish()
+    else this.destroy()
+  }
+  dispose() {
+    this.stop()
+    for (const seat of this.seats) clearTimeout(seat.expiry)
+  }
+}
