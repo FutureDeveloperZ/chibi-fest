@@ -1,0 +1,240 @@
+import {
+  dt,
+  emit,
+  random,
+  type Match,
+  type Player,
+  type Bullet,
+  type Point,
+  type Input,
+} from './types.ts'
+import { clear, dist, slide, clamp } from './arena.ts'
+import { equip, ladder, roles, stats } from './roster.ts'
+
+function charge(p: Player, amount: number) {
+  p.burst = Math.min(100, p.burst + amount)
+  p.skill = (100 - p.burst) / 1.8
+}
+
+export function damage(s: Match, victim: Player, amount: number, source?: Player) {
+  if (victim.hp <= 0 || victim.protection > 0 || victim.height > 0) return
+  const absorbed = Math.min(victim.shield, amount)
+  victim.shield -= absorbed
+  victim.hp = Math.max(0, victim.hp + absorbed - amount)
+  charge(victim, amount * 0.2)
+  if (source) {
+    charge(source, amount * 0.45)
+    if (source.active > 0 && source.role === 3 && source.hp > 0)
+      source.hp = Math.min(100, source.hp + amount * 0.25)
+    if (s.mode === 'zombies' && !source.team)
+      source.points += (victim.hp > 0 ? 10 : 100) * (s.double ? 2 : 1)
+  }
+  emit(s, 'hit', victim, source?.id ?? -1, victim.id)
+  if (victim.hp > 0) return
+  victim.deaths++
+  victim.vx = victim.vz = victim.dashTicks = 0
+  victim.respawn = s.mode === 'strike' || s.mode === 'royale' || s.mode === 'zombies' ? 0 : 4
+  if (s.cube.owner === victim.id)
+    Object.assign(s.cube, { owner: -1, x: victim.x, z: victim.z, ticks: 0 })
+  if (s.mode === 'royale' && victim.maxAmmo)
+    s.pickups.push({ kind: victim.weapon, x: victim.x, z: victim.z, cd: 0 })
+  emit(s, 'death', victim, victim.id, source?.id ?? -1)
+  if (!source) return
+  source.kills++
+  charge(source, 18)
+  if (s.mode === 'strike') source.points += 300
+  if (s.mode === 'zombies' && victim.team && source.kills % 5 === 0) {
+    const cycle = ['ammo', 'double', 'purge', 'repair'] as const
+    s.pickups.push({ kind: cycle[(source.kills / 5 - 1) % 4], x: victim.x, z: victim.z, cd: 0 })
+  }
+  if (s.mode !== 'cube_chase') {
+    source.score++
+    if (s.mode !== 'strike' && s.mode !== 'royale') s.scores[source.team]++
+  }
+  if (s.mode === 'gun_game' && source.kills % 2 === 0)
+    equip(source, ladder[Math.min(5, source.kills / 2)])
+}
+
+function launch(
+  s: Match,
+  p: Player,
+  count: number,
+  spread: number,
+  power: number,
+  speed: number,
+  range: number,
+  splash = 0,
+  pierce = 1,
+  kind: Bullet['kind'] = p.weapon,
+) {
+  const angle = Math.atan2(p.aimZ, p.aimX)
+  const boost = (p.boost ? 1.2 : 1) * (p.overclock ? 1.25 : 1) * (s.chains[p.team].active ? 1.3 : 1)
+  for (let i = 0; i < count; i++) {
+    const a = angle + spread * (count > 1 ? i / (count - 1) - 0.5 : random(s) - 0.5)
+    s.bullets.push({
+      x: p.x,
+      z: p.z,
+      id: s.nextBullet++,
+      owner: p.id,
+      kind,
+      power: power * boost,
+      vx: Math.cos(a) * speed,
+      vz: Math.sin(a) * speed,
+      life: range / speed,
+      splash,
+      hits: [],
+      pierce,
+    })
+  }
+  emit(s, 'fire', p, p.id)
+}
+
+function burst(s: Match, p: Player) {
+  p.burst = 0
+  p.skill = 100 / 1.8
+  p.active = 6
+  p.protection = Math.max(0.35, p.protection)
+  emit(s, 'skill', p, p.id)
+  if (p.role === 0 || p.role === 3 || p.role === 4) {
+    p.reload = 0
+    p.ammo = p.maxAmmo
+  }
+  switch (p.role) {
+    case 0:
+      launch(s, p, 3, 0.18, 38, 29, 28, 2, 2, 'pulse')
+      break
+    case 1:
+      launch(s, p, 10, 0.52, 9, 25, 14)
+      for (const q of s.players) if (q.team === p.team) q.boost = 6
+      break
+    case 2:
+      launch(s, p, 3, 0.36, 38, 17, 10.5, 2.6, 1, 'pulse')
+      for (const q of s.players)
+        if (q.team === p.team && dist(p, q) < 11) q.shield = Math.min(75, q.shield + 45)
+      break
+    case 3:
+      p.shield = Math.min(75, p.shield + 25)
+      p.spin = 1
+      break
+    case 4:
+      p.shield = Math.min(75, p.shield + 50)
+      p.empowered = 3
+      break
+    case 5:
+      emit(s, 'blast', p, p.id)
+      for (const q of s.players) {
+        if (q.team === p.team && q.hp > 0 && dist(q, p) < 11) q.hp = Math.min(100, q.hp + 45)
+        if (q.team !== p.team && dist(q, p) < 6.5) {
+          q.slow = 4
+          damage(s, q, 28, p)
+        }
+      }
+      break
+  }
+  const chain = s.chains[p.team]
+  const stage = roles[p.role][2]
+  if (chain.window && chain.stage !== stage) {
+    chain.active = 8
+    chain.window = 0
+    emit(s, 'burst', p, p.id)
+  } else {
+    chain.window = 14
+    chain.stage = stage
+  }
+}
+
+export function attack(s: Match, p: Player, input: Input) {
+  charge(p, 1.8 * dt)
+  if (input.skill && p.burst >= 100 && s.mode !== 'strike' && s.mode !== 'royale') burst(s, p)
+  if (input.grenade && !p.grenade && s.mode !== 'instagib' && s.mode !== 'royale') {
+    launch(s, p, 1, 0, 48, 19, 10, 3.25, 1, 'pulse')
+    p.grenade = 8
+    p.protection = 0
+  }
+  const spec = stats[p.weapon]
+  const limited = s.mode === 'zombies' || s.mode === 'royale'
+  if (p.reload > 0) {
+    p.reload = Math.max(0, p.reload - dt)
+    if (!p.reload) {
+      const amount = Math.min(p.maxAmmo - p.ammo, limited ? p.reserve : p.maxAmmo)
+      p.ammo += amount
+      if (limited) p.reserve -= amount
+    }
+    return
+  }
+  if ((input.reload || !p.ammo) && p.ammo < p.maxAmmo && (!limited || p.reserve > 0)) {
+    p.reload = spec.reload * (p.upgraded ? 0.8 : 1)
+    emit(s, 'reload', p, p.id)
+    return
+  }
+  p.spin = clamp(p.spin + (input.fire ? 1.45 : -2.4) * dt, 0, 1)
+  if (!input.fire || p.cooldown || !p.ammo) return
+  const w = p.weapon
+  const instant = s.mode === 'instagib' || s.purge > 0
+  const power = instant ? 1000 : spec.damage * (p.upgraded ? 2.45 : 1) * (p.empowered ? 2 : 1)
+  const spread = w === 'SG' ? 0.28 : w === 'SMG' || w === 'MG' ? 0.055 : 0
+  launch(
+    s,
+    p,
+    w === 'SG' ? 6 : 1,
+    spread,
+    power,
+    spec.speed,
+    spec.range,
+    w === 'RL' ? 2.25 : 0,
+    w === 'SR' ? 2 : 1,
+  )
+  if (p.empowered) p.empowered--
+  if (s.mode !== 'instagib' && !(p.role === 3 && p.active)) p.ammo--
+  p.cooldown =
+    (spec.delay - (w === 'MG' ? 0.095 * p.spin : 0)) *
+    (p.active && p.role === 0 ? 0.72 : 1) *
+    (s.chains[p.team].active ? 0.8 : 1)
+  p.protection = 0
+}
+
+function blast(s: Match, p: Player, b: Bullet) {
+  emit(s, 'blast', b, p.id)
+  for (const q of s.players) {
+    if (q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
+    const d = dist(q, b)
+    if (d > b.splash || !clear(s, b, q)) continue
+    damage(s, q, b.power * (1 - (0.6 * d) / b.splash), p)
+  }
+}
+
+/** Segment-circle sweep prevents fast pellets from tunneling across player centers. */
+function fraction(a: Point, dx: number, dz: number, q: Point) {
+  return clamp(((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz), 0, 1)
+}
+export function projectiles(s: Match) {
+  let keep = 0
+  for (const b of s.bullets) {
+    const p = s.players[b.owner]
+    const dx = b.vx * dt,
+      dz = b.vz * dt
+    const next = { x: b.x + dx, z: b.z + dz }
+    const wall =
+      Math.abs(next.x) > s.width / 2 || Math.abs(next.z) > s.depth / 2 || !clear(s, b, next)
+    b.life -= dt
+    if (!wall) {
+      for (const q of s.players) {
+        if (q.team === p.team || q.hp <= 0 || q.height || q.protection || b.hits.includes(q.id))
+          continue
+        const f = fraction(b, dx, dz, q)
+        if ((q.x - b.x - dx * f) ** 2 + (q.z - b.z - dz * f) ** 2 > 0.64 ** 2) continue
+        damage(s, q, b.power, p)
+        b.hits.push(q.id)
+        const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
+        if (push && q.hp > 0) slide(s, q, dx * push, dz * push)
+        if (!--b.pierce) break
+      }
+      b.x = next.x
+      b.z = next.z
+    }
+    if (wall || b.life <= 0 || !b.pierce) {
+      if (b.splash) blast(s, p, b)
+    } else s.bullets[keep++] = b
+  }
+  s.bullets.length = keep
+}
