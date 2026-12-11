@@ -1,0 +1,23 @@
+packages/characters/roster.json
+  s_0b687b4bbcd2a1::t_f8699346a87a5c 1-2384
+tools/characters-import.py
+  s_0b687b4bbcd2a1::t_f8699346a87a5c 1-69
+docs/characters.json
+  s_0b687b4bbcd2a1::t_f8699346a87a5c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6f7f1ec1e45f611ad14b0101a64c402e851b15a2",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
