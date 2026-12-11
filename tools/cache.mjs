@@ -1,0 +1,20 @@
+import {readdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+const files=['/','/index.html',...readdirSync('dist/assets').map(f=>'/assets/'+f),'/plaza/twilight.webp','/modes.webp',...[10,11,12,13,20,22].map(n=>'/characters/c0'+n+'_00/c0'+n+'_00.sdp'),'/characters/portraits/10.webp']
+const version=createHash('sha256')
+for(const f of files.slice(1))version.update(readFileSync('dist'+f))
+writeFileSync('dist/sw.js',`const name='fest-${version.digest('hex').slice(0,14)}'
+self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(${JSON.stringify(files)})).then(()=>self.skipWaiting()))
+self.onactivate=e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('fest-')&&k!==name)await caches.delete(k);await self.clients.claim()})())
+self.onfetch=e=>{
+ const url=new URL(e.request.url)
+ if(url.origin!==location.origin||e.request.method!=='GET')return
+ e.respondWith((async()=>{
+ const c=await caches.open(name),key=e.request.mode==='navigate'?'/':e.request
+ const found=await c.match(key,{ignoreVary:true})
+ if(found)return found
+ const r=await fetch(e.request)
+ if(r.ok&&(url.pathname.startsWith('/characters/')||url.pathname.startsWith('/environment/')))await c.put(key,r.clone()).catch(()=>{})
+ return r
+ })())
+}`)

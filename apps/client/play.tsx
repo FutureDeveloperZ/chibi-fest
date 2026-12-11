@@ -1,0 +1,104 @@
+import {useEffect,useRef,useState,type PointerEvent} from 'react'
+import {Pause,ArrowUp,Move,Crosshair} from 'lucide-react'
+import type {Stage} from '../../packages/engine/stage'
+import {Controls} from '../../packages/engine/input'
+import type {OnlineSession} from '../../packages/networking'
+import type {Sound} from '../../packages/audio'
+import {rules,type Match} from '../../packages/simulation/types'
+import {titles,Art,type MenuProps} from './menu'
+import './play.css'
+
+type Props=MenuProps&{initial?:Match,online?:OnlineSession,slot:number,stage:Stage,sound:Sound,complete:(s:Match,i:number)=>void,exit:()=>void,restart:()=>void}
+type Phase='Loading'|'Intro'|'Countdown'|'Play'|'Paused'|'Failed'
+export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
+ const [phase,set]=useState<Phase>('Loading'),[count,tick]=useState(3),[match,paint]=useState<Match>(),[run,retry]=useState(0)
+ const mode=initial?.mode??p.mode,rule=rules[mode],controls=useRef<Controls|null>(null),state=useRef<Phase>('Loading')
+ function show(next:Phase){state.current=next;set(next);controls.current?.clear()}
+ function pause(){if(state.current==='Play')show('Paused');else if(state.current==='Paused')show('Play')}
+ useEffect(()=>{
+ let dead=false,cleanup=()=>{}
+ const c=new Controls(p,stage.renderer.domElement,pause)
+ controls.current=c
+ show('Loading')
+ sound.track=mode
+ const hide=()=>{if(!online&&document.hidden&&state.current==='Play')pause()}
+ document.addEventListener('visibilitychange',hide)
+ async function load(){
+ const [{createMatch,step},{Field}]=await Promise.all([import('../../packages/simulation/index'),import('../../packages/engine/field')])
+ if(dead)return
+ let s=initial??createMatch({mode,map:p.map,difficulty:p.difficulty,characters:[p.character],seed:Math.floor(Math.random()*4294967296)})
+ const field=new Field(s,slot,p);cleanup=()=>field.dispose()
+ await field.prepare(s)
+ if(dead)return
+ field.draw(stage.renderer,s,0)
+ show(online||run?'Countdown':'Intro');paint({...s});tick(3)
+ let remaining=3,acc=0,cool=0
+ const events=()=>{
+ const me=s.players[slot]
+ for(const e of s.events){
+ field.event(e)
+ if(Math.hypot(e.x-me.x,e.z-me.z)<18)sound.cue(e.type,(e.x-me.x)/10)
+ if(e.type==='hit'&&e.target===slot)void navigator.getGamepads?.().find(Boolean)?.vibrationActuator?.playEffect('dual-rumble',{duration:70,strongMagnitude:.26,weakMagnitude:.45}).catch(()=>{})
+ }}
+ stage.match=(dt)=>{
+ if(state.current==='Countdown'){
+ remaining-=dt
+ if(Math.ceil(remaining)!==Math.ceil(remaining+dt))sound.cue('score')
+ tick(Math.max(1,Math.ceil(remaining)))
+ if(remaining<=0)show('Play')
+ }
+ if(online){
+ online.input(state.current==='Play'?c.read():{x:0,z:0,aimX:0,aimZ:0})
+ const frame=online.sample()
+ if(frame){s=frame;events();if(s.tick>0&&state.current==='Countdown')show('Play')}
+ }else if(state.current==='Play'){
+ acc+=dt
+ while(acc>=1/60&&!s.over){step(s,[c.read()]);events();acc-=1/60}
+ if(s.over){stage.match=undefined;complete(s,slot);return}
+ }
+ field.draw(stage.renderer,s,state.current==='Paused'?0:dt)
+ cool-=dt
+ if(cool<=0){paint({...s});cool=.065}
+ }
+ }
+ void load().catch(e=>{console.error(e);if(!dead)show('Failed')})
+ return()=>{dead=true;document.removeEventListener('visibilitychange',hide);stage.match=undefined;cleanup();c.dispose();sound.track='Play'}
+ },[run])
+ const me=match?.players[slot]
+ function stick(e:PointerEvent<HTMLButtonElement>,aim:boolean){
+ const c=controls.current
+ if(!c)return
+ if(e.type==='pointerdown')e.currentTarget.setPointerCapture(e.pointerId)
+ if(!e.currentTarget.hasPointerCapture(e.pointerId))return
+ const b=e.currentTarget.getBoundingClientRect(),x=((e.clientX-b.left)/b.width-.5)*2,z=((e.clientY-b.top)/b.height-.5)*2
+ if(aim){c.ax=x;c.az=z;c.keys.add('fire')}else{c.x=x;c.z=z}
+ }
+ const binds=p.bindings
+ const sprint=mode==='zombies'||mode==='royale'
+ const actions=(sprint?['dash','interact','reload','swap']:['dash','skill','grenade','reload',...(mode==='strike'?['interact','swap']:[])]) as (keyof typeof binds)[]
+ const timer=Math.ceil(match?.time??0)
+ const prompt=match?.stations.find(q=>!q.open&&me&&Math.hypot(me.x-q.x,me.z-q.z)<2.25)
+ return <>
+ {phase==='Play'&&match&&me&&<div className="hud">
+ <button title="Pause" className="pause" onClick={pause}><Pause/></button>
+ <div className="score"><b>{mode==='zombies'?'Wave '+match.round:match.scores[me.team]}</b>
+ <span>{mode==='zombies'&&match.phase==='live'?me.points+' PT':Math.floor(timer/60)+':'+String(timer%60).padStart(2,'0')}</span>
+ <b>{mode==='zombies'?me.kills+' KO':Math.max(...match.scores.filter((_,i)=>i!==me.team))}</b></div>
+ <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?'Interact to drop • '+Math.ceil(me.height)+' m':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?prompt?prompt.kind+' • '+(prompt.cost||prompt.boards+'/4 planks'):'Survive':rule.name+' • First to '+match.target}</div>
+ {me.hp<=0&&<h1 className="respawn">{me.respawn?'Return in '+Math.ceil(me.respawn):'Spectating'}</h1>}
+ <div className="health">{Math.ceil(me.hp)} HP • {Math.ceil(me.shield)} SH <progress max="100" value={me.hp}/>{me.maxAmmo?me.weapon+' • '+(me.reload?'Reloading':me.ammo+' / '+(sprint?me.reserve:me.maxAmmo)):'Find supplies'}</div>
+ <div className="actions">{actions.map(k=><button key={k} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);controls.current?.keys.add(binds[k])}} onLostPointerCapture={()=>controls.current?.keys.delete(binds[k])}><small>{controls.current?.pad?({dash:'A',skill:'Y',interact:'B',swap:'RB',grenade:'LB',reload:'X'} as Record<string,string>)[k]:binds[k].replace('Key','')}</small>{sprint&&k==='dash'?'Sprint':k}{(k==='skill'||k==='dash'||k==='grenade')&&me[k]>0?' '+Math.ceil(me[k]):''}</button>)}</div>
+ {[false,true].map(aim=><button key={String(aim)} aria-label={aim?'Aim and fire':'Move'} className={'stick '+(aim?'aim':'')} onPointerDown={e=>stick(e,aim)} onPointerMove={e=>stick(e,aim)} onLostPointerCapture={()=>{const c=controls.current;if(!c)return;if(aim)c.keys.delete('fire');else c.x=c.z=0}}>{aim?<Crosshair/>:<Move/>}</button>)}
+ </div>}
+ {phase==='Countdown'?<h1 className="count" key={count}>{count}</h1>:phase!=='Play'&&<div className="veil"><article>
+ <Art mode={mode}><strong>{rule.name}</strong></Art>
+ <h2>{phase==='Loading'?'Loading…':phase==='Failed'?'Map or character unavailable':phase==='Paused'?online?'Online • Match continues':'Paused':rule.maps[p.map]}</h2>
+ <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {binds.dash} to {sprint?'sprint':'dash'} • {binds.interact} to interact</p>{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
+ <div className="row"><button onClick={exit}>Lobby</button>
+ {online&&phase==='Paused'&&<button onClick={()=>online.cancel()}>Cancel match</button>}
+ {!online&&(phase==='Paused'||phase==='Failed')&&<button onClick={()=>retry(r=>r+1)}>Restart</button>}
+ {phase==='Intro'&&<button className="primary" onClick={()=>show('Countdown')}>Start</button>}
+ {phase==='Paused'&&<button className="primary" onClick={pause}>Resume</button>}</div>
+ </article></div>}
+ </>
+}
