@@ -1,0 +1,5 @@
+# Client and match boundaries
+React owns menus. A persistent WebGL2 renderer owns the canvas. Selective loading keeps the roster off the startup path. Three's WebGPU renderer offers WebGL2 fallback, but shader compatibility and hardware coverage require a separate validation pass before changing the default. See [Three](https://threejs.org/docs/pages/WebGPURenderer.html) and [Vite](https://vite.dev/guide/). Versions are locked from stable npm tags.
+The simulation consumes normalized input at 60 Hz, free of DOM, Three and transport. Planar arcade movement uses explicit colliders to keep headless games deterministic. Never send local records to the server as results.
+## Vertical slice
+Race to the Harmony Cube, dash between cover and use teammates to protect the carrier. A second of possession earns a point. Defeat drops possession and creates a new race. Follow the marker, contest the central lanes and change route after respawn. First to 100 or highest when time expires wins. Return to results for XP and retry. Multiplayer and other rule sets are separate verification gates.
