@@ -1,10 +1,16 @@
 import { dt, emit, rules, type Match, type MatchOptions, type Input, type Player } from './types.ts'
 import { buildMap, clamp, dist, slide, spawn, freeForAll } from './arena.ts'
-import { player, stats } from './roster.ts'
+import { move } from './mobility.ts'
+import { player } from './roster.ts'
 import { attack, projectiles } from './combat.ts'
 import { think } from './bots.ts'
 import { arenaScore } from './objectives.ts'
 
+import { objective, strikeScore, strikeWait, supply } from './strike.ts'
+import { bunker, interact, chase, waves } from './zombies.ts'
+import { flight, descend, loot, circle } from './royale.ts'
+export { prices } from './strike.ts'
+export { stationCost } from './zombies.ts'
 export * from './types.ts'
 export { roles, stats } from './roster.ts'
 export { clear, open } from './arena.ts'
@@ -42,6 +48,7 @@ export function createMatch(o: MatchOptions): Match {
     sites: [],
     stations: [],
     pending: 0,
+    repairs: 0,
     nextSpawn: 0,
     double: 0,
     purge: 0,
@@ -54,69 +61,35 @@ export function createMatch(o: MatchOptions): Match {
   }
   buildMap(s)
   for (let i = 0; i < def.players; i++) s.players.push(player(s, i, o.characters?.[i]))
+  if (mode === 'strike') supply(s)
+  if (mode === 'zombies') bunker(s)
+  if (mode === 'royale') flight(s)
   return s
 }
 
 const idle: Input = { x: 0, z: 0, aimX: 0, aimZ: 0 }
-const axis = (v: number) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0)
 const cool = (v: number) => (v <= dt + 1e-9 ? 0 : v - dt)
 
-function move(s: Match, p: Player, i: Input) {
-  const ax = axis(i.aimX),
-    az = axis(i.aimZ),
-    aim = Math.hypot(ax, az)
-  if (aim > 0.001) {
-    p.aimX = ax / aim
-    p.aimZ = az / aim
-  }
-  let x = axis(i.x),
-    z = axis(i.z)
-  const len = Math.hypot(x, z)
-  x /= Math.max(len, 1)
-  z /= Math.max(len, 1)
-  if (i.dash && !p.dash) {
-    p.dashTicks = 10
-    p.dash = s.mode === 'instagib' ? 1.8 : 3
-    p.dashX = len > 0.05 ? x : p.aimX
-    p.dashZ = len > 0.05 ? z : p.aimZ
-    emit(s, 'dash', p, p.id)
-  }
-  let speed =
-    5.6 *
-    stats[p.weapon].move *
-    (p.active && p.role === 0 ? 1.18 : 1) *
-    (p.slow ? 0.72 : 1) *
-    (p.overclock ? 1.22 : 1) *
-    (s.chains[p.team].active ? 1.14 : 1)
-  if (p.id >= s.humans) speed *= 0.75 + 0.06 * s.difficulty
-  if (p.dashTicks) {
-    x = p.dashX
-    z = p.dashZ
-    speed = 16.8
-    p.dashTicks--
-  }
-  const beforeX = p.x,
-    beforeZ = p.z
-  slide(s, p, x * speed * dt, z * speed * dt)
-  p.vx = (p.x - beforeX) / dt
-  p.vz = (p.z - beforeZ) / dt
-}
-
 function updatePlayer(s: Match, p: Player, inputs: Input[]) {
+  p.dash = cool(p.dash)
+  p.grenade = cool(p.grenade)
   if (p.hp <= 0) {
-    if (p.respawn && !(p.respawn = cool(p.respawn))) {
+    if (!p.respawn) return
+    p.respawn = cool(p.respawn)
+    if (!p.respawn) {
       Object.assign(p, spawn(s, p))
       p.hp = 100
-      p.shield =
-        p.cooldown =
-        p.reload =
-        p.active =
-        p.slow =
-        p.overclock =
-        p.boost =
-        p.spin =
-        p.empowered =
-          0
+      Object.assign(p, {
+        shield: 0,
+        cooldown: 0,
+        reload: 0,
+        active: 0,
+        slow: 0,
+        overclock: 0,
+        boost: 0,
+        spin: 0,
+        empowered: 0,
+      })
       p.ammo = p.maxAmmo
       p.protection = 1.5
       emit(s, 'spawn', p, p.id)
@@ -125,13 +98,16 @@ function updatePlayer(s: Match, p: Player, inputs: Input[]) {
   }
   p.protection = cool(p.protection)
   p.cooldown = cool(p.cooldown)
-  p.dash = cool(p.dash)
-  p.grenade = cool(p.grenade)
   p.slow = cool(p.slow)
   p.active = cool(p.active)
   p.boost = cool(p.boost)
   p.overclock = cool(p.overclock)
+  if (s.mode === 'zombies' && p.team) return chase(s, p)
+  if (s.mode === 'royale' && p.height) return descend(s, p, inputs[p.id] ?? idle)
   const input = p.id < s.humans ? (inputs[p.id] ?? idle) : think(s, p)
+  if (s.mode === 'strike' && objective(s, p, input)) return
+  if (s.mode === 'zombies') interact(s, p, input)
+  if (s.mode === 'royale') loot(s, p, input)
   move(s, p, input)
   attack(s, p, input)
 }
@@ -163,8 +139,21 @@ export function step(s: Match, inputs: Input[] = []) {
     c.active = cool(c.active)
     c.window = cool(c.window)
   }
-  for (const p of s.players) updatePlayer(s, p, inputs)
+  if (s.mode === 'strike' && strikeWait(s, inputs)) return
+  for (const p of s.players) {
+    updatePlayer(s, p, inputs)
+    if (s.mode === 'strike' && s.phase === 'break') return
+  }
   separate(s)
   projectiles(s)
-  arenaScore(s)
+  switch (s.mode) {
+    case 'strike':
+      return strikeScore(s)
+    case 'zombies':
+      return waves(s)
+    case 'royale':
+      return circle(s)
+    default:
+      return arenaScore(s)
+  }
 }

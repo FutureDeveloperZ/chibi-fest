@@ -113,3 +113,152 @@ test('timeout tied match draws', () => {
   assert.ok(s.over)
   assert.equal(s.winner, -1)
 })
+
+test('Strike supplies, objective channel, interruption, recovery and round reset', () => {
+  const s = arena('strike'),
+    [a, b] = s.players
+  step(s, [
+    { ...neutral, buy: 'kit' },
+    { ...neutral, interact: true },
+  ])
+  assert.equal(a.points, 400)
+  assert.equal(b.shield, 75)
+  run(s, 299)
+  assert.equal(s.phase, 'live')
+  Object.assign(b, s.sites[0])
+  const held = { ...neutral, interact: true }
+  for (let i = 0; i < 191; i++) step(s, [neutral, held])
+  assert.equal(s.phase, 'live')
+  step(s)
+  assert.equal(b.interacting, 0)
+  for (let i = 0; i < 192; i++) step(s, [neutral, held])
+  assert.equal(String(s.phase), 'planted')
+  assert.equal(s.time, 40)
+  Object.assign(a, { x: b.x + 1.25, z: b.z })
+  run(s, 150, held)
+  assert.equal(s.scores[0], 1)
+  assert.equal(String(s.phase), 'break')
+  run(s, 252)
+  assert.equal(s.round, 2)
+  assert.equal(String(s.phase), 'supply')
+  assert.equal(a.hp, 100)
+})
+
+test('Strike bots settle best of thirteen, no actors in solids', () => {
+  for (const map of [0, 1]) {
+    const s = createMatch({ mode: 'strike', map, humans: 0 })
+    while (!s.over && s.tick < 130000) step(s)
+    assert.equal(s.scores[s.winner], 7)
+    assert.ok(s.round <= 13)
+    assert.ok(s.players.every((p) => open(s, p.x, p.z)))
+  }
+})
+test('Zombies wave approaches and idle loss on all four maps', () => {
+  for (let map = 0; map < 4; map++) {
+    const match = createMatch({ mode: 'zombies', map })
+    run(match, 239)
+    assert.equal(match.players.length, 1)
+    step(match)
+    assert.equal(match.players.length, 2)
+    assert.equal(match.pending, 5)
+    run(match, 3600)
+    assert.ok(match.over)
+    assert.equal(match.winner, 1)
+    assert.ok(match.stations.some((q) => q.kind === 'window' && q.boards < 4))
+  }
+})
+test('Zombies purchases unlock navigation, support two slots and persist upgrades', () => {
+  const s = arena('zombies'),
+    p = s.players[0]
+  p.points = 7000
+  const held = { ...neutral, interact: true }
+  for (const q of s.stations.filter((q) => q.kind === 'door')) {
+    Object.assign(p, { x: q.x - 1.15, z: q.z })
+    assert.equal(open(s, q.x, q.z), false)
+    step(s, [held])
+    assert.ok(open(s, q.x, q.z))
+    assert.ok(q.open)
+    step(s)
+  }
+  assert.equal(p.points, 5000)
+  Object.assign(p, { x: -10.9, z: -11.3 })
+  run(s, 20, held)
+  assert.equal(p.points, 4400)
+  assert.equal(p.weapon, 'SMG')
+  assert.equal(p.holster?.weapon, 'AR')
+  step(s)
+  Object.assign(p, { x: 12, z: -11 })
+  step(s, [held])
+  assert.ok(p.upgraded)
+  assert.equal(p.points, 1200)
+  step(s)
+  step(s, [{ ...neutral, swap: true }])
+  assert.equal(String(p.weapon), 'AR')
+  assert.ok(!p.upgraded)
+  assert.ok(p.holster?.upgraded)
+})
+test('survival wave clear recycles bounded enemy slots and grants a break', () => {
+  const s = arena('zombies')
+  run(s, 240)
+  for (let i = 0; i < 1000 && s.round === 1; i++) {
+    for (const p of s.players) if (p.team) p.hp = 0
+    step(s)
+  }
+  assert.equal(s.phase, 'break')
+  assert.equal(s.round, 2)
+  assert.equal(s.players.length, 2)
+  assert.equal(s.time, 8)
+  run(s, 480)
+  assert.equal(s.pending, 8)
+})
+test('Battle Royale starts unarmed and requires landing, pickup and survival', () => {
+  const s = createMatch({ mode: 'royale', humans: 1 }),
+    p = s.players[0]
+  assert.equal(s.players.length, 100)
+  assert.equal(s.pickups.length, 525)
+  assert.equal(p.maxAmmo, 0)
+  assert.ok(p.height > 0)
+  step(s, [{ ...neutral, interact: true }])
+  run(s, 360)
+  assert.equal(p.height, 0)
+  assert.ok(open(s, p.x, p.z))
+  const item = s.pickups[0]
+  Object.assign(p, { x: item.x, z: item.z })
+  step(s, [{ ...neutral, interact: true }])
+  assert.equal(p.weapon, item.kind)
+  assert.ok(p.ammo > 0)
+  for (const q of s.players) if (q.team !== 0) q.hp = 0
+  step(s)
+  assert.equal(s.winner, 0)
+  assert.equal(s.scores[0], 5)
+})
+test('Battle Royale bots complete a full match inside the time limit', () => {
+  const s = createMatch({ mode: 'royale', humans: 0 })
+  while (!s.over && s.tick < 18000) step(s)
+  assert.ok(s.over)
+  assert.ok(s.players.some((p) => p.kills > 0))
+  assert.ok(s.radius < 360)
+  assert.ok(s.scores.filter((n) => n > 0).length <= 1)
+  assert.ok(s.players.every((p) => open(s, p.x, p.z)))
+})
+
+test('sprint stamina drains and locks until the recovery threshold', () => {
+  const s = arena('zombies'),
+    p = s.players[0]
+  const sprint = { ...neutral, x: 1, dash: true }
+  run(s, 60, sprint)
+  assert.ok(p.sprinting)
+  assert.ok(Math.abs(p.stamina - 78) < 0.001)
+  run(s, 214, sprint)
+  assert.equal(p.stamina, 0)
+  assert.ok(p.exhausted)
+  assert.ok(!p.sprinting)
+  run(s, 75)
+  assert.ok(p.stamina < 1)
+  run(s, 96)
+  assert.ok(!p.exhausted)
+  step(s, [sprint])
+  assert.ok(p.sprinting)
+  step(s, [{ ...sprint, fire: true }])
+  assert.ok(!p.sprinting)
+})

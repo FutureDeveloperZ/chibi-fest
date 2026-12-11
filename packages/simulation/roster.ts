@@ -82,6 +82,13 @@ export function player(s: Match, id: number, chosen?: string) {
     holster: null,
     interacting: 0,
     swapLock: false,
+    kit: false,
+    stamina: 100,
+    sprinting: false,
+    exhausted: false,
+    rest: 0,
+    breach: -1,
+    nextThink: 0,
     height: 0,
   }
   equip(

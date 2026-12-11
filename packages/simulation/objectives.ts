@@ -1,3 +1,4 @@
+import { stats } from './roster.ts'
 import { dist } from './arena.ts'
 import { dt, emit, finish, type Match, type Player } from './types.ts'
 
@@ -29,7 +30,9 @@ export function pickups(s: Match) {
           break
         case 'ammo':
           p.reserve = p.maxAmmo * 5
-          if (p.holster) p.holster.reserve = 250
+          if (p.holster)
+            p.holster.reserve =
+              Math.ceil(stats[p.holster.weapon].ammo * (p.holster.upgraded ? 1.5 : 1)) * 5
           item.cd = 1
           break
         case 'double':
@@ -41,7 +44,7 @@ export function pickups(s: Match) {
           item.cd = 1
           break
         case 'repair':
-          for (const q of s.stations) if (q.kind === 'window') q.boards = 5
+          for (const q of s.stations) if (q.kind === 'window') q.boards = 4
           item.cd = 1
           break
         default:

@@ -56,6 +56,7 @@ export interface Input extends Point {
   grenade?: boolean
   interact?: boolean
   swap?: boolean
+  buy?: Weapon | 'armor' | 'kit'
 }
 export type Weapon = 'AR' | 'SMG' | 'SR' | 'MG' | 'SG' | 'RL'
 export interface Player extends Point {
@@ -99,6 +100,13 @@ export interface Player extends Point {
   holster: { weapon: Weapon; ammo: number; reserve: number; upgraded: boolean } | null
   interacting: number
   swapLock: boolean
+  kit: boolean
+  stamina: number
+  sprinting: boolean
+  exhausted: boolean
+  rest: number
+  breach: number
+  nextThink: number
   height: number
 }
 export interface Bullet extends Point {
@@ -169,6 +177,7 @@ export interface Match {
   sites: Point[]
   stations: Station[]
   pending: number
+  repairs: number
   nextSpawn: number
   double: number
   purge: number
