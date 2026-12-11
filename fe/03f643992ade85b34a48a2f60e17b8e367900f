@@ -1,0 +1,33 @@
+packages/characters/index.ts
+  s_0b687b4bbcd2a1::t_e4fac2f32a9e69 45-46
+  s_0b687b4bbcd2a1::t_92c7f52938e7dc 1-44,47-52,54-119
+  s_0b687b4bbcd2a1::t_b858a64cc16060 53
+packages/characters/pack.ts
+  s_0b687b4bbcd2a1::t_92c7f52938e7dc 1-109,111-173
+  s_0b687b4bbcd2a1::t_e4fac2f32a9e69 110
+  s_0b687b4bbcd2a1::t_48f8625bc913ce 174-177
+tools/characters-test.mjs
+  s_0b687b4bbcd2a1::t_b858a64cc16060 18,38
+  s_0b687b4bbcd2a1::t_32fca73cfb0425 1-5,7-12,14-17,19-37,39-64
+  s_0b687b4bbcd2a1::t_823d060a6ad01a 6,13,65-133
+tools/characters-three.js
+  s_0b687b4bbcd2a1::t_b858a64cc16060 1
+docs/characters.md
+  s_0b687b4bbcd2a1::t_03d4410e9ccc44 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe03f643992ade85b34a48a2f60e17b8e367900f",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
