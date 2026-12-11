@@ -1,0 +1,2384 @@
+[
+  {
+    "id": "c010_00",
+    "name": "Rapi",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/10.webp"
+  },
+  {
+    "id": "c000_00",
+    "name": "C000",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/0.webp"
+  },
+  {
+    "id": "c010_01",
+    "name": "Rapi - White Promise",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/c010_01.webp"
+  },
+  {
+    "id": "c010_02",
+    "name": "Rapi - Classic Vacation",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/c010_02.webp"
+  },
+  {
+    "id": "c011_00",
+    "name": "Neon",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/11.webp"
+  },
+  {
+    "id": "c011_01",
+    "name": "Neon - Bling Bullet",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/c011_01.webp"
+  },
+  {
+    "id": "c012_00",
+    "name": "Anis",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/12.webp"
+  },
+  {
+    "id": "c013_00",
+    "name": "Marian",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/13.webp"
+  },
+  {
+    "id": "c014_00",
+    "name": "Neon: Blue Ocean",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/14.webp"
+  },
+  {
+    "id": "c015_00",
+    "name": "Anis: Sparkling Summer",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/15.webp"
+  },
+  {
+    "id": "c016_00",
+    "name": "Rapi: Red Hood",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/16.webp"
+  },
+  {
+    "id": "c016_01",
+    "name": "Rapi: Red Hood - Red Flavor",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c016_01.webp"
+  },
+  {
+    "id": "c016_02",
+    "name": "Rapi: Red Hood - Cherished Red",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c016_02.webp"
+  },
+  {
+    "id": "c016_03",
+    "name": "Rapi: Red Hood - Shining Light",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c016_03.webp"
+  },
+  {
+    "id": "c017_00",
+    "name": "Anis: Star",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/17.webp"
+  },
+  {
+    "id": "c017_01",
+    "name": "Anis: Star - Starlight",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c017_01.webp"
+  },
+  {
+    "id": "c017_02",
+    "name": "Anis: Star - T.T. STAR",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c017_02.webp"
+  },
+  {
+    "id": "c018_00",
+    "name": "Neon: Vision Eye",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/18.webp"
+  },
+  {
+    "id": "c020_00",
+    "name": "Delta",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/20.webp"
+  },
+  {
+    "id": "c022_00",
+    "name": "Signal",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/22.webp"
+  },
+  {
+    "id": "c022_01",
+    "name": "Signal - Dramatic Chocolate",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c022_01.webp"
+  },
+  {
+    "id": "c023_00",
+    "name": "Delta: Ninja Thief",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/23.webp"
+  },
+  {
+    "id": "c030_00",
+    "name": "Poli",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/30.webp"
+  },
+  {
+    "id": "c030_01",
+    "name": "Poli - Sweet Holic",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c030_01.webp"
+  },
+  {
+    "id": "c030_02",
+    "name": "Poli - Cheer Up Police",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c030_02.webp"
+  },
+  {
+    "id": "c032_00",
+    "name": "Miranda",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/32.webp"
+  },
+  {
+    "id": "c032_01",
+    "name": "Miranda - Thief of Justice",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c032_01.webp"
+  },
+  {
+    "id": "c033_00",
+    "name": "Quiry",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/33.webp"
+  },
+  {
+    "id": "c040_00",
+    "name": "D",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/40.webp"
+  },
+  {
+    "id": "c041_00",
+    "name": "K",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/41.webp"
+  },
+  {
+    "id": "c041_01",
+    "name": "K - Undercover",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c041_01.webp"
+  },
+  {
+    "id": "c043_00",
+    "name": "D: Killer Wife",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/43.webp"
+  },
+  {
+    "id": "c043_01",
+    "name": "D: Killer Wife - Secret Party Cleaner",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c043_01.webp"
+  },
+  {
+    "id": "c043_02",
+    "name": "D: Killer Wife - Secret Police",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c043_02.webp"
+  },
+  {
+    "id": "c060_00",
+    "name": "Belorta",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/60.webp"
+  },
+  {
+    "id": "c061_00",
+    "name": "Mica",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/61.webp"
+  },
+  {
+    "id": "c062_00",
+    "name": "Mica: Snow Buddy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/62.webp"
+  },
+  {
+    "id": "c063_00",
+    "name": "Belorta: Pumpkin Witch",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/63.webp"
+  },
+  {
+    "id": "c070_00",
+    "name": "Brid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/70.webp"
+  },
+  {
+    "id": "c070_01",
+    "name": "Brid - Model Worker",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c070_01.webp"
+  },
+  {
+    "id": "c070_02",
+    "name": "Brid - Black Moon",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c070_02.webp"
+  },
+  {
+    "id": "c071_00",
+    "name": "Soline",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/71.webp"
+  },
+  {
+    "id": "c072_00",
+    "name": "Diesel",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/72.webp"
+  },
+  {
+    "id": "c072_01",
+    "name": "Diesel - Strawberry Flower",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c072_01.webp"
+  },
+  {
+    "id": "c072_02",
+    "name": "Diesel - Black Sunday",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c072_02.webp"
+  },
+  {
+    "id": "c072_04",
+    "name": "Diesel - Midnight Strawberry",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c072_04.webp"
+  },
+  {
+    "id": "c073_00",
+    "name": "Brid: Silent Track",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/73.webp"
+  },
+  {
+    "id": "c074_00",
+    "name": "Soline: Frost Ticket",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/74.webp"
+  },
+  {
+    "id": "c075_00",
+    "name": "Diesel: Winter Sweets",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/75.webp"
+  },
+  {
+    "id": "c080_00",
+    "name": "Centi",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/80.webp"
+  },
+  {
+    "id": "c080_01",
+    "name": "Centi - Supreme Holiday",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c080_01.webp"
+  },
+  {
+    "id": "c080_02",
+    "name": "Centi - Ocean Repair",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c080_02.webp"
+  },
+  {
+    "id": "c082_00",
+    "name": "Liter",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/82.webp"
+  },
+  {
+    "id": "c082_01",
+    "name": "Liter - Guardfish",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c082_01.webp"
+  },
+  {
+    "id": "c082_02",
+    "name": "Liter - Cute Sunflower",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c082_02.webp"
+  },
+  {
+    "id": "c090_00",
+    "name": "Emma",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/90.webp"
+  },
+  {
+    "id": "c090_01",
+    "name": "Emma - Color me Red",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c090_01.webp"
+  },
+  {
+    "id": "c090_02",
+    "name": "Emma - Office Therapy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c090_02.webp"
+  },
+  {
+    "id": "c091_00",
+    "name": "Vesti",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/91.webp"
+  },
+  {
+    "id": "c091_01",
+    "name": "Vesti - Ark Mage",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c091_01.webp"
+  },
+  {
+    "id": "c092_00",
+    "name": "Eunhwa",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/92.webp"
+  },
+  {
+    "id": "c093_00",
+    "name": "Emma: Tactical Upgrade",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/93.webp"
+  },
+  {
+    "id": "c093_01",
+    "name": "Emma: Tactical Upgrade - Secret Therapy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c093_01.webp"
+  },
+  {
+    "id": "c094_00",
+    "name": "Vesti: Tactical Upgrade",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/94.webp"
+  },
+  {
+    "id": "c094_01",
+    "name": "Vesti: Tactical Upgrade - Pure Beginner",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c094_01.webp"
+  },
+  {
+    "id": "c095_00",
+    "name": "Eunhwa: Tactical Upgrade",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/95.webp"
+  },
+  {
+    "id": "c095_01",
+    "name": "Eunhwa: Tactical Upgrade - Day Off",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c095_01.webp"
+  },
+  {
+    "id": "c100_00",
+    "name": "Laplace",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/100.webp"
+  },
+  {
+    "id": "c101_00",
+    "name": "Drake",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/101.webp"
+  },
+  {
+    "id": "c101_01",
+    "name": "Drake - Villain Racer",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c101_01.webp"
+  },
+  {
+    "id": "c101_02",
+    "name": "Drake - Maid For Villain",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c101_02.webp"
+  },
+  {
+    "id": "c102_00",
+    "name": "Maxwell",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/102.webp"
+  },
+  {
+    "id": "c102_01",
+    "name": "Maxwell - Mechanic White",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c102_01.webp"
+  },
+  {
+    "id": "c103_00",
+    "name": "Laplace: Ultimate Hero",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/103.webp"
+  },
+  {
+    "id": "c103_01",
+    "name": "Laplace: Ultimate Hero - Prototype Hero",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c103_01.webp"
+  },
+  {
+    "id": "c104_00",
+    "name": "Drake: Great Villain",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/104.webp"
+  },
+  {
+    "id": "c105_00",
+    "name": "Maxwell: Ordinary Mechanic",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/105.webp"
+  },
+  {
+    "id": "c105_01",
+    "name": "Maxwell: Ordinary Mechanic - Chief Researcher",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c105_01.webp"
+  },
+  {
+    "id": "c110_00",
+    "name": "Crow",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/110.webp"
+  },
+  {
+    "id": "c111_00",
+    "name": "Jackal",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/111.webp"
+  },
+  {
+    "id": "c111_01",
+    "name": "Jackal - Class Troublemaker",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c111_01.webp"
+  },
+  {
+    "id": "c112_00",
+    "name": "Viper",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/112.webp"
+  },
+  {
+    "id": "c112_01",
+    "name": "Viper - Toxic Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c112_01.webp"
+  },
+  {
+    "id": "c112_02",
+    "name": "Viper - Shine of Love",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c112_02.webp"
+  },
+  {
+    "id": "c112_03",
+    "name": "Viper - Punky Street",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c112_03.webp"
+  },
+  {
+    "id": "c113_00",
+    "name": "E.H.",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/113.webp"
+  },
+  {
+    "id": "c113_01",
+    "name": "E.H. - Junkyard Vanguard",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c113_01.webp"
+  },
+  {
+    "id": "c120_00",
+    "name": "N102",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/120.webp"
+  },
+  {
+    "id": "c121_00",
+    "name": "Anne: Miracle Fairy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/121.webp"
+  },
+  {
+    "id": "c130_00",
+    "name": "Mary",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/130.webp"
+  },
+  {
+    "id": "c130_01",
+    "name": "Mary - Medical Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c130_01.webp"
+  },
+  {
+    "id": "c131_00",
+    "name": "Pepper",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/131.webp"
+  },
+  {
+    "id": "c131_01",
+    "name": "Pepper - Ocean Vitamin",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c131_01.webp"
+  },
+  {
+    "id": "c132_00",
+    "name": "Mary: Bay Goddess",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/132.webp"
+  },
+  {
+    "id": "c140_00",
+    "name": "Sugar",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/140.webp"
+  },
+  {
+    "id": "c140_01",
+    "name": "Sugar - Hard-Boiled",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c140_01.webp"
+  },
+  {
+    "id": "c140_02",
+    "name": "Sugar - Wild Backyard",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c140_02.webp"
+  },
+  {
+    "id": "c140_03",
+    "name": "Sugar - Killer Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c140_03.webp"
+  },
+  {
+    "id": "c141_00",
+    "name": "Milk",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/141.webp"
+  },
+  {
+    "id": "c141_01",
+    "name": "Milk - Extreme Fighter",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c141_01.webp"
+  },
+  {
+    "id": "c142_00",
+    "name": "Frima",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/142.webp"
+  },
+  {
+    "id": "c142_01",
+    "name": "Frima - Sea of Sloth",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c142_01.webp"
+  },
+  {
+    "id": "c143_00",
+    "name": "Milk: Blooming Bunny",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/143.webp"
+  },
+  {
+    "id": "c150_00",
+    "name": "Julia",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/150.webp"
+  },
+  {
+    "id": "c150_01",
+    "name": "Julia - Mild Nocturne",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c150_01.webp"
+  },
+  {
+    "id": "c150_02",
+    "name": "Julia - Summer Romance",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c150_02.webp"
+  },
+  {
+    "id": "c160_00",
+    "name": "Yuni",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/160.webp"
+  },
+  {
+    "id": "c160_01",
+    "name": "Yuni - Pretty in Pink",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c160_01.webp"
+  },
+  {
+    "id": "c161_00",
+    "name": "Mihara",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/161.webp"
+  },
+  {
+    "id": "c162_00",
+    "name": "Mihara: Bonding Chain",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/162.webp"
+  },
+  {
+    "id": "c162_01",
+    "name": "Mihara: Bonding Chain - Pain Eater",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c162_01.webp"
+  },
+  {
+    "id": "c170_00",
+    "name": "Privaty",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/170.webp"
+  },
+  {
+    "id": "c170_01",
+    "name": "Privaty - Government Grunt",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c170_01.webp"
+  },
+  {
+    "id": "c170_02",
+    "name": "Privaty - Banquet Princess",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c170_02.webp"
+  },
+  {
+    "id": "c170_03",
+    "name": "Privaty - Destined in Blue",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c170_03.webp"
+  },
+  {
+    "id": "c170_04",
+    "name": "Privaty - Sharp Lesson",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c170_04.webp"
+  },
+  {
+    "id": "c171_00",
+    "name": "Yulha",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/171.webp"
+  },
+  {
+    "id": "c172_00",
+    "name": "Admi",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/172.webp"
+  },
+  {
+    "id": "c180_00",
+    "name": "Guillotine",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/180.webp"
+  },
+  {
+    "id": "c180_01",
+    "name": "Guillotine - Dark Tracer",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c180_01.webp"
+  },
+  {
+    "id": "c181_00",
+    "name": "Maiden",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/181.webp"
+  },
+  {
+    "id": "c181_01",
+    "name": "Maiden - Covert Nurse",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c181_01.webp"
+  },
+  {
+    "id": "c181_02",
+    "name": "Maiden - Under The Sun",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c181_02.webp"
+  },
+  {
+    "id": "c182_00",
+    "name": "Guillotine: Winter Slayer",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/182.webp"
+  },
+  {
+    "id": "c183_00",
+    "name": "Maiden: Ice Rose",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/183.webp"
+  },
+  {
+    "id": "c190_00",
+    "name": "Ludmilla",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/190.webp"
+  },
+  {
+    "id": "c191_00",
+    "name": "Alice",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/191.webp"
+  },
+  {
+    "id": "c191_01",
+    "name": "Alice - Sweet Home",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c191_01.webp"
+  },
+  {
+    "id": "c191_02",
+    "name": "Alice - Märchen Dream",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c191_02.webp"
+  },
+  {
+    "id": "c192_00",
+    "name": "Tove",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/192.webp"
+  },
+  {
+    "id": "c192_01",
+    "name": "Tove - Baseball Fan",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c192_01.webp"
+  },
+  {
+    "id": "c192_02",
+    "name": "Tove - Sunblaze",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c192_02.webp"
+  },
+  {
+    "id": "c193_00",
+    "name": "Neve",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/193.webp"
+  },
+  {
+    "id": "c194_00",
+    "name": "Ludmilla: Winter Owner",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/194.webp"
+  },
+  {
+    "id": "c195_00",
+    "name": "Alice: Wonderland Bunny",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/195.webp"
+  },
+  {
+    "id": "c200_00",
+    "name": "Rupee",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/200.webp"
+  },
+  {
+    "id": "c200_01",
+    "name": "Rupee - Rabbit Deluxe",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c200_01.webp"
+  },
+  {
+    "id": "c201_00",
+    "name": "Yan",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/201.webp"
+  },
+  {
+    "id": "c201_01",
+    "name": "Yan - Sunrise Market",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c201_01.webp"
+  },
+  {
+    "id": "c202_00",
+    "name": "Dolla",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/202.webp"
+  },
+  {
+    "id": "c202_01",
+    "name": "Dolla - Dark Rose",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c202_01.webp"
+  },
+  {
+    "id": "c203_00",
+    "name": "Rupee: Winter Shopper",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/203.webp"
+  },
+  {
+    "id": "c210_00",
+    "name": "Exia",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/210.webp"
+  },
+  {
+    "id": "c210_01",
+    "name": "Exia - Joy to the Nerds",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c210_01.webp"
+  },
+  {
+    "id": "c210_02",
+    "name": "Exia - Gamer",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c210_02.webp"
+  },
+  {
+    "id": "c210_03",
+    "name": "Exia - Hacker Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c210_03.webp"
+  },
+  {
+    "id": "c212_00",
+    "name": "Novel",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/212.webp"
+  },
+  {
+    "id": "c212_01",
+    "name": "Novel - Penguin Holmes",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c212_01.webp"
+  },
+  {
+    "id": "c212_02",
+    "name": "Novel - Detective Nurse",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c212_02.webp"
+  },
+  {
+    "id": "c220_00",
+    "name": "Snow White",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/220.webp"
+  },
+  {
+    "id": "c220_01",
+    "name": "Snow White - White Knight",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c220_01.webp"
+  },
+  {
+    "id": "c221_00",
+    "name": "Rapunzel",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/221.webp"
+  },
+  {
+    "id": "c222_00",
+    "name": "Scarlet",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/222.webp"
+  },
+  {
+    "id": "c222_01",
+    "name": "Scarlet - Racer's High",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c222_01.webp"
+  },
+  {
+    "id": "c223_00",
+    "name": "Nayuta",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/223.webp"
+  },
+  {
+    "id": "c223_01",
+    "name": "Nayuta - Wu Wei",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c223_01.webp"
+  },
+  {
+    "id": "c224_00",
+    "name": "Snow White: Innocent Days",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/224.webp"
+  },
+  {
+    "id": "c225_00",
+    "name": "Scarlet: Black Shadow",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/225.webp"
+  },
+  {
+    "id": "c225_01",
+    "name": "Scarlet: Black Shadow - Longing Flower",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c225_01.webp"
+  },
+  {
+    "id": "c226_00",
+    "name": "Rapunzel: Pure Grace",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/226.webp"
+  },
+  {
+    "id": "c230_00",
+    "name": "Harran",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/230.webp"
+  },
+  {
+    "id": "c230_01",
+    "name": "Harran - Banquet Witch",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c230_01.webp"
+  },
+  {
+    "id": "c231_00",
+    "name": "Isabel",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/231.webp"
+  },
+  {
+    "id": "c231_01",
+    "name": "Isabel - Honeymoon Party",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c231_01.webp"
+  },
+  {
+    "id": "c232_00",
+    "name": "Noah",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/232.webp"
+  },
+  {
+    "id": "c233_00",
+    "name": "Dorothy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/233.webp"
+  },
+  {
+    "id": "c233_01",
+    "name": "Dorothy - Nostalgia",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c233_01.webp"
+  },
+  {
+    "id": "c233_02",
+    "name": "Dorothy - Luna Light",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c233_02.webp"
+  },
+  {
+    "id": "c234_00",
+    "name": "Dorothy: Serendipity",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/234.webp"
+  },
+  {
+    "id": "c240_00",
+    "name": "Rumani",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/240.webp"
+  },
+  {
+    "id": "c241_00",
+    "name": "Epinel",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/241.webp"
+  },
+  {
+    "id": "c242_00",
+    "name": "Folkwang",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/242.webp"
+  },
+  {
+    "id": "c242_01",
+    "name": "Folkwang - Moist Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c242_01.webp"
+  },
+  {
+    "id": "c260_00",
+    "name": "Modernia",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/260.webp"
+  },
+  {
+    "id": "c260_01",
+    "name": "Modernia - First Affection",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c260_01.webp"
+  },
+  {
+    "id": "c260_02",
+    "name": "Modernia - Second Affection",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c260_02.webp"
+  },
+  {
+    "id": "c261_00",
+    "name": "Nihilister",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/261.webp"
+  },
+  {
+    "id": "c262_00",
+    "name": "Liberalio",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/262.webp"
+  },
+  {
+    "id": "c262_01",
+    "name": "Liberalio - Dreaming Lake",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c262_01.webp"
+  },
+  {
+    "id": "c270_00",
+    "name": "Blanc",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/270.webp"
+  },
+  {
+    "id": "c270_01",
+    "name": "Blanc - White Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c270_01.webp"
+  },
+  {
+    "id": "c270_02",
+    "name": "Blanc - No. 77 Batter",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c270_02.webp"
+  },
+  {
+    "id": "c270_03",
+    "name": "Blanc - Fortune Express",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c270_03.webp"
+  },
+  {
+    "id": "c271_00",
+    "name": "Noir",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/271.webp"
+  },
+  {
+    "id": "c271_01",
+    "name": "Noir - Black Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c271_01.webp"
+  },
+  {
+    "id": "c271_02",
+    "name": "Noir - Baseball Cheerleader",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c271_02.webp"
+  },
+  {
+    "id": "c272_00",
+    "name": "Rouge",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/272.webp"
+  },
+  {
+    "id": "c272_01",
+    "name": "Rouge - Unlucky Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c272_01.webp"
+  },
+  {
+    "id": "c280_00",
+    "name": "Rosanna",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/280.webp"
+  },
+  {
+    "id": "c280_01",
+    "name": "Rosanna - Ms. Dangerous",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c280_01.webp"
+  },
+  {
+    "id": "c281_00",
+    "name": "Moran",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/281.webp"
+  },
+  {
+    "id": "c281_01",
+    "name": "Moran - Off-Duty Queen",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c281_01.webp"
+  },
+  {
+    "id": "c281_02",
+    "name": "Moran - King of Flowers",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c281_02.webp"
+  },
+  {
+    "id": "c282_00",
+    "name": "Sakura",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/282.webp"
+  },
+  {
+    "id": "c282_01",
+    "name": "Sakura - Midnight Stealth",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c282_01.webp"
+  },
+  {
+    "id": "c283_00",
+    "name": "Rosanna: Chic Ocean",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/283.webp"
+  },
+  {
+    "id": "c284_00",
+    "name": "Sakura: Bloom in Summer",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/284.webp"
+  },
+  {
+    "id": "c290_00",
+    "name": "Mana",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/290.webp"
+  },
+  {
+    "id": "c290_01",
+    "name": "Mana - Drunken Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c290_01.webp"
+  },
+  {
+    "id": "c291_00",
+    "name": "Ether",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/291.webp"
+  },
+  {
+    "id": "c300_00",
+    "name": "Soldier EG",
+    "rarity": "R",
+    "portrait": "/characters/portraits/300.webp"
+  },
+  {
+    "id": "c301_00",
+    "name": "Soldier FA",
+    "rarity": "R",
+    "portrait": "/characters/portraits/301.webp"
+  },
+  {
+    "id": "c302_00",
+    "name": "Product 08",
+    "rarity": "R",
+    "portrait": "/characters/portraits/302.webp"
+  },
+  {
+    "id": "c303_00",
+    "name": "Product 12",
+    "rarity": "R",
+    "portrait": "/characters/portraits/303.webp"
+  },
+  {
+    "id": "c304_00",
+    "name": "iDoll Flower",
+    "rarity": "R",
+    "portrait": "/characters/portraits/304.webp"
+  },
+  {
+    "id": "c305_00",
+    "name": "iDoll Ocean",
+    "rarity": "R",
+    "portrait": "/characters/portraits/305.webp"
+  },
+  {
+    "id": "c306_00",
+    "name": "Soldier OW",
+    "rarity": "R",
+    "portrait": "/characters/portraits/306.webp"
+  },
+  {
+    "id": "c307_00",
+    "name": "Product 23",
+    "rarity": "R",
+    "portrait": "/characters/portraits/307.webp"
+  },
+  {
+    "id": "c308_00",
+    "name": "iDoll Sun",
+    "rarity": "R",
+    "portrait": "/characters/portraits/308.webp"
+  },
+  {
+    "id": "c310_00",
+    "name": "Ade",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/310.webp"
+  },
+  {
+    "id": "c310_01",
+    "name": "Ade - Maid in Spring",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c310_01.webp"
+  },
+  {
+    "id": "c311_00",
+    "name": "Cocoa",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/311.webp"
+  },
+  {
+    "id": "c312_00",
+    "name": "Soda",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/312.webp"
+  },
+  {
+    "id": "c313_00",
+    "name": "Privaty: Unkind Maid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/313.webp"
+  },
+  {
+    "id": "c314_00",
+    "name": "Soda: Twinkling Bunny",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/314.webp"
+  },
+  {
+    "id": "c315_00",
+    "name": "Ade: Agent Bunny",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/315.webp"
+  },
+  {
+    "id": "c316_00",
+    "name": "Velvet",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/316.webp"
+  },
+  {
+    "id": "c316_01",
+    "name": "Velvet - Sensual Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c316_01.webp"
+  },
+  {
+    "id": "c321_00",
+    "name": "Marciana",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/321.webp"
+  },
+  {
+    "id": "c321_01",
+    "name": "Marciana - School Days",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c321_01.webp"
+  },
+  {
+    "id": "c322_00",
+    "name": "Marciana: Marine Study",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/322.webp"
+  },
+  {
+    "id": "c330_00",
+    "name": "Crown",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/330.webp"
+  },
+  {
+    "id": "c330_01",
+    "name": "Crown - Naked King",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c330_01.webp"
+  },
+  {
+    "id": "c330_02",
+    "name": "Crown - Glorious King",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c330_02.webp"
+  },
+  {
+    "id": "c331_00",
+    "name": "Chime",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/331.webp"
+  },
+  {
+    "id": "c350_00",
+    "name": "Mast",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/350.webp"
+  },
+  {
+    "id": "c350_01",
+    "name": "Mast - A Pirate's Heart",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c350_01.webp"
+  },
+  {
+    "id": "c350_02",
+    "name": "Mast - Mast the Diver",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c350_02.webp"
+  },
+  {
+    "id": "c351_00",
+    "name": "Anchor",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/351.webp"
+  },
+  {
+    "id": "c351_01",
+    "name": "Anchor - Anchor the Diver",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/c351_01.webp"
+  },
+  {
+    "id": "c352_00",
+    "name": "Helm",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/352.webp"
+  },
+  {
+    "id": "c352_01",
+    "name": "Helm - Chandelier",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c352_01.webp"
+  },
+  {
+    "id": "c352_02",
+    "name": "Helm - Post-Shower Moment",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c352_02.webp"
+  },
+  {
+    "id": "c353_00",
+    "name": "Helm: Aquamarine",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/353.webp"
+  },
+  {
+    "id": "c354_00",
+    "name": "Mast: Romantic Maid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/354.webp"
+  },
+  {
+    "id": "c354_01",
+    "name": "Mast: Romantic Maid - Tea Service",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c354_01.webp"
+  },
+  {
+    "id": "c355_00",
+    "name": "Anchor: Innocent Maid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/355.webp"
+  },
+  {
+    "id": "c361_00",
+    "name": "Kilo",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/361.webp"
+  },
+  {
+    "id": "c380_00",
+    "name": "Nero",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/380.webp"
+  },
+  {
+    "id": "c381_00",
+    "name": "Biscuit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/381.webp"
+  },
+  {
+    "id": "c381_01",
+    "name": "Biscuit - Spring Puppy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c381_01.webp"
+  },
+  {
+    "id": "c382_00",
+    "name": "Leona",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/382.webp"
+  },
+  {
+    "id": "c382_01",
+    "name": "Leona - Zoo Keeper",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c382_01.webp"
+  },
+  {
+    "id": "c390_00",
+    "name": "Zwei",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/390.webp"
+  },
+  {
+    "id": "c390_01",
+    "name": "Zwei - First Festa",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c390_01.webp"
+  },
+  {
+    "id": "c390_02",
+    "name": "Zwei - Spring Stroll",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c390_02.webp"
+  },
+  {
+    "id": "c391_00",
+    "name": "Ein",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/391.webp"
+  },
+  {
+    "id": "c391_01",
+    "name": "Ein - Handmade Festa",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c391_01.webp"
+  },
+  {
+    "id": "c392_00",
+    "name": "Rei",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/392.webp"
+  },
+  {
+    "id": "c400_00",
+    "name": "Guilty",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/400.webp"
+  },
+  {
+    "id": "c400_01",
+    "name": "Guilty - Wave of Disbelief",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c400_01.webp"
+  },
+  {
+    "id": "c401_00",
+    "name": "Sin",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/401.webp"
+  },
+  {
+    "id": "c401_01",
+    "name": "Sin - Backstreet Dream",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c401_01.webp"
+  },
+  {
+    "id": "c402_00",
+    "name": "Quency",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/402.webp"
+  },
+  {
+    "id": "c403_00",
+    "name": "Quency: Escape Queen",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/403.webp"
+  },
+  {
+    "id": "c403_01",
+    "name": "Quency: Escape Queen - Masquerade Swan",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c403_01.webp"
+  },
+  {
+    "id": "c404_00",
+    "name": "Guilty: Mighty Bunny",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/404.webp"
+  },
+  {
+    "id": "c405_00",
+    "name": "Sin: Swift Bunny",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/405.webp"
+  },
+  {
+    "id": "c411_00",
+    "name": "Flora",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/411.webp"
+  },
+  {
+    "id": "c411_01",
+    "name": "Flora - Fairy Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c411_01.webp"
+  },
+  {
+    "id": "c412_00",
+    "name": "Trina",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/412.webp"
+  },
+  {
+    "id": "c412_01",
+    "name": "Trina - Natural White",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c412_01.webp"
+  },
+  {
+    "id": "c430_00",
+    "name": "Noise",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/430.webp"
+  },
+  {
+    "id": "c430_01",
+    "name": "Noise - Cherry Blossom Stage",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c430_01.webp"
+  },
+  {
+    "id": "c430_02",
+    "name": "Noise - Classic Diva",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c430_02.webp"
+  },
+  {
+    "id": "c431_00",
+    "name": "Volume",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/431.webp"
+  },
+  {
+    "id": "c431_01",
+    "name": "Volume - Beat the Gun",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c431_01.webp"
+  },
+  {
+    "id": "c432_00",
+    "name": "Aria",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/432.webp"
+  },
+  {
+    "id": "c441_00",
+    "name": "Avistar",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/441.webp"
+  },
+  {
+    "id": "c450_00",
+    "name": "Naga",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/450.webp"
+  },
+  {
+    "id": "c450_01",
+    "name": "Naga - Elegant Date",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c450_01.webp"
+  },
+  {
+    "id": "c450_02",
+    "name": "Naga - Last Girlhood",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c450_02.webp"
+  },
+  {
+    "id": "c450_03",
+    "name": "Naga - Ring Ensemble",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c450_03.webp"
+  },
+  {
+    "id": "c451_00",
+    "name": "Tia",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/451.webp"
+  },
+  {
+    "id": "c451_01",
+    "name": "Tia - Lovely Date",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c451_01.webp"
+  },
+  {
+    "id": "c451_02",
+    "name": "Tia - Sweet Chef",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c451_02.webp"
+  },
+  {
+    "id": "c451_03",
+    "name": "Tia - Sea Lizzie",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c451_03.webp"
+  },
+  {
+    "id": "c470_00",
+    "name": "Red Hood",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/470.webp"
+  },
+  {
+    "id": "c470_01",
+    "name": "Red Hood - Nonsense Red",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c470_01.webp"
+  },
+  {
+    "id": "c470_02",
+    "name": "Red Hood - Retro Days",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c470_02.webp"
+  },
+  {
+    "id": "c471_00",
+    "name": "Snow White: Heavy Arms",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/471.webp"
+  },
+  {
+    "id": "c5006_00",
+    "name": "C5006",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/5006.webp"
+  },
+  {
+    "id": "c5007_00",
+    "name": "C5007",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/5007.webp"
+  },
+  {
+    "id": "c500_00",
+    "name": "Elegg",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/500.webp"
+  },
+  {
+    "id": "c501_00",
+    "name": "Trony",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/501.webp"
+  },
+  {
+    "id": "c501_01",
+    "name": "Trony - Sweet Step",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c501_01.webp"
+  },
+  {
+    "id": "c502_00",
+    "name": "Elegg: Boom and Shock",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/502.webp"
+  },
+  {
+    "id": "c511_00",
+    "name": "Cinderella",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/511.webp"
+  },
+  {
+    "id": "c511_01",
+    "name": "Cinderella - Glass Princess",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c511_01.webp"
+  },
+  {
+    "id": "c511_02",
+    "name": "Cinderella - Beautiful Me",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c511_02.webp"
+  },
+  {
+    "id": "c511_03",
+    "name": "Cinderella - Glass Curtsy",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c511_03.webp"
+  },
+  {
+    "id": "c513_00",
+    "name": "Little Mermaid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/513.webp"
+  },
+  {
+    "id": "c513_01",
+    "name": "Little Mermaid - Abyss Flower",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c513_01.webp"
+  },
+  {
+    "id": "c513_02",
+    "name": "Little Mermaid - Beautiful Bubble",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c513_02.webp"
+  },
+  {
+    "id": "c513_03",
+    "name": "Little Mermaid - Shell Princess",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c513_03.webp"
+  },
+  {
+    "id": "c514_00",
+    "name": "Grave",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/514.webp"
+  },
+  {
+    "id": "c514_01",
+    "name": "Grave - Beautiful You",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c514_01.webp"
+  },
+  {
+    "id": "c515_00",
+    "name": "Cinderella: Crystal Wave",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/515.webp"
+  },
+  {
+    "id": "c515_03",
+    "name": "Cinderella: Crystal Wave · Outfit 03",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/515.webp"
+  },
+  {
+    "id": "c520_00",
+    "name": "Bready",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/520.webp"
+  },
+  {
+    "id": "c520_01",
+    "name": "Bready - Frosty Bite",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c520_01.webp"
+  },
+  {
+    "id": "c521_00",
+    "name": "Crust",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/521.webp"
+  },
+  {
+    "id": "c521_01",
+    "name": "Crust - Treat Chef",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c521_01.webp"
+  },
+  {
+    "id": "c532_00",
+    "name": "Sora",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/532.webp"
+  },
+  {
+    "id": "c532_01",
+    "name": "Sora - Spring Flight",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c532_01.webp"
+  },
+  {
+    "id": "c550_00",
+    "name": "Bay",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/550.webp"
+  },
+  {
+    "id": "c550_01",
+    "name": "Bay - Radiant Rabbit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c550_01.webp"
+  },
+  {
+    "id": "c551_00",
+    "name": "Clay",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/551.webp"
+  },
+  {
+    "id": "c551_01",
+    "name": "Clay - Cheer Up Training",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c551_01.webp"
+  },
+  {
+    "id": "c570_00",
+    "name": "Ark Ranger Black",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/570.webp"
+  },
+  {
+    "id": "c580_00",
+    "name": "Phantom",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/580.webp"
+  },
+  {
+    "id": "c580_01",
+    "name": "Phantom - Saint Thief",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c580_01.webp"
+  },
+  {
+    "id": "c580_02",
+    "name": "Phantom · Outfit 02",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/580.webp"
+  },
+  {
+    "id": "c580_03",
+    "name": "Phantom · Outfit 03",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/580.webp"
+  },
+  {
+    "id": "c581_00",
+    "name": "Arcana",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/581.webp"
+  },
+  {
+    "id": "c582_00",
+    "name": "Label",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/582.webp"
+  },
+  {
+    "id": "c582_01",
+    "name": "Label - Occultist",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c582_01.webp"
+  },
+  {
+    "id": "c583_00",
+    "name": "Arcana: Fortune Mate",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/583.webp"
+  },
+  {
+    "id": "c590_00",
+    "name": "Mori",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/590.webp"
+  },
+  {
+    "id": "c600_00",
+    "name": "Mint",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/600.webp"
+  },
+  {
+    "id": "c600_01",
+    "name": "Mint - Fresh Mint",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c600_01.webp"
+  },
+  {
+    "id": "c601_00",
+    "name": "Prika",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/601.webp"
+  },
+  {
+    "id": "c601_01",
+    "name": "Prika - Cool Paprika",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c601_01.webp"
+  },
+  {
+    "id": "c610_00",
+    "name": "Mekami Shifty",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/610.webp"
+  },
+  {
+    "id": "c620_00",
+    "name": "Snow Crane",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/620.webp"
+  },
+  {
+    "id": "c800_00",
+    "name": "Makima",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/800.webp"
+  },
+  {
+    "id": "c800_01",
+    "name": "Makima - Coat Off",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c800_01.webp"
+  },
+  {
+    "id": "c801_00",
+    "name": "Power",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/801.webp"
+  },
+  {
+    "id": "c802_00",
+    "name": "Himeno",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/802.webp"
+  },
+  {
+    "id": "c810_00",
+    "name": "2B",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/810.webp"
+  },
+  {
+    "id": "c810_01",
+    "name": "2B - Metamorphic Damage",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/810.webp"
+  },
+  {
+    "id": "c810_02",
+    "name": "2B - YoRHa Uniform 1",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c810_02.webp"
+  },
+  {
+    "id": "c810_03",
+    "name": "2B - YoRHa Unofficial Waterfront Gear I",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c810_03.webp"
+  },
+  {
+    "id": "c811_00",
+    "name": "A2",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/811.webp"
+  },
+  {
+    "id": "c811_01",
+    "name": "A2 - Metamorphic Damage",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c811_01.webp"
+  },
+  {
+    "id": "c811_02",
+    "name": "A2 - YoRHa Uniform Prototype",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c811_02.webp"
+  },
+  {
+    "id": "c811_03",
+    "name": "A2 - YoRHa Unofficial Waterfront Gear Prototype",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c811_03.webp"
+  },
+  {
+    "id": "c812_00",
+    "name": "Pascal",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/812.webp"
+  },
+  {
+    "id": "c820_00",
+    "name": "Rem",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/820.webp"
+  },
+  {
+    "id": "c820_01",
+    "name": "Rem - Handy Maid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c820_01.webp"
+  },
+  {
+    "id": "c820_02",
+    "name": "Rem - Pure Blossom",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c820_02.webp"
+  },
+  {
+    "id": "c821_00",
+    "name": "Emilia",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/821.webp"
+  },
+  {
+    "id": "c821_01",
+    "name": "Emilia - Clumsy Maid",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c821_01.webp"
+  },
+  {
+    "id": "c821_02",
+    "name": "Emilia - Spring Breeze",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c821_02.webp"
+  },
+  {
+    "id": "c822_00",
+    "name": "Ram",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/822.webp"
+  },
+  {
+    "id": "c830_00",
+    "name": "Asuka",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/830.webp"
+  },
+  {
+    "id": "c830_01",
+    "name": "Asuka - Asuka's School Uniform",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c830_01.webp"
+  },
+  {
+    "id": "c830_02",
+    "name": "Asuka - Cynical Street",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c830_02.webp"
+  },
+  {
+    "id": "c830_03",
+    "name": "Asuka - Test Plugsuit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c830_03.webp"
+  },
+  {
+    "id": "c831_00",
+    "name": "Rei Ayanami",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/831.webp"
+  },
+  {
+    "id": "c831_01",
+    "name": "Rei Ayanami - Rei's School Uniform",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c831_01.webp"
+  },
+  {
+    "id": "c831_02",
+    "name": "Rei Ayanami - Peaceful Vacation",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c831_02.webp"
+  },
+  {
+    "id": "c832_00",
+    "name": "Mari",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/832.webp"
+  },
+  {
+    "id": "c832_01",
+    "name": "Mari - Mari's School Uniform",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c832_01.webp"
+  },
+  {
+    "id": "c832_02",
+    "name": "Mari - Leisure Travel",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c832_02.webp"
+  },
+  {
+    "id": "c832_03",
+    "name": "Mari - Final Battle: Mari",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c832_03.webp"
+  },
+  {
+    "id": "c832_04",
+    "name": "Mari - Mystery Muse",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c832_04.webp"
+  },
+  {
+    "id": "c833_00",
+    "name": "Misato",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/833.webp"
+  },
+  {
+    "id": "c834_00",
+    "name": "Rei Ayanami (Tentative Name)",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/834.webp"
+  },
+  {
+    "id": "c834_01",
+    "name": "Rei Ayanami (Tentative Name) - Miss Lookalike from Village-3",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c834_01.webp"
+  },
+  {
+    "id": "c834_02",
+    "name": "Rei Ayanami (Tentative Name) - Soul Connect",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c834_02.webp"
+  },
+  {
+    "id": "c835_00",
+    "name": "Asuka: WILLE",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/835.webp"
+  },
+  {
+    "id": "c835_01",
+    "name": "Asuka: WILLE - Final Battle: Asuka",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c835_01.webp"
+  },
+  {
+    "id": "c835_02",
+    "name": "Asuka: WILLE - Ocean's Lament",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c835_02.webp"
+  },
+  {
+    "id": "c836_00",
+    "name": "Sakura Suzuhara",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/836.webp"
+  },
+  {
+    "id": "c840_00",
+    "name": "Ada",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/840.webp"
+  },
+  {
+    "id": "c840_01",
+    "name": "Ada - Separate Ways",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c840_01.webp"
+  },
+  {
+    "id": "c840_02",
+    "name": "Ada - Dress",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c840_02.webp"
+  },
+  {
+    "id": "c841_00",
+    "name": "Jill",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/841.webp"
+  },
+  {
+    "id": "c841_01",
+    "name": "Jill - Classic",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c841_01.webp"
+  },
+  {
+    "id": "c841_02",
+    "name": "Jill - Battle Suit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c841_02.webp"
+  },
+  {
+    "id": "c842_00",
+    "name": "Claire",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/842.webp"
+  },
+  {
+    "id": "c850_00",
+    "name": "EVE",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/850.webp"
+  },
+  {
+    "id": "c850_01",
+    "name": "EVE - Keyhole Dress",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c850_01.webp"
+  },
+  {
+    "id": "c850_02",
+    "name": "EVE - Neurolink Suit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c850_02.webp"
+  },
+  {
+    "id": "c850_03",
+    "name": "EVE - Skin Suit",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c850_03.webp"
+  },
+  {
+    "id": "c851_00",
+    "name": "Raven",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/851.webp"
+  },
+  {
+    "id": "c851_01",
+    "name": "Raven - Planet Diving Suit (6th) V2",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c851_01.webp"
+  },
+  {
+    "id": "c851_02",
+    "name": "Raven - Midsummer Alice",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c851_02.webp"
+  },
+  {
+    "id": "c852_00",
+    "name": "Lily",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/852.webp"
+  },
+  {
+    "id": "c860_00",
+    "name": "Chisato",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/860.webp"
+  },
+  {
+    "id": "c860_01",
+    "name": "Chisato - DA Training Wear (First)",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c860_01.webp"
+  },
+  {
+    "id": "c860_02",
+    "name": "Chisato - Red Spark Guitar",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c860_02.webp"
+  },
+  {
+    "id": "c861_00",
+    "name": "Takina",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/861.webp"
+  },
+  {
+    "id": "c861_01",
+    "name": "Takina - DA Training Wear (Second)",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c861_01.webp"
+  },
+  {
+    "id": "c861_02",
+    "name": "Takina - Blue Pulse Bass",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c861_02.webp"
+  },
+  {
+    "id": "c862_00",
+    "name": "Kurumi",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/862.webp"
+  },
+  {
+    "id": "c870_00",
+    "name": "Queen (Makoto)",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/870.webp"
+  },
+  {
+    "id": "c870_01",
+    "name": "Queen (Makoto) - Shujin Academy Student Council President",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c870_01.webp"
+  },
+  {
+    "id": "c870_02",
+    "name": "Queen (Makoto) - Queen's Pajamas (Ver. NIKKE Collabo)",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c870_02.webp"
+  },
+  {
+    "id": "c871_00",
+    "name": "Yukiko",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/871.webp"
+  },
+  {
+    "id": "c871_01",
+    "name": "Yukiko - Amagi Inn Kimono",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c871_01.webp"
+  },
+  {
+    "id": "c871_02",
+    "name": "Yukiko - Winter Roomwear (Ver. NIKKE Collabo)",
+    "rarity": "SSR",
+    "portrait": "/characters/portraits/c871_02.webp"
+  },
+  {
+    "id": "c872_00",
+    "name": "Aigis",
+    "rarity": "SR",
+    "portrait": "/characters/portraits/872.webp"
+  },
+  {
+    "id": "c901_00",
+    "name": "Syuen",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/901.webp"
+  },
+  {
+    "id": "c907_00",
+    "name": "Shifty",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/907.webp"
+  },
+  {
+    "id": "c993_00",
+    "name": "Mecha Shifty",
+    "rarity": "Standard",
+    "portrait": "/characters/portraits/993.webp"
+  }
+]
