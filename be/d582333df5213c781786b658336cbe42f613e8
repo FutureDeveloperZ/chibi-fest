@@ -1,0 +1,23 @@
+docs/inventory.jsonl
+  s_0b687b4bbcd2a1::t_847fb069525eff 8135-11847
+  s_0b687b4bbcd2a1::t_c0662599ef8409 1032-8134
+  s_0b687b4bbcd2a1::t_f8699346a87a5c 1-1031
+ASSET_INVENTORY.md
+  s_0b687b4bbcd2a1::t_db21fe6b1cd4be 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bed582333df5213c781786b658336cbe42f613e8",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
