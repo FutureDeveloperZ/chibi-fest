@@ -1,0 +1,50 @@
+packages/simulation/objectives.ts
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 1,33-35
+  s_0b687b4bbcd2a1::t_216ff7f24e3c25 47
+packages/simulation/royale.ts
+  s_0b687b4bbcd2a1::t_910ebd65b25ff8 5,8,17,27-29,37,54-55,72,89,93-94,104,106-107,111
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 1-4,6-7,9-16,18-26,30-36,38-53,56-71,73-88,90-92,95-103,105,108-110
+packages/simulation/mobility.ts
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 1-68
+packages/simulation/roster.ts
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 86-89
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 85,90-91
+packages/simulation/strike.ts
+  s_0b687b4bbcd2a1::t_6efa94edacad0b 4,14,44,60,67-68,76-78,87-88,90,95-97,99,109-110,115,135-136,148
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 72
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 1-3,5-13,15-43,45-59,61-66,69-71,73-75,79-86,89,91-94,98,100-108,111-114,116-134,137-147
+packages/simulation/zombies.ts
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 196-199
+  s_0b687b4bbcd2a1::t_216ff7f24e3c25 6,21,30,67,71-72,75-76,80,90,106,127,129,131,147,150,158,161-163,171,181-182,187,195,205-206
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 1-5,7-20,22-29,31-66,68-70,73-74,77-79,81-89,91-105,107-126,128,130,132-146,148-149,151-157,159-160,164-170,172-180,183-186,188-194,200-204
+tests/simulation.test.ts
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 243-264
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 117-242
+  s_0b687b4bbcd2a1::t_1e3d11e286d92b 116
+packages/simulation/index.ts
+  s_0b687b4bbcd2a1::t_910ebd65b25ff8 146,158
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 9-13,51,64-66,105-106,108-110,142-145,149-157
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 3-4,74-75,77-79,82-92
+packages/simulation/types.ts
+  s_0b687b4bbcd2a1::t_09e17d78252cd0 59,108-109,180
+  s_0b687b4bbcd2a1::t_6efa94edacad0b 103
+  s_0b687b4bbcd2a1::t_b201b0820cb3c4 104-107
+docs/simulation.md
+  s_0b687b4bbcd2a1::t_feda3d2e59e128 14-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "75220e423394af4ee063692e3a08e76c81e6c8df",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
