@@ -1,0 +1,39 @@
+.gitignore
+  s_0b687b4bbcd2a1::t_b6f6cb021886a0 1-4
+ARCHITECTURE.md
+  s_0b687b4bbcd2a1::t_ab32205189b11f 1-5
+ART_DIRECTION.md
+  s_0b687b4bbcd2a1::t_5ad0eb462361ae 1-3
+FEATURE_PARITY.md
+  s_0b687b4bbcd2a1::t_15e5e1d83dfbde 1-13
+PROGRESS.md
+  s_0b687b4bbcd2a1::t_d86ac0cf6a08ef 1-2
+ROADMAP.md
+  s_0b687b4bbcd2a1::t_d457b1535b0cbf 1-8
+artifacts/game-progress.md
+  s_0b687b4bbcd2a1::t_55dfbb18b9bd0b 1
+package-lock.json
+  s_0b687b4bbcd2a1::t_a4fdcad5b950fa 1-1996
+package.json
+  s_0b687b4bbcd2a1::t_5755a893dbe5ca 1
+tools/audit.py
+  s_0b687b4bbcd2a1::t_739492aa65da67 1-32
+tsconfig.json
+  s_0b687b4bbcd2a1::t_171bd173091e3e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27e9ca7c40d6bfe27eafed6ada8fc67bcafc2acc",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
