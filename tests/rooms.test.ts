@@ -129,11 +129,17 @@ test('royale deltas preserve ordered loot, player state and recovery keyframes',
   server.pickups.splice(99, 1)
   server.pickups.push({ kind: 'ammo', x: 3, z: 9, cd: 0 })
   server.players[1].x = 8
+  server.players[1].stamina = 0
+  server.players[1].exhausted = true
+  server.players[2].sprinting = true
   const delta = structuredClone(encode(server, [], false))
   assert.equal(delta.state.pickups, undefined)
   const second = applyFrame(first, delta)
   assert.deepEqual(second.pickups, server.pickups)
   assert.equal(second.players[1].x, 8)
+  assert.equal(second.players[1].stamina, 0)
+  assert.equal(second.players[1].exhausted, true)
+  assert.equal(second.players[2].sprinting, true)
   assert.notEqual(first.players[1].x, 8)
   const recovered = applyFrame(original, structuredClone(encode(server, [], true)))
   assert.deepEqual(recovered.pickups, server.pickups)
@@ -150,8 +156,13 @@ test('server declines local-only games and malformed requests without allocating
   ]) {
     const ws = new WebSocket(url)
     await once(ws, 'open')
+    let reason = ''
+    ws.onmessage = (e) => {
+      reason = JSON.parse(e.data).message
+    }
     ws.send(JSON.stringify(data))
     await once(ws, 'close')
+    if (data.mode === 'zombies') assert.match(reason, /solo only/)
     assert.equal(service.rooms.size, 0)
   }
 })

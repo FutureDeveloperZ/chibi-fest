@@ -120,7 +120,10 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       }
     }
   }
-  open()
+  if (request.kind !== 'join' && request.mode === 'zombies') {
+    closed = true
+    cb.status('Zombies is solo only. Select another mode for online play.')
+  } else open()
   return {
     ready(value) {
       send({ kind: 'ready', value })

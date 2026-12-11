@@ -128,6 +128,8 @@ export function serve({
         !characters.has(msg.character)
       )
         return reject('Invalid player')
+      if (msg.mode === 'zombies' && msg.kind !== 'join')
+        return reject('Zombies is solo only. Select another mode for online play.')
       if (msg.kind === 'join') {
         party = rooms.get(code)
         if (!party || party.match || party.full) return reject('Room unavailable')
