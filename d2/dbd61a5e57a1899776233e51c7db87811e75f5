@@ -1,0 +1,25 @@
+apps/server/service.ts
+  s_0b687b4bbcd2a1::t_b9cdf487484777 131-132
+packages/networking/index.ts
+  s_0b687b4bbcd2a1::t_470f72ba57cd22 123-126
+packages/networking/protocol.ts
+  s_0b687b4bbcd2a1::t_8459fc4c6d0624 72-74
+tests/rooms.test.ts
+  s_0b687b4bbcd2a1::t_b5ba0ea5d7056d 132-134,140-142,159-162,165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d2dbd61a5e57a1899776233e51c7db87811e75f5",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
