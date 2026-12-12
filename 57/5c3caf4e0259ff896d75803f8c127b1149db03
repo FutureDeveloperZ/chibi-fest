@@ -1,0 +1,24 @@
+packages/audio/index.ts
+  s_0b687b4bbcd2a1::t_cff2d3dbedbed7 1-3,5-85,96-104
+  s_0b687b4bbcd2a1::t_7151bcf69afad5 86-95
+packages/audio/zombie-score.ts
+  s_0b687b4bbcd2a1::t_cff2d3dbedbed7 1-82
+packages/audio/last-flight.py
+  s_0b687b4bbcd2a1::t_aba12c4a3f8cfb 1-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "575c3caf4e0259ff896d75803f8c127b1149db03",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
