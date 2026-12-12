@@ -113,6 +113,7 @@ function quantize(value: Player[keyof Player]) {
 /** One encoder per room. Keyframes and reconnects restore a full baseline. */
 export function encoder() {
   let prior: Row[] = []
+  let cover: Match['cover'] | undefined
   let pickups: Match['pickups'] = []
   return (match: Match, events: GameEvent[], full: boolean): Frame => {
     const state: Partial<Match> = {}
@@ -132,7 +133,11 @@ export function encoder() {
     }
     if (match.mode === 'royale') pickups = match.pickups.slice()
     const spawned=match.mode==='zombies'?match.players.slice(full?match.humans:Math.max(prior.length,match.humans)):undefined
-    if(match.mode==='zombies')state.cover=match.cover
+    // Gate purchases replace the array. Static airfield geometry needs no per-tick resend.
+    if (match.mode === 'zombies' && (full || match.cover !== cover)) {
+      state.cover = match.cover
+      cover = match.cover
+    }
     const actors = match.players.map((p, i) => {
       const row = keys.map((key) => quantize(p[key]))
       const before = prior[i]

@@ -1,3 +1,5 @@
+import {airfieldScene} from './airfield'
+import {isAirfield} from '../simulation/airfield'
 import {cityCulling} from "./culling"
 import {avenue} from "./avenue"
 import {city} from "./city"
@@ -14,6 +16,7 @@ import { palette } from './palette'
 
 /** Arena owns its static meshes and streamed textures. Match view owns actors and stations. */
 export function createArena(scene:T.Scene,s:Match,quality=2){
+  if(isAirfield(s))return airfieldScene(scene,s,quality)
   const root=new T.Group()
   scene.add(root)
   const bg=scene.background,fog=scene.fog
@@ -40,6 +43,7 @@ export function createArena(scene:T.Scene,s:Match,quality=2){
     if(s.mode!=='strike')scenery(root,s)
   }
   return {
+    ready:Promise.resolve(),
     update(t:number,cam:T.Camera){wind?.(t,cam);interior?.(t,cam);streets?.(t,cam);cull?.(cam)},
     dispose(){
       root.removeFromParent()

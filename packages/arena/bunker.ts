@@ -42,7 +42,7 @@ export function bunkerInterior(scene:T.Group,s:Match,p:Palette,surfaces:Surfaces
   high.name='Bunker ceiling'
   scene.add(low,high)
   const lower=kit(low,surfaces),roof=kit(high,surfaces),flare=halos()
-  const cool=['#9edef7','#98ffd2','#ffd194','#c2f2ff'][s.map]
+  const cool=['#98ffd2','#ffd194','#c2f2ff','#9edef7'][s.map-1]
   const warning=s.map===1?'#ff9a45':'#ff4940'
   const steel='#242b43',dark='#111526'
   low.add(partitionFaces(s,p))

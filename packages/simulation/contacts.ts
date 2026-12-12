@@ -1,3 +1,4 @@
+import { airfieldRoof, isAirfield } from './airfield.ts'
 import { coverHeight } from './arena.ts'
 import { dt, type Bullet, type Match, type Player } from './types.ts'
 
@@ -8,7 +9,10 @@ export function sceneryContact(s: Match, b: Bullet, duration = dt) {
     dz = b.vz * duration
   let nearest = Infinity
   if (dy < 0) nearest = -b.y / dy
-  if (s.mode === 'zombies' && dy > 0) nearest = (4.6 - b.y) / dy
+  if (s.mode === 'zombies' && dy > 0) {
+    const roof = isAirfield(s) ? airfieldRoof(b.x, b.z) : 4.6
+    if (b.y <= roof) nearest = (roof - b.y) / dy
+  }
   if (dx) nearest = Math.min(nearest, ((Math.sign(dx) * s.width) / 2 - b.x) / dx)
   if (dz) nearest = Math.min(nearest, ((Math.sign(dz) * s.depth) / 2 - b.z) / dz)
   const l = Math.min(b.x, b.x + dx),

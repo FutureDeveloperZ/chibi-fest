@@ -154,8 +154,8 @@ test('Strike bots settle best of thirteen, no actors in solids', () => {
     assert.ok(s.players.every((p) => open(s, p.x, p.z)))
   }
 })
-test('Zombies wave approaches and idle loss on all four maps', () => {
-  for (let map = 0; map < 4; map++) {
+test('Zombies wave approaches and idle loss on all maps', () => {
+  for (let map = 0; map < rules.zombies.maps.length; map++) {
     const match = createMatch({ mode: 'zombies', map })
     run(match, 239)
     assert.equal(match.players.length, 1)

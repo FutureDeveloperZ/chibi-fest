@@ -17,7 +17,7 @@ export const rules = {
     seconds: 0,
     target: 0,
     players: 4,
-    maps: ['Nacht der Untoten', 'Sump Nine', 'First Light Freight', 'Isolation Ward'],
+    maps: ['Airfield Gate 01', 'Sump Nine', 'First Light Freight', 'Isolation Ward', 'Nacht der Untoten'],
   },
   royale: {
     name: 'Wings of Victory',
@@ -42,6 +42,7 @@ export interface Point {
   z: number
 }
 export interface Cover extends Point {
+  h?: number
   w: number
   d: number
 }

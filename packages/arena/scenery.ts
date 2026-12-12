@@ -60,7 +60,7 @@ function plan(s:Match){
       add('toolcase',side*9,.74,-14.6,1.5)
       add('hangar',side*14,-1,-24,14)
       add('bags',side*9,0,14,3)
-      if(s.map===0){
+      if(s.map===4){
         add('wreck',side*29,-.1,-9,16,-side*.9)
       }else if(s.map===1){
         for(let i=0;i<7;i++)add('tree',side*21,-1,-16+i*5,6+i%3,i)

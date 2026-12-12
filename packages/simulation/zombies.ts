@@ -1,22 +1,27 @@
+import { airfield, activeBreach, isAirfield } from './airfield.ts'
 import { clear, dist, slide, waypoint } from './arena.ts'
 import { damage } from './combat.ts'
 import { pickups } from './objectives.ts'
 import { equip, player, stats } from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
 
-function survivorStart(p: Player) {
+function survivorStart(s: Match, p: Player) {
+  if (isAirfield(s)) return { x: -15, z: [0, 1.6, -1.6, 3.2][p.id] }
   return { x: -12 + (p.id % 2) * 1.7, z: Math.floor(p.id / 2) * 1.7 }
 }
 export function bunker(s: Match) {
+  for (const p of s.players) Object.assign(p, survivorStart(s, p), { team: 0 })
+  s.phase = 'break'
+  s.time = 4
+  if (isAirfield(s)) return airfield(s)
   s.width = 36
   s.depth = 26
-  for (const p of s.players) Object.assign(p, survivorStart(p), { team: 0 })
   const gates = [
-    [-4, 4],
     [6, -6],
     [-8, -4],
     [0, 7],
-  ][s.map]
+    [-4, 4],
+  ][s.map - 1]
   function place(kind: Station['kind'], x: number, z: number, cost = 0) {
     s.stations.push({ kind, x, z, cost, boards: kind === 'window' ? 4 : 0, open: false })
   }
@@ -41,12 +46,6 @@ export function bunker(s: Match) {
   place('bench', 12, -12, 3200)
   const obstacles = [
     [
-      [-13, -5, 4, 1],
-      [-11, 6, 1, 4],
-      [0, 0, 5, 2],
-      [12, -3, 2, 7],
-    ],
-    [
       [-14, 4, 2, 4],
       [-10, -6, 3, 3],
       [1, 3, 2, 6],
@@ -65,10 +64,14 @@ export function bunker(s: Match) {
       [0, -5, 5, 1],
       [12, 0, 4, 1],
     ],
+    [
+      [-13, -5, 4, 1],
+      [-11, 6, 1, 4],
+      [0, 0, 5, 2],
+      [12, -3, 2, 7],
+    ],
   ]
-  for (const [x, z, w, d] of obstacles[s.map]) s.cover.push({ x, z, w, d })
-  s.phase = 'break'
-  s.time = 4
+  for (const [x, z, w, d] of obstacles[s.map - 1]) s.cover.push({ x, z, w, d })
 }
 
 function loadout(p: Player) {
@@ -132,7 +135,9 @@ export function interact(s: Match, p: Player, i: Input) {
 }
 function spawnEnemy(s: Match) {
   const doors = s.stations.filter((q) => q.kind === 'door' && q.open).length
-  const choices = s.stations.filter((q) => q.kind === 'window' && q.x < doors * 12 - 6)
+  const choices = s.stations.filter(
+    (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : q.x < doors * 12 - 6),
+  )
   const q = choices[(s.round + s.pending) % choices.length]
   const dead = s.players.find((p) => p.team && p.hp <= 0)
   const slot = dead?.id ?? s.players.length
@@ -215,7 +220,7 @@ export function waves(s: Match) {
     for (let i = 0; i < s.humans; i++) {
       const p = s.players[i]
       if (!p.hp) {
-        Object.assign(p, survivorStart(p), {
+        Object.assign(p, survivorStart(s, p), {
           ammo: p.maxAmmo,
           protection: 2,
           swapLock: false,

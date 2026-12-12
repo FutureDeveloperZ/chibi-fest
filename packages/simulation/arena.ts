@@ -197,6 +197,7 @@ export function waypoint(s: Match, p: Point, goal: Point): Point {
 
 /** Shared collision and art dimensions, in world metres above a level deck. */
 export function coverHeight(s: Pick<Match, 'mode'>, c: Cover) {
+  if (c.h !== undefined) return c.h
   if (s.mode === 'zombies' && Math.abs(c.x) === 6) return 4.5
   if (s.mode === 'royale') {
     if (c.w < 8) return 4.2

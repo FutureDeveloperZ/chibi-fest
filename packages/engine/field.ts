@@ -1,3 +1,4 @@
+import {isAirfield} from '../simulation/airfield'
 import * as T from 'three'
 import {createArena} from '../arena'
 import {loadCharacter,type Character} from '../characters'
@@ -47,7 +48,7 @@ export class Field{
  private shock=0
  private cube=new T.Mesh(new T.BoxGeometry(.65,.65,.65),new T.MeshStandardMaterial({color:0xffed45,emissive:0xffa000,emissiveIntensity:.65}))
  private loot=new Map<string,T.Sprite>()
- private stations:ReturnType<typeof station>[]=[]
+ private stations:{index:number,detail:ReturnType<typeof station>}[]=[]
  private zone=ring(1,0x72edff)
  private shots=new Tracers()
  private burst=new T.InstancedMesh(new T.OctahedronGeometry(.09),new T.MeshBasicMaterial(),320)
@@ -68,11 +69,13 @@ export class Field{
  this.cube.visible=s.mode==='cube_chase'||s.mode==='strike'
  this.zone.visible=s.mode==='royale'
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
- for(const q of s.stations){
+ for(const [index,q] of s.stations.entries()){
+ if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'))continue
  const detail=station(q)
  const g=detail.group
+ if(isAirfield(s)&&q.kind==='window')g.translateZ(-.52)
  if(q.kind!=='door'){const tag=marker(q.kind.toUpperCase()+(q.cost?' '+q.cost:''),'#a9fffc')
- tag.position.y=2.35;g.add(tag)}this.stations.push(detail);this.scene.add(g)
+ tag.position.y=2.35;g.add(tag)}this.stations.push({index,detail});this.scene.add(g)
  }
  }
  async actor(id:number,character:string){
@@ -86,7 +89,7 @@ export class Field{
  }finally{this.pending.delete(id)}
  }
  async prepare(s:Match){
- await Promise.all(s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character)))
+ await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character))])
  }
  event(e:GameEvent){
  if(e.type==='hit'&&e.target===this.slot&&this.prefs.shake)this.shock=.16
@@ -107,7 +110,7 @@ export class Field{
  this.cam.aspect=innerWidth/innerHeight
  this.controls.rig.place(this.cam,me,dt,shake,me!==self)
  this.cam.updateProjectionMatrix()
- this.environment.update(this.prefs.motion?t:0,this.cam)
+ this.environment.update(this.prefs.motion?t:0,this.cam,s)
  this.railway?.(this.prefs.motion?t:0,this.cam)
  this.supplies?.(s,me)
  if(fp&&this.hidden!==me.id){
@@ -144,7 +147,7 @@ export class Field{
  this.cube.position.set(s.cube.x,(s.cube.owner===-1?1:2.48)+Math.sin(t*3)*.12,s.cube.z)
  this.cube.rotation.set(t,t*1.3,.7)
  this.zone.scale.setScalar(s.radius);this.zone.position.y=.035
- s.stations.forEach((q,i)=>this.stations[i].update(q))
+ this.stations.forEach(({index,detail})=>detail.update(s.stations[index]))
  this.loot.forEach(m=>m.visible=false)
  for(const q of s.pickups){
  if(this.supplies||q.cd>0||distance(q,me)>30)continue
