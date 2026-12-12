@@ -1,14 +1,16 @@
 import layout from './airfield.json' with { type: 'json' }
 import decks from './decks.json' with { type: 'json' }
-import type { Cover, Match, Station } from './types.ts'
+import type { Cover, Match, Player, Station } from './types.ts'
 
 export const isAirfield = (s: Pick<Match, 'mode' | 'map'>) => s.mode === 'zombies' && s.map === 0
 export const [roof, basement] = layout.levels
+export const floorBand = (y: number) => (y > 3.7 ? roof : y < -2.5 ? basement : 0)
 export const floorName = (y: number) =>
-  y === roof ? 'Rooftop' : y === basement ? 'Basement' : 'Hangar'
+  y > 3.7 ? 'Rooftop' : y < -2.5 ? 'Basement' : 'Hangar'
+
 export function airfieldRoof(x: number, z: number, deck = 0) {
-  if (deck === roof) return Infinity
-  if (deck === basement) return 4.75
+  if (deck > 3.7) return Infinity
+  if (deck < -2.5) return 4.75
   if (x <= -4) return layout.roof
   if (z < -7.5) return layout.bayRoof
   return x <= 6 && z <= 13 ? layout.roof : Infinity
@@ -16,33 +18,93 @@ export function airfieldRoof(x: number, z: number, deck = 0) {
 
 /** Measure to the shutter face, including the wide exit straight ahead from spawn. */
 export function gateDistance(s: Match, q: Station, p: { x: number; z: number }) {
-  const [x, z, w, d] = layout.gates[s.stations.indexOf(q)]
+  const row = layout.gates[s.stations.indexOf(q)]
+  if (!row) return Math.hypot(p.x - q.x, p.z - q.z)
+  const [x, z, w, d] = row
   return Math.hypot(Math.max(0, Math.abs(p.x - x) - w / 2), Math.max(0, Math.abs(p.z - z) - d / 2))
+}
+
+export function floorUnlocked(s: Match, destination: number) {
+  if (!destination) return true
+  if (destination === basement) return Boolean(s.stations[5]?.open)
+  if (destination === roof) return Boolean(s.stations[6]?.open)
+  return false
+}
+
+export function liftAvailable(s: Match) {
+  return Boolean(s.stations[5]?.open || s.stations[6]?.open)
 }
 
 function boxes(rows: number[][]): Cover[] {
   return rows.map(([x, z, w, d, h]) => ({ x, z, w, d, h }))
 }
+
 // Each navigable storey shares one stable cover array for the visibility graph.
-const limits = [
+// Rooftop opens South at x=-14.6..-11.8 onto the Motor Pool staircase (x=-26.5..-12.0, z=13.0..15.85).
+const roofLimits = [
   layout.lift,
-  [-26, 0, 8, 44, 15],
+  [-26, 0, 8, 26, 15],
+  [-28.3, 14.5, 3.4, 3.2, 15],
+  [-20.5, 13.0, 11.8, 0.36, 15],
+  [-11.85, 14.5, 0.36, 3.1, 15],
+  [-19.2, 15.85, 14.8, 0.36, 15],
+  [-8, 19.0, 28, 6, 15],
+  [18, 0, 24, 44, 15],
+  [-8, -17.5, 28, 9, 15],
+  [-2.9, 14.5, 17.8, 3.1, 15],
+]
+// Basement opens through the West stairwell doorway (x=-22, z=5.4..8.6) up to Hangar (z=-4.6).
+const basementLimits = [
+  layout.lift,
+  [-27.8, 0, 4.4, 44, 15],
+  [-23.8, -13.3, 3.6, 17.4, 15],
+  [-23.8, 15.3, 3.6, 13.4, 15],
+  [-22.2, -3.8, 0.36, 18.4, 15],
+  [-22.2, 10.8, 0.36, 4.4, 15],
   [18, 0, 24, 44, 15],
   [-8, -17.5, 28, 9, 15],
   [-8, 17.5, 28, 9, 15],
 ]
-const upper = boxes([...limits, ...decks.roof])
-const lower = boxes([...limits, ...decks.basement])
+const upper = boxes([...roofLimits, ...decks.roof])
+const lower = boxes([...basementLimits, ...decks.basement])
 // Bullets may continue beyond the navigation bounds into the modeled lanes.
 const topProps = boxes([layout.lift, ...decks.roof])
 const labProps = boxes([layout.lift, ...decks.basement])
+
 export function scenery(s: Match, deck = 0) {
-  return !deck ? s.cover : deck === roof ? topProps : labProps
+  const band = floorBand(deck)
+  return !band ? s.cover : band === roof ? topProps : labProps
 }
+
 export function floorView(s: Match, deck = 0): Match {
-  if (!deck || !s.lift) return s
-  return { ...s, cover: deck === roof ? upper : lower }
+  if (!s.lift) return s
+  const band = floorBand(deck)
+  if (!band) return s
+  return { ...s, cover: band === roof ? upper : lower }
 }
+
+/** Smoothly update elevation as a player walks along the Basement or Rooftop stairwells. */
+export function stepStairs(s: Match, p: Player) {
+  if (!s.lift) return
+  // Basement stairwell corridor: z=-4.6 (y=0) down to z=+5.4 (y=-5.0), landing z=+5.4..+8.6
+  if (p.x >= -25.4 && p.x <= -22.0 && p.z >= -4.6 && p.z <= 8.7 && p.deck <= 0.25) {
+    if (s.stations[5]?.open || p.deck < -0.1) {
+      const t = Math.max(0, Math.min(1, (p.z + 4.6) / 10))
+      p.deck = -5 * t
+      return
+    }
+  }
+  // Rooftop stairwell corridor deep in Motor Pool: x=-26.5 (y=0) up to x=-14.5 (y=+7.4), landing x=-14.5..-12.0, z=13.0..15.85
+  if (p.x >= -26.5 && p.x <= -11.9 && p.z >= 13.0 && p.z <= 15.85 && p.deck >= -0.25) {
+    if (s.stations[6]?.open || p.deck > 0.1) {
+      const t = Math.max(0, Math.min(1, (p.x + 26.5) / 12))
+      p.deck = roof * t
+      return
+    }
+  }
+  p.deck = floorBand(p.deck)
+}
+
 export function airfield(s: Match) {
   s.width = layout.width
   s.depth = layout.depth
@@ -56,8 +118,15 @@ export function airfield(s: Match) {
       ...layout.wreck,
       ...layout.equipment,
       layout.lift,
-      [-9.43, 5.65, 1.25, 1.96, 2.45],
-      [12, -12, 2.9, 1.5, 2.7],
+      // Basement stairwell shaft parapet walls on Ground level
+      [-25.4, 2.0, 0.36, 13.4, 2.2],
+      [-22.2, 2.0, 0.36, 13.4, 2.2],
+      [-23.8, 8.6, 3.56, 0.36, 2.2],
+      // Rooftop stairwell bulkhead south wall inside Motor Pool
+      [-20.5, 15.85, 12.2, 0.3, 7.4],
+      // Dispatch (North Hangar wall) & Overclock (North Forge wall)
+      [-23, -12.15, 1.96, 1.25, 2.45],
+      [12, -21.15, 2.9, 1.5, 2.7],
     ]),
   )
   function place(
@@ -84,11 +153,10 @@ export function airfield(s: Match) {
   for (const deck of [0, roof, basement]) {
     for (const sign of [-1, 1]) {
       const destination = sign < 0 ? (deck === roof ? 0 : roof) : deck === basement ? 0 : basement
-      place('lift', -16.92, sign * 1.38, 1250, { deck, destination })
+      place('lift', -16.92, sign * 1.38, 0, { deck, destination })
       if (deck) place('window', -8, sign * 13, 0, { deck, normal: { x: 0, z: -sign } })
     }
     if (deck) {
-      place('return', -21.65, 7, 0, { deck })
       place('SMG', 1, -12.35, 600, { deck })
       place('MG', 1, 12.35, 1400, { deck })
     }
@@ -102,7 +170,7 @@ export function activeBreach(s: Match, station: Station) {
       (p) =>
         !p.team &&
         p.hp > 0 &&
-        p.deck === (station.deck ?? 0) &&
+        floorBand(p.deck) === (station.deck ?? 0) &&
         !s.lift?.trip?.riders.some((r) => r.id === p.id),
     )
   )

@@ -198,5 +198,5 @@ def overclock(c):
 def machines():
     material('Sonde','073652',.29,.12,.6)
     material('Neon','ff29a7',.26,.18,2.7)
-    dispatch(Cabinet(-9.43,5.65,side=True))
-    overclock(Cabinet(12,-12))
+    dispatch(Cabinet(-23,-12.15,side=False))
+    overclock(Cabinet(12,-21.15))

@@ -9,7 +9,7 @@ import {rules,type Match} from '../../packages/simulation/types'
 import {titles,Art,type MenuProps} from './menu'
 import {FieldMap} from './FieldMap'
 import {canBuy,prices} from '../../packages/simulation/strike'
-import {floorName} from '../../packages/simulation/airfield'
+import {floorName,floorUnlocked,liftAvailable} from '../../packages/simulation/airfield'
 import {riding} from '../../packages/simulation/lift'
 import {nearStation,stationCost} from '../../packages/simulation/zombies'
 import './play.css'
@@ -103,7 +103,9 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const prompt=mode==='zombies'&&me&&match?nearStation(match,me):undefined
  const wait=match?.lift?Math.max(0,Math.ceil((match.lift.readyAt-match.tick)/60)):0
  const interactKey=controls.current?.pad?'B':binds.interact.replace('Key','')
- const promptCost=prompt?.kind==='lift'&&match?.lift?.unlocked?0:prompt&&me?stationCost(me,prompt):0
+ const promptCost=prompt?.kind==='lift'?0:prompt&&me?stationCost(me,prompt):0
+ const liftReady=Boolean(match&&liftAvailable(match))
+ const destOpen=Boolean(match&&prompt?.kind==='lift'&&prompt.destination!==undefined&&floorUnlocked(match,prompt.destination))
  const promptOwned=Boolean(prompt&&me&&(me.weapon===prompt.kind||me.holster?.weapon===prompt.kind))
  const hpPct=me?Math.max(0,Math.min(100,Math.ceil(me.hp))):0
  const shPct=me?Math.max(0,Math.min(100,Math.ceil(me.shield))):0
@@ -126,8 +128,8 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  <span>{mode==='zombies'&&match.phase==='live'?me.points+' PT':Math.floor(timer/60)+':'+String(timer%60).padStart(2,'0')}</span>
  <b>{mode==='zombies'?me.kills+' KO':Math.max(...match.scores.filter((_,i)=>i!==me.team))}</b></div>
  <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?(me.height===60?'Interact to drop':'Descending')+' • '+Math.ceil(me.height)+' m':!me.maxAmmo?'Interact to collect supplies':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?match.lift?.trip&&riding(match,slot)?'Lift • '+floorName(match.lift.trip.to):match.phase==='break'?'Next wave incoming':match.lift?(me.deck?floorName(me.deck):me.x> -4&&me.z> -7.5?'Flight Line':'Airfield')+' • Survive':'Survive':rule.name+' • First to '+match.target}</div>
- {prompt&&me.hp>0&&<div className={'interact-prompt'+(prompt.kind!=='window'&&promptCost>me.points?' short':'')}>
- {prompt.kind==='lift'?<div className="prompt-line">{!wait&&<kbd>{interactKey}</kbd>}<span>{wait?'Lift recharging • '+wait+'s':match.lift?.unlocked?'Ride to '+floorName(prompt.destination!):'Unlock lift • '+prompt.cost+' PT'}</span></div>
+ {prompt&&me.hp>0&&<div className={'interact-prompt'+(prompt.kind!=='window'&&(promptCost>me.points||(prompt.kind==='lift'&&(!liftReady||!destOpen)))?' short':'')}>
+ {prompt.kind==='lift'?<div className="prompt-line">{liftReady&&destOpen&&!wait&&<kbd>{interactKey}</kbd>}<span>{!liftReady?'Lift locked • Unlock Rooftop or Basement first':!destOpen?'Unlock '+floorName(prompt.destination!)+' first':wait?'Lift recharging • '+wait+'s':'Ride to '+floorName(prompt.destination!)}</span></div>
  :prompt.kind==='return'?<div className="prompt-line"><kbd>{interactKey}</kbd>Emergency exit • Hangar</div>
  :prompt.kind==='window'?prompt.boards<4?<>
  <div className="prompt-line"><kbd>{interactKey}</kbd><span>Hold to rebuild barrier <b>{prompt.boards}/4</b>{match.repairs<6?(match.double?' • +20 PT':' • +10 PT'):''}</span></div>

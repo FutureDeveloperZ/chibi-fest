@@ -9,6 +9,7 @@ from decks import decks
 from machines import machines
 from expansion import expansion
 from elevator import elevator
+from stairs import stairs
 from apron import apron,cases,skid
 import aircraft,studio
 
@@ -20,7 +21,7 @@ def lighting():
     for i,(x,z,h,color,power) in enumerate([
         (-5.6,-9,2.8,(1,.024,.045),470),(-5.4,8.4,2.9,(1,.04,.07),350),
         (-8,0,-2.2,(.24,.55,1),760),(-14,6,-2.2,(.49,.22,1),590),(-2,-6,-2.2,(.1,.78,1),630),
-        (12,-11.15,1.67,(.86,.04,1),90),(-16.3,0,2.5,(.25,.58,1),230),
+        (12,-20.2,1.67,(.86,.04,1),90),(-23,-11.3,1.67,(.05,.72,1),90),(-16.3,0,2.5,(.25,.58,1),230),
         (-10,0,4.5,(.41,.52,1),520),(-20,0,4,(1,.45,.24),580),
         (5,3,7,(.3,.53,1),3200),(9,5,1.5,(1,.15,.03),210),
         (16,-10,3,(.21,.5,1),480),(1,-10,3,(.8,.33,.1),420)]):
@@ -104,6 +105,7 @@ machines()
 decks()
 expansion()
 elevator()
+stairs()
 cases()
 apron()
 skid()

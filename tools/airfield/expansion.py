@@ -1,6 +1,7 @@
 """Real perimeter cuts, inbound catwalks, cargo sectors and roll-up gates."""
 from kit import *
 from apron import fence
+from vehicles import tactical_suv, tow_tug, fuel_bowser, cargo_truck
 
 def lane(x,z,nx,nz,y):
     # u along wall, v towards the interior, h above this deck.
@@ -78,12 +79,20 @@ def shell():
     wall(-30,-4,-22,False,7.2)
     wall(-4,30,-22,False,4.4)
     group('Roof')
+    # Radar roof (north) solid; Motor Pool roof (south) leaves an open hatch over the Rooftop staircase (x=-21..-11.8, z=13..15.9)
+    box('Midnight',-17,-17.5,7.29,26,9,.18)
+    box('Midnight',-17,18.95,7.29,26,6.1,.18)
+    box('Midnight',-25.5,14.45,7.29,9,2.9,.18)
+    box('Midnight',-7.9,14.45,7.29,7.8,2.9,.18)
     for s in [-1,1]:
-        box('Midnight',-17,s*17.5,7.29,26,9,.18)
         for h in (3.76,4.15):rod('Vermilion',(-30,13*s,h),(-4,13*s,h),.144)
         for x in range(-28,-4,4):
-            box('Gunmetal',x,17.5*s,6.93,.29,9,.52)
-            box('Lamp',x,17.5*s,6.64,.25,2.4,.08)
+            if s>0 and -20<=x<=-12:
+                box('Gunmetal',x,18.95,6.93,.29,6.1,.52)
+                box('Lamp',x,19.2,6.64,.25,2.4,.08)
+            else:
+                box('Gunmetal',x,17.5*s,6.93,.29,9,.52)
+                box('Lamp',x,17.5*s,6.64,.25,2.4,.08)
     box('Midnight',-26,0,7.29,8,26,.18)
     box('Armor',13,-14.75,4.51,34,14.5,.22)
     for x in range(-2,30,4):
@@ -127,30 +136,14 @@ def shutters():
 def equipment():
     for i,(x,z,w,d,h) in enumerate(layout['equipment']):
         group('Ground systems '+str(i))
-        if i in (2,3):
-            # Low-profile airport baggage tractors
-            box('Hazard',x,z,.81,w-.22,d,1.04,.124)
-            box('Ink',x,z+.65,1.53,w-.62,d*.47,.84,.084)
-            box('Radar',x,z+.65,1.61,w-.56,d*.47+.08,.48,.052)
-            for t in (-1,1):
-                for k in (-1,0,1):
-                    box('Ink',x+t*(w-.54)/2,z+.65+k*1.2,1.62,.062,.092,.55)
-                    box('Ink',x+k*1.3,z+.65+t*1.27,1.62,.09,.06,.54)
-                box('Ink',x+t*w*.501,z+.66,.87,.052,1.26,.62)
-                box('Lamp',x+t*w*.50,z-1.83,.84,.05,.33,.13)
-                for j in range(4):box('Alloy',x+t*w*.515,z+.65,.64+.14*j,.035,1.11,.044)
-            box('Ink',x,z-d*.5,.84,1.21,.086,.61)
-            for k in range(7):box('Alloy',x-.49+.164*k,z-d*.5-.056,.84,.058,.06,.55)
-            rod('Ink',(x,z+.65,2),(x,z+.65,2.15),.18)
-            rod('Lamp',(x,z+.65,2.15),(x,z+.65,2.36),.143)
-            box('Armor',x,z+.65,2,w-.4,d*.47+.2,.18,.061)
-            for s in (-1,1):
-                for t in (-1,1):
-                    a=z+t*1.57
-                    rod('Ink',(x+s*w*.365,a,.51),(x+s*w*.50,a,.51),.51,16)
-                    rod('Alloy',(x+s*w*.50,a,.51),(x+s*w*.51,a,.51),.25,12)
-                box('Lamp',x+s*.95,z-d/2,.99,.47,.08,.24)
-                box('Armor',x,z+s*d/2,.52,w,.14,.24)
+        if i==2:
+            tactical_suv(x,z,pi,'01')
+        elif i==3:
+            tow_tug(x,z,pi)
+        elif i==6:
+            fuel_bowser(x,z,pi)
+        elif i==7:
+            cargo_truck(x,z,-pi/2)
         elif i==5:
             for a,b,r,mat in ((0,.58,2,'Armor'),(.58,3.24,1.51,'Vermilion'),(3.24,3.81,2,'Gunmetal')):
                 rod(mat,(x,z,a),(x,z,b),r,24)
@@ -189,7 +182,7 @@ def equipment():
                 box('Paint',x+j*2,z,.008,.098,4.25,.014)
     group('Wayfinding')
     for title,x,z,a in [('04   /   RADAR',-23,-12.77,0),('05   /   MOTOR POOL',-21,12.77,pi),('02   /   FORGE',18,-7.74,pi),('01   /   RESEARCH',1,-7.74,pi)]:
-        label('Paint',title,x,z,2.34,4,.58,a)
+        label('Paint',title,x,z,3.35 if x==-23 else 2.34,4,.58,a)
     label('Lamp','MAINTENANCE   /   05',-23,21.78,2.97,7,.72,pi)
     label('Ice','OPERATIONS',-21,-21.78,2.7,6,.68,0)
 

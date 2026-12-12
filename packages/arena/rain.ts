@@ -31,6 +31,7 @@ export function rainFilm(grain: T.Texture, quality: number) {
         varying vec2 deck;
         void main(){
           if(abs(deck.x+19.)<2. && abs(deck.y)<2.)discard;
+          if(deck.x>-25.45 && deck.x<-22.15 && deck.y>-5.5 && deck.y<4.7)discard;
           vec2 p=deck*vec2(.21,.33);
           vec2 q=projected.xy/projected.w;
           vec2 rough=texture2D(grain,p).xy-.5;

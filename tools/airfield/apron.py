@@ -69,12 +69,31 @@ def apron():
     for a,b in [(-4,12.7),(15.3,30)]:fence((a,22,0),(b,22,0))
     for a,b in [(-7.5,1.7),(4.3,22)]:fence((30,a,0),(30,b,0))
     group('Apron')
-    for x,z,w,d in [(-25.5,0,9,44),(6.5,0,47,44),(-19,-12,4,20),(-19,12,4,20)]:
+    # Split West tarmac slab around the Basement stairwell pit (x=-25.25..-22.35, z=-4.6..+5.4)
+    for x,z,w,d in [
+        (-27.625,0,4.75,44),(-21.675,0,1.35,44),(-23.8,-13.3,2.9,17.4),(-23.8,13.7,2.9,16.6),
+        (6.5,0,47,44),(-19,-12,4,20),(-19,12,4,20),
+    ]:
         box('Tarmac',x,z,-.125,w,d,.25)
+    # Broad exterior airfield plain & runway skirt beyond the 60x44 fence (eliminates skybox void)
+    group('Exterior Plain')
+    for x,z,w,d in [(56,0,52,164),(-56,0,52,164),(0,52,60,60),(0,-52,60,60)]:
+        box('Cement',x,z,-.26,w,d,.34)
+    for i in range(9):
+        box('Paint',36+i*4.6,8,.02,2.4,.22,.01)
+        box('Paint',-16+i*6.5,31,.02,3.0,.24,.01)
+    for x in (34,48):
+        box('Hazard',x,-16,.02,.22,22,.01)
+    group('Apron')
     for x in range(-28,30,4):
-        if x!=-20:box('Ink',x,0,.001,.022,44,.002)
+        if x not in (-24,-20):box('Ink',x,0,.001,.022,44,.002)
     for z in range(-20,22,4):
-        if z:box('Ink',0,z,.001,60,.022,.002)
+        if z:
+            if -4.6<=z<=5.6:
+                box('Ink',-27.7,z,.001,4.6,.022,.002)
+                box('Ink',3.9,z,.001,52.2,.022,.002)
+            else:
+                box('Ink',0,z,.001,60,.022,.002)
     for z in [-1.3,7.7]:
         box('Hazard',-8,z,.005,17,.118,.004)
         box('Paint',-8,z+.17,.004,17,.04,.004)

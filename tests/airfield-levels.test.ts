@@ -44,23 +44,32 @@ test('West lanes run outside, queue, lose boards, vault and can be repaired', ()
   assert(enemy.x > w.x + 0.9)
 })
 
-test('Airfield lift enforces purchase, group travel, synchronized frames and exactly 120s between departures', () => {
+test('Airfield lift stays locked until Roof or Basement opens, then enforces group travel and 120s cooldown', () => {
   const s = createMatch({ mode: 'zombies', humans: 3 })
   s.time = 200
   const [p, friend, other] = s.players
-  Object.assign(p, { x: -16, z: -1.38 })
+  // Attempting to call the lift before unlocking Roof or Basement stays locked even with plenty of points
+  Object.assign(p, { x: -16, z: -1.38, points: 2500 })
   Object.assign(friend, { x: -15, z: 1.38 })
   Object.assign(other, { x: -11, z: 1.38 })
   step(s, [use])
   assert(!s.lift?.unlocked)
+  assert.equal(Boolean(s.lift!.trip), false)
   step(s)
-  p.points = 1250
+  // Unlock Rooftop stairwell gate inside Motor Pool (1250 PT) -> brings the Freight Lift online!
+  Object.assign(p, { x: -27.5, z: 14.5 })
   step(s, [use])
-  assert.equal(p.points, 0)
+  assert.equal(p.points, 1250)
+  assert(s.stations[6].open)
   assert(s.lift!.unlocked)
+  step(s)
+  // Basement panel still blocked until Basement gate is opened
+  Object.assign(p, { x: -16, z: 1.38 })
   step(s, [use])
   assert.equal(Boolean(s.lift!.trip), false)
   step(s)
+  // Rooftop panel now departs with nearby squadmates!
+  Object.assign(p, { x: -16, z: -1.38 })
   step(s, [use])
   const start = s.tick
   assert.deepEqual(
@@ -99,12 +108,18 @@ test('Airfield lift enforces purchase, group travel, synchronized frames and exa
   assert.equal(friend.deck, 0)
 })
 
-test('A solo ride pauses spawns, moves wave pressure to the basement and leaves a free way home', () => {
+test('Basement and Rooftop stairwells provide real walkable paths back to the Hangar with zero teleporting', () => {
   const s = createMatch({ mode: 'zombies' })
   const p = s.players[0]
-  Object.assign(p, { x: -16, z: 1.4, points: 1250 })
+  // Unlock Basement stairwell gate (1000 PT) -> unlocks lift & opens real path down
+  Object.assign(p, { x: -23.8, z: -5.6, points: 1000 })
   step(s, [use])
+  assert(s.stations[5].open)
+  assert(s.lift!.unlocked)
+  assert.equal(p.points, 0)
   step(s)
+  // Ride the lift down to the Basement
+  Object.assign(p, { x: -16, z: 1.4 })
   step(s, [use])
   ticks(s, 300)
   assert(p.deck < 0)
@@ -113,13 +128,22 @@ test('A solo ride pauses spawns, moves wave pressure to the basement and leaves 
   assert.equal(p.deck, basement)
   assert.equal(s.players[1].deck, basement)
   assert.equal(s.stations.filter((q) => q.kind === 'window' && activeBreach(s, q)).length, 2)
-  Object.assign(p, { x: -21, z: 7 })
-  assert.equal(nearStation(s, p)?.kind, 'return')
-  step(s, [use])
-  assert.equal(p.deck, 0)
-  assert.equal(s.players[1].deck, 0)
+  // Walk physically out the West Basement archway (x=-22, z=7) and up the concrete stairwell back into the Hangar!
+  Object.assign(p, { x: -21.2, z: 7, protection: 100 })
+  for (let i = 0; i < 60 && p.x > -23.8; i++) step(s, [{ x: -1, z: 0, aimX: -1, aimZ: 0 }])
+  assert(p.x <= -23.2, 'Walked into basement stairwell landing')
+  for (let i = 0; i < 240 && p.z > -5.2; i++) step(s, [{ x: 0, z: -1, aimX: 0, aimZ: -1 }])
+  assert.equal(p.deck, 0, 'Climbed back up to Hangar floor without teleporting')
+  assert(p.z <= -4.6)
   assert(open(s, p.x, p.z))
   assert(s.lift!.readyAt > s.tick)
+  // Unlock Rooftop stairwell gate deep in Motor Pool (1250 PT) and walk physically up to the Helipad
+  Object.assign(p, { x: -27.5, z: 14.5, points: 1250, swapLock: false })
+  step(s, [use])
+  assert(s.stations[6].open)
+  for (let i = 0; i < 320 && p.x < -13.2; i++) step(s, [{ x: 1, z: 0, aimX: 1, aimZ: 0 }])
+  for (let i = 0; i < 120 && p.z > 12.2; i++) step(s, [{ x: 0, z: -1, aimX: 0, aimZ: -1 }])
+  assert.equal(p.deck, roof, 'Climbed physically up from Motor Pool to Rooftop Helipad')
 })
 
 test('All four vertical breaches reach the lift pad and emergency exit', () => {

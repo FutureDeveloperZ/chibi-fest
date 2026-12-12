@@ -218,7 +218,7 @@ export function attack(s: Match, p: Player, input: Input) {
 function blast(s: Match, p: Player, b: Bullet) {
   emit(s, 'blast', b, p.id, -1, undefined, b.y)
   for (const q of s.players) {
-    if (q.deck !== (b.deck ?? 0) || q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
+    if (Math.abs(q.deck - (b.deck ?? 0)) > 3.2 || q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
     const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight)
     if (d > b.splash || !clear(floorView(s, b.deck), b, q)) continue
     damage(s, q, b.power * (1 - (0.6 * d) / b.splash), p)
@@ -239,7 +239,7 @@ export function projectiles(s: Match) {
         first = wall
       for (const q of s.players) {
         if (
-          q.deck !== (b.deck ?? 0) ||
+          Math.abs(q.deck - (b.deck ?? 0)) > 3.2 ||
           q.team === p.team ||
           !q.hp ||
           q.height ||

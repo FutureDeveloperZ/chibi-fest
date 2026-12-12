@@ -1,5 +1,5 @@
 import { emit, type Match, type Player, type Station, type Lift } from './types.ts'
-import { floorName } from './airfield.ts'
+import { floorBand, floorName, floorUnlocked, liftAvailable } from './airfield.ts'
 
 export const riding = (s: Match, id: number) => s.lift?.trip?.riders.some((r) => r.id === id) ?? false
 const ease = (n: number) => {
@@ -28,23 +28,26 @@ export function liftPose(lift: Lift, tick: number) {
 export function dispatch(s: Match, p: Player, q: Station) {
   const lift = s.lift
   if (!lift || lift.trip || s.tick < lift.readyAt || q.destination === undefined) return
-  if (!lift.unlocked) {
-    if (p.points < q.cost) return
-    p.points -= q.cost
-    lift.unlocked = true
-    emit(s, 'interact', p, p.id, -1, 'Lift online • Choose a destination')
+  if (!liftAvailable(s)) {
+    emit(s, 'interact', p, p.id, -1, 'Unlock Rooftop or Basement first')
     return
   }
+  lift.unlocked = true
+  if (!floorUnlocked(s, q.destination)) {
+    emit(s, 'interact', p, p.id, -1, 'Unlock ' + floorName(q.destination) + ' first')
+    return
+  }
+  const from = floorBand(p.deck)
   const riders = s.players
     .filter(
       (o) =>
         !o.team &&
         o.hp &&
-        o.deck === p.deck &&
+        floorBand(o.deck) === from &&
         (o === p || (o.x >= -17 && o.x <= -14.5 && Math.abs(o.z) < 1.94)),
     )
     .map(({ id, x, z }) => ({ id, x, z }))
-  lift.trip = { start: s.tick, from: p.deck, to: q.destination, riders }
+  lift.trip = { start: s.tick, from, to: q.destination, riders }
   lift.readyAt = s.tick + 120 * 60
   emit(s, 'interact', p, p.id, -1, 'Departing for ' + floorName(q.destination))
 }

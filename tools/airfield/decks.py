@@ -131,15 +131,18 @@ def pad():
     group('Helideck Runway')
     for x,z,w,d in [(-8,-7.5,28,11),(-8,7.5,28,11),(-21.5,0,1,4),(-5.5,0,23,4)]:
         box('Gunmetal',x,z,ROOF-.10,w,d,.2)
+    # North guardrail
+    guard((-22,-13),(-9.42,-13))
+    guard((-6.58,-13),(6,-13))
+    # South guardrail with 2.8m stairwell opening at x=-14.6..-11.8 into Motor Pool stairs
+    guard((-22,13),(-14.7,13))
+    guard((-11.8,13),(-9.42,13))
+    guard((-6.58,13),(6,13))
     for z in (-13,13):
-        guard((-22,z),(-9.42,z))
-        guard((-6.58,z),(6,z))
         box('Ink',1,z,ROOF+1.33,3.74,.142,2.66,.042)
         box('Lamp',1,z,ROOF+2.68,3.52,.15,.06)
     guard((6,-13),(6,13))
-    guard((-22,-13),(-22,5.25))
-    guard((-22,8.75),(-22,13))
-    egress(ROOF)
+    guard((-22,-13),(-22,13))
     for z in (-11.55,-5.7,5.7,11.55):
         box('Hazard',-8,z,ROOF+.007,27,.085,.01)
     for x in (-14,-1):
@@ -191,9 +194,12 @@ def pod(x,z,w,d,h,idx):
 def chamber():
     group('Sublevel Quarantine')
     box('Gunmetal',-8,0,LAB-.15,28,26,.3)
+    # East Basement wall is solid; West Basement wall (-22.15) has a real 3.2m stairwell archway at z=5.4..8.6
+    box('Cases',6.15,0,LAB+2.375,.30,26,4.75)
+    box('Cases',-22.15,-3.8,LAB+2.375,.30,18.4,4.75)
+    box('Cases',-22.15,10.8,LAB+2.375,.30,4.4,4.75)
+    box('Cases',-22.15,7.0,LAB+3.95,.30,3.2,1.6)
     for sign in [-1,1]:
-        x=-8+14.15*sign
-        box('Cases',x,0,LAB+2.375,.30,26,4.75)
         z=13.15*sign
         for cx in [-15.65,-.35]:
             box('Cement',cx,z,LAB+2.375,12.7,.3,4.75)
@@ -224,7 +230,6 @@ def chamber():
             box('Ice' if z else 'Plasma',x,z,LAB+4.013,.42,2.16,.09)
     for z in [-3.7,3.7,-7.4,7.4]:
         cable('Ink',(-14,z,LAB+4.4),(-2,z,LAB+4.4),1.12,.049)
-    egress(LAB)
 
 
 def sluice():

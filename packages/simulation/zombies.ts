@@ -1,5 +1,5 @@
 import { dispatch, riding } from './lift.ts'
-import { gateDistance, floorView, airfield, activeBreach, isAirfield } from './airfield.ts'
+import { floorBand, gateDistance, floorView, airfield, activeBreach, isAirfield, liftAvailable } from './airfield.ts'
 import { clear, dist, slide, waypoint } from './arena.ts'
 import { damage } from './combat.ts'
 import { pickups } from './objectives.ts'
@@ -88,7 +88,7 @@ export function nearStation(s: Match, p: Player) {
   let nearest: Station | undefined
   let best = Infinity
   for (const q of s.stations) {
-    if (q.open || (q.deck ?? 0) !== p.deck) continue
+    if (q.open || (q.deck ?? 0) !== floorBand(p.deck)) continue
     if (q.kind === 'lift' && (p.x < -16.99 || Math.abs(p.z) > 1.95)) continue
     const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(q, p)
     if (d > 2.65) continue
@@ -162,6 +162,10 @@ export function interact(s: Match, p: Player, i: Input) {
     if (q.kind === 'door') {
       q.open = true
       s.cover = s.cover.filter((c) => c.x !== q.x || c.z !== q.z)
+      if (s.lift && !s.lift.unlocked && liftAvailable(s)) {
+        s.lift.unlocked = true
+        emit(s, 'interact', q, p.id, -1, (q.name ?? 'Floor') + ' open • Freight lift online')
+      }
     } else if (q.kind === 'bench') {
       if (p.upgraded) return
       equip(p, p.weapon, true)
@@ -226,7 +230,7 @@ export function chase(s: Match, p: Player) {
     nearest = Infinity
   for (let n = 0; n < s.humans; n++) {
     const human = s.players[n]
-    if (!human.hp || human.deck !== p.deck || riding(s, human.id)) continue
+    if (!human.hp || floorBand(human.deck) !== p.deck || riding(s, human.id)) continue
     const distance = dist(p, human)
     if (distance < nearest) {
       nearest = distance

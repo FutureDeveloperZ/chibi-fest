@@ -171,10 +171,11 @@ test('Zombies wave approaches and idle loss on all maps', () => {
 test('Zombies purchases unlock navigation, support two slots and persist upgrades', () => {
   const s = arena('zombies'),
     p = s.players[0]
-  p.points = 9000
+  p.points = 11250
   const held = { ...neutral, interact: true }
   for (const q of s.stations.filter((q) => q.kind === 'door')) {
-    Object.assign(p, { x: q.x - (Math.abs(q.z)===13?0:1.15), z: q.z-(Math.abs(q.z)===13?Math.sign(q.z)*1.15:0) })
+    const north = Math.abs(q.z) === 13 || q.z === -4.6
+    Object.assign(p, { x: q.x - (north ? 0 : 1.15), z: q.z - (north ? (q.z < 0 ? 1.15 : -1.15) : 0) })
     assert.equal(open(s, q.x, q.z), false)
     step(s, [held])
     assert.ok(open(s, q.x, q.z))
@@ -188,7 +189,7 @@ test('Zombies purchases unlock navigation, support two slots and persist upgrade
   assert.equal(p.weapon, 'SMG')
   assert.equal(p.holster?.weapon, 'AR')
   step(s)
-  Object.assign(p, { x: 12, z: -11 })
+  Object.assign(p, { x: 12, z: -19.8 })
   step(s, [held])
   assert.ok(p.upgraded)
   assert.equal(p.points, 1200)

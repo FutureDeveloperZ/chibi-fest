@@ -25,9 +25,9 @@ function practicals(root: T.Group, quality: number) {
   glow.add(9.1, 1.6, 5.4, 2.6, 2.6, '#ff5015')
   for (const x of [-27, -23, -15, -11, -7])
     for (const z of [-9, -4, 4, 9]) glow.add(x, 5.54, z, 2.3, 2, '#ffaf66')
-  glow.add(-9.9, 1.58, 5.65, 2.45, 2.03, '#00dcff')
-  glow.add(-9.34, 2.46, 6.14, 1.7, 1.7, '#ff193b')
-  glow.add(12, 1.7, -11.25, 3.1, 2.5, '#d352ff')
+  glow.add(-23, 1.58, -11.55, 2.45, 2.03, '#00dcff')
+  glow.add(-22.35, 2.46, -12.15, 1.7, 1.7, '#ff193b')
+  glow.add(12, 1.7, -20.35, 3.1, 2.5, '#d352ff')
   glow.add(-16.5, 2.93, 0, 4, 1.3, '#008bff')
   root.add(glow.build())
   function light(x: number, y: number, z: number, color: number, power: number, r: number) {
@@ -42,9 +42,10 @@ function practicals(root: T.Group, quality: number) {
   if (quality >= 2) {
     light(-14, -2.2, 6, 0x973cff, 28, 7)
     light(-2, -2.2, -6, 0x17ceff, 30, 7)
-    light(12, 1.68, -11.15, 0xda31ff, 8, 3.8)
+    light(-23.8, -1.8, 0.8, 0x5ab8ff, 18, 9)
+    light(12, 1.68, -20.25, 0xda31ff, 10, 4.5)
     light(-16.34, 2.68, 0, 0x49acff, 11, 5)
-    light(-10.2, 1.64, 5.64, 0x02adff, 6, 3.8)
+    light(-23, 1.64, -11.35, 0x02adff, 8, 4.2)
     light(-5.7, 2.42, 8.45, 0xff233f, 23, 7.5)
     light(-9.7, 4.5, -3.6, 0xffaf7b, 21, 9)
     light(-4, 3.8, 2.4, 0x559fff, 35, 10)
@@ -168,10 +169,10 @@ export function airfieldScene(scene: T.Scene, s: Match, quality: number) {
       flicker(t)
       drift(t)
       smoke(t)
-      roof.visible = cam.position.y > 0 && cam.position.y < 16
-      lab.visible = cam.position.y < 1
-      top.visible = roof.visible
-      if (mirror) mirror.visible = cam.position.y > 0 && cam.position.y < 7.4
+      roof.visible = cam.position.y > -2.0 && cam.position.y < 16
+      lab.visible = cam.position.y < 3.5
+      top.visible = cam.position.y > -0.5 && cam.position.y < 18
+      if (mirror) mirror.visible = cam.position.y > -0.5 && cam.position.y < 7.4
       if (match.lift) {
         const pose = liftPose(match.lift, match.tick)
         cabin.position.y = pose.height
