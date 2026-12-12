@@ -1,0 +1,46 @@
+tools/airfield/build.py
+  s_0b687b4bbcd2a1::t_80c34ebf1313f5 7,96-97
+  s_0b687b4bbcd2a1::t_1cfb843488b3d4 1-6,10-95,98-112
+  s_0b687b4bbcd2a1::t_fa034f459f4472 8-9
+tools/airfield/.gitignore
+  s_0b687b4bbcd2a1::t_80c34ebf1313f5 1
+tools/airfield/hangar.py
+  s_0b687b4bbcd2a1::t_4e7b61168844fb 1-30,32-34,37-109,113-134,136-137
+  s_0b687b4bbcd2a1::t_80c34ebf1313f5 31,35-36,135,138-165,167-209
+  s_0b687b4bbcd2a1::t_be1de98fb19d59 110-112,166
+tools/airfield/kit.py
+  s_0b687b4bbcd2a1::t_4e7b61168844fb 1-36,38,40-120
+  s_0b687b4bbcd2a1::t_80c34ebf1313f5 37,39
+packages/simulation/airfield.json
+  s_0b687b4bbcd2a1::t_80c34ebf1313f5 19
+  s_0b687b4bbcd2a1::t_f8850254015353 1-9,13-16,18,20
+  s_0b687b4bbcd2a1::t_56a18fbcde8ae5 10-12
+  s_0b687b4bbcd2a1::t_5ccfc65d60650f 17
+tools/airfield/apron.py
+  s_0b687b4bbcd2a1::t_1cfb843488b3d4 1-116
+  s_0b687b4bbcd2a1::t_c8283bed131782 117-136
+tools/airfield/aircraft.py
+  s_0b687b4bbcd2a1::t_31a342660e40b9 92,101,130-131,144-148,161-175,197-198
+  s_0b687b4bbcd2a1::t_7d3a870998bea7 1-91,93-100,102-108,113-129,132-143,149-160,176-196,199-251
+  s_0b687b4bbcd2a1::t_59f323e55dbfdf 109-112
+tools/airfield/DejaVu-LICENSE.txt
+  s_0b687b4bbcd2a1::t_440a930a63ea38 1-187
+tools/airfield/studio.py
+  s_0b687b4bbcd2a1::t_c36cc4dab0fe60 1-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "302446969f2ec8d81eeb49895a4e7db2ed70c773",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
