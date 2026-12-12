@@ -1,0 +1,80 @@
+ASSET_INVENTORY.md
+  s_0b687b4bbcd2a1::t_7c0e4aa6317d95 4-6
+packages/simulation/airfield.ts
+  s_0b687b4bbcd2a1::t_896fd67190afdc 12-19,21,23-25,27-32,37-39
+  s_0b687b4bbcd2a1::t_f8850254015353 1-11,20,22,26,33-36,41
+  s_0b687b4bbcd2a1::t_c740fb4146a400 40
+tests/simulation.test.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 157-158
+tests/airfield.test.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 3,10,13,38-39,69-71,88
+  s_0b687b4bbcd2a1::t_896fd67190afdc 2,4-9,12,14-37,40-68,72-87
+  s_0b687b4bbcd2a1::t_6df2188182ed35 1,11
+packages/arena/plume.ts
+  s_0b687b4bbcd2a1::t_896fd67190afdc 1-40
+PROGRESS.md
+  s_0b687b4bbcd2a1::t_7c0e4aa6317d95 10-14
+  s_0b687b4bbcd2a1::t_f79a6314741f62 15
+packages/arena/bunker-wall.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 12,68
+FEATURE_PARITY.md
+  s_0b687b4bbcd2a1::t_7c0e4aa6317d95 11
+tools/airfield/README.md
+  s_0b687b4bbcd2a1::t_7c0e4aa6317d95 1-29
+PERFORMANCE.md
+  s_0b687b4bbcd2a1::t_7c0e4aa6317d95 5-7
+packages/arena/index.ts
+  s_0b687b4bbcd2a1::t_56a18fbcde8ae5 1-2,19,46
+packages/arena/rain.ts
+  s_0b687b4bbcd2a1::t_896fd67190afdc 5-19,28,46-47,49-53,55-57
+  s_0b687b4bbcd2a1::t_56a18fbcde8ae5 1-4,20-27,29-45,48,54,58-59
+packages/arena/airfield-finish.ts
+  s_0b687b4bbcd2a1::t_896fd67190afdc 2-95
+  s_0b687b4bbcd2a1::t_9f1ea546fb58b0 1,96
+packages/arena/sky.ts
+  s_0b687b4bbcd2a1::t_56a18fbcde8ae5 6,8-10,12,16,48-57,60
+packages/arena/scenery.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 63
+tools/airfield/check.mjs
+  s_0b687b4bbcd2a1::t_896fd67190afdc 1-88
+  s_0b687b4bbcd2a1::t_e9188eeab5560f 89
+packages/networking/protocol.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 116,136-140
+packages/arena/airfield.ts
+  s_0b687b4bbcd2a1::t_896fd67190afdc 2-8,10-27,29-31,34-41,43-45,49-62,64-72,74,79-82,84-98,102-103,106-114,116-137,140-141,144-165
+  s_0b687b4bbcd2a1::t_56a18fbcde8ae5 1,9,28,32-33,42,46-48,63,73,75-78,83,99-101,104-105,115,138-139,142-143,166-167
+packages/simulation/contacts.ts
+  s_0b687b4bbcd2a1::t_896fd67190afdc 12-15
+  s_0b687b4bbcd2a1::t_f8850254015353 1
+packages/simulation/types.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 20
+  s_0b687b4bbcd2a1::t_f8850254015353 45
+packages/engine/field.ts
+  s_0b687b4bbcd2a1::t_80c34ebf1313f5 51,72-73,76,78,150
+  s_0b687b4bbcd2a1::t_56a18fbcde8ae5 1,92,113
+packages/simulation/zombies.ts
+  s_0b687b4bbcd2a1::t_f8850254015353 1,8-9,13-16,24,74,223
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 23,67-71
+  s_0b687b4bbcd2a1::t_896fd67190afdc 138-140
+  s_0b687b4bbcd2a1::t_f5323d2327d6c3 72
+packages/arena/bunker.ts
+  s_0b687b4bbcd2a1::t_48dbfa9ce53ece 45
+packages/simulation/arena.ts
+  s_0b687b4bbcd2a1::t_f8850254015353 200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e38b34f3b1cfe2033b15b15fcc1e9f7d1b6ff6c",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
