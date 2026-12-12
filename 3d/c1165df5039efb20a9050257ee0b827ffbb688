@@ -1,0 +1,34 @@
+apps/client/play.css
+  h_0d2b7dea709e7c 8-43
+apps/client/play.tsx
+  h_0d2b7dea709e7c 2,12,100-107,124-134,136-151,157
+packages/engine/field.ts
+  h_0d2b7dea709e7c 72,75-76,136,143,172
+packages/engine/input.ts
+  h_0d2b7dea709e7c 124-126
+packages/engine/rigs.ts
+  h_0d2b7dea709e7c 31,45,49,56
+packages/engine/stations.ts
+  h_0d2b7dea709e7c 2-536
+packages/simulation/airfield.ts
+  h_0d2b7dea709e7c 31-34
+packages/simulation/index.ts
+  h_0d2b7dea709e7c 124,127
+packages/simulation/mobility.ts
+  h_0d2b7dea709e7c 71
+packages/simulation/zombies.ts
+  h_0d2b7dea709e7c 99,136-139,146,151-155,178,180-194,196-209,223
+packages/viewmodel/index.ts
+  h_0d2b7dea709e7c 5,69,129,131,144-145,151-152,164,167,171,173,175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3dc1165df5039efb20a9050257ee0b827ffbb688",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
