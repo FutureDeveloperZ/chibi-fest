@@ -1,0 +1,61 @@
+packages/arena/index.ts
+  s_0b687b4bbcd2a1::t_6443e29be25fb8 1,15-16,19-23
+  s_0b687b4bbcd2a1::t_9fdc9f1becbc9e 2-3
+packages/arena/architecture.ts
+  s_0b687b4bbcd2a1::t_6443e29be25fb8 1,76,351,365-373
+  s_0b687b4bbcd2a1::t_9fdc9f1becbc9e 57-64,69
+packages/arena/scenery.ts
+  s_0b687b4bbcd2a1::t_9fdc9f1becbc9e 1-110,114-133
+  s_0b687b4bbcd2a1::t_6443e29be25fb8 111-113
+tools/party-check.ts
+  s_0b687b4bbcd2a1::t_a1d217ab5bd160 1-32
+packages/arena/sky.ts
+  s_0b687b4bbcd2a1::t_6443e29be25fb8 6,26-30,35
+  s_0b687b4bbcd2a1::t_9fdc9f1becbc9e 1-5,7-25,31-34,36-54
+packages/arena/surfaces.ts
+  s_0b687b4bbcd2a1::t_6443e29be25fb8 1-29
+tools/cache.mjs
+  s_0b687b4bbcd2a1::t_a1d217ab5bd160 3
+FEATURE_PARITY.md
+  s_0b687b4bbcd2a1::t_563e271bbf851e 6-13
+HOSTING.md
+  s_0b687b4bbcd2a1::t_bc17a63bc14610 1-14
+KNOWN_ISSUES.md
+  s_0b687b4bbcd2a1::t_5869801837005d 1-7
+PERFORMANCE.md
+  s_0b687b4bbcd2a1::t_73b41d839b422c 1-4
+PROGRESS.md
+  s_0b687b4bbcd2a1::t_77329562b8fc18 3-8
+apps/client/play.css
+  s_0b687b4bbcd2a1::t_86192a78efe875 18-20
+apps/client/play.tsx
+  s_0b687b4bbcd2a1::t_2d9ce3981d1144 4,17,31-32,76,85-88,94,96
+packages/characters/index.ts
+  s_0b687b4bbcd2a1::t_404f1b76706847 59-60
+packages/engine/field.ts
+  s_0b687b4bbcd2a1::t_5dfea3abaca55f 6-7,43,56-57,86-87,92-96,98,100
+packages/engine/input.ts
+  s_0b687b4bbcd2a1::t_0bc3953e788d22 3,9-14,18,21-24,28-34,38,51-58
+packages/engine/perspective.ts
+  s_0b687b4bbcd2a1::t_a15a2bee40236c 1-7
+packages/engine/stage.ts
+  s_0b687b4bbcd2a1::t_ed51817c62a665 75
+tools/check.mjs
+  s_0b687b4bbcd2a1::t_a23dd112ed7a55 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6fe8b8b09ad2df574fc6af32b2385c71a9469506",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
