@@ -1,3 +1,4 @@
+import { lines } from './voice.ts'
 import { stats } from './roster.ts'
 import { dist } from './arena.ts'
 import { dt, emit, finish, type Match, type Player } from './types.ts'
@@ -78,7 +79,7 @@ export function arenaScore(s: Match) {
       if (next) {
         s.cube.owner = next.id
         s.cube.ticks = 0
-        emit(s, 'cube', next, next.id)
+        emit(s, 'cube', next, next.id, -1, lines[next.role].cube)
       }
     }
   }

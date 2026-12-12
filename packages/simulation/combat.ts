@@ -11,6 +11,7 @@ import {
 import { clear, dist, slide, clamp } from './arena.ts'
 import { equip, ladder, roles, stats } from './roster.ts'
 
+import { elimination, recordHit } from './scoring.ts'
 function charge(p: Player, amount: number) {
   p.burst = Math.min(100, p.burst + amount)
   p.skill = (100 - p.burst) / 1.8
@@ -18,11 +19,13 @@ function charge(p: Player, amount: number) {
 
 export function damage(s: Match, victim: Player, amount: number, source?: Player) {
   if (victim.hp <= 0 || victim.protection > 0 || victim.height > 0) return
+  const dealt = Math.min(amount, victim.hp + victim.shield)
   const absorbed = Math.min(victim.shield, amount)
   victim.shield -= absorbed
   victim.hp = Math.max(0, victim.hp + absorbed - amount)
   charge(victim, amount * 0.2)
   if (source) {
+    recordHit(s, source, victim, dealt)
     charge(source, amount * 0.45)
     if (source.active > 0 && source.role === 3 && source.hp > 0)
       source.hp = Math.min(100, source.hp + amount * 0.25)
@@ -38,11 +41,21 @@ export function damage(s: Match, victim: Player, amount: number, source?: Player
     Object.assign(s.cube, { owner: -1, x: victim.x, z: victim.z, ticks: 0 })
   if (s.mode === 'royale' && victim.maxAmmo)
     s.pickups.push({ kind: victim.weapon, x: victim.x, z: victim.z, cd: 0 })
-  emit(s, 'death', victim, victim.id, source?.id ?? -1)
+  const message = elimination(s, victim, source)
+  emit(s, 'death', victim, victim.id, source?.id ?? -1, message)
   if (!source) return
-  source.kills++
   charge(source, 18)
-  if (s.mode === 'strike') source.points += 300
+  if (s.mode === 'strike') {
+    const bounty =
+      source.weapon === 'SMG'
+        ? 600
+        : source.weapon === 'SG'
+          ? 900
+          : source.weapon === 'SR'
+            ? 100
+            : 300
+    source.points = Math.min(16000, source.points + bounty)
+  }
   if (s.mode === 'zombies' && victim.team && source.kills % 5 === 0) {
     const cycle = ['ammo', 'double', 'purge', 'repair'] as const
     s.pickups.push({ kind: cycle[(source.kills / 5 - 1) % 4], x: victim.x, z: victim.z, cd: 0 })
@@ -94,7 +107,7 @@ function burst(s: Match, p: Player) {
   p.skill = 100 / 1.8
   p.active = 6
   p.protection = Math.max(0.35, p.protection)
-  emit(s, 'skill', p, p.id)
+  emit(s, 'skill', p, p.id, -1, roles[p.role][3])
   if (p.role === 0 || p.role === 3 || p.role === 4) {
     p.reload = 0
     p.ammo = p.maxAmmo
@@ -136,7 +149,7 @@ function burst(s: Match, p: Player) {
   if (chain.window && chain.stage !== stage) {
     chain.active = 8
     chain.window = 0
-    emit(s, 'burst', p, p.id)
+    emit(s, 'burst', p, p.id, -1, 'Full Burst!')
   } else {
     chain.window = 14
     chain.stage = stage

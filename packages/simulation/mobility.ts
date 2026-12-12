@@ -37,6 +37,10 @@ export function move(s: Match, p: Player, i: Input) {
   x /= Math.max(len, 1)
   z /= Math.max(len, 1)
   const longRun = s.mode === 'royale' || s.mode === 'zombies'
+  if (s.mode === 'strike') {
+    strikeMove(s, p, i, x, z)
+    return
+  }
   if (longRun) endurance(s, p, i, len > 0.05)
   else if (i.dash && !p.dash) {
     p.dashTicks = 10
@@ -63,6 +67,32 @@ export function move(s: Match, p: Player, i: Input) {
   const beforeX = p.x,
     beforeZ = p.z
   slide(s, p, x * speed * dt, z * speed * dt)
+  p.vx = (p.x - beforeX) / dt
+  p.vz = (p.z - beforeZ) / dt
+}
+
+const mobility = { AR: 0.89, SG: 0.9, MG: 0.82, SMG: 0.96, SR: 0.79, RL: 0.82 }
+/** Air steering softens while airborne. A held jump cannot repeatedly trigger on landing. */
+function strikeMove(s: Match, p: Player, i: Input, x: number, z: number) {
+  p.crouching = Boolean(i.crouch)
+  p.walking = Boolean(i.walk && !p.crouching)
+  const speed = 6.4 * mobility[p.weapon] * (p.crouching ? 0.56 : p.walking ? 0.58 : 1)
+  if (i.dash && !p.jumpHeld && !p.jumpHeight) {
+    p.jumpVelocity = 5.8
+    emit(s, 'dash', p, p.id)
+  }
+  p.jumpHeld = Boolean(i.dash)
+  const acceleration = p.jumpHeight ? 5 : 18
+  const gain = 1 - Math.exp(-acceleration * dt)
+  const vx = p.vx + (x * speed - p.vx) * gain
+  const vz = p.vz + (z * speed - p.vz) * gain
+  if (p.jumpVelocity || p.jumpHeight) {
+    p.jumpHeight = Math.max(0, p.jumpHeight + p.jumpVelocity * dt - 0.5 * 16.5 * dt * dt)
+    p.jumpVelocity = p.jumpHeight ? p.jumpVelocity - 16.5 * dt : 0
+  }
+  const beforeX = p.x,
+    beforeZ = p.z
+  slide(s, p, vx * dt, vz * dt)
   p.vx = (p.x - beforeX) / dt
   p.vz = (p.z - beforeZ) / dt
 }

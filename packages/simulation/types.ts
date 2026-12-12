@@ -49,6 +49,8 @@ export interface Cover extends Point {
 export interface Input extends Point {
   aimX: number
   aimZ: number
+  walk?: boolean
+  crouch?: boolean
   fire?: boolean
   dash?: boolean
   skill?: boolean
@@ -72,6 +74,18 @@ export interface Player extends Point {
   aimZ: number
   respawn: number
   protection: number
+  jumpHeight: number
+  jumpVelocity: number
+  jumpHeld: boolean
+  crouching: boolean
+  walking: boolean
+  damageDealt: number
+  assists: number
+  streak: number
+  bestStreak: number
+  multiKill: number
+  multiUntil: number
+  contributors: Record<number, number>
   kills: number
   deaths: number
   score: number
@@ -126,6 +140,7 @@ export interface Pickup extends Point {
   cd: number
 }
 export interface GameEvent extends Point {
+  message?: string
   id: number
   target: number
   type:
@@ -172,6 +187,9 @@ export interface Match {
   events: GameEvent[]
   cube: Point & { owner: number; ticks: number }
   chains: { stage: number; window: number; active: number }[]
+  buyTime: number
+  roundReason: string
+  lossStreaks: number[]
   round: number
   phase: 'live' | 'supply' | 'planted' | 'break' | 'flight'
   sites: Point[]
@@ -184,8 +202,17 @@ export interface Match {
   radius: number
 }
 export const dt = 1 / 60
-export function emit(s: Match, type: GameEvent['type'], p: Point, id: number, target = -1) {
-  s.events.push({ type, x: p.x, z: p.z, id, target })
+export function emit(
+  s: Match,
+  type: GameEvent['type'],
+  p: Point,
+  id: number,
+  target = -1,
+  message?: string,
+) {
+  const event: GameEvent = { type, x: p.x, z: p.z, id, target }
+  if (message) event.message = message
+  s.events.push(event)
 }
 export function random(s: Match) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0

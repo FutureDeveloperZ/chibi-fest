@@ -9,7 +9,8 @@ import { arenaScore } from './objectives.ts'
 import { objective, strikeScore, strikeWait, supply } from './strike.ts'
 import { bunker, interact, chase, waves } from './zombies.ts'
 import { flight, descend, loot, circle } from './royale.ts'
-export { prices } from './strike.ts'
+export { spectatorTarget } from './spectator.ts'
+export { prices, canBuy } from './strike.ts'
 export { stationCost } from './zombies.ts'
 export * from './types.ts'
 export { roles, stats } from './roster.ts'
@@ -43,6 +44,9 @@ export function createMatch(o: MatchOptions): Match {
     events: [],
     cube: { x: 0, z: 0, owner: -1, ticks: 0 },
     chains: [],
+    buyTime: 0,
+    roundReason: '',
+    lossStreaks: [0, 0],
     round: 1,
     phase: 'live',
     sites: [],
@@ -71,6 +75,7 @@ const idle: Input = { x: 0, z: 0, aimX: 0, aimZ: 0 }
 const cool = (v: number) => (v <= dt + 1e-9 ? 0 : v - dt)
 
 function updatePlayer(s: Match, p: Player, inputs: Input[]) {
+  if (p.multiKill && s.tick >= p.multiUntil) p.multiKill = 0
   p.dash = cool(p.dash)
   p.grenade = cool(p.grenade)
   if (p.hp <= 0) {

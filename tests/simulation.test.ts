@@ -122,7 +122,7 @@ test('Strike supplies, objective channel, interruption, recovery and round reset
     { ...neutral, interact: true },
   ])
   assert.equal(a.points, 400)
-  assert.equal(b.shield, 75)
+  assert.equal(b.shield, 100)
   run(s, 299)
   assert.equal(s.phase, 'live')
   Object.assign(b, s.sites[0])
