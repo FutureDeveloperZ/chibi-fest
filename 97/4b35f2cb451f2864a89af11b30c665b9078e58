@@ -1,0 +1,52 @@
+apps/client/PartyFeed.tsx
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 1-21
+apps/server/relationships.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 1-57
+packages/engine/input.ts
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 18,28
+apps/client/style.css
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 75
+tests/rooms.test.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 169-193
+packages/engine/quality.ts
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 1-19
+packages/engine/stage.ts
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 49,51-71,106,113,129,131,139,160
+apps/client/main.tsx
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 15,95
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 60,80
+packages/networking/protocol.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 18,20
+packages/networking/social.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 1-13
+tests/client.test.ts
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 1-28
+apps/client/menu.tsx
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 80
+packages/networking/index.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 6,8-9,131-132
+packages/progression/index.ts
+  s_0b687b4bbcd2a1::t_eb95b0fd17dcce 9
+apps/server/service.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 97
+apps/server/room.ts
+  s_0b687b4bbcd2a1::t_3019426ee89ea5 7-8,10,52,72-83,95,207
+MULTIPLAYER.md
+  s_0b687b4bbcd2a1::t_28ce379cde4500 30-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "974b35f2cb451f2864a89af11b30c665b9078e58",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
