@@ -1,0 +1,44 @@
+tools/studio/save.ts
+  s_0b687b4bbcd2a1::t_b7fbc1652064e7 1-42
+  s_0b687b4bbcd2a1::t_b9f5fcf26d1444 43-55
+tools/studio/tsconfig.json
+  s_0b687b4bbcd2a1::t_3f3430b429f162 1
+tools/studio/shared.ts
+  s_0b687b4bbcd2a1::t_b7fbc1652064e7 1-10
+  s_0b687b4bbcd2a1::t_1ae105f69a68b0 11-16
+tools/studio/studio.css
+  s_0b687b4bbcd2a1::t_b7fbc1652064e7 1-51
+  s_0b687b4bbcd2a1::t_7c4c77de0178c1 52-257
+tools/studio/check.mjs
+  s_0b687b4bbcd2a1::t_13eac5bd829fdf 1-61
+  s_0b687b4bbcd2a1::t_50c7c3e77b6a9e 62-79
+tools/studio/index.html
+  s_0b687b4bbcd2a1::t_b7fbc1652064e7 1-64
+  s_0b687b4bbcd2a1::t_4f214339bc1158 65-110
+tools/studio/scene.ts
+  s_0b687b4bbcd2a1::t_13eac5bd829fdf 7,21,31-33,36,38,77,103
+  s_0b687b4bbcd2a1::t_3f3430b429f162 1-6,8-20,22-30,34-35,37,39-76,78-102,104-116
+  s_0b687b4bbcd2a1::t_a85d8e6824d43e 117-163
+tools/studio/main.ts
+  s_0b687b4bbcd2a1::t_3f3430b429f162 1-23,25-181
+  s_0b687b4bbcd2a1::t_13eac5bd829fdf 24
+  s_0b687b4bbcd2a1::t_5198554be73678 182-230
+tools/studio/README.md
+  s_0b687b4bbcd2a1::t_3e5cb662f0e39f 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4a7ee82fecc4dc4040c4fe7b35349b3101d7a68f",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
