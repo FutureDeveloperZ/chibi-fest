@@ -9,7 +9,8 @@ The user confirmed the three games in Nikke Shooter as the baseline. Git metadat
 - Recheck after updates. Current priorities are mode fidelity, social interactions, mobile and frame time. See the parity ledger and known issues. No external publication.
 
 ## Airfield Gate 01
-- Built an editable Blender scene and integrated its GLB as the first Zombies map. The old enclosed version remains playable as Nacht der Untoten. The new map has a permanent opening to the crash site, a functional dispatch console, two unlockable rooms, five breach points and shared collision geometry.
-- Verified a Blender re-export, a Cycles render, seven Three.js camera views, a cached production run with network disabled, and all 38 tests. The navigation suite exercises 50 paths from windows to points inside and outside.
-- See [the editing guide](tools/airfield/README.md) and [captures](artifacts/airfield). Ground-level movement only. Physical device performance remains unverified.
-- Two Chromium clients joined a local private room. A survivor crossed the breach in the authoritative match. Pause, resume, cancellation and room cleanup passed. The camera-relative movement test now guards against catching the left jamb when sprinting straight from spawn. Repeated the offline run through to the aircraft after that fix.
+- Rebuilt the hangar, five unlockable ground routes, flight line, roof and basement in Blender. The original enclosed version remains playable as Nacht der Untoten.
+- Added twelve physical approaches with breakable and repairable planks. Corrupted actors walk in from 7.6 m beyond each opening, queue and vault. Their materials and movement are scoped to Airfield.
+- Added the shared three-stop lift, cabin and sliding door animations, free emergency exits, floor-aware navigation, pickups, camera, map and network snapshots. Replaced the old supply screen and upgrade cabinet with the Dispatch terminal and Overclock bench.
+- Added Last Flight, an offline-capable horror loop for Zombies. See [editing and testing](tools/airfield/README.md) and [captures](artifacts/airfield).
+- Production build and 43 automated checks passed. Two Chromium clients opened Flight Line, rode together, saw the shared cooldown, split floors and released the room. Tested locally with staged funds and positions. Hardware performance and a full four-player playthrough remain unverified.

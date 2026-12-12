@@ -3,3 +3,6 @@ React owns menus. A persistent WebGL2 renderer owns the canvas. Selective loadin
 The simulation consumes normalized input at 60 Hz, free of DOM, Three and transport. Planar arcade movement uses explicit colliders to keep headless games deterministic. Never send local records to the server as results.
 ## Vertical slice
 Race to the Harmony Cube, dash between cover and use teammates to protect the carrier. A second of possession earns a point. Defeat drops possession and creates a new race. Follow the marker, contest the central lanes and change route after respawn. First to 100 or highest when time expires wins. Return to results for XP and retry. Multiplayer and other rule sets are separate verification gates.
+
+## Airfield levels
+The simulation owns the ground layout and the two floor plans in JSON. The Blender generator reads those same locations for static props, shutters and breach lanes. During play the floor elevation travels with each actor, pickup and projectile. Jump and eye heights stay relative to that elevation. Each floor has a stable navigation graph, with replacement of ground cover invalidating the route cache after a gate purchase. The scene groups the Blender export by material and motion role. A single tick-based function drives rider positions, cabin height and landing shutters for both session types.

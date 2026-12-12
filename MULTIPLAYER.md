@@ -30,3 +30,6 @@ On an Intel Core i5-12400F with Node 26.14.0, a Cube Chase run delivered 99 fram
 
 ## Social scope
 Each seat owns its own friend requests, friends, mute, block and request preferences. These survive the reconnection grace period, expire on departure, and cannot be inherited by a new occupant of the same slot. Five recent quick phrases are kept per recipient with a send cooldown. No free text, contact list upload or account database is required. These are room relationships only. Cross-party identities and global presence remain open.
+
+## Airfield
+The match authority owns gate payments, repairs, occupied floors, rider selection, cabin departure and the 7,200-tick cooldown. Frames include the trip origin, destination, starting tick and rider positions. The client uses the same eased travel function for the cabin and landing doors as the server uses for passengers. Local movement prediction is suspended during a ride. Update clients and server together because the player tuple now includes deck and breach state.
