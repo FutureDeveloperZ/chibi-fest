@@ -2,7 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Player, Weapon } from '../simulation/types'
 
-const artwork: Record<Weapon, string> = {
+export const artwork: Record<Weapon, string> = {
   AR: 'c010_00',
   SG: 'c011_00',
   RL: 'c012_00',
@@ -66,6 +66,7 @@ export class Viewmodel {
   private time = 0
   private cycle = 0
   private focus = 0
+  private sprint = 0
   private ease = 1
   private impulse = 0
   private sparkle = 0
@@ -125,8 +126,9 @@ export class Viewmodel {
     const t = Math.max(0, Math.min(dt, 0.1))
     this.time += t
     const move = Math.min(1, Math.hypot(p.vx, p.vz) / 5.6)
-    this.cycle += t * (7 + move * 4)
+    this.cycle += t * (7 + move * (p.sprinting ? 8 : 4))
     this.focus += ((p.ads && !p.reload ? 1 : 0) - this.focus) * (1 - Math.exp(-20 * t))
+    this.sprint += ((p.sprinting && !p.ads && !p.reload ? 1 : 0) - this.sprint) * (1 - Math.exp(-14 * t))
     this.ease = motion ? this.ease * Math.exp(-12 * t) : 0
     this.impulse = motion ? this.impulse * Math.exp(-23 * t) : 0
     this.sparkle = Math.max(0, this.sparkle - t * 12)
@@ -139,14 +141,15 @@ export class Viewmodel {
     this.duration = p.reload ? Math.max(this.duration, p.reload) : 0
     const refresh = this.duration ? Math.sin((Math.PI * p.reload) / this.duration) : 0
     const f = 1 - this.focus
-    const swing = motion && bob ? move * (0.1 + 0.9 * f) : 0
+    const s = motion ? this.sprint * f : 0
+    const swing = motion && bob ? move * (0.1 + 0.9 * f) * (1 + 0.45 * s) : 0
     const sway = swing * 0.018 * Math.sin(this.cycle)
     const breathing =
       motion && bob
         ? 0.005 * Math.sin(this.time * 2.2) + 0.013 * swing * Math.cos(2 * this.cycle)
         : 0
-    this.x = 0.26 * f + sway + 0.09 * refresh
-    this.turn = 0.35 * f + sway
+    this.x = 0.21 * f - 0.065 * s + sway + 0.08 * refresh
+    this.turn = 0.045 * f + 0.46 * s + sway * 0.5
     const crop =
       p.weapon === 'SMG'
         ? 0.13
@@ -158,17 +161,18 @@ export class Viewmodel {
               ? -0.03
               : 0
     this.pivot.position.y =
-      -0.268 -
+      -0.255 -
       crop +
       breathing -
+      0.075 * s -
       0.26 * this.ease -
       (motion ? 0.15 : 0.045) * refresh +
       0.009 * this.impulse
-    this.pivot.position.z = -0.73 + 0.045 * this.impulse - 0.1 * this.ease - 0.12 * refresh
+    this.pivot.position.z = -0.69 + 0.045 * this.impulse - 0.04 * s - 0.1 * this.ease - 0.12 * refresh
     this.pivot.rotation.set(
-      0.092 + 0.078 * this.impulse - 0.32 * this.ease + (motion ? 0.29 : 0) * refresh,
+      0.025 + 0.072 * this.impulse - 0.15 * s - 0.32 * this.ease + (motion ? 0.29 : 0) * refresh,
       0,
-      -0.04 * f - 0.47 * this.ease - (motion ? 0.89 : 0) * refresh + sway,
+      -0.02 * f + 0.18 * s - 0.47 * this.ease - (motion ? 0.89 : 0) * refresh + sway,
     )
     this.flash.visible = this.sparkle > 0
     this.flash.position.set(0, 0.076, -0.51)

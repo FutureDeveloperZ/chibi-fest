@@ -121,7 +121,9 @@ export class Controls{
  const z=axis(1)||this.z||Number(key('down')||this.keys.has('ArrowDown'))-Number(key('up')||this.keys.has('ArrowUp'))
  const ax=stick?axis(2):this.ax,az=stick?axis(3):this.az
  const d=Math.max(.001,Math.hypot(ax,az))
- const value:Input={x,z,aimX:ax/d,aimZ:az/d,ads:this.ads||press(6)||this.keys.has('ads'),walk:key('walk'),crouch:key('crouch')||press(11),fire:this.mouse||press(7)||this.keys.has('fire'),dash:key('dash')||press(0),skill:key('skill')||press(3),grenade:key('grenade')||press(4),reload:key('reload')||press(2),interact:key('interact')||press(1),swap:key('swap')||press(5)}
+ const sprintMode=this.p.mode==='zombies'||this.p.mode==='royale'
+ const sprinting=sprintMode&&(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||press(10))
+ const value:Input={x,z,aimX:ax/d,aimZ:az/d,ads:this.ads||press(6)||this.keys.has('ads'),walk:key('walk'),crouch:key('crouch')||press(11),fire:this.mouse||press(7)||this.keys.has('fire'),dash:key('dash')||sprinting||press(0),skill:key('skill')||press(3),grenade:key('grenade')||press(4),reload:key('reload')||press(2),interact:key('interact')||press(1),swap:key('swap')||press(5)}
  const now=performance.now(),dt=Math.min(.05,(now-this.then)/1000)
  this.then=now
  this.rig.look(ax*dt*3.8,az*dt*2.6,!!value.ads)

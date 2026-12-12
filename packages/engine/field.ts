@@ -69,13 +69,11 @@ export class Field{
  this.cube.visible=s.mode==='cube_chase'||s.mode==='strike'
  this.zone.visible=s.mode==='royale'
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
+ const wallOffset=isAirfield(s)?.56:.7
  for(const [index,q] of s.stations.entries()){
  if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'))continue
- const detail=station(q)
- const g=detail.group
- if(isAirfield(s)&&q.kind==='window')g.translateZ(-.52)
- if(q.kind!=='door'){const tag=marker(q.kind.toUpperCase()+(q.cost?' '+q.cost:''),'#a9fffc')
- tag.position.y=2.35;g.add(tag)}this.stations.push({index,detail});this.scene.add(g)
+ const detail=station(q,wallOffset)
+ this.stations.push({index,detail});this.scene.add(detail.group)
  }
  }
  async actor(id:number,character:string){
@@ -135,13 +133,14 @@ export class Field{
  g.add(tag,bar);this.marks.set(p.id,g);this.scene.add(g)
  }
  g.visible=show&&p.hp>0&&(!fp||p!==me)
+ g.children[0].visible=p.breach<0
  a.root.visible=show&&(p.hp>0||p.respawn>3)
  if(!a.root.visible)continue
  g.position.set(p.x,p.height+p.jumpHeight+.05,p.z)
  if(fp)g.children[1].quaternion.copy(this.cam.quaternion);g.children[1].scale.x=Math.min(1,p.hp/100)
  a.root.position.set(p.x,p.height+p.jumpHeight,p.z);a.root.scale.y=p.crouching?.58:.82
  a.root.rotation.y=Math.atan2(p.aimX,p.aimZ)
- a.play(p.hp<=0?'death':p.cooldown>.04?'shot':Math.hypot(p.vx,p.vz)>.15?'run':'idle')
+ a.play(p.hp<=0?'death':p.cooldown>.04||(p.breach>=0&&p.interacting>0)?'shot':Math.hypot(p.vx,p.vz)>.15?'run':'idle')
  a.update(dt)
  }
  this.cube.position.set(s.cube.x,(s.cube.owner===-1?1:2.48)+Math.sin(t*3)*.12,s.cube.z)
@@ -170,7 +169,7 @@ export class Field{
  r.render(this.scene,this.cam);this.view?.render(r)
  }
  dispose(){
- this.disposed=true;this.restore?.();this.view?.dispose();this.environment.dispose();this.actors.forEach(a=>a.dispose())
+ this.disposed=true;this.restore?.();this.view?.dispose();this.environment.dispose();this.stations.forEach(s=>s.detail.dispose());this.actors.forEach(a=>a.dispose())
  this.scene.traverse(m=>{if(m instanceof T.Sprite){m.material.map?.dispose();m.material.dispose()}})
  disposeTree(this.scene)
  }

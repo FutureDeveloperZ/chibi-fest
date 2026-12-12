@@ -28,8 +28,10 @@ export function airfield(s: Match) {
   const shops = ['AR', 'SMG', 'SG', 'MG', 'SR', 'bench'] as const
   layout.shops.forEach(([x, z], i) => {
     place(shops[i], x, z, [500, 600, 850, 1400, 1500, 3200][i])
-    const end = i === 0
-    s.cover.push({ x, z, w: end ? 0.85 : 1.6, d: end ? 1.6 : 0.85, h: end ? 2.14 : 1.76 })
+    if (i === 0 || i === 5) {
+      const end = i === 0
+      s.cover.push({ x, z, w: end ? 0.85 : 1.6, d: end ? 1.6 : 0.85, h: end ? 2.14 : 1.76 })
+    }
   })
 }
 

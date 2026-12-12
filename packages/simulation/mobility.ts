@@ -68,7 +68,7 @@ export function move(s: Match, p: Player, i: Input) {
     (p.slow ? 0.72 : 1) *
     (p.overclock ? 1.18 : 1) *
     (s.chains[p.team].active ? 1.14 : 1)
-  if (p.sprinting) speed = 16
+  if (p.sprinting) speed = s.mode === 'royale' ? 16 : 9.6
   if (p.ads) speed *= 0.62
   if (p.crouching) speed *= 0.56
   if (p.id >= s.humans) speed *= 0.75 + 0.06 * s.difficulty

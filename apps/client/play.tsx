@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
-import {Pause,ArrowUp,Move,Crosshair} from 'lucide-react'
+import {Pause,ArrowUp,Move,Crosshair,Zap,Shield} from 'lucide-react'
 import type {Stage} from '../../packages/engine/stage'
 import {firstPerson} from '../../packages/engine/perspective'
 import {Controls} from '../../packages/engine/input'
@@ -9,6 +9,7 @@ import {rules,type Match} from '../../packages/simulation/types'
 import {titles,Art,type MenuProps} from './menu'
 import {FieldMap} from './FieldMap'
 import {canBuy,prices} from '../../packages/simulation/strike'
+import {stationCost} from '../../packages/simulation/zombies'
 import './play.css'
 
 type Props=MenuProps&{initial?:Match,online?:OnlineSession,slot:number,stage:Stage,sound:Sound,complete:(s:Match,i:number)=>void,exit:()=>void,restart:()=>void}
@@ -96,7 +97,14 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const fp=firstPerson(mode)
  const actions=(fp?['dash','interact','reload','crouch',...(mode==='royale'?[]:['swap'])]:['dash','skill','grenade','reload']) as (keyof typeof binds)[]
  const timer=Math.ceil(match?.time??0)
- const prompt=match?.stations.find(q=>!q.open&&me&&Math.hypot(me.x-q.x,me.z-q.z)<2.25)
+ const prompt=mode==='zombies'&&me?match?.stations.find(q=>!q.open&&Math.hypot(me.x-q.x,me.z-q.z)<=2.65):undefined
+ const interactKey=controls.current?.pad?'B':binds.interact.replace('Key','')
+ const promptCost=prompt&&me?stationCost(me,prompt):0
+ const promptOwned=Boolean(prompt&&me&&(me.weapon===prompt.kind||me.holster?.weapon===prompt.kind))
+ const hpPct=me?Math.max(0,Math.min(100,Math.ceil(me.hp))):0
+ const shPct=me?Math.max(0,Math.min(100,Math.ceil(me.shield))):0
+ const stamPct=me?Math.max(0,Math.min(100,Math.round(me.stamina))):0
+ const hpTone=hpPct<=25?'low':hpPct<=50?'mid':'ok'
  return <>
  {phase==='Play'&&match&&me&&<div className="hud">
  <button className="view" onClick={()=>controls.current?.toggleMap()}>M • Map</button>
@@ -113,16 +121,40 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  <div className="score"><b>{mode==='zombies'?'Wave '+match.round:match.scores[me.team]}</b>
  <span>{mode==='zombies'&&match.phase==='live'?me.points+' PT':Math.floor(timer/60)+':'+String(timer%60).padStart(2,'0')}</span>
  <b>{mode==='zombies'?me.kills+' KO':Math.max(...match.scores.filter((_,i)=>i!==me.team))}</b></div>
- <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?(me.height===60?'Interact to drop':'Descending')+' • '+Math.ceil(me.height)+' m':!me.maxAmmo?'Interact to collect supplies':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?prompt?prompt.kind+' • '+(prompt.cost||prompt.boards+'/4 planks'):'Survive':rule.name+' • First to '+match.target}</div>
+ <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?(me.height===60?'Interact to drop':'Descending')+' • '+Math.ceil(me.height)+' m':!me.maxAmmo?'Interact to collect supplies':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?match.phase==='break'?'Next wave incoming':'Survive':rule.name+' • First to '+match.target}</div>
+ {prompt&&me.hp>0&&<div className={'interact-prompt'+(prompt.kind!=='window'&&promptCost>me.points?' short':'')}>
+ {prompt.kind==='window'?prompt.boards<4?<>
+ <div className="prompt-line"><kbd>{interactKey}</kbd><span>Hold to rebuild barrier <b>{prompt.boards}/4</b> • +10 PT</span></div>
+ <div className="prompt-bar"><i style={{width:Math.min(100,me.interacting/.65*100)+'%'}}/></div>
+ </>:<div className="prompt-line muted"><span>Barrier intact • 4/4 planks</span></div>
+ :prompt.kind==='door'?<div className="prompt-line"><kbd>{interactKey}</kbd><span>Open gate • <b>{promptCost} PT</b></span></div>
+ :prompt.kind==='bench'?me.upgraded?<div className="prompt-line muted"><span>{me.weapon} already upgraded</span></div>
+ :<div className="prompt-line"><kbd>{interactKey}</kbd><span>Upgrade {me.weapon} • <b>{promptCost} PT</b></span></div>
+ :<div className="prompt-line"><kbd>{interactKey}</kbd><span>{promptOwned?`Buy ${prompt.kind} ammo`:`Buy ${prompt.kind}`} • <b>{promptCost} PT</b></span></div>}
+ </div>}
  {me.hp<=0&&<h1 className="respawn">{me.respawn?'Return in '+Math.ceil(me.respawn):'Spectating • Q / E'}</h1>}
- <div className="health">{Math.ceil(me.hp)} HP • {Math.ceil(me.shield)} SH <progress max="100" value={me.hp}/>{sprint&&<progress aria-label="Stamina" max="100" value={me.stamina}/>}{me.maxAmmo?me.weapon+' • '+(me.reload?'Reloading':me.ammo+' / '+(sprint?me.reserve:me.maxAmmo)):'Find supplies'}</div>
- <div className="actions">{actions.map(k=><button key={k} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);controls.current?.keys.add(binds[k])}} onLostPointerCapture={()=>controls.current?.keys.delete(binds[k])}><small>{controls.current?.pad?({dash:'A',skill:'Y',interact:'B',swap:'RB',grenade:'LB',reload:'X'} as Record<string,string>)[k]:binds[k].replace('Key','')}</small>{k==='dash'&&fp?sprint?'Sprint':'Jump':k}{(k==='skill'||k==='dash'||k==='grenade')&&me[k]>0?' '+Math.ceil(me[k]):''}</button>)}</div>
+ <div className="health">
+ <div className="vitals-top">
+ <div className={'hp-num '+hpTone}><strong>{hpPct}</strong><span>HP</span></div>
+ {shPct>0&&<div className="sh-pill"><Shield size={13}/>{shPct}</div>}
+ </div>
+ {shPct>0&&<div className="bar sh"><i style={{width:shPct+'%'}}/></div>}
+ <div className={'bar hp '+hpTone}><i style={{width:hpPct+'%'}}/></div>
+ {sprint&&<div className={'stamina-row'+(me.sprinting?' active':'')+(me.exhausted?' tired':'')}>
+ <span className="stam-label"><Zap size={11}/>{me.exhausted?'Tired':'Sprint'}</span>
+ <div className="bar stam"><i style={{width:stamPct+'%'}}/></div>
+ </div>}
+ <div className="ammo-row">
+ {me.maxAmmo?<><span className={'gun'+(me.upgraded?' up':'')}>{me.weapon}</span><span className="ammo-val">{me.reload?'Reloading…':`${me.ammo} / ${sprint?me.reserve:me.maxAmmo}`}</span></>:<span className="ammo-val muted">Find supplies</span>}
+ </div>
+ </div>
+ <div className="actions">{actions.map(k=><button key={k} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);controls.current?.keys.add(k==='dash'&&sprint?'ShiftLeft':binds[k])}} onLostPointerCapture={()=>controls.current?.keys.delete(k==='dash'&&sprint?'ShiftLeft':binds[k])}><small>{controls.current?.pad?({dash:sprint?'L3':'A',skill:'Y',interact:'B',swap:'RB',grenade:'LB',reload:'X'} as Record<string,string>)[k]:k==='dash'&&sprint?'SHIFT':binds[k].replace('Key','')}</small>{k==='dash'&&fp?sprint?'Sprint':'Jump':k}{(k==='skill'||k==='dash'||k==='grenade')&&me[k]>0?' '+Math.ceil(me[k]):''}</button>)}</div>
  {(fp?[false]:[false,true]).map(aim=><button key={String(aim)} aria-label={aim?'Aim and fire':'Move'} className={'stick '+(aim?'aim':'')} onPointerDown={e=>stick(e,aim)} onPointerMove={e=>stick(e,aim)} onLostPointerCapture={()=>{const c=controls.current;if(!c)return;if(aim){c.keys.delete('fire');c.ax=c.az=0}else c.x=c.z=0}}>{aim?<Crosshair/>:<Move/>}</button>)}
  </div>}
  {phase==='Countdown'?<h1 className="count" key={count}>{count}</h1>:phase!=='Play'&&<div className="veil"><article>
  <Art mode={mode}><strong>{rule.name}</strong></Art>
  <h2>{phase==='Loading'?'Loading…':phase==='Failed'?'Map or character unavailable':phase==='Paused'?online?'Online • Match continues':'Paused':rule.maps[p.map]}</h2>
- <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {binds.dash} to {sprint?'sprint':fp?'jump':'dash'} • {binds.interact} to interact</p>{fp&&<p>Right-click or hold Aim to focus. M opens the map. Drag on touch to look, or use the right stick and triggers.</p>}{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
+ <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {sprint?'SHIFT':binds.dash} to {sprint?'sprint':fp?'jump':'dash'} • {binds.interact.replace('Key','')} to interact</p>{fp&&<p>Right-click or hold Aim to focus. M opens the map. Drag on touch to look, or use the right stick and triggers.</p>}{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
  <div className="row"><button onClick={exit}>Lobby</button>
  {online&&phase==='Paused'&&<button onClick={()=>online.cancel()}>Cancel match</button>}
  {!online&&(phase==='Paused'||phase==='Failed')&&<button onClick={()=>retry(r=>r+1)}>Restart</button>}

@@ -96,7 +96,7 @@ export function interact(s: Match, p: Player, i: Input) {
     p.interacting = 0
     return
   }
-  const q = s.stations.find((t) => !t.open && dist(t, p) <= 2.25)
+  const q = s.stations.find((t) => !t.open && dist(t, p) <= 2.65)
   if (!q) {
     p.interacting = 0
     return
@@ -133,18 +133,26 @@ export function interact(s: Match, p: Player, i: Input) {
   }
   emit(s, 'interact', q, p.id)
 }
+export function windowNormal(q: Pick<Station, 'x' | 'z'>) {
+  if (Math.abs(q.x) > 16) return { x: q.x < 0 ? 1 : -1, z: 0 }
+  return { x: 0, z: q.z < 0 ? 1 : -1 }
+}
 function spawnEnemy(s: Match) {
   const doors = s.stations.filter((q) => q.kind === 'door' && q.open).length
   const choices = s.stations.filter(
     (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : q.x < doors * 12 - 6),
   )
   const q = choices[(s.round + s.pending) % choices.length]
+  const n = windowNormal(q)
   const dead = s.players.find((p) => p.team && p.hp <= 0)
   const slot = dead?.id ?? s.players.length
   const p = player(s, slot, ['c012_00', 'c011_00', 'c020_00'][slot % 3])
   Object.assign(p, {
-    x: q.x,
-    z: q.z,
+    x: q.x - n.x * 0.18,
+    z: q.z - n.z * 0.18,
+    aimX: n.x,
+    aimZ: n.z,
+    jumpHeight: 0.44,
     protection: 0,
     hp: 54 + (s.round - 1) * 17 + Math.max(0, s.round - 8) * 12,
   })
@@ -167,18 +175,39 @@ export function chase(s: Match, p: Player) {
     }
   }
   if (!victim) return
-  const window = s.stations[p.breach]
+  const window = p.breach >= 0 ? s.stations[p.breach] : undefined
   const d = dist(p, victim)
-  if (window?.boards) {
-    p.interacting += dt
-    if (p.interacting >= 1.55) {
-      window.boards--
-      p.interacting = 0
-      emit(s, 'interact', window, p.id)
+  if (window) {
+    const n = windowNormal(window)
+    p.aimX = n.x
+    p.aimZ = n.z
+    if (window.boards > 0) {
+      p.vx = 0
+      p.vz = 0
+      p.jumpHeight = 0.44
+      p.interacting += dt
+      if (p.interacting >= 1.55) {
+        window.boards--
+        p.interacting = 0
+        emit(s, 'interact', window, p.id)
+      }
+      return
     }
-    return
+    // Vault smoothly through the broken window into the playable floor
+    const progress = (p.x - window.x) * n.x + (p.z - window.z) * n.z
+    if (progress < 0.68) {
+      const climb = 3.0
+      p.vx = n.x * climb
+      p.vz = n.z * climb
+      p.x += p.vx * dt
+      p.z += p.vz * dt
+      const t = Math.max(0, Math.min(1, (progress + 0.18) / 0.86))
+      p.jumpHeight = 0.44 * (1 - t) + Math.sin(t * Math.PI) * 0.22
+      return
+    }
+    p.jumpHeight = 0
+    p.breach = -1
   }
-  p.breach = -1
   if (s.tick >= p.nextThink) {
     const goal = waypoint(s, p, victim)
     const a = Math.atan2(goal.z - p.z, goal.x - p.x)
@@ -191,7 +220,7 @@ export function chase(s: Match, p: Player) {
   p.vx = p.aimX * speed
   p.vz = p.aimZ * speed
   if (d > 1) slide(s, p, p.vx * dt, p.vz * dt)
-  if (d < 1.55 && !p.cooldown && clear(s, p, victim)) {
+  if (d < 1.55 && !p.cooldown && !victim.protection && clear(s, p, victim)) {
     damage(s, victim, Math.min(30, 15 + s.round * 2), p)
     p.cooldown = 1.2
     victim.protection = 0.35

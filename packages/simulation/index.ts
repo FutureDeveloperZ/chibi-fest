@@ -121,10 +121,10 @@ function updatePlayer(s: Match, p: Player, inputs: Input[]) {
 
 function separate(s: Match) {
   for (const p of s.players)
-    if (p.hp > 0 && !p.height)
+    if (p.hp > 0 && !p.height && p.breach < 0)
       for (let j = 0; j < p.id; j++) {
         const q = s.players[j]
-        if (q.hp <= 0 || q.height || Math.abs(p.x - q.x) > 0.96 || Math.abs(p.z - q.z) > 0.96)
+        if (q.hp <= 0 || q.height || q.breach >= 0 || Math.abs(p.x - q.x) > 0.96 || Math.abs(p.z - q.z) > 0.96)
           continue
         const d = dist(p, q)
         if (d > 0.96) continue

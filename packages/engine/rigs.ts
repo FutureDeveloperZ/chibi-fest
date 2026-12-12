@@ -28,6 +28,7 @@ export class FirstPersonRig implements Rig{
  pitch=0
  private gait=0
  private aim=0
+ private sprint=0
  private airborne=0
  private initial=true
  constructor(private prefs:Profile){}
@@ -41,17 +42,18 @@ export class FirstPersonRig implements Rig{
  const yaw=watching?Math.atan2(p.aimX,-p.aimZ):this.yaw
  const pitch=watching?p.pitch:this.pitch
  this.aim=T.MathUtils.damp(this.aim,p.ads?1:0,19,dt)
+ this.sprint=T.MathUtils.damp(this.sprint,p.sprinting&&!p.ads?1:0,12,dt)
  const speed=Math.min(1,Math.hypot(p.vx,p.vz)/5.6)
  this.gait+=dt*speed*(p.sprinting?15:10)
  const motion=this.prefs.motion&&this.prefs.bob
- const bob=motion&&!p.height&&!p.jumpHeight?Math.sin(this.gait)*.021*speed*(1-this.aim):0
+ const bob=motion&&!p.height&&!p.jumpHeight?Math.sin(this.gait)*(.021+.012*this.sprint)*speed*(1-this.aim):0
  const dip=Math.min(1,p.height/24)
  this.airborne=this.initial?dip:T.MathUtils.damp(this.airborne,dip,10,dt)
  this.initial=false
  const eye=p.height+1.42+p.jumpHeight-(p.crouching?.48:0)
  c.position.set(p.x,eye+bob,p.z)
  c.rotation.set(pitch-.52*this.airborne,-yaw,shake*.045,'YXZ')
- c.fov=this.prefs.fov*(1-.32*this.aim)
+ c.fov=this.prefs.fov*(1-.32*this.aim)+(this.prefs.motion?7*this.sprint:0)
  }
 }
 export function createRig(mode:Mode,p:Profile):Rig{
