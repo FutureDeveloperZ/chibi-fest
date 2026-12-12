@@ -56,7 +56,8 @@ function instantiate(source: Source, release: () => void) {
     action = next.play();
     rig.traverse((node) => {
       if (node instanceof Mesh)
-        node.visible = !motion.hidden.has(node.userData.role);
+        node.visible = !motion.hidden.has(node.userData.role) &&
+          !((name.startsWith("talk") || name === "portrait") && /weapon|sword|shield|bullet/i.test(node.userData.role ?? node.name));
     });
   }
   play("idle");

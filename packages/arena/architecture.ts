@@ -1,3 +1,4 @@
+import {addDetail} from "./surfaces"
 import * as T from "three";
 import type { Cover, Match } from "../simulation/types";
 import { type Palette, blue, red } from "./palette";
@@ -53,19 +54,26 @@ export function architecture(scene: T.Scene, s: Match, p: Palette) {
   }
   function crate({ x, z, w, d }: Cover, index: number) {
     if (s.mode === "zombies" && w === 1 && Math.abs(x) === 6) {
-      put("block", x, 0.7, z, w, 1.4, d, p.trim);
+      put("block", x, 1.45, z, w, 2.9, d, p.trim);
+      for(const offset of [-.5,.5]){
+        put("block",x+offset,1.96,z,.025,.93,d,p.casing)
+        put("glow",x+offset,2.57,z,.03,.03,d,p.light)
+        for(let k=.71;k<d;k+=1.5){
+          put("block",x+offset,1.5,z-d*.5+k,.12,3,.085,p.edge)
+        }
+      }
       put("block", x, 1.42, z, w - 0.08, 0.09, d, p.edge);
       put("block", x, 1.49, z, 0.5, 0.11, d - 0.07, p.casing);
       for (let i = 0.25; i < d; i += 1.5) {
         put("block", x, 0.73, z - d / 2 + i, w + 0.05, 1.47, 0.16, p.casing);
-        put("glow", x, 1.57, z - d / 2 + i, 0.32, 0.04, 0.14, p.light);
+        put("glow", x, 2.92, z - d / 2 + i, 0.32, 0.04, 0.14, p.light);
       }
       return;
     }
     const accent =
       s.mode === "zombies" ? p.light : x === 0 ? p.paint : x < 0 ? blue : red;
     const cargo = w > 3.5 && d > 1.8 && s.map === 0 && s.mode !== "zombies";
-    const h = cargo ? 1.66 : w * d < 3 ? 1.06 : 1.34;
+    const h = s.mode==="zombies"||s.mode==="strike"?1.66:cargo ? 1.66 : w * d < 3 ? 1.06 : 1.34;
     const casing =
       cargo && x !== 0 ? (x < 0 ? "#277bb4" : "#d64b5f") : p.casing;
     put("chamfer", x, h * 0.5, z, w, h, d, p.trim);
@@ -221,17 +229,6 @@ export function architecture(scene: T.Scene, s: Match, p: Palette) {
           (i + j) % 2 ? p.paint : p.light,
         );
       }
-      put(
-        "block",
-        x + w * 0.23 * b,
-        h + 0.43,
-        z - d * 0.18,
-        w * 0.21,
-        0.39,
-        d * 0.32,
-        p.trim,
-      );
-      put("disc", x + w * 0.23 * b, h + 0.68, z - d * 0.18, 1, 0.18, 1, p.edge);
     }
   }
   for (const [i, cover] of s.cover.entries()) {
@@ -351,6 +348,7 @@ export function architecture(scene: T.Scene, s: Match, p: Palette) {
     chamfer: chamfer(),
   };
   const mat = new T.MeshLambertMaterial();
+  if(city||s.mode==="zombies"||s.mode==="strike")addDetail(mat,false)
   const lit = new T.MeshBasicMaterial({ toneMapped: false });
   const color = new T.Color();
   for (const { kind, parts } of storage.values()) {
@@ -364,6 +362,14 @@ export function architecture(scene: T.Scene, s: Match, p: Palette) {
       mesh.setColorAt(i, color.set(hex));
     });
     mesh.receiveShadow = kind !== "glow";
-    scene.add(mesh);
+    if(city){
+      mesh.computeBoundingSphere()
+      const lod=new T.LOD()
+      lod.position.copy(mesh.boundingSphere!.center)
+      mesh.position.copy(lod.position).negate()
+      lod.addLevel(mesh,0)
+      lod.addLevel(new T.Group(),252)
+      scene.add(lod)
+    }else scene.add(mesh);
   }
 }

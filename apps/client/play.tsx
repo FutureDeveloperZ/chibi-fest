@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import {Pause,ArrowUp,Move,Crosshair} from 'lucide-react'
 import type {Stage} from '../../packages/engine/stage'
+import {firstPerson} from '../../packages/engine/perspective'
 import {Controls} from '../../packages/engine/input'
 import type {OnlineSession} from '../../packages/networking'
 import type {Sound} from '../../packages/audio'
@@ -13,7 +14,7 @@ type Phase='Loading'|'Intro'|'Countdown'|'Play'|'Paused'|'Failed'
 export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const [phase,set]=useState<Phase>('Loading'),[count,tick]=useState(3),[match,paint]=useState<Match>(),[run,retry]=useState(0)
  const mode=initial?.mode??p.mode,rule=rules[mode],controls=useRef<Controls|null>(null),state=useRef<Phase>('Loading')
- function show(next:Phase){state.current=next;set(next);controls.current?.clear()}
+ function show(next:Phase){state.current=next;set(next);controls.current?.clear();if(controls.current)controls.current.active=next==='Play'}
  function pause(){if(state.current==='Play')show('Paused');else if(state.current==='Paused')show('Play')}
  useEffect(()=>{
  let dead=false,cleanup=()=>{}
@@ -27,7 +28,8 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const [{createMatch,step},{Field}]=await Promise.all([import('../../packages/simulation/index'),import('../../packages/engine/field')])
  if(dead)return
  let s=initial??createMatch({mode,map:p.map,difficulty:p.difficulty,characters:[p.character],seed:Math.floor(Math.random()*4294967296)})
- const field=new Field(s,slot,p);cleanup=()=>field.dispose()
+ c.yaw=s.players[slot].aimX<0?-Math.PI/2:Math.PI/2
+ const field=new Field(s,slot,p,c);cleanup=()=>field.dispose()
  await field.prepare(s)
  if(dead)return
  field.draw(stage.renderer,s,0)
@@ -71,7 +73,7 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  if(e.type==='pointerdown')e.currentTarget.setPointerCapture(e.pointerId)
  if(!e.currentTarget.hasPointerCapture(e.pointerId))return
  const b=e.currentTarget.getBoundingClientRect(),x=((e.clientX-b.left)/b.width-.5)*2,z=((e.clientY-b.top)/b.height-.5)*2
- if(aim){c.ax=x;c.az=z;c.keys.add('fire')}else{c.x=x;c.z=z}
+ if(aim){c.ax=Math.min(1,Math.max(-1,x));c.az=Math.min(1,Math.max(-1,z));c.keys.add('fire')}else{c.x=x;c.z=z}
  }
  const binds=p.bindings
  const sprint=mode==='zombies'||mode==='royale'
@@ -80,15 +82,18 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const prompt=match?.stations.find(q=>!q.open&&me&&Math.hypot(me.x-q.x,me.z-q.z)<2.25)
  return <>
  {phase==='Play'&&match&&me&&<div className="hud">
- <button title="Pause" className="pause" onClick={pause}><Pause/></button>
+  {firstPerson(mode)&&<><button className="view" onClick={()=>{if(controls.current){controls.current.overview=!controls.current.overview;controls.current.clear()}}}>M • View</button>
+ {!controls.current?.overview&&!me.height&&<div className="reticle">＋</div>}</>}
+ {mode==='strike'&&match.phase==='supply'&&<div className="supply">{(['armor','kit','AR','SG','SMG','MG','SR','RL'] as const).map((item,i)=><button key={item} onClick={()=>{if(controls.current)controls.current.buy=item}}>{item} • {[650,400,2900,1050,1250,3400,4750,3600][i]}</button>)}</div>}
+ <button title="Pause"  className="pause" onClick={pause}><Pause/></button>
  <div className="score"><b>{mode==='zombies'?'Wave '+match.round:match.scores[me.team]}</b>
  <span>{mode==='zombies'&&match.phase==='live'?me.points+' PT':Math.floor(timer/60)+':'+String(timer%60).padStart(2,'0')}</span>
  <b>{mode==='zombies'?me.kills+' KO':Math.max(...match.scores.filter((_,i)=>i!==me.team))}</b></div>
  <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?'Interact to drop • '+Math.ceil(me.height)+' m':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?prompt?prompt.kind+' • '+(prompt.cost||prompt.boards+'/4 planks'):'Survive':rule.name+' • First to '+match.target}</div>
  {me.hp<=0&&<h1 className="respawn">{me.respawn?'Return in '+Math.ceil(me.respawn):'Spectating'}</h1>}
- <div className="health">{Math.ceil(me.hp)} HP • {Math.ceil(me.shield)} SH <progress max="100" value={me.hp}/>{me.maxAmmo?me.weapon+' • '+(me.reload?'Reloading':me.ammo+' / '+(sprint?me.reserve:me.maxAmmo)):'Find supplies'}</div>
+ <div className="health">{Math.ceil(me.hp)} HP • {Math.ceil(me.shield)} SH <progress max="100" value={me.hp}/>{sprint&&<progress aria-label="Stamina" max="100" value={me.stamina}/>}{me.maxAmmo?me.weapon+' • '+(me.reload?'Reloading':me.ammo+' / '+(sprint?me.reserve:me.maxAmmo)):'Find supplies'}</div>
  <div className="actions">{actions.map(k=><button key={k} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);controls.current?.keys.add(binds[k])}} onLostPointerCapture={()=>controls.current?.keys.delete(binds[k])}><small>{controls.current?.pad?({dash:'A',skill:'Y',interact:'B',swap:'RB',grenade:'LB',reload:'X'} as Record<string,string>)[k]:binds[k].replace('Key','')}</small>{sprint&&k==='dash'?'Sprint':k}{(k==='skill'||k==='dash'||k==='grenade')&&me[k]>0?' '+Math.ceil(me[k]):''}</button>)}</div>
- {[false,true].map(aim=><button key={String(aim)} aria-label={aim?'Aim and fire':'Move'} className={'stick '+(aim?'aim':'')} onPointerDown={e=>stick(e,aim)} onPointerMove={e=>stick(e,aim)} onLostPointerCapture={()=>{const c=controls.current;if(!c)return;if(aim)c.keys.delete('fire');else c.x=c.z=0}}>{aim?<Crosshair/>:<Move/>}</button>)}
+ {[false,true].map(aim=><button key={String(aim)} aria-label={aim?'Aim and fire':'Move'} className={'stick '+(aim?'aim':'')} onPointerDown={e=>stick(e,aim)} onPointerMove={e=>stick(e,aim)} onLostPointerCapture={()=>{const c=controls.current;if(!c)return;if(aim){c.keys.delete('fire');c.ax=c.az=0}else c.x=c.z=0}}>{aim?<Crosshair/>:<Move/>}</button>)}
  </div>}
  {phase==='Countdown'?<h1 className="count" key={count}>{count}</h1>:phase!=='Play'&&<div className="veil"><article>
  <Art mode={mode}><strong>{rule.name}</strong></Art>

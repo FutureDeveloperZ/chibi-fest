@@ -1,0 +1,54 @@
+import * as T from 'three'
+import type {Match} from '../simulation/types'
+
+/** Camera-centred horizon. The dome draws only where the field left the depth buffer untouched. */
+export function sky(scene:T.Scene,s:Match){
+ const day=s.mode!=='zombies', night=!day&&s.map!==2
+ const horizon=day?0xffcfb3:night?0x8b7b99:0xffad71
+ const high=day?0x457cca:night?0x101438:0x53578c
+ scene.fog=new T.Fog(horizon,day?32:12,day?174:63)
+ const dome=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({
+  uniforms:{
+    upper:{value:new T.Color(high)},
+    lower:{value:new T.Color(horizon)},
+    clouds:{value:new T.Color(night?0x978cd2:0xfff4e9)}
+  },
+  side:T.BackSide,depthWrite:false,
+  vertexShader:`
+    varying vec3 ray;
+    void main(){
+      ray=position;
+      gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;
+    }`,
+  fragmentShader:`
+    varying vec3 ray;
+    uniform vec3 upper,lower,clouds;
+    float hash(vec2 p){
+      vec3 h=fract(vec3(p.xyx)*.1031);
+      h+=dot(h,h.yzx+33.33);
+      return fract((h.x+h.y)*h.z);
+    }
+    float noise(vec2 p){
+      vec2 st=floor(p);
+      vec2 f=fract(p);
+      f=f*f*(3.-2.*f);
+      vec4 a=vec4(hash(st),hash(st+vec2(1,0)),hash(st+vec2(0,1)),hash(st+vec2(1)));
+      return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+    }
+    void main(){
+      vec3 d=normalize(ray);
+      float el=clamp(d.y,0.,1.);
+      vec3 col=mix(lower,upper,smoothstep(-.02,.7,el));
+      vec2 p=d.xz*2./(.16+el);
+      float n=noise(p)*.54+noise(p*2.2)*.24+noise(p*4.8)*.12+noise(p*11.)*.1;
+      col=mix(col,clouds,smoothstep(.5,.67,n)*smoothstep(.027,.21,el)*.87);
+      float sun=dot(d,normalize(vec3(-.69,.32,-.62)));
+      col+=clouds*(.38*pow(max(0.,sun),12.)+.9*smoothstep(.996,.997,sun));
+      gl_FragColor=vec4(col,1.);
+      #include <colorspace_fragment>
+    }`
+ }))
+ dome.renderOrder=9
+ dome.frustumCulled=false
+ scene.add(dome)
+}

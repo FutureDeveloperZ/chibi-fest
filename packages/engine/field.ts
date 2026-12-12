@@ -3,6 +3,8 @@ import {createArena} from '../arena'
 import {loadCharacter,type Character} from '../characters'
 import type {Match,GameEvent,Point} from '../simulation/types'
 import type {Profile} from '../progression'
+import {firstPerson} from './perspective'
+import type {Controls} from './input'
 import {light,cosmetic,disposeTree} from './stage'
 
 function marker(name:string,color:string){
@@ -38,7 +40,7 @@ export class Field{
  private particles:{x:number,z:number,born:number,color:number}[]=[]
  private matrix=new T.Matrix4()
  private fx:T.Group
- constructor(s:Match,private slot:number,private prefs:Profile){
+ constructor(s:Match,private slot:number,private prefs:Profile,private controls:Controls){
  createArena(this.scene,s)
  this.scene.add(this.sun.target,this.shots,this.cube,this.burst,this.zone)
  this.shots.frustumCulled=this.burst.frustumCulled=false
@@ -51,8 +53,8 @@ export class Field{
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
  for(const q of s.stations){
  const g=new T.Group(),door=q.kind==='door'
- const m=new T.Mesh(new T.BoxGeometry(door?1:1.2,1.4,door?4:.6),new T.MeshStandardMaterial({color:door?0xe65666:0x29a0ca}))
- m.position.y=.7;g.position.set(q.x,0,q.z)
+ const m=new T.Mesh(new T.BoxGeometry(door?1:1.2,door?2.9:1.4,door?4:.6),new T.MeshStandardMaterial({color:door?0xe65666:0x29a0ca}))
+ m.position.y=door?1.45:.7;g.position.set(q.x,0,q.z)
  const tag=marker(q.kind.toUpperCase()+(q.cost?' '+q.cost:''),'#a9fffc')
  tag.position.y=1.8;g.add(m,tag);this.stations.push(g);this.scene.add(g)
  }
@@ -81,14 +83,21 @@ export class Field{
  this.t+=dt;const t=this.t,me=s.players[this.slot],h=me.height
  const shake=Math.sin(t*110)*this.shock
  this.shock*=Math.exp(-16*dt)
+ const fp=firstPerson(s.mode)&&!h&&!this.controls.overview&&me.hp>0
+ this.cam.fov=fp?74:43
  this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
  const zoom=this.cam.aspect<1?1.45:1
  this.cam.position.set(me.x+shake,16*zoom+h,me.z+11*zoom)
  this.cam.lookAt(me.x,0,me.z)
+ if(fp){
+ const yaw=this.controls.yaw, pitch=this.controls.pitch
+ this.cam.position.set(me.x+shake,1.48+.028*Math.sin(t*10)*Math.min(1,Math.hypot(me.vx,me.vz)),me.z)
+ this.cam.lookAt(me.x+Math.sin(yaw),1.48+Math.tan(pitch),me.z-Math.cos(yaw))
+ }
  this.sun.position.set(me.x+8,16,me.z+9);this.sun.target.position.set(me.x,0,me.z)
- this.fx.position.set(me.x,h,me.z);this.fx.visible=me.hp>0
+ this.fx.position.set(me.x,h,me.z);this.fx.visible=me.hp>0&&!fp
  for(const p of s.players){
- const show=p.id===this.slot||distance(p,me)<26&&(!p.height||p.height!==60)
+ const show=p.id===this.slot?!fp:distance(p,me)<(fp?65:26)&&(!p.height||p.height!==60)
  const a=this.actors.get(p.id)
  if(!a){if(show)void this.actor(p.id,p.character).catch(()=>{});continue}
  const ally=p.team===me.team

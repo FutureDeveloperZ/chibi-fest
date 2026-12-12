@@ -72,7 +72,7 @@ export class Stage{
  this.prefs=p
  this.renderer.shadowMap.type=T.PCFShadowMap
  const canvas=this.renderer.domElement
- canvas.onpointerdown=e=>{this.dragging=true;canvas.setPointerCapture(e.pointerId)}
+ canvas.onpointerdown=e=>{if(this.match)return;this.dragging=true;canvas.setPointerCapture(e.pointerId)}
  canvas.onlostpointercapture=()=>this.dragging=false
  canvas.onpointermove=e=>{if(this.dragging)this.yaw+=e.movementX*.012*this.prefs.sensitivity}
  canvas.onwheel=e=>{if(this.page==='Locker')this.zoom=T.MathUtils.clamp(this.zoom+e.deltaY*.001,.57,1.2)}

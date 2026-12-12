@@ -30,6 +30,7 @@ await page.keyboard.down('d');await page.mouse.move(900,360);await page.mouse.do
 await page.setViewportSize({width:390,height:844});await shot('mobile-game');await page.setViewportSize({width:1280,height:720})
 active=false;console.log({requests,sockets});await page.keyboard.press('Escape');await btn('Lobby')
 await btn('Discover');await page.locator('.cards button').nth(6).click();await btn('Play solo');await btn('Start')
+await page.locator('.health').waitFor({timeout:30000});await shot('zombies')
 await page.getByText('Match over').waitFor({timeout:150000});await shot('results')
 await btn('Replay');await btn('Start');await page.locator('.health').waitFor({timeout:30000})
 await page.keyboard.press('Escape');await btn('Lobby');await page.reload();await btn('Career');await shot('career-saved')
