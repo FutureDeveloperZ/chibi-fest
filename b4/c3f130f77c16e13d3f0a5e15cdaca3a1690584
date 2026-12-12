@@ -1,0 +1,40 @@
+ASSET_INVENTORY.md
+  s_0b687b4bbcd2a1::t_709c785219df64 7-8
+KNOWN_ISSUES.md
+  s_0b687b4bbcd2a1::t_709c785219df64 2
+PERFORMANCE.md
+  s_0b687b4bbcd2a1::t_709c785219df64 7
+MULTIPLAYER.md
+  s_0b687b4bbcd2a1::t_709c785219df64 33-35
+tools/airfield/README.md
+  s_0b687b4bbcd2a1::t_709c785219df64 3-15,19,27,41-45
+FEATURE_PARITY.md
+  s_0b687b4bbcd2a1::t_709c785219df64 11
+PROGRESS.md
+  s_0b687b4bbcd2a1::t_709c785219df64 12-16
+tools/airfield/check.mjs
+  s_0b687b4bbcd2a1::t_608282f76da661 52-55
+  s_0b687b4bbcd2a1::t_09959180eb5672 34,51,56-65,78-82,90,94-100,106,110-126
+ARCHITECTURE.md
+  s_0b687b4bbcd2a1::t_be5838e08d24d5 6-8
+tools/airfield/offline.mjs
+  s_0b687b4bbcd2a1::t_1a6015f3822ca2 1-94
+tools/airfield/party.ts
+  s_0b687b4bbcd2a1::t_b4f60f4ab7469c 1-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b4c3f130f77c16e13d3f0a5e15cdaca3a1690584",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
