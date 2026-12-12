@@ -77,6 +77,12 @@ export function think(s: Match, p: Player): Input {
     x,
     z,
     fire,
+    pitch: foe
+      ? Math.atan2(
+          foe.jumpHeight + (foe.crouching ? 0.69 : 1.04) - p.jumpHeight - 1.42,
+          dist(p, foe),
+        )
+      : 0,
     aimX: Math.cos(aim),
     aimZ: Math.sin(aim),
     interact,

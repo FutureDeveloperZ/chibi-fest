@@ -10,7 +10,7 @@ export function recordHit(s: Match, source: Player, victim: Player, dealt: numbe
 export function elimination(s: Match, victim: Player, source?: Player) {
   victim.streak = victim.multiKill = victim.multiUntil = 0
   victim.jumpHeight = victim.jumpVelocity = victim.interacting = 0
-  victim.walking = victim.crouching = victim.sprinting = false
+  victim.walking = victim.crouching = victim.sprinting = victim.ads = false
   if (source) {
     for (const [id, at] of Object.entries(victim.contributors)) {
       const partner = s.players[Number(id)]

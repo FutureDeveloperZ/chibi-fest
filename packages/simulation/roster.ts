@@ -54,6 +54,8 @@ export function player(s: Match, id: number, chosen?: string) {
     aimZ: 0,
     respawn: 0,
     protection: 1.5,
+    pitch: 0,
+    ads: false,
     jumpHeight: 0,
     jumpVelocity: 0,
     jumpHeld: false,

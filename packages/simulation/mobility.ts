@@ -6,7 +6,14 @@ const axis = (v: number) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0)
 
 function endurance(s: Match, p: Player, input: Input, moving: boolean) {
   const running = Boolean(
-    input.dash && moving && !input.fire && !input.reload && !p.reload && !p.exhausted,
+    input.dash &&
+    moving &&
+    !p.ads &&
+    !p.crouching &&
+    !input.fire &&
+    !input.reload &&
+    !p.reload &&
+    !p.exhausted,
   )
   if (running) {
     if (!p.sprinting) emit(s, 'dash', p, p.id)
@@ -24,6 +31,11 @@ function endurance(s: Match, p: Player, input: Input, moving: boolean) {
 
 /** Fixed-tick arcade movement. Actors slide separately on each axis, never through a wall. */
 export function move(s: Match, p: Player, i: Input) {
+  const firstPerson = s.mode === 'royale' || s.mode === 'zombies' || s.mode === 'strike'
+  const pitch = i.pitch ?? 0
+  p.pitch = firstPerson && Number.isFinite(pitch) ? clamp(pitch, -1.4, 1.4) : 0
+  p.ads = firstPerson && Boolean(i.ads) && p.maxAmmo > 0 && !p.reload && !i.reload
+  p.crouching = firstPerson && Boolean(i.crouch)
   const ax = axis(i.aimX),
     az = axis(i.aimZ),
     aim = Math.hypot(ax, az)
@@ -57,6 +69,8 @@ export function move(s: Match, p: Player, i: Input) {
     (p.overclock ? 1.18 : 1) *
     (s.chains[p.team].active ? 1.14 : 1)
   if (p.sprinting) speed = 16
+  if (p.ads) speed *= 0.62
+  if (p.crouching) speed *= 0.56
   if (p.id >= s.humans) speed *= 0.75 + 0.06 * s.difficulty
   if (p.dashTicks) {
     x = p.dashX
@@ -76,7 +90,8 @@ const mobility = { AR: 0.89, SG: 0.9, MG: 0.82, SMG: 0.96, SR: 0.79, RL: 0.82 }
 function strikeMove(s: Match, p: Player, i: Input, x: number, z: number) {
   p.crouching = Boolean(i.crouch)
   p.walking = Boolean(i.walk && !p.crouching)
-  const speed = 6.4 * mobility[p.weapon] * (p.crouching ? 0.56 : p.walking ? 0.58 : 1)
+  const speed =
+    6.4 * mobility[p.weapon] * (p.ads ? 0.62 : 1) * (p.crouching ? 0.56 : p.walking ? 0.58 : 1)
   if (i.dash && !p.jumpHeld && !p.jumpHeight) {
     p.jumpVelocity = 5.8
     emit(s, 'dash', p, p.id)

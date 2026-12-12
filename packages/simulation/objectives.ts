@@ -30,10 +30,13 @@ export function pickups(s: Match) {
           item.cd = 22
           break
         case 'ammo':
-          p.reserve = p.maxAmmo * 5
-          if (p.holster)
-            p.holster.reserve =
-              Math.ceil(stats[p.holster.weapon].ammo * (p.holster.upgraded ? 1.5 : 1)) * 5
+          for (const ally of s.players) {
+            if (ally.team) continue
+            ally.reserve = ally.maxAmmo * 5
+            if (ally.holster)
+              ally.holster.reserve =
+                Math.ceil(stats[ally.holster.weapon].ammo * (ally.holster.upgraded ? 1.5 : 1)) * 5
+          }
           item.cd = 1
           break
         case 'double':

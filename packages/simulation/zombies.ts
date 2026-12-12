@@ -4,12 +4,13 @@ import { pickups } from './objectives.ts'
 import { equip, player, stats } from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
 
+function survivorStart(p: Player) {
+  return { x: -12 + (p.id % 2) * 1.7, z: Math.floor(p.id / 2) * 1.7 }
+}
 export function bunker(s: Match) {
   s.width = 36
   s.depth = 26
-  s.humans = 1
-  const p = s.players[0]
-  Object.assign(p, { x: -12, z: 0, team: 0 })
+  for (const p of s.players) Object.assign(p, survivorStart(p), { team: 0 })
   const gates = [
     [-4, 4],
     [6, -6],
@@ -149,7 +150,18 @@ function spawnEnemy(s: Match) {
   emit(s, 'spawn', p, p.id)
 }
 export function chase(s: Match, p: Player) {
-  const victim = s.players[0]
+  let victim: Player | undefined,
+    nearest = Infinity
+  for (let n = 0; n < s.humans; n++) {
+    const human = s.players[n]
+    if (!human.hp) continue
+    const distance = dist(p, human)
+    if (distance < nearest) {
+      nearest = distance
+      victim = human
+    }
+  }
+  if (!victim) return
   const window = s.stations[p.breach]
   const d = dist(p, victim)
   if (window?.boards) {
@@ -181,14 +193,14 @@ export function chase(s: Match, p: Player) {
   }
 }
 export function waves(s: Match) {
-  if (!s.players[0].hp) return finish(s, 1)
+  if (!s.players.some((p) => !p.team && p.hp > 0)) return finish(s, 1)
   s.double = Math.max(0, s.double - dt)
   s.purge = Math.max(0, s.purge - dt)
   pickups(s)
   if (s.phase === 'break') {
     if (s.time) return
     s.phase = 'live'
-    s.pending = 6 + (s.round - 1) * 3
+    s.pending = Math.ceil((6 + (s.round - 1) * 3) * (1 + (s.humans - 1) * 0.5))
     s.nextSpawn = s.tick
     s.repairs = 0
     emit(s, 'round', s.players[0], 0)
@@ -200,7 +212,25 @@ export function waves(s: Match) {
     s.round++
     s.phase = 'break'
     s.time = 8
-    s.players[0].hp = 100
+    for (let i = 0; i < s.humans; i++) {
+      const p = s.players[i]
+      if (!p.hp) {
+        Object.assign(p, survivorStart(p), {
+          ammo: p.maxAmmo,
+          protection: 2,
+          swapLock: false,
+          reload: 0,
+          cooldown: 0,
+          interacting: 0,
+          stamina: 100,
+          exhausted: false,
+          ads: false,
+        })
+        p.reserve = Math.max(p.reserve, p.maxAmmo)
+        emit(s, 'spawn', p, p.id)
+      }
+      p.hp = 100
+    }
     emit(s, 'score', s.players[0], 0)
   }
 }

@@ -12,7 +12,8 @@ import {
 } from '../packages/simulation/index.ts'
 
 const neutral: Input = { x: 0, z: 0, aimX: 1, aimZ: 0 }
-const arena = (mode: Mode = 'cube_chase') => createMatch({ mode, humans: 6 })
+const arena = (mode: Mode = 'cube_chase') =>
+  createMatch({ mode, humans: mode === 'zombies' ? 1 : 6 })
 function run(s: Match, ticks: number, input: Input = neutral) {
   for (let t = 0; t < ticks; t++) step(s, [input])
 }

@@ -14,7 +14,7 @@ export { prices, canBuy } from './strike.ts'
 export { stationCost } from './zombies.ts'
 export * from './types.ts'
 export { roles, stats } from './roster.ts'
-export { clear, open } from './arena.ts'
+export { clear, open, coverHeight } from './arena.ts'
 
 /** Start a fresh match. All randomness and transient simulation state belong to the returned object. */
 export function createMatch(o: MatchOptions): Match {
@@ -64,7 +64,9 @@ export function createMatch(o: MatchOptions): Match {
     s.chains.push({ stage: 0, window: 0, active: 0 })
   }
   buildMap(s)
-  for (let i = 0; i < def.players; i++) s.players.push(player(s, i, o.characters?.[i]))
+  if (mode === 'zombies') s.humans = Math.max(1, s.humans)
+  const slots = mode === 'zombies' ? s.humans : def.players
+  for (let i = 0; i < slots; i++) s.players.push(player(s, i, o.characters?.[i]))
   if (mode === 'strike') supply(s)
   if (mode === 'zombies') bunker(s)
   if (mode === 'royale') flight(s)

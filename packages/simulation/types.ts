@@ -16,7 +16,7 @@ export const rules = {
     name: 'Zombies',
     seconds: 0,
     target: 0,
-    players: 1,
+    players: 4,
     maps: ['Nacht der Untoten', 'Sump Nine', 'First Light Freight', 'Isolation Ward'],
   },
   royale: {
@@ -49,6 +49,8 @@ export interface Cover extends Point {
 export interface Input extends Point {
   aimX: number
   aimZ: number
+  pitch?: number
+  ads?: boolean
   walk?: boolean
   crouch?: boolean
   fire?: boolean
@@ -74,6 +76,8 @@ export interface Player extends Point {
   aimZ: number
   respawn: number
   protection: number
+  pitch: number
+  ads: boolean
   jumpHeight: number
   jumpVelocity: number
   jumpHeld: boolean
@@ -124,6 +128,8 @@ export interface Player extends Point {
   height: number
 }
 export interface Bullet extends Point {
+  y: number
+  vy: number
   id: number
   owner: number
   kind: Weapon | 'pulse'
@@ -140,12 +146,14 @@ export interface Pickup extends Point {
   cd: number
 }
 export interface GameEvent extends Point {
+  y?: number
   message?: string
   id: number
   target: number
   type:
     | 'fire'
     | 'hit'
+    | 'impact'
     | 'death'
     | 'dash'
     | 'pickup'
@@ -209,9 +217,11 @@ export function emit(
   id: number,
   target = -1,
   message?: string,
+  y?: number,
 ) {
   const event: GameEvent = { type, x: p.x, z: p.z, id, target }
   if (message) event.message = message
+  if (y !== undefined) event.y = y
   s.events.push(event)
 }
 export function random(s: Match) {

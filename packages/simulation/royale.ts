@@ -15,14 +15,19 @@ export function flight(s: Match) {
     p.ammo = p.maxAmmo = p.reserve = 0
     p.nextThink = 60 + Math.floor((p.team * 0.9 + random(s) * 1.2) * 60)
   }
-  for (let i = 0; i < 525; i++) {
+  // A neutral descent always lands within interaction range of a starter cache.
+  for (let x = -310; x <= 310; x += 4) {
+    s.pickups.push({ x, z: 1, kind: ladder[Math.floor(random(s) * 6)], cd: 0 })
+  }
+  const scattered = 525 - s.pickups.length
+  for (let i = 0; i < scattered; i++) {
     let x = 0,
       z = 0
     do {
       x = (random(s) - 0.5) * 690
       z = (random(s) - 0.5) * (i < 100 ? 110 : 690)
     } while (!open(s, x, z, 1))
-    const kind = i % 5 === 4 ? 'ammo' : ladder[Math.floor(random(s) * 6)]
+    const kind = (i * 105) % scattered < 105 ? 'ammo' : ladder[Math.floor(random(s) * 6)]
     s.pickups.push({ x, z, kind, cd: 0 })
   }
 }
@@ -35,7 +40,7 @@ export function descend(s: Match, p: Player, input: Input) {
       return
     emit(s, 'spawn', p, p.id)
   }
-  p.height = Math.max(0, p.height - dt * 10)
+  p.height = p.height <= dt * 10 + 1e-9 ? 0 : p.height - dt * 10
   const dx = human && Number.isFinite(input.x) ? input.x : 0
   const dz = human
     ? Number.isFinite(input.z)

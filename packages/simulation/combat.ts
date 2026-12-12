@@ -1,13 +1,5 @@
-import {
-  dt,
-  emit,
-  random,
-  type Match,
-  type Player,
-  type Bullet,
-  type Point,
-  type Input,
-} from './types.ts'
+import { dt, emit, random, type Match, type Player, type Bullet, type Input } from './types.ts'
+import { sceneryContact, actorContact } from './contacts.ts'
 import { clear, dist, slide, clamp } from './arena.ts'
 import { equip, ladder, roles, stats } from './roster.ts'
 
@@ -17,7 +9,13 @@ function charge(p: Player, amount: number) {
   p.skill = (100 - p.burst) / 1.8
 }
 
-export function damage(s: Match, victim: Player, amount: number, source?: Player) {
+export function damage(
+  s: Match,
+  victim: Player,
+  amount: number,
+  source?: Player,
+  impactY?: number,
+) {
   if (victim.hp <= 0 || victim.protection > 0 || victim.height > 0) return
   const dealt = Math.min(amount, victim.hp + victim.shield)
   const absorbed = Math.min(victim.shield, amount)
@@ -32,7 +30,7 @@ export function damage(s: Match, victim: Player, amount: number, source?: Player
     if (s.mode === 'zombies' && !source.team)
       source.points += (victim.hp > 0 ? 10 : 100) * (s.double ? 2 : 1)
   }
-  emit(s, 'hit', victim, source?.id ?? -1, victim.id)
+  emit(s, 'hit', victim, source?.id ?? -1, victim.id, undefined, impactY)
   if (victim.hp > 0) return
   victim.deaths++
   victim.vx = victim.vz = victim.dashTicks = 0
@@ -81,25 +79,32 @@ function launch(
   kind: Bullet['kind'] = p.weapon,
 ) {
   const angle = Math.atan2(p.aimZ, p.aimX)
+  const fps = s.mode === 'royale' || s.mode === 'zombies' || s.mode === 'strike'
+  const y = fps ? 1.42 + p.jumpHeight - (p.crouching ? 0.48 : 0) : 0.85
+  const horizontal = speed * Math.cos(p.pitch)
+  const vy = speed * Math.sin(p.pitch)
+  if (p.ads) spread *= 0.4
   const boost = (p.boost ? 1.2 : 1) * (p.overclock ? 1.25 : 1) * (s.chains[p.team].active ? 1.3 : 1)
   for (let i = 0; i < count; i++) {
     const a = angle + spread * (count > 1 ? i / (count - 1) - 0.5 : random(s) - 0.5)
     s.bullets.push({
       x: p.x,
       z: p.z,
+      y,
+      vy,
       id: s.nextBullet++,
       owner: p.id,
       kind,
       power: power * boost,
-      vx: Math.cos(a) * speed,
-      vz: Math.sin(a) * speed,
+      vx: Math.cos(a) * horizontal,
+      vz: Math.sin(a) * horizontal,
       life: range / speed,
       splash,
       hits: [],
       pierce,
     })
   }
-  emit(s, 'fire', p, p.id)
+  emit(s, 'fire', p, p.id, -1, undefined, y)
 }
 
 function burst(s: Match, p: Player) {
@@ -207,45 +212,49 @@ export function attack(s: Match, p: Player, input: Input) {
 }
 
 function blast(s: Match, p: Player, b: Bullet) {
-  emit(s, 'blast', b, p.id)
+  emit(s, 'blast', b, p.id, -1, undefined, b.y)
   for (const q of s.players) {
     if (q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
-    const d = dist(q, b)
+    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight)
     if (d > b.splash || !clear(s, b, q)) continue
     damage(s, q, b.power * (1 - (0.6 * d) / b.splash), p)
   }
 }
 
-/** Segment-circle sweep prevents fast pellets from tunneling across player centers. */
-function fraction(a: Point, dx: number, dz: number, q: Point) {
-  return clamp(((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz), 0, 1)
-}
+/** Process contacts in distance order so a far model cannot mask a near one. */
 export function projectiles(s: Match) {
   let keep = 0
+  const fps = s.mode === 'strike' || s.mode === 'zombies' || s.mode === 'royale'
   for (const b of s.bullets) {
-    const p = s.players[b.owner]
-    const dx = b.vx * dt,
-      dz = b.vz * dt
-    const next = { x: b.x + dx, z: b.z + dz }
-    const wall =
-      Math.abs(next.x) > s.width / 2 || Math.abs(next.z) > s.depth / 2 || !clear(s, b, next)
-    b.life -= dt
-    if (!wall) {
+    const p = s.players[b.owner],
+      duration = Math.min(b.life, dt)
+    const wall = sceneryContact(s, b, duration)
+    let travel = Math.min(wall, 1)
+    while (b.pierce) {
+      let target: Player | undefined,
+        first = wall
       for (const q of s.players) {
-        if (q.team === p.team || q.hp <= 0 || q.height || q.protection || b.hits.includes(q.id))
+        if (q.team === p.team || !q.hp || q.height || q.protection || b.hits.includes(q.id))
           continue
-        const f = fraction(b, dx, dz, q)
-        if ((q.x - b.x - dx * f) ** 2 + (q.z - b.z - dz * f) ** 2 > 0.64 ** 2) continue
-        damage(s, q, b.power, p)
-        b.hits.push(q.id)
-        const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
-        if (push && q.hp > 0) slide(s, q, dx * push, dz * push)
-        if (!--b.pierce) break
+        const t = actorContact(b, q, fps ? 0.48 : 0.64, duration)
+        if (t < first) {
+          first = t
+          target = q
+        }
       }
-      b.x = next.x
-      b.z = next.z
+      if (!target) break
+      damage(s, target, b.power, p, b.y + b.vy * duration * first)
+      b.hits.push(target.id)
+      const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
+      if (push && target.hp > 0) slide(s, target, b.vx * duration * push, b.vz * duration * push)
+      if (!--b.pierce) travel = first
     }
-    if (wall || b.life <= 0 || !b.pierce) {
+    b.x += b.vx * duration * travel
+    b.z += b.vz * duration * travel
+    b.y += b.vy * duration * travel
+    b.life -= duration
+    if (Number.isFinite(wall) && b.pierce && fps) emit(s, 'impact', b, b.owner, -1, undefined, b.y)
+    if (Number.isFinite(wall) || b.life <= 0 || !b.pierce) {
       if (b.splash) blast(s, p, b)
     } else s.bullets[keep++] = b
   }
