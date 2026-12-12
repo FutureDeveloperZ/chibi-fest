@@ -14,7 +14,7 @@ const pages=await Promise.all([0,1].map(async i=>{
 const [a,b]=pages
 await a.getByText('Private room').click()
 await a.getByText('Copy invite').waitFor()
-const code=(await a.locator('main h2').innerText()).split(' ').pop()!
+const code=(await a.locator('main h2').first().innerText()).split(' ').pop()!
 await b.getByPlaceholder('Room code').fill(code)
 await b.getByText('Join',{exact:true}).click()
 await Promise.all(pages.map(p=>p.getByText('Ready up').click()))

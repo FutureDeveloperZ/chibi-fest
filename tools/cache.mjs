@@ -1,6 +1,6 @@
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-const files=['/','/index.html',...readdirSync('dist/assets').map(f=>'/assets/'+f),'/plaza/twilight.webp','/modes.webp',...readdirSync('dist/environment').map(f=>'/environment/'+f),...[10,11,12,13,20,22].map(n=>'/characters/c0'+n+'_00/c0'+n+'_00.sdp'),'/characters/portraits/10.webp']
+const files=['/','/index.html',...readdirSync('dist/assets').map(f=>'/assets/'+f),'/plaza/twilight.webp','/modes.webp',...readdirSync('dist/viewmodel').map(f=>'/viewmodel/'+f),...readdirSync('dist/environment').map(f=>'/environment/'+f),...[10,11,12,13,20,22].map(n=>'/characters/c0'+n+'_00/c0'+n+'_00.sdp'),'/characters/portraits/10.webp']
 const version=createHash('sha256')
 for(const f of files.slice(1))version.update(readFileSync('dist'+f))
 writeFileSync('dist/sw.js',`const name='fest-${version.digest('hex').slice(0,14)}'

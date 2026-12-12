@@ -10,7 +10,7 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 function mode(value: unknown): value is Mode {
-  return typeof value === 'string' && Object.hasOwn(rules, value) && value !== 'zombies'
+  return typeof value === 'string' && Object.hasOwn(rules, value)
 }
 function axis(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(-1, value)) : 0
@@ -22,8 +22,9 @@ function control(data: Record<string, unknown>): Input {
     aimX: axis(data.aimX),
     aimZ: axis(data.aimZ),
   }
-  for (const key of ['fire', 'dash', 'skill', 'reload', 'grenade', 'interact', 'swap'] as const)
+  for (const key of ['fire', 'dash', 'skill', 'reload', 'grenade', 'interact', 'swap','walk','crouch','ads'] as const)
     input[key] = data[key] === true
+  input.pitch=typeof data.pitch==='number'&&Number.isFinite(data.pitch)?Math.max(-1.4,Math.min(1.4,data.pitch)):0
   const buy = data.buy
   if (
     buy === 'AR' ||
@@ -129,8 +130,6 @@ export function serve({
         !characters.has(msg.character)
       )
         return reject('Invalid player')
-      if (msg.mode === 'zombies' && msg.kind !== 'join')
-        return reject('Zombies is solo only. Select another mode for online play.')
       if (msg.kind === 'join') {
         party = rooms.get(code)
         if (!party || party.match || party.full) return reject('Room unavailable')

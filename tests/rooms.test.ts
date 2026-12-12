@@ -146,11 +146,11 @@ test('royale deltas preserve ordered loot, player state and recovery keyframes',
   assert.deepEqual(recovered.players, second.players)
 })
 
-test('server declines local-only games and malformed requests without allocating a room', async (t) => {
+test('server declines unknown games and malformed requests without allocating a room', async (t) => {
   const { service, url } = await setup()
   t.after(() => service.close())
   for (const data of [
-    { kind: 'create', mode: 'zombies', character: 'c010_00', map: 0, name: 'A' },
+    { kind: 'create', mode: 'unknown', character: 'c010_00', map: 0, name: 'A' },
     { kind: 'public', mode: 'ffa', character: 'c010_00', map: 31, name: 'B' },
     { kind: 'create', mode: 'strike', character: 'unknown', map: 0, name: 'C' },
   ]) {
@@ -162,7 +162,7 @@ test('server declines local-only games and malformed requests without allocating
     }
     ws.send(JSON.stringify(data))
     await once(ws, 'close')
-    if (data.mode === 'zombies') assert.match(reason, /solo only/)
+    assert.ok(reason)
     assert.equal(service.rooms.size, 0)
   }
 })

@@ -2,14 +2,14 @@ import * as T from 'three'
 import type {Match} from '../simulation/types'
 
 /** Camera-centred horizon. The dome draws only where the field left the depth buffer untouched. */
-export function sky(scene:T.Scene,s:Match){
+export function sky(scene:T.Scene,s:Match,group:T.Group){
  const day=s.mode!=='zombies', night=!day&&s.map!==2
- const horizon=day?0xffcfb3:night?0x8b7b99:0xffad71
- const high=day?0x457cca:night?0x101438:0x53578c
- scene.fog=new T.Fog(horizon,day?32:12,day?174:63)
+ const horizon=day?0xb5c9eb:night?0x8b7b99:0xffad71
+ const high=day?0x407aba:night?0x101438:0x53578c
+ scene.fog=new T.Fog(horizon,day?46:12,day?215:63)
  const dome=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({
   uniforms:{
-    upper:{value:new T.Color(high)},
+    wind:{value:0},upper:{value:new T.Color(high)},
     lower:{value:new T.Color(horizon)},
     clouds:{value:new T.Color(night?0x978cd2:0xfff4e9)}
   },
@@ -23,6 +23,7 @@ export function sky(scene:T.Scene,s:Match){
   fragmentShader:`
     varying vec3 ray;
     uniform vec3 upper,lower,clouds;
+    uniform float wind;
     float hash(vec2 p){
       vec3 h=fract(vec3(p.xyx)*.1031);
       h+=dot(h,h.yzx+33.33);
@@ -39,7 +40,7 @@ export function sky(scene:T.Scene,s:Match){
       vec3 d=normalize(ray);
       float el=clamp(d.y,0.,1.);
       vec3 col=mix(lower,upper,smoothstep(-.02,.7,el));
-      vec2 p=d.xz*2./(.16+el);
+      vec2 p=d.xz*2./(.16+el)+vec2(wind,0.);
       float n=noise(p)*.54+noise(p*2.2)*.24+noise(p*4.8)*.12+noise(p*11.)*.1;
       col=mix(col,clouds,smoothstep(.5,.67,n)*smoothstep(.027,.21,el)*.87);
       float sun=dot(d,normalize(vec3(-.69,.32,-.62)));
@@ -50,5 +51,13 @@ export function sky(scene:T.Scene,s:Match){
  }))
  dome.renderOrder=9
  dome.frustumCulled=false
- scene.add(dome)
+ group.add(dome)
+ const fog=scene.fog
+ return (t:number,cam:T.Camera)=>{
+  dome.material.uniforms.wind.value=t*.022
+  if(day){
+    const e=T.MathUtils.smoothstep(cam.position.y,2,55)
+    fog.near=42+e*83;fog.far=213+e*242
+  }
+ }
 }

@@ -200,7 +200,7 @@ export function coverHeight(s: Pick<Match, 'mode'>, c: Cover) {
   if (s.mode === 'zombies' && Math.abs(c.x) === 6) return 4.5
   if (s.mode === 'royale') {
     if (c.w < 8) return 4.2
-    return 6.5 + ((Math.floor(Math.abs(c.x) / 50) + Math.floor(Math.abs(c.z) / 50)) % 4) * 1.5
+    return 8 + ((Math.floor(Math.abs(c.x) / 50) * 3 + Math.floor(Math.abs(c.z) / 50) * 5) % 5) * 4.5
   }
   return 1.73
 }

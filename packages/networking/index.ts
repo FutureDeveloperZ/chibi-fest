@@ -123,10 +123,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       }
     }
   }
-  if (request.kind !== 'join' && request.mode === 'zombies') {
-    closed = true
-    cb.status('Zombies is solo only. Select another mode for online play.')
-  } else open()
+  open()
   return {
     social(action,slot){send({kind:'social',action,slot})},
     chat(text){send({kind:'chat',text})},
@@ -145,7 +142,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     },
     input(input) {
       const edge =
-        input.fire !== command?.fire ||
+        input.fire !== command?.fire || input.ads!==command?.ads || input.crouch!==command?.crouch || input.walk!==command?.walk ||
         input.interact !== command?.interact ||
         input.dash !== command?.dash ||
         input.swap !== command?.swap ||

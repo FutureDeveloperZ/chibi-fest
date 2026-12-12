@@ -1,3 +1,4 @@
+import {coverHeight} from "../simulation/arena"
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type {Match} from '../simulation/types'
@@ -25,18 +26,19 @@ function plan(s:Match){
   if(s.mode==='royale'){
     for(const [i,c] of s.cover.entries()){
       const {x,z,w,d}=c
-      const size=Math.min(w,d)*.95
-      const roof=2.9+(i%3)*.46+.26
+      const size=Math.min(w,d)*.69
+      const roof=coverHeight(s,c)-.04
       const k=Math.floor(Math.abs(x)/50)+Math.floor(Math.abs(z)/50)
       if(w<8){
-        add(k%2?'container':'reefer',x,1.9,z,6.68,Math.PI/2)
+        if(k%4===2)add(k%2?'container':'reefer',x,roof,z,5.2,Math.PI/2)
       }else if(z<0&&x<0){
         add(k%2?'station':'unit',x,roof,z,size)
         add('tree',x+w*.36,roof,z+d*.33,4.1,k)
       }else if(z<0){
         add(k%3?'stack':'crane',x,roof,z,size)
       }else if(x<0){
-        add('geode',x,roof,z,size,k)
+        if(k%3!==0)add('geode',x,roof-.3,z,size,k)
+        else add('garage',x,roof,z,size,k)
       }else{
         add(k%2?'hotel':'hangar',x,roof,z,size)
       }
@@ -47,7 +49,7 @@ function plan(s:Match){
       add('geode',-380,-.45,36+i*77,60,i)
       add('wreck',-386,-.45,-70-i*71,46,.8)
     }
-    add('wreck',-27,3,-24,12,.8)
+    add('wreck',-27,6.4,-24,6,.8)
   }else{
     for(const [i,c] of s.cover.entries()){
       if(Math.abs(c.x)===6)continue
@@ -74,7 +76,7 @@ function plan(s:Match){
 }
 
 /** Use one draw per repeated prop. The parent traverses and disposes attached GPU objects on exit. */
-export function scenery(scene:T.Scene,s:Match){
+export function scenery(scene:T.Group,s:Match){
  const root=new T.Group()
  scene.add(root)
  const planByName=plan(s)

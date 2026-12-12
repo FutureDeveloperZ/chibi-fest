@@ -76,7 +76,7 @@ const keys = [
   'exhausted',
   'kit',
   'dashX',
-  'dashZ',
+  'dashZ','pitch','ads','jumpHeight','crouching','walking','damageDealt','assists','streak','bestStreak','multiKill',
 ] as const satisfies readonly (keyof Player)[]
 const fields = [
   'tick',
@@ -92,12 +92,13 @@ const fields = [
   'double',
   'purge',
   'pending',
-  'nextSpawn',
+  'nextSpawn','buyTime','roundReason','lossStreaks',
 ] as const satisfies readonly (keyof Match)[]
 type Row = Player[keyof Player][]
 type Frame = {
   state: Partial<Match>
   actors: Row[]
+  spawned?:Player[]
   events: GameEvent[]
   removed?: number[]
   added?: Match['pickups']
@@ -130,6 +131,8 @@ export function encoder() {
       if (cursor < match.pickups.length) added = match.pickups.slice(cursor)
     }
     if (match.mode === 'royale') pickups = match.pickups.slice()
+    const spawned=match.mode==='zombies'?match.players.slice(full?match.humans:Math.max(prior.length,match.humans)):undefined
+    if(match.mode==='zombies')state.cover=match.cover
     const actors = match.players.map((p, i) => {
       const row = keys.map((key) => quantize(p[key]))
       const before = prior[i]
@@ -142,11 +145,13 @@ export function encoder() {
         }
       return changed.length >= row.length ? row : changed
     })
-    return { state, actors, events, removed: removed.length ? removed : undefined, added }
+    return { state, actors, events, spawned, removed: removed.length ? removed : undefined, added }
   }
 }
 export function applyFrame(last: Match, frame: Frame): Match {
-  const players = last.players.map((p, i) => {
+  const base=last.players.slice()
+  for(const actor of frame.spawned??[])base[actor.id]=actor
+  const players = base.map((p, i) => {
     const values = frame.actors[i]
     if (!values.length) return p
     const copy = { ...p }

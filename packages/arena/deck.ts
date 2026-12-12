@@ -1,3 +1,4 @@
+import {floorLight} from "./bunker-light"
 import * as T from "three";
 import { rules, type Match } from "../simulation/types";
 import { blue, red, type Palette } from "./palette";
@@ -174,9 +175,13 @@ export function deck(s: Match, p: Palette) {
         }
         c.restore();
       }
+      c.fillStyle="#000b235b"
+      c.fillRect(-width/2,-depth/2,width,depth)
+      for(const x of [-12,0,12])for(let z=-10;z<=10;z+=5)floorLight(c,x,z,4.79,s.map===2?"#ffb67f":"#83c4ea")
       for (const gate of s.stations)
         if (gate.kind === "door") {
           c.save();
+          for(const offset of [-2,2])floorLight(c,gate.x,gate.z+offset,4.39,"#ff5237")
           c.translate(gate.x, gate.z);
           for (let i = -3; i <= 3; i++) {
             c.save();
