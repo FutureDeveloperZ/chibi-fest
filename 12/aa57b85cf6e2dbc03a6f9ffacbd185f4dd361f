@@ -1,0 +1,46 @@
+packages/simulation/types.ts
+  s_0b687b4bbcd2a1::t_2499ef98b333f5 52-53,77-88,143,190-192,205-208
+  s_0b687b4bbcd2a1::t_bf23263c192275 209-215
+packages/simulation/index.ts
+  s_0b687b4bbcd2a1::t_2499ef98b333f5 47
+  s_0b687b4bbcd2a1::t_c0c2ff6027c577 12-13,48-49,78
+packages/simulation/roster.ts
+  s_0b687b4bbcd2a1::t_2499ef98b333f5 57-58
+  s_0b687b4bbcd2a1::t_666753e3e1118f 59-68
+tests/simulation.test.ts
+  s_0b687b4bbcd2a1::t_8e7fbf6439cc2a 125
+packages/simulation/spectator.ts
+  s_0b687b4bbcd2a1::t_2499ef98b333f5 1-16
+packages/simulation/strike.ts
+  s_0b687b4bbcd2a1::t_8e7fbf6439cc2a 2,27-28,33,38,41-48,63-64,70,74-75,81,95-125,154-157,164
+  s_0b687b4bbcd2a1::t_2499ef98b333f5 15-22
+  s_0b687b4bbcd2a1::t_75304ada00183b 23-25,158-163,169,173,184-185,198-203,214-219
+packages/simulation/combat.ts
+  s_0b687b4bbcd2a1::t_4036aec3fd2032 14,22,28,44-45,48-58,110,152
+packages/simulation/mobility.ts
+  s_0b687b4bbcd2a1::t_b8bc0725314fd4 40-43,73-98
+packages/simulation/objectives.ts
+  s_0b687b4bbcd2a1::t_dc868295a9738a 1,82
+packages/simulation/scoring.ts
+  s_0b687b4bbcd2a1::t_16529908d16d10 1-36
+packages/simulation/voice.ts
+  s_0b687b4bbcd2a1::t_ec74a03132cd97 1-51
+tests/sim-strike.test.ts
+  s_0b687b4bbcd2a1::t_2fe13b872fcbef 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "12aa57b85cf6e2dbc03a6f9ffacbd185f4dd361f",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
