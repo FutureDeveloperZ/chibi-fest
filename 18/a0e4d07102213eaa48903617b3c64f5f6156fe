@@ -1,0 +1,100 @@
+packages/arena/bunker.ts
+  s_0b687b4bbcd2a1::t_aa93fdbd0ea0e2 1-5,7-8,10-19,21-39,41-43,45-149,159
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 6,9,20,40,44,150-154,156-158
+  s_0b687b4bbcd2a1::t_dc99f54315694f 155
+packages/arena/deck.ts
+  s_0b687b4bbcd2a1::t_aa93fdbd0ea0e2 1,178-180,184
+packages/arena/architecture.ts
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 1-2,27-28,42,57-58,64
+  s_0b687b4bbcd2a1::t_d34992791b8264 180,187,294,308-309
+packages/arena/sky.ts
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 5,12,26,43,54
+  s_0b687b4bbcd2a1::t_1b6fe4aef8ea39 7-9,55-62
+packages/engine/lighting.ts
+  s_0b687b4bbcd2a1::t_5cbc64c0c32e7c 1-24,26-28,32,34-35,37
+  s_0b687b4bbcd2a1::t_bfcd5b745ec5c9 25,29-31,33,36
+apps/client/play.tsx
+  s_0b687b4bbcd2a1::t_bfcd5b745ec5c9 10-11,17,20-28,32,42,48,53-55,60-61,96-97,102-111,116-117,119-120,125
+packages/arena/city.ts
+  s_0b687b4bbcd2a1::t_06531e79377b21 1-10,17,19,27-61,63-162
+  s_0b687b4bbcd2a1::t_1b6fe4aef8ea39 18,62
+  s_0b687b4bbcd2a1::t_f4fb578067e1e1 11-16,20-26
+packages/engine/field.ts
+  s_0b687b4bbcd2a1::t_729400f6e69ddc 13,50,72-73,147
+  s_0b687b4bbcd2a1::t_530ff6686fed3b 28-29,31-32,61,111-112,150
+  s_0b687b4bbcd2a1::t_5cbc64c0c32e7c 6-9,11,35-41,52,54,58-60,62-63,74-75,93-94,99-104,107-110,113-116,121,134,137-139,156-157,163,167,170
+apps/client/FieldMap.tsx
+  s_0b687b4bbcd2a1::t_bfcd5b745ec5c9 1-17
+packages/engine/supplies.ts
+  s_0b687b4bbcd2a1::t_530ff6686fed3b 1-23
+packages/arena/culling.ts
+  s_0b687b4bbcd2a1::t_1d4adee7b62145 1-60
+packages/arena/bunker-light.ts
+  s_0b687b4bbcd2a1::t_96a8f63ca5d1aa 1-52
+packages/arena/index.ts
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 4-13,15-22,24-26,31-42,44-57
+  s_0b687b4bbcd2a1::t_1b6fe4aef8ea39 2,29
+  s_0b687b4bbcd2a1::t_b44e4fee8fc0a8 1,3,27-28,30,43
+packages/arena/surfaces.ts
+  s_0b687b4bbcd2a1::t_1b6fe4aef8ea39 24,66-86
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 2,4-9,11-17,19-23,25-42,45-47,49-56,59,61-63,65,87-92,95-96
+  s_0b687b4bbcd2a1::t_6ed8080dab8113 10,18,93-94
+packages/arena/city-signs.ts
+  s_0b687b4bbcd2a1::t_06531e79377b21 1-73
+packages/engine/tracers.ts
+  s_0b687b4bbcd2a1::t_5cbc64c0c32e7c 1-42
+packages/arena/avenue.ts
+  s_0b687b4bbcd2a1::t_1b6fe4aef8ea39 1-28,31-33,35-42,44-97
+  s_0b687b4bbcd2a1::t_335946ed66c071 29-30,34,43
+packages/arena/bunker-wall.ts
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 18-19
+  s_0b687b4bbcd2a1::t_96a8f63ca5d1aa 1-17,20-100
+packages/engine/boulevard.ts
+  s_0b687b4bbcd2a1::t_530ff6686fed3b 1-89
+packages/simulation/arena.ts
+  s_0b687b4bbcd2a1::t_8cc2ca1830b7a0 203
+packages/arena/scenery.ts
+  s_0b687b4bbcd2a1::t_fe8237413c7dbe 79
+  s_0b687b4bbcd2a1::t_4aabe0a6de0411 1,29-30,33,40-41,52
+apps/client/play.css
+  s_0b687b4bbcd2a1::t_bfcd5b745ec5c9 20-31
+tools/fps-check.mjs
+  s_0b687b4bbcd2a1::t_aa93fdbd0ea0e2 1-23,26-27,29-30,32-46
+  s_0b687b4bbcd2a1::t_aa7e9e9b59fb60 24-25,28,31
+packages/engine/stations.ts
+  s_0b687b4bbcd2a1::t_729400f6e69ddc 1-62
+apps/client/menu.tsx
+  s_0b687b4bbcd2a1::t_608ec8ad0a2119 31,80-81
+apps/server/service.ts
+  s_0b687b4bbcd2a1::t_b2b6d0fa9b4313 13,25,27
+packages/engine/rigs.ts
+  s_0b687b4bbcd2a1::t_9659339079e507 1-59
+packages/networking/index.ts
+  s_0b687b4bbcd2a1::t_22550fc35ab8b3 126,145
+packages/networking/protocol.ts
+  s_0b687b4bbcd2a1::t_86119ad25a3e97 79,95,101,134-135,148,152-154
+packages/progression/index.ts
+  s_0b687b4bbcd2a1::t_29b4828fa3e4a8 3,10
+tests/rooms.test.ts
+  s_0b687b4bbcd2a1::t_67b57b286b534e 149,153,165
+tools/cache.mjs
+  s_0b687b4bbcd2a1::t_ec2b7ef33127d6 3
+tools/party-check.ts
+  s_0b687b4bbcd2a1::t_e9689538681493 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "18a0e4d07102213eaa48903617b3c64f5f6156fe",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
