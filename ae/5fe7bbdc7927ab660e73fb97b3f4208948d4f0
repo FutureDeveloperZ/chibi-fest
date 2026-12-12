@@ -1,0 +1,50 @@
+apps/client/play.tsx
+  h_0d2b7dea709e7c 12,106-108,131-132
+packages/arena/airfield.ts
+  h_0d2b7dea709e7c 28-30,45-46,48,172-175
+packages/arena/rain.ts
+  h_0d2b7dea709e7c 34
+packages/simulation/airfield.json
+  h_0d2b7dea709e7c 10-12,21,26
+packages/simulation/airfield.ts
+  h_0d2b7dea709e7c 3,7,9-10,12-13,21-23,27-37,41,43-57,59-63,68-69,73,75-76,78,80-83,85-107,121-129,156,173
+packages/simulation/combat.ts
+  h_0d2b7dea709e7c 221,242
+packages/simulation/decks.json
+  h_0d2b7dea709e7c 8
+packages/simulation/lift.ts
+  h_0d2b7dea709e7c 2,31-32,35-40,46,50
+packages/simulation/mobility.ts
+  h_0d2b7dea709e7c 2-3,86
+packages/simulation/zombies.ts
+  h_0d2b7dea709e7c 2,91,165-168,233
+tests/airfield-levels.test.ts
+  h_0d2b7dea709e7c 47,51-52,57,59-60,62-63,65-67,71-72,111,114-115,117-119,121-122,131-137,140-146
+tests/simulation.test.ts
+  h_0d2b7dea709e7c 174,177-178,192
+tools/airfield/apron.py
+  h_0d2b7dea709e7c 72-76,78-87,89,91-96
+tools/airfield/build.py
+  h_0d2b7dea709e7c 12,24,108
+tools/airfield/decks.py
+  h_0d2b7dea709e7c 134-140,145,197-201
+tools/airfield/expansion.py
+  h_0d2b7dea709e7c 4,82-86,90-95,139-146,185
+tools/airfield/machines.py
+  h_0d2b7dea709e7c 201-202
+tools/airfield/stairs.py
+  h_0d2b7dea709e7c 1-128
+tools/airfield/vehicles.py
+  h_0d2b7dea709e7c 1-241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ae5fe7bbdc7927ab660e73fb97b3f4208948d4f0",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
