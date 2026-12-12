@@ -72,3 +72,4 @@ h1{font-size:2.3em}.discover{top:10%}.discover h1{font-size:1.8em}.cards strong{
 }
 @media(max-height:570px) and (orientation:landscape){:root{font-size:11px}header{top:1%}.promo{top:15%;height:16vh}.promo small,.dots{display:none}.queue{bottom:3%;gap:.3em}.choice{height:15vh}.level{bottom:3%}.panel{top:14%;bottom:13%}.back{bottom:1%}.discover{top:16%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.feed .line{flex-wrap:wrap}.feed strong{font-size:1em;margin:0}.feed button{font-size:.9em;margin:.18em;padding:.5em}.feed p{margin:.25em}.feed b{color:var(--ice)}

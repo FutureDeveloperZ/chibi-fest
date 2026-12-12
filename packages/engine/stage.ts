@@ -46,7 +46,29 @@ export function cosmetic(p:Pick<Profile,'effect'|'pet'>){
  }
  return group
 }
+import {ResolutionBudget} from './quality'
 export class Stage{
+ private budget=new ResolutionBudget()
+ private companions=new Map<number,{id:string,actor?:Character}>()
+ party(ids:string[]){
+ for(const slot of [0,1]){
+ const id=ids[slot]
+ const old=this.companions.get(slot)
+ if(old?.id===id)continue
+ old?.actor?.dispose()
+ this.companions.delete(slot)
+ if(!id)continue
+ const entry:{id:string,actor?:Character}={id}
+ this.companions.set(slot,entry)
+ loadCharacter(id).then(actor=>{
+ if(this.companions.get(slot)!==entry){actor.dispose();return}
+ entry.actor=actor;actor.play('talk_idle')
+ actor.root.position.set(slot===0?-2.05:2.05,0,-1)
+ actor.root.scale.setScalar(.87);this.scene.add(actor.root)
+ }).catch(()=>{if(this.companions.get(slot)===entry)this.companions.delete(slot)})
+ }
+ }
+
  renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas')!,antialias:true,alpha:true,powerPreference:'high-performance'})
  scene=new T.Scene()
  camera=new T.PerspectiveCamera(33,1,.05,200)
@@ -81,14 +103,14 @@ export class Stage{
  }
  resize=()=>{
  this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix()
- this.renderer.setPixelRatio(Math.min(devicePixelRatio,2)*this.prefs.resolution)
+ this.renderer.setPixelRatio(Math.min(devicePixelRatio,2)*this.prefs.resolution*this.budget.scale)
  this.renderer.setSize(innerWidth,innerHeight,false)
  }
  set(p:Profile,page:string){
  const prev=this.prefs
  this.prefs=p
  if(page!==this.page){this.zoom=1;this.yaw=0;this.page=page;this.hero?.play('talk_idle')}
- if(prev.resolution!==p.resolution)this.resize()
+ if(prev.resolution!==p.resolution||prev.adaptive!==p.adaptive){this.budget.reset();this.resize()}
  this.renderer.shadowMap.enabled=p.shadows
  if(prev.effect!==p.effect||prev.pet!==p.pet||!this.decor.parent){
  this.decor.removeFromParent();disposeTree(this.decor);this.decor=cosmetic(p);this.scene.add(this.decor)
@@ -104,8 +126,9 @@ export class Stage{
  }
  emote=(name='talk_1')=>{this.hero?.play(name);this.until=this.elapsed+3}
  private frame=(ms:number)=>{
- const dt=Math.min(.1,(ms-this.last)/1000);this.last=ms
+ const seconds=(ms-this.last)/1000,dt=Math.min(.2,seconds);this.last=ms
  if(document.hidden)return
+ if(this.prefs.adaptive&&(this.match||this.page!=='Discover')&&this.budget.sample(seconds))this.resize()
  if(this.match)this.match(dt)
  else if(this.page!=='Discover'){
  this.elapsed+=dt
@@ -113,6 +136,7 @@ export class Stage{
  this.scene.background=home?this.background:null
  for(const obj of this.backdrop)obj.visible=home
  if(home)this.plaza.update(t)
+ for(const {actor} of this.companions.values())if(actor){actor.root.visible=home;if(home)actor.update(dt)}
  const portrait=innerWidth<700&&innerHeight>innerWidth
  const side=!home&&!portrait
  const distance=home?(portrait?7.55:4.6):portrait?8.6:4.85*this.zoom
@@ -133,7 +157,7 @@ export class Stage{
  this.samples++
  if(ms-this.start>=1000){
  const info=this.renderer.info
- document.querySelector('output')!.textContent=Math.round(this.samples*1000/(ms-this.start))+' FPS • '+info.render.calls+' draws • '+info.render.triangles+' tris • '+info.memory.textures+' textures'
+ document.querySelector('output')!.textContent=Math.round(this.samples*1000/(ms-this.start))+' FPS • '+info.render.calls+' draws • '+info.render.triangles+' tris • '+info.memory.textures+' textures • '+Math.round(this.renderer.getPixelRatio()*100)+'% DPR'
  this.start=ms;this.samples=0
  }
  }

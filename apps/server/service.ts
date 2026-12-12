@@ -94,6 +94,7 @@ export function serve({
       if (!record(msg)) return reject('Invalid message')
       if (seat && party) {
         switch (msg.kind) {
+          case 'social':case 'chat':party.social(seat,msg);break
           case 'input':
             if (party.match && record(msg.input)) {
               seat.input = control(msg.input)

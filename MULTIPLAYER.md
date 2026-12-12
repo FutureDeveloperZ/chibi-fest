@@ -27,3 +27,6 @@ Practice history is local even when a match used the online service. No verified
 Run `node --import tsx --test tests/rooms.test.ts` for private/public joining, capacity, authority, cancellation, reconnect, result delivery, roster validation and cleanup. Run `node --import tsx apps/server/simulator.ts cube_chase` or substitute `royale`. The simulator starts a temporary loopback service with a shortened countdown and drives two independent clients for five seconds.
 
 On an Intel Core i5-12400F with Node 26.14.0, a Cube Chase run delivered 99 frames per client at about 25 kB/s of snapshot JSON. A Wings of Victory run delivered 98 frames at about 57 kB/s per client during initial flight. Both runs ended with zero rooms. These exclude initial room and map data, transport headers and upstream traffic. They do not establish production capacity or performance under internet latency, congestion or late-match load.
+
+## Social scope
+Each seat owns its own friend requests, friends, mute, block and request preferences. These survive the reconnection grace period, expire on departure, and cannot be inherited by a new occupant of the same slot. Five recent quick phrases are kept per recipient with a send cooldown. No free text, contact list upload or account database is required. These are room relationships only. Cross-party identities and global presence remain open.

@@ -3,7 +3,10 @@ import { slide } from '../simulation/arena'
 import { applyFrame, type Message, type RequestRoom, type Room } from './protocol'
 export type { Room, RequestRoom } from './protocol'
 
+import type {Action,Phrase} from './social'
 export interface OnlineSession {
+  social(action:Action,slot:number):void
+  chat(text:Phrase):void
   ready(value: boolean): void
   cancel(): void
   leave(): void
@@ -125,6 +128,8 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     cb.status('Zombies is solo only. Select another mode for online play.')
   } else open()
   return {
+    social(action,slot){send({kind:'social',action,slot})},
+    chat(text){send({kind:'chat',text})},
     ready(value) {
       send({ kind: 'ready', value })
     },

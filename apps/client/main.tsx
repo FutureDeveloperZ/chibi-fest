@@ -12,6 +12,7 @@ import {Sound} from '../../packages/audio'
 import {rules,type Match} from '../../packages/simulation/types'
 import {connect,type Room,type OnlineSession,type RequestRoom} from '../../packages/networking'
 import {getChar,Art,Locker,Discover,Settings,Career,Extras,Options,titles} from './menu'
+import {PartyFeed} from './PartyFeed'
 import {Battle} from './play'
 const initial=read()
 const sound=new Sound(initial)
@@ -56,6 +57,7 @@ function App(){
  }
  addEventListener('keydown',key);return()=>removeEventListener('keydown',key)
  },[game,pop])
+ useEffect(()=>{stage.party(room?.players.filter(m=>m.slot!==room.self).map(m=>m.character)??[])},[room])
  const props={p,patch,go,play,emote:stage.emote}
  const promo=(['ffa','zombies','royale'] as const)[news]
  const claims=quests(p).filter(q=>q.count>=q.target&&!p.claimed.includes(q.id)).length
@@ -75,7 +77,7 @@ function App(){
  {pop&&<div className="popup">{pop==='menu'?tabs.map(t=><button key={t} onClick={()=>go(t)}>{t}</button>):pop==='account'?<><h2>{p.name}</h2><p>{status}</p><button onClick={()=>go('Career')}>Edit profile</button><button onClick={()=>go('Social')}>Party</button></>:pop==='news'?<><h2>Festival mail</h2><button onClick={()=>go('Quests')}>{claims?claims+' rewards ready':'View active quests'}</button><button onClick={()=>go('Season')}>Season 01 • Lantern Circuit</button></>:['Hello','Cheer','Sprint','Rest'].map((n,i)=><button key={n} onClick={()=>{stage.emote(['talk_1','talk_2','run','idle'][i]);open('')}}>{n}</button>)}</div>}
  {page==='Play'&&<>
  <button className="promo" onClick={()=>{if(news===0)go('Season');else{patch({mode:promo,map:0});go('Discover')}}}><Art mode={promo}><small>{['Season 01','Survival','Squad play'][news]}</small><strong>{['Lantern Circuit','After dark','Wings of Victory'][news]}</strong><div className="dots">{[0,1,2].map(i=><i key={i} className={i===news?'active':''}/>)}</div></Art></button>
- {[-1,1].map(n=><button key={n} className={'invite '+(n===1?'right':'')} title="Invite to party" onClick={()=>go('Social')}><Plus/></button>)}
+ {[-1,1].map(n=><button key={n} className={'invite '+(n===1?'right':'')} title="Invite to party" onClick={()=>go('Social')}>{room?.players.filter(m=>m.slot!==room.self)[n===1?1:0]?<Check/>:<Plus/>}</button>)}
  <div className="queue">
  <button className="choice" onClick={()=>go('Discover')}><Art mode={p.mode}><small>Change mode <ChevronRight/></small><strong>{rules[p.mode].name}</strong></Art></button>
  <div className="row"><button className="on" onClick={()=>go('Discover')}><Gamepad2/> Solo</button><button onClick={()=>go('Social')}><Users/> Party</button></div>
@@ -90,7 +92,7 @@ function App(){
  {page==='Social'&&<main className="panel"><h1>Party</h1><p><Radio/> {status}</p>
  {room?<><h2>{rules[room.mode].name} • {room.code}</h2><button onClick={()=>navigator.clipboard.writeText(location.origin+'/?room='+room.code).then(()=>statusChange('Invite copied'),()=>statusChange('Share code '+room.code))}><Copy/> Copy invite</button>
  {room.players.map(m=><div key={m.slot} className="line"><img width="44" src={getChar(m.character).portrait}/>{m.name} {room.leader===m.slot&&<Star/>}<span>{!m.connected?'Away':m.ready?'Ready':'Waiting'}</span></div>)}
- <p>Two or more players can start when everyone is ready.</p>
+ <PartyFeed room={room} session={session}/><p>Two or more players can start when everyone is ready.</p>
  <div className="row"><button onClick={leave}>Leave</button><button className="primary" onClick={()=>session?.ready(!room.players.find(m=>m.slot===room.self)?.ready)}>{room.players.find(m=>m.slot===room.self)?.ready?'Unready':'Ready up'}</button></div></>:<>
  <button onClick={()=>go('Discover')}>{rules[p.mode].name} <ChevronRight/></button><Options {...props}/>
  <div className="row"><button onClick={()=>join('create')}>Private room</button><button onClick={()=>join('public')}>Find a party</button></div><div className="row"><input value={code} placeholder="Room code" maxLength={10} onChange={e=>enter(e.target.value.trim().toUpperCase())}/><button disabled={!code} onClick={()=>join('join')}>Join</button></div></>}

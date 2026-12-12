@@ -15,7 +15,7 @@ export class Controls{
  private scope=new AbortController()
  constructor(public p:Profile,canvas:HTMLCanvasElement,pause:()=>void){
  const signal=this.scope.signal
- window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat)pause();if(e.code==='KeyM'&&!e.repeat)this.overview=!this.overview;this.keys.add(e.code)},{signal})
+ window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat)pause();if(e.code==='KeyM'&&!e.repeat){this.overview=!this.overview;this.clear()}this.keys.add(e.code)},{signal})
  window.addEventListener('keyup',e=>this.keys.delete(e.code),{signal})
  window.addEventListener('blur',()=>this.clear(),{signal})
  canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'){
@@ -25,7 +25,7 @@ export class Controls{
  window.addEventListener('pointerup',()=>this.mouse=false,{signal})
  window.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch')return
- if(firstPerson(p.mode)){
+ if(firstPerson(p.mode)&&!this.overview){
  if(this.active){
  this.yaw+=e.movementX*.003*p.sensitivity
  this.pitch=Math.min(.68,Math.max(-.68,this.pitch-e.movementY*.002*p.sensitivity*(p.invert?-1:1)))

@@ -4,7 +4,10 @@ import { createMatch, step } from '../../packages/simulation/index'
 import { rules, type Input, type Match, type Mode } from '../../packages/simulation/types'
 import { encoder, type Message, type Member } from '../../packages/networking/protocol'
 
+import {Relationships} from './relationships'
+import {actions,phrases} from '../../packages/networking/social'
 export interface Seat {
+  social:Relationships
   ticket: string
   member: Member
   socket: WebSocket | null
@@ -46,6 +49,7 @@ export class Party {
   }
   attach(socket: WebSocket, name: string, character: string) {
     const seat: Seat = {
+      social:new Relationships(),
       ticket: randomBytes(24).toString('hex'),
       socket,
       received: 0,
@@ -65,7 +69,18 @@ export class Party {
     if (this.match) send(socket, { kind: 'start', match: this.match, slot: seat.member.slot })
     this.schedule()
   }
-  private publish() {
+  social(seat:Seat,msg:Record<string,unknown>){
+ if(this.match)return
+ if(msg.kind==='chat'){
+ const text=phrases.find(t=>t===msg.text)
+ if(text&&seat.social.chat(seat,text,this.seats))this.publish()
+ }else{
+ const action=actions.find(a=>a===msg.action)
+ const target=this.seats.find(s=>s.member.slot===msg.slot)
+ if(action&&target){seat.social.act(seat,target,action);this.publish()}
+ }
+ }
+ private publish() {
     const players = this.seats.map((seat) => seat.member)
     if (!this.seats[this.leader]?.socket)
       this.leader = Math.max(
@@ -77,6 +92,7 @@ export class Party {
         kind: 'room',
         ticket: seat.ticket,
         room: {
+          social:seat.social.view(seat,this.seats),
           code: this.code,
           public: this.listed,
           mode: this.mode,
@@ -188,7 +204,7 @@ export class Party {
     this.finish()
     const leader = this.seats[this.leader]
     this.seats = this.seats.filter((s) => s !== seat)
-    this.seats.forEach((s, i) => (s.member.slot = i))
+    this.seats.forEach((s,i)=>{s.social.forget(seat);s.member.slot=i})
     this.leader = Math.max(0, this.seats.indexOf(leader))
     if (this.seats.length) this.publish()
     else this.destroy()

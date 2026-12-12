@@ -6,7 +6,7 @@ export const defaults={
  version:2,name:'Commander',character:'c010_00',effect:'None',pet:false,
  loadouts:[] as {character:string,effect:string,pet:boolean}[], stars:[] as string[],
  history:[] as Result[],xp:0,coins:0,owned:['None','Starlight'],claimed:[] as string[],
- quality:3,resolution:1,shadows:true,motion:true,shake:true,scale:1,volume:65,music:32,ui:65,sfx:65,
+ adaptive:true,quality:3,resolution:1,shadows:true,motion:true,shake:true,scale:1,volume:65,music:32,ui:65,sfx:65,
  bindings,sensitivity:1,invert:false,mode:'cube_chase' as Mode,map:0,difficulty:2,contrast:false
 }
 export type Profile=typeof defaults

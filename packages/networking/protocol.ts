@@ -15,7 +15,9 @@ export interface Member {
   connected: boolean
   ready: boolean
 }
+import type {People} from './social'
 export interface Room {
+  social:People
   code: string
   public: boolean
   mode: Mode
