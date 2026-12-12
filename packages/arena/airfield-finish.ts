@@ -67,14 +67,14 @@ export function finish(
         floor
           ? `
       vec3 stone=texture2D(map,vMapUv).rgb;
-      float contact=texture2D(contactAtlas,site.xz/vec2(44.,26.)+.5).r;
+      float contact=texture2D(contactAtlas,site.xz/vec2(60.,44.)+.5).r;
       diffuseColor.rgb*=clamp(stone*6.7+.19,.26,1.6)*contact;
     `
           : `
       float dirt=texture2D(grit,vMapUv*1.63).r;
       float seam=texture2D(map,vMapUv).r;
       float streak=texture2D(grit,vMapUv*vec2(1.2,.11)).r;
-      float ground=.31+.69*smoothstep(0.,.64,site.y);
+      float ground=.31+.69*smoothstep(0.,.64,site.y<-.24?site.y+5.:site.y);
       float patina=.27+.45*smoothstep(.054,.104,seam)+.25*smoothstep(.03,.15,dirt);
       patina*=.75+.31*smoothstep(.02,.11,streak);
       diffuseColor.rgb*=ground*patina;
@@ -87,7 +87,7 @@ export function finish(
         `
       float shelter=1.-smoothstep(-5.,-2.,site.x);
       outgoingLight*=mix(vec3(.79,.87,1.),vec3(.61,.54,.66),shelter);
-      outgoingLight*=1.-.44*smoothstep(4.1,6.4,site.y)*shelter;
+      outgoingLight*=1.-.44*smoothstep(4.1,6.4,site.y)*shelter*(1.-step(7.4,site.y));
       #include <opaque_fragment>
     `,
       )

@@ -1,3 +1,4 @@
+import {corrupted} from './corruption'
 import {isAirfield} from '../simulation/airfield'
 import * as T from 'three'
 import {createArena} from '../arena'
@@ -71,23 +72,23 @@ export class Field{
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
  const wallOffset=isAirfield(s)?.56:.7
  for(const [index,q] of s.stations.entries()){
- if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'))continue
+ if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'||q.kind==='bench'||q.kind==='lift'||q.kind==='return'))continue
  const detail=station(q,wallOffset)
  this.stations.push({index,detail});this.scene.add(detail.group)
  }
  }
- async actor(id:number,character:string){
+ async actor(id:number,character:string,infected:boolean){
  if(this.actors.has(id)||this.pending.has(id))return
  this.pending.add(id)
  try{
  const actor=await loadCharacter(character)
  if(this.disposed){actor.dispose();return}
  actor.root.scale.setScalar(.82)
- this.actors.set(id,actor);this.scene.add(actor.root)
+ this.actors.set(id,infected?corrupted(actor):actor);this.scene.add(actor.root)
  }finally{this.pending.delete(id)}
  }
  async prepare(s:Match){
- await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character))])
+ await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character,Boolean(s.lift&&p.team)))])
  }
  event(e:GameEvent){
  if(e.type==='hit'&&e.target===this.slot&&this.prefs.shake)this.shock=.16
@@ -102,7 +103,7 @@ export class Field{
  const me=fp?spectatorTarget(s,this.slot,this.subject,this.controls.cycle):self
  this.controls.cycle=0
  this.subject=me.id
- const h=me.height+me.jumpHeight
+ const h=me.deck+me.height+me.jumpHeight
  const shake=Math.sin(t*110)*this.shock
  this.shock*=Math.exp(-16*dt)
  this.cam.aspect=innerWidth/innerHeight
@@ -116,12 +117,12 @@ export class Field{
  const actor=this.actors.get(me.id)
  if(actor){this.restore=shadowOnly(actor.root,this.cam);this.hidden=me.id}
  }
- this.sun.position.set(me.x+8,16,me.z+9);this.sun.target.position.set(me.x,0,me.z)
+ this.sun.position.set(me.x+8,16+me.deck,me.z+9);this.sun.target.position.set(me.x,me.deck,me.z)
  this.fx.position.set(me.x,h,me.z);this.fx.visible=me.hp>0&&!fp
  for(const p of s.players){
  const show=p===me||distance(p,me)<(fp?65:26)&&p.height!==60
  const a=this.actors.get(p.id)
- if(!a){if(show)void this.actor(p.id,p.character).catch(()=>{});continue}
+ if(!a){if(show)void this.actor(p.id,p.character,Boolean(s.lift&&p.team)).catch(()=>{});continue}
  const ally=p.team===me.team
  const color=p.id===this.slot?0xffff7a:ally?0x52f6ff:this.prefs.contrast?0xff922b:0xff4078
  let g=this.marks.get(p.id)
@@ -134,26 +135,33 @@ export class Field{
  }
  g.visible=show&&p.hp>0&&(!fp||p!==me)
  g.children[0].visible=p.breach<0
+ g.children[1].visible=!s.lift||p.breach<0
  a.root.visible=show&&(p.hp>0||p.respawn>3)
  if(!a.root.visible)continue
- g.position.set(p.x,p.height+p.jumpHeight+.05,p.z)
+ g.position.set(p.x,p.deck+p.height+p.jumpHeight+.05,p.z)
  if(fp)g.children[1].quaternion.copy(this.cam.quaternion);g.children[1].scale.x=Math.min(1,p.hp/100)
- a.root.position.set(p.x,p.height+p.jumpHeight,p.z);a.root.scale.y=p.crouching?.58:.82
+ a.root.position.set(p.x,p.deck+p.height+p.jumpHeight,p.z);a.root.scale.y=p.crouching?.58:.82
  a.root.rotation.y=Math.atan2(p.aimX,p.aimZ)
- a.play(p.hp<=0?'death':p.cooldown>.04||(p.breach>=0&&p.interacting>0)?'shot':Math.hypot(p.vx,p.vz)>.15?'run':'idle')
+ const inbound=s.lift&&p.breach>=0
+ if(inbound&&p.interacting){
+ const lean=Math.pow(p.interacting/1.55,3)*.28
+ a.root.position.x+=p.aimX*lean
+ a.root.position.z+=p.aimZ*lean
+ }
+ a.play(p.hp<=0?'death':p.cooldown>.04||(p.breach>=0&&p.interacting>0)?'shot':Math.hypot(p.vx,p.vz)>.15?inbound?'walk':'run':'idle')
  a.update(dt)
  }
  this.cube.position.set(s.cube.x,(s.cube.owner===-1?1:2.48)+Math.sin(t*3)*.12,s.cube.z)
  this.cube.rotation.set(t,t*1.3,.7)
  this.zone.scale.setScalar(s.radius);this.zone.position.y=.035
- this.stations.forEach(({index,detail})=>detail.update(s.stations[index]))
+ this.stations.forEach(({index,detail})=>detail.update(s.stations[index],s.tick,this.prefs.motion))
  this.loot.forEach(m=>m.visible=false)
  for(const q of s.pickups){
- if(this.supplies||q.cd>0||distance(q,me)>30)continue
+ if(this.supplies||me.deck!==(q.deck??0)||q.cd>0||distance(q,me)>30)continue
  const key=q.x+':'+q.z+q.kind
  let m=this.loot.get(key)
  if(!m){m=marker(q.kind.toUpperCase(),q.kind==='medkit'?'#6dff96':'#ffe977');this.loot.set(key,m);this.scene.add(m)}
- m.position.set(q.x,.52+Math.sin(t*3)*.09,q.z);m.visible=true
+ m.position.set(q.x,me.deck+.52+Math.sin(t*3)*.09,q.z);m.visible=true
  }
  this.view?.update(me,dt,this.prefs.motion,this.prefs.bob)
  this.shots.update(s,this.cam,me.id,this.view?.muzzleNdc(this.muzzle,this.cam.aspect))

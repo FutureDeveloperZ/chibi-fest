@@ -59,7 +59,7 @@ const keys = [
   'skill',
   'burst',
   'grenade',
-  'height',
+  'height','deck','breach',
   'points',
   'interacting',
   'upgraded',
@@ -79,7 +79,7 @@ const keys = [
   'dashZ','pitch','ads','jumpHeight','crouching','walking','damageDealt','assists','streak','bestStreak','multiKill',
 ] as const satisfies readonly (keyof Player)[]
 const fields = [
-  'tick',
+  'tick','lift','repairs',
   'time',
   'scores',
   'cube',

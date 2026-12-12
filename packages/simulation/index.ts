@@ -7,6 +7,7 @@ import { think } from './bots.ts'
 import { arenaScore } from './objectives.ts'
 
 import { objective, strikeScore, strikeWait, supply } from './strike.ts'
+import { advanceLift, riding } from './lift.ts'
 import { bunker, interact, chase, waves } from './zombies.ts'
 import { flight, descend, loot, circle } from './royale.ts'
 export { spectatorTarget } from './spectator.ts'
@@ -113,7 +114,11 @@ function updatePlayer(s: Match, p: Player, inputs: Input[]) {
   if (s.mode === 'royale' && p.height) return descend(s, p, inputs[p.id] ?? idle)
   const input = p.id < s.humans ? (inputs[p.id] ?? idle) : think(s, p)
   if (s.mode === 'strike' && objective(s, p, input)) return
-  if (s.mode === 'zombies') interact(s, p, input)
+  if (s.mode === 'zombies') {
+    if (riding(s, p.id)) return
+    interact(s, p, input)
+    if (riding(s, p.id)) return
+  }
   if (s.mode === 'royale') loot(s, p, input)
   move(s, p, input)
   attack(s, p, input)
@@ -121,10 +126,18 @@ function updatePlayer(s: Match, p: Player, inputs: Input[]) {
 
 function separate(s: Match) {
   for (const p of s.players)
-    if (p.hp > 0 && !p.height && p.breach < 0)
+    if (p.hp > 0 && !p.height && p.breach < 0 && !riding(s, p.id))
       for (let j = 0; j < p.id; j++) {
         const q = s.players[j]
-        if (q.hp <= 0 || q.height || q.breach >= 0 || Math.abs(p.x - q.x) > 0.96 || Math.abs(p.z - q.z) > 0.96)
+        if (
+          q.hp <= 0 ||
+          q.height ||
+          q.deck !== p.deck ||
+          riding(s, q.id) ||
+          q.breach >= 0 ||
+          Math.abs(p.x - q.x) > 0.96 ||
+          Math.abs(p.z - q.z) > 0.96
+        )
           continue
         const d = dist(p, q)
         if (d > 0.96) continue
@@ -141,6 +154,7 @@ export function step(s: Match, inputs: Input[] = []) {
   if (s.over) return
   s.events.length = 0
   s.tick++
+  if (s.lift) advanceLift(s)
   s.time = cool(s.time)
   for (const c of s.chains) {
     c.active = cool(c.active)

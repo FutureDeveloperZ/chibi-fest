@@ -1,4 +1,5 @@
 import { dt, emit, random, type Match, type Player, type Bullet, type Input } from './types.ts'
+import { floorView } from './airfield.ts'
 import { sceneryContact, actorContact } from './contacts.ts'
 import { clear, dist, slide, clamp } from './arena.ts'
 import { equip, ladder, roles, stats } from './roster.ts'
@@ -9,13 +10,7 @@ function charge(p: Player, amount: number) {
   p.skill = (100 - p.burst) / 1.8
 }
 
-export function damage(
-  s: Match,
-  victim: Player,
-  amount: number,
-  source?: Player,
-  impactY?: number,
-) {
+export function damage(s: Match, victim: Player, amount: number, source?: Player, impactY?: number) {
   if (victim.hp <= 0 || victim.protection > 0 || victim.height > 0) return
   const dealt = Math.min(amount, victim.hp + victim.shield)
   const absorbed = Math.min(victim.shield, amount)
@@ -56,7 +51,15 @@ export function damage(
   }
   if (s.mode === 'zombies' && victim.team && source.kills % 5 === 0) {
     const cycle = ['ammo', 'double', 'purge', 'repair'] as const
-    s.pickups.push({ kind: cycle[(source.kills / 5 - 1) % 4], x: victim.x, z: victim.z, cd: 0 })
+    const q = s.stations[victim.breach]
+    const pos = q?.normal ? { x: q.x + q.normal.x, z: q.z + q.normal.z } : victim
+    s.pickups.push({
+      kind: cycle[(source.kills / 5 - 1) % 4],
+      x: pos.x,
+      z: pos.z,
+      deck: victim.deck,
+      cd: 0,
+    })
   }
   if (s.mode !== 'cube_chase') {
     source.score++
@@ -88,6 +91,7 @@ function launch(
   for (let i = 0; i < count; i++) {
     const a = angle + spread * (count > 1 ? i / (count - 1) - 0.5 : random(s) - 0.5)
     s.bullets.push({
+      deck: p.deck,
       x: p.x,
       z: p.z,
       y,
@@ -214,9 +218,9 @@ export function attack(s: Match, p: Player, input: Input) {
 function blast(s: Match, p: Player, b: Bullet) {
   emit(s, 'blast', b, p.id, -1, undefined, b.y)
   for (const q of s.players) {
-    if (q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
+    if (q.deck !== (b.deck ?? 0) || q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
     const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight)
-    if (d > b.splash || !clear(s, b, q)) continue
+    if (d > b.splash || !clear(floorView(s, b.deck), b, q)) continue
     damage(s, q, b.power * (1 - (0.6 * d) / b.splash), p)
   }
 }
@@ -234,7 +238,14 @@ export function projectiles(s: Match) {
       let target: Player | undefined,
         first = wall
       for (const q of s.players) {
-        if (q.team === p.team || !q.hp || q.height || q.protection || b.hits.includes(q.id))
+        if (
+          q.deck !== (b.deck ?? 0) ||
+          q.team === p.team ||
+          !q.hp ||
+          q.height ||
+          q.protection ||
+          b.hits.includes(q.id)
+        )
           continue
         const t = actorContact(b, q, fps ? 0.48 : 0.64, duration)
         if (t < first) {
@@ -246,7 +257,8 @@ export function projectiles(s: Match) {
       damage(s, target, b.power, p, b.y + b.vy * duration * first)
       b.hits.push(target.id)
       const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
-      if (push && target.hp > 0) slide(s, target, b.vx * duration * push, b.vz * duration * push)
+      if (push && target.hp > 0 && target.breach < 0)
+        slide(s, target, b.vx * duration * push, b.vz * duration * push)
       if (!--b.pierce) travel = first
     }
     b.x += b.vx * duration * travel

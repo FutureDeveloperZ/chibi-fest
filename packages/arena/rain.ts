@@ -4,7 +4,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js'
 /** One reduced-resolution planar reflection, broken into wet patches by two scales of aggregate. */
 export function rainFilm(grain: T.Texture, quality: number) {
   const size = quality === 4 ? 768 : 448
-  const mirror = new Reflector(new T.PlaneGeometry(44, 26), {
+  const mirror = new Reflector(new T.PlaneGeometry(60, 44), {
     textureWidth: size,
     textureHeight: Math.round(size * 0.625),
     multisample: 0,
@@ -30,6 +30,7 @@ export function rainFilm(grain: T.Texture, quality: number) {
         varying vec4 projected;
         varying vec2 deck;
         void main(){
+          if(abs(deck.x+19.)<2. && abs(deck.y)<2.)discard;
           vec2 p=deck*vec2(.21,.33);
           vec2 q=projected.xy/projected.w;
           vec2 rough=texture2D(grain,p).xy-.5;

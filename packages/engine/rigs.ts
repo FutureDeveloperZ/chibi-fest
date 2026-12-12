@@ -50,7 +50,7 @@ export class FirstPersonRig implements Rig{
  const dip=Math.min(1,p.height/24)
  this.airborne=this.initial?dip:T.MathUtils.damp(this.airborne,dip,10,dt)
  this.initial=false
- const eye=p.height+1.42+p.jumpHeight-(p.crouching?.48:0)
+ const eye=p.deck+p.height+1.42+p.jumpHeight-(p.crouching?.48:0)
  c.position.set(p.x,eye+bob,p.z)
  c.rotation.set(pitch-.52*this.airborne,-yaw,shake*.045,'YXZ')
  c.fov=this.prefs.fov*(1-.32*this.aim)+(this.prefs.motion?7*this.sprint:0)

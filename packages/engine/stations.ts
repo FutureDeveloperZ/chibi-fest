@@ -233,10 +233,32 @@ function windowExteriorTexture() {
   ctx.strokeStyle = 'rgba(215, 242, 255, 0.55)'
   ctx.lineWidth = 2
   const shards = [
-    [[0, 0], [118, 0], [52, 46], [22, 92], [0, 118]],
-    [[512, 0], [392, 0], [456, 38], [486, 86], [512, 108]],
-    [[0, 384], [88, 384], [42, 338], [0, 296]],
-    [[512, 384], [420, 384], [472, 344], [512, 304]],
+    [
+      [0, 0],
+      [118, 0],
+      [52, 46],
+      [22, 92],
+      [0, 118],
+    ],
+    [
+      [512, 0],
+      [392, 0],
+      [456, 38],
+      [486, 86],
+      [512, 108],
+    ],
+    [
+      [0, 384],
+      [88, 384],
+      [42, 338],
+      [0, 296],
+    ],
+    [
+      [512, 384],
+      [420, 384],
+      [472, 344],
+      [512, 304],
+    ],
   ]
   for (const pts of shards) {
     ctx.beginPath()
@@ -271,7 +293,7 @@ function plankTexture(variant: number) {
   // Wood grain streaks
   for (let i = 0; i < 28; i++) {
     ctx.fillStyle = i % 2 ? 'rgba(38, 20, 9, 0.22)' : 'rgba(195, 140, 88, 0.14)'
-    const y = (i * 3.6 + (variant * 7) % 11) % 96
+    const y = (i * 3.6 + ((variant * 7) % 11)) % 96
     ctx.fillRect(0, y, 512, 2 + (i % 3))
   }
   // Bevel top/bottom shadow
@@ -325,8 +347,10 @@ function benchScreenTexture(cost: number) {
 /** Local +Z faces into the playable space; -Z presses flush against the perimeter wall. */
 export function station(q: Station, wallOffset = 0.56) {
   const g = new T.Group()
-  g.position.set(q.x, 0, q.z)
-  if (q.kind === 'door' || Math.abs(q.x) > 16) g.rotation.y = q.x < 0 ? Math.PI / 2 : -Math.PI / 2
+  g.position.set(q.x, q.deck ?? 0, q.z)
+  if (q.normal) g.rotation.y = Math.atan2(q.normal.x, q.normal.z)
+  else if (q.kind === 'door' || Math.abs(q.x) > 16)
+    g.rotation.y = q.x < 0 ? Math.PI / 2 : -Math.PI / 2
   else if (q.z > 0) g.rotation.y = Math.PI
   const boards: T.Mesh[] = []
   let active = true
@@ -409,6 +433,18 @@ export function station(q: Station, wallOffset = 0.56) {
       g.add(face)
       part(side * 1.92, 1.45, 0, 0.08, 2.9, 1, amber, true)
       part(0, 2.8, side * 0.465, 1.2, 0.07, 0.04, 0xff5656, true)
+    }
+  } else if (q.kind === 'window' && q.normal) {
+    // Airfield openings have real approach geometry in the Blender scene.
+    for (let i = 0; i < 4; i++) {
+      const m = new T.Mesh(
+        new T.BoxGeometry(2.65, 0.19, 0.08),
+        new T.MeshStandardMaterial({ map: plankTexture(i), roughness: 0.86 }),
+      )
+      m.position.set(0, 0.59 + i * 0.44, 0.26)
+      m.rotation.z = i % 2 ? 0.043 : -0.059
+      g.add(m)
+      boards.push(m)
     }
   } else if (q.kind === 'window') {
     const z0 = -wallOffset
@@ -526,9 +562,20 @@ export function station(q: Station, wallOffset = 0.56) {
 
   return {
     group: g,
-    update(next: Station) {
+    update(next: Station, tick: number, motion: boolean) {
       g.visible = !next.open
-      boards.forEach((m, i) => (m.visible = i < next.boards))
+      boards.forEach((m, i) => {
+        m.visible = i < next.boards
+        if (!q.normal) return
+        const age = (tick - (next.brokenAt ?? -60)) / 60
+        const falling = motion && i === next.boards && age >= 0 && age < 0.46
+        const t = falling ? age : 0
+        m.visible ||= falling
+        m.position.y = 0.59 + i * 0.44 + t * 0.61 - 12 * t * t
+        m.position.z = 0.26 + t * 1.32
+        m.rotation.z = (i % 2 ? 1 : -1) * (0.05 + t * 1.34)
+        m.rotation.x = t * 5
+      })
     },
     dispose() {
       active = false

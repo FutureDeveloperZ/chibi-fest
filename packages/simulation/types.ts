@@ -38,6 +38,7 @@ export interface MatchOptions {
   humans?: number
 }
 export interface Point {
+  deck?: number
   x: number
   z: number
 }
@@ -65,6 +66,7 @@ export interface Input extends Point {
 }
 export type Weapon = 'AR' | 'SMG' | 'SR' | 'MG' | 'SG' | 'RL'
 export interface Player extends Point {
+  deck: number
   id: number
   team: number
   character: string
@@ -166,15 +168,34 @@ export interface GameEvent extends Point {
     | 'reload'
     | 'spawn'
     | 'round'
+    | 'splinter'
+    | 'liftMove' | 'liftArrive'
     | 'interact'
 }
 export interface Station extends Point {
-  kind: 'window' | 'door' | 'bench' | Weapon
+  kind: 'window' | 'door' | 'bench' | 'lift' | 'return' | Weapon
+  name?: string
+  normal?: Point
+  gate?: number
+  destination?: number
   cost: number
+  brokenAt?: number
   boards: number
   open: boolean
 }
+export interface Lift {
+  unlocked: boolean
+  readyAt: number
+  parked: number
+  trip?: {
+    start: number
+    from: number
+    to: number
+    riders: { id: number; x: number; z: number }[]
+  }
+}
 export interface Match {
+  lift?: Lift
   mode: Mode
   map: number
   difficulty: number
@@ -222,7 +243,7 @@ export function emit(
 ) {
   const event: GameEvent = { type, x: p.x, z: p.z, id, target }
   if (message) event.message = message
-  if (y !== undefined) event.y = y
+  if (y !== undefined || p.deck) event.y = (y??.7)+(p.deck??0)
   s.events.push(event)
 }
 export function random(s: Match) {

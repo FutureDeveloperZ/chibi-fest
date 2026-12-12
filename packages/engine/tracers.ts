@@ -21,7 +21,7 @@ export class Tracers {
  for(let i=0;i<pool.count;i++){
  const b=s.bullets[i]
  forward.set(b.vx,b.vy,b.vz).normalize()
- head.set(b.x,b.y,b.z)
+ head.set(b.x,b.y+(b.deck??0),b.z)
  tail.copy(head).addScaledVector(forward,-.68)
  if(origin&&b.owner===slot){
  const d=head.distanceTo(eye.position)

@@ -103,6 +103,7 @@ export function player(s: Match, id: number, chosen?: string) {
     rest: 0,
     breach: -1,
     nextThink: 0,
+    deck: 0,
     height: 0,
   }
   equip(

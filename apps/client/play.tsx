@@ -9,7 +9,9 @@ import {rules,type Match} from '../../packages/simulation/types'
 import {titles,Art,type MenuProps} from './menu'
 import {FieldMap} from './FieldMap'
 import {canBuy,prices} from '../../packages/simulation/strike'
-import {stationCost} from '../../packages/simulation/zombies'
+import {floorName} from '../../packages/simulation/airfield'
+import {riding} from '../../packages/simulation/lift'
+import {nearStation,stationCost} from '../../packages/simulation/zombies'
 import './play.css'
 
 type Props=MenuProps&{initial?:Match,online?:OnlineSession,slot:number,stage:Stage,sound:Sound,complete:(s:Match,i:number)=>void,exit:()=>void,restart:()=>void}
@@ -19,6 +21,7 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const [phase,set]=useState<Phase>('Loading'),[count,tick]=useState(3),[match,paint]=useState<Match>(),[run,retry]=useState(0)
  const mode=initial?.mode??p.mode,rule=rules[mode],controls=useRef<Controls|null>(null),state=useRef<Phase>('Loading')
  function show(next:Phase){
+ sound.paused=next==='Paused'
  state.current=next;set(next)
  const c=controls.current
  if(!c)return
@@ -81,7 +84,7 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  }
  }
  void load().catch(e=>{console.error(e);if(!dead)show('Failed')})
- return()=>{dead=true;document.removeEventListener('visibilitychange',hide);stage.match=undefined;cleanup();c.dispose();sound.track='Play'}
+ return()=>{dead=true;document.removeEventListener('visibilitychange',hide);stage.match=undefined;cleanup();c.dispose();sound.paused=false;sound.track='Play'}
  },[run])
  const me=match?.players[slot]
  function stick(e:PointerEvent<HTMLButtonElement>,aim:boolean){
@@ -97,9 +100,10 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  const fp=firstPerson(mode)
  const actions=(fp?['dash','interact','reload','crouch',...(mode==='royale'?[]:['swap'])]:['dash','skill','grenade','reload']) as (keyof typeof binds)[]
  const timer=Math.ceil(match?.time??0)
- const prompt=mode==='zombies'&&me?match?.stations.find(q=>!q.open&&Math.hypot(me.x-q.x,me.z-q.z)<=2.65):undefined
+ const prompt=mode==='zombies'&&me&&match?nearStation(match,me):undefined
+ const wait=match?.lift?Math.max(0,Math.ceil((match.lift.readyAt-match.tick)/60)):0
  const interactKey=controls.current?.pad?'B':binds.interact.replace('Key','')
- const promptCost=prompt&&me?stationCost(me,prompt):0
+ const promptCost=prompt?.kind==='lift'&&match?.lift?.unlocked?0:prompt&&me?stationCost(me,prompt):0
  const promptOwned=Boolean(prompt&&me&&(me.weapon===prompt.kind||me.holster?.weapon===prompt.kind))
  const hpPct=me?Math.max(0,Math.min(100,Math.ceil(me.hp))):0
  const shPct=me?Math.max(0,Math.min(100,Math.ceil(me.shield))):0
@@ -121,13 +125,15 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  <div className="score"><b>{mode==='zombies'?'Wave '+match.round:match.scores[me.team]}</b>
  <span>{mode==='zombies'&&match.phase==='live'?me.points+' PT':Math.floor(timer/60)+':'+String(timer%60).padStart(2,'0')}</span>
  <b>{mode==='zombies'?me.kills+' KO':Math.max(...match.scores.filter((_,i)=>i!==me.team))}</b></div>
- <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?(me.height===60?'Interact to drop':'Descending')+' • '+Math.ceil(me.height)+' m':!me.maxAmmo?'Interact to collect supplies':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?match.phase==='break'?'Next wave incoming':'Survive':rule.name+' • First to '+match.target}</div>
+ <div className="objective">{mode==='cube_chase'?match.cube.owner===slot?'Protect the cube':<>Claim the cube <ArrowUp style={{transform:'rotate('+Math.atan2(match.cube.x-me.x,me.z-match.cube.z)+'rad)'}}/> {Math.floor(Math.hypot(match.cube.x-me.x,match.cube.z-me.z))}m</>:mode==='royale'?me.height?(me.height===60?'Interact to drop':'Descending')+' • '+Math.ceil(me.height)+' m':!me.maxAmmo?'Interact to collect supplies':'Ring '+Math.ceil(match.radius)+' m • Center '+Math.ceil(Math.hypot(me.x,me.z))+' m':mode==='strike'?match.phase+' • '+me.points+' PT • '+(me.team?'Attack':'Defend'):mode==='zombies'?match.lift?.trip&&riding(match,slot)?'Lift • '+floorName(match.lift.trip.to):match.phase==='break'?'Next wave incoming':match.lift?(me.deck?floorName(me.deck):me.x> -4&&me.z> -7.5?'Flight Line':'Airfield')+' • Survive':'Survive':rule.name+' • First to '+match.target}</div>
  {prompt&&me.hp>0&&<div className={'interact-prompt'+(prompt.kind!=='window'&&promptCost>me.points?' short':'')}>
- {prompt.kind==='window'?prompt.boards<4?<>
- <div className="prompt-line"><kbd>{interactKey}</kbd><span>Hold to rebuild barrier <b>{prompt.boards}/4</b> • +10 PT</span></div>
+ {prompt.kind==='lift'?<div className="prompt-line">{!wait&&<kbd>{interactKey}</kbd>}<span>{wait?'Lift recharging • '+wait+'s':match.lift?.unlocked?'Ride to '+floorName(prompt.destination!):'Unlock lift • '+prompt.cost+' PT'}</span></div>
+ :prompt.kind==='return'?<div className="prompt-line"><kbd>{interactKey}</kbd>Emergency exit • Hangar</div>
+ :prompt.kind==='window'?prompt.boards<4?<>
+ <div className="prompt-line"><kbd>{interactKey}</kbd><span>Hold to rebuild barrier <b>{prompt.boards}/4</b>{match.repairs<6?(match.double?' • +20 PT':' • +10 PT'):''}</span></div>
  <div className="prompt-bar"><i style={{width:Math.min(100,me.interacting/.65*100)+'%'}}/></div>
  </>:<div className="prompt-line muted"><span>Barrier intact • 4/4 planks</span></div>
- :prompt.kind==='door'?<div className="prompt-line"><kbd>{interactKey}</kbd><span>Open gate • <b>{promptCost} PT</b></span></div>
+ :prompt.kind==='door'?<div className="prompt-line"><kbd>{interactKey}</kbd><span>Open {prompt.name??'gate'} • <b>{promptCost} PT</b></span></div>
  :prompt.kind==='bench'?me.upgraded?<div className="prompt-line muted"><span>{me.weapon} already upgraded</span></div>
  :<div className="prompt-line"><kbd>{interactKey}</kbd><span>Upgrade {me.weapon} • <b>{promptCost} PT</b></span></div>
  :<div className="prompt-line"><kbd>{interactKey}</kbd><span>{promptOwned?`Buy ${prompt.kind} ammo`:`Buy ${prompt.kind}`} • <b>{promptCost} PT</b></span></div>}
@@ -154,7 +160,7 @@ export function Battle({p,initial,online,slot,stage,sound,complete,exit}:Props){
  {phase==='Countdown'?<h1 className="count" key={count}>{count}</h1>:phase!=='Play'&&<div className="veil"><article>
  <Art mode={mode}><strong>{rule.name}</strong></Art>
  <h2>{phase==='Loading'?'Loading…':phase==='Failed'?'Map or character unavailable':phase==='Paused'?online?'Online • Match continues':'Paused':rule.maps[p.map]}</h2>
- <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {sprint?'SHIFT':binds.dash} to {sprint?'sprint':fp?'jump':'dash'} • {binds.interact.replace('Key','')} to interact</p>{fp&&<p>Right-click or hold Aim to focus. M opens the map. Drag on touch to look, or use the right stick and triggers.</p>}{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
+ <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {sprint?'SHIFT':binds.dash} to {sprint?'sprint':fp?'jump':'dash'} • {binds.interact.replace('Key','')} to interact</p>{fp&&<p>Right-click or hold Aim to focus. M opens the map. Drag on touch to look, or use the right stick and triggers.</p>}{match?.lift&&<p>Flight Line opens the crash site. Behind spawn, choose a lift panel and gather your squad inside the yellow lines.</p>}{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
  <div className="row"><button onClick={exit}>Lobby</button>
  {online&&phase==='Paused'&&<button onClick={()=>online.cancel()}>Cancel match</button>}
  {!online&&(phase==='Paused'||phase==='Failed')&&<button onClick={()=>retry(r=>r+1)}>Restart</button>}

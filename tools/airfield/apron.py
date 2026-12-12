@@ -66,17 +66,18 @@ def fence(a,b):
 
 def apron():
     group('Storm fence')
-    fence((-4,13.1,0),(22,13.1,0))
-    fence((22,13.1,0),(22,-7.5,0))
+    for a,b in [(-4,12.7),(15.3,30)]:fence((a,22,0),(b,22,0))
+    for a,b in [(-7.5,1.7),(4.3,22)]:fence((30,a,0),(30,b,0))
     group('Apron')
-    box('Tarmac',0,0,-.11,54,36,.22)
-    for i in range(-5,6):
-        box('Ink',4*i,0,.001,.022,26,.002)
-    for i in range(-3,4):
-        box('Ink',0,4*i,.001,44,.022,.002)
+    for x,z,w,d in [(-25.5,0,9,44),(6.5,0,47,44),(-19,-12,4,20),(-19,12,4,20)]:
+        box('Tarmac',x,z,-.125,w,d,.25)
+    for x in range(-28,30,4):
+        if x!=-20:box('Ink',x,0,.001,.022,44,.002)
+    for z in range(-20,22,4):
+        if z:box('Ink',0,z,.001,60,.022,.002)
     for z in [-1.3,7.7]:
-        box('Hazard',-10,z,.005,21,.118,.004)
-        box('Paint',-10,z+.17,.004,21,.04,.004)
+        box('Hazard',-8,z,.005,17,.118,.004)
+        box('Paint',-8,z+.17,.004,17,.04,.004)
     for i in range(12):
         box('Paint',-19+3.6*i,3.15,.004,1.7,.146,.007)
     for i in range(18):
@@ -88,7 +89,7 @@ def apron():
             box('Ink',x,z,.05,.49,.29,.1,.025)
             box('Ice',x,z,.11,.36,.17,.06)
     group('Airstrip horizon')
-    for x,z in [(29,-5),(29,17),(-2,19),(16,-18),(-10,24)]:
+    for x,z in [(37,-5),(37,17),(-2,29),(16,-30),(-10,30)]:
         rod('Gunmetal',(x,z,0),(x,z,8.55),.19,8,.07)
         for k in range(2):
             for j in range(4):
@@ -96,7 +97,7 @@ def apron():
                 box('Lamp',x-.2,z+j*.5-.75,8+k*.44,.055,.37,.31)
     for i in range(38):
         a=2*pi*i/38
-        x,z=44*math.cos(a),42*math.sin(a)
+        x,z=58*math.cos(a),54*math.sin(a)
         h=rng.uniform(3,10)
         rod('Midnight',(x,z,-9),(x,z,h),12,7,1.1)
     x,z=36,-17
@@ -109,7 +110,7 @@ def apron():
         a=i*pi/5
         rod('Ink',(x+2.76*math.cos(a),z+2.76*math.sin(a),10.4),
             (x+2.76*math.cos(a),z+2.76*math.sin(a),11.5),.09)
-    for x,z in [(34,6),(31,26),(9,31),(-9,33)]:
+    for x,z in [(44,6),(36,29),(6,37),(-9,39)]:
         box('Gunmetal',x,z,1.6,9,16,3.3)
         rod('Armor',(x-4.6,z,3.1),(x+4.6,z,3.1),4.9,14)
         for i in range(6):

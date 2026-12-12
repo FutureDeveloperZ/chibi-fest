@@ -166,6 +166,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         const old = previous?.players[i]
         if (!old || p.respawn > 0 || old.respawn > 0) return p
         const actor = { ...p }
+        if(frame.lift?.trip?.riders.some(r=>r.id===i))return actor
         if (i === slot && command) {
           // Small bounded dead reckoning from the last authority, replaced every snapshot.
           const ahead = Math.min(elapsed, 60) / 1000

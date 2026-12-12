@@ -1,4 +1,5 @@
-import { airfield, activeBreach, isAirfield } from './airfield.ts'
+import { dispatch, riding } from './lift.ts'
+import { gateDistance, floorView, airfield, activeBreach, isAirfield } from './airfield.ts'
 import { clear, dist, slide, waypoint } from './arena.ts'
 import { damage } from './combat.ts'
 import { pickups } from './objectives.ts'
@@ -82,6 +83,32 @@ export function stationCost(p: Player, q: Station) {
   const owned = p.weapon === q.kind ? p : p.holster?.weapon === q.kind ? p.holster : null
   return owned ? (owned.upgraded ? 900 : Math.floor(q.cost / 2)) : q.cost
 }
+export function nearStation(s: Match, p: Player) {
+  if (riding(s, p.id)) return
+  let nearest: Station | undefined
+  let best = Infinity
+  for (const q of s.stations) {
+    if (q.open || (q.deck ?? 0) !== p.deck) continue
+    if (q.kind === 'lift' && (p.x < -16.99 || Math.abs(p.z) > 1.95)) continue
+    const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(q, p)
+    if (d > 2.65) continue
+    if (
+      s.lift &&
+      q.kind !== 'door' &&
+      q.kind !== 'lift' &&
+      q.kind !== 'window' &&
+      q.kind !== 'bench' &&
+      q.kind !== 'AR' &&
+      !clear(floorView(s, p.deck), p, q)
+    )
+      continue
+    if (d < best && d <= (q.kind === 'lift' ? 1.95 : 2.65)) {
+      best = d
+      nearest = q
+    }
+  }
+  return nearest
+}
 export function interact(s: Match, p: Player, i: Input) {
   const locked = p.swapLock
   p.swapLock = Boolean(i.interact || i.swap)
@@ -96,14 +123,32 @@ export function interact(s: Match, p: Player, i: Input) {
     p.interacting = 0
     return
   }
-  const q = s.stations.find((t) => !t.open && dist(t, p) <= 2.65)
+  const q = nearStation(s, p)
   if (!q) {
     p.interacting = 0
     return
   }
+  if (q.kind === 'lift') {
+    if (!locked) dispatch(s, p, q)
+    return
+  }
+  if (q.kind === 'return') {
+    if (!locked) {
+      Object.assign(p, { deck: 0, x: -21.5, z: 7, protection: 1, vx: 0, vz: 0 })
+      emit(s, 'interact', p, p.id, -1, 'Back in the hangar')
+    }
+    return
+  }
   const price = stationCost(p, q)
   if (q.kind === 'window') {
-    if (q.boards === 4) return
+    if (
+      q.boards === 4 ||
+      (q.normal &&
+        s.players.some((o) => o.hp && o.breach === s.stations.indexOf(q) && o.jumpHeight > 0))
+    ) {
+      p.interacting = 0
+      return
+    }
     p.interacting += dt
     if (p.interacting < 0.65) return
     p.interacting = 0
@@ -133,30 +178,44 @@ export function interact(s: Match, p: Player, i: Input) {
   }
   emit(s, 'interact', q, p.id)
 }
-export function windowNormal(q: Pick<Station, 'x' | 'z'>) {
+export function windowNormal(q: Pick<Station, 'x' | 'z' | 'normal'>) {
+  if (q.normal) return q.normal
   if (Math.abs(q.x) > 16) return { x: q.x < 0 ? 1 : -1, z: 0 }
   return { x: 0, z: q.z < 0 ? 1 : -1 }
 }
-function spawnEnemy(s: Match) {
+function entrance(s: Match, seed: number) {
   const doors = s.stations.filter((q) => q.kind === 'door' && q.open).length
   const choices = s.stations.filter(
     (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : q.x < doors * 12 - 6),
   )
-  const q = choices[(s.round + s.pending) % choices.length]
+  return choices[seed % choices.length]
+}
+function approach(s: Match, p: Player, q: Station) {
   const n = windowNormal(q)
+  const lateral = q.normal ? 0.48 * Math.sin(p.id * 13 + s.tick) : 0
+  const run = q.normal ? 7.6 : 0.18
+  Object.assign(p, {
+    x: q.x - n.x * run - n.z * lateral,
+    z: q.z - n.z * run + n.x * lateral,
+    aimX: n.x,
+    aimZ: n.z,
+    deck: q.deck ?? 0,
+    jumpHeight: q.normal ? 0 : 0.44,
+    breach: s.stations.indexOf(q),
+    interacting: 0,
+    vx: 0,
+    vz: 0,
+  })
+}
+function spawnEnemy(s: Match) {
+  const q = entrance(s, s.round + s.pending)
+  if (!q) return // Everyone is inside the lift.
   const dead = s.players.find((p) => p.team && p.hp <= 0)
   const slot = dead?.id ?? s.players.length
   const p = player(s, slot, ['c012_00', 'c011_00', 'c020_00'][slot % 3])
-  Object.assign(p, {
-    x: q.x - n.x * 0.18,
-    z: q.z - n.z * 0.18,
-    aimX: n.x,
-    aimZ: n.z,
-    jumpHeight: 0.44,
-    protection: 0,
-    hp: 54 + (s.round - 1) * 17 + Math.max(0, s.round - 8) * 12,
-  })
-  p.breach = s.stations.indexOf(q)
+  approach(s, p, q)
+  p.protection = 0
+  p.hp = 54 + (s.round - 1) * 17 + Math.max(0, s.round - 8) * 12
   s.players[slot] = p
   s.pending--
   s.nextSpawn = s.tick + Math.round(60 * Math.max(0.4, 1.8 - s.round * 0.14))
@@ -167,49 +226,75 @@ export function chase(s: Match, p: Player) {
     nearest = Infinity
   for (let n = 0; n < s.humans; n++) {
     const human = s.players[n]
-    if (!human.hp) continue
+    if (!human.hp || human.deck !== p.deck || riding(s, human.id)) continue
     const distance = dist(p, human)
     if (distance < nearest) {
       nearest = distance
       victim = human
     }
   }
-  if (!victim) return
+  if (!victim) {
+    // Redirect stranded enemies through a live lane without resetting their HP or wave.
+    if (s.lift) {
+      const q = entrance(s, p.id + s.round)
+      if (q) approach(s, p, q)
+    }
+    return
+  }
   const window = p.breach >= 0 ? s.stations[p.breach] : undefined
   const d = dist(p, victim)
   if (window) {
     const n = windowNormal(window)
     p.aimX = n.x
     p.aimZ = n.z
-    if (window.boards > 0) {
+    const progress = (p.x - window.x) * n.x + (p.z - window.z) * n.z
+    if (window.normal && progress < -0.631) {
+      // Queue the lane behind the closest attacker. Only the first can tear a board.
+      const ahead = s.players.some((o) => {
+        if (!o.hp || o === p || o.breach !== p.breach) return false
+        const gap = (o.x - p.x) * n.x + (o.z - p.z) * n.z
+        return gap < 1.14 && (gap > 0 || (gap === 0 && o.id < p.id))
+      })
+      const length = Math.hypot(window.x - 0.63 * n.x - p.x, window.z - 0.63 * n.z - p.z)
+      const step = ahead ? 0 : Math.min(length, dt * Math.min(3.8, 1.7 + s.round * 0.13))
+      p.vx = (((window.x - 0.63 * n.x - p.x) / length) * step) / dt
+      p.vz = (((window.z - 0.63 * n.z - p.z) / length) * step) / dt
+      p.x += p.vx * dt
+      p.z += p.vz * dt
+      return
+    }
+    if (window.boards > 0 && (!window.normal || progress < -0.62)) {
       p.vx = 0
       p.vz = 0
-      p.jumpHeight = 0.44
+      p.jumpHeight = window.normal ? 0 : 0.44
       p.interacting += dt
       if (p.interacting >= 1.55) {
         window.boards--
         p.interacting = 0
-        emit(s, 'interact', window, p.id)
+        window.brokenAt = s.tick
+        emit(s, window.normal ? 'splinter' : 'interact', window, p.id)
       }
       return
     }
     // Vault smoothly through the broken window into the playable floor
-    const progress = (p.x - window.x) * n.x + (p.z - window.z) * n.z
-    if (progress < 0.68) {
+    if (progress < (window.normal ? 0.93 : 0.68)) {
       const climb = 3.0
       p.vx = n.x * climb
       p.vz = n.z * climb
       p.x += p.vx * dt
       p.z += p.vz * dt
       const t = Math.max(0, Math.min(1, (progress + 0.18) / 0.86))
-      p.jumpHeight = 0.44 * (1 - t) + Math.sin(t * Math.PI) * 0.22
+      p.jumpHeight = window.normal
+        ? 0.58 * Math.sin((Math.PI * (progress + 0.63)) / 1.56)
+        : 0.44 * (1 - t) + Math.sin(t * Math.PI) * 0.22
       return
     }
     p.jumpHeight = 0
+    p.interacting = 0
     p.breach = -1
   }
   if (s.tick >= p.nextThink) {
-    const goal = waypoint(s, p, victim)
+    const goal = waypoint(floorView(s, p.deck), p, victim)
     const a = Math.atan2(goal.z - p.z, goal.x - p.x)
     p.aimX = Math.cos(a)
     p.aimZ = Math.sin(a)
@@ -220,7 +305,7 @@ export function chase(s: Match, p: Player) {
   p.vx = p.aimX * speed
   p.vz = p.aimZ * speed
   if (d > 1) slide(s, p, p.vx * dt, p.vz * dt)
-  if (d < 1.55 && !p.cooldown && !victim.protection && clear(s, p, victim)) {
+  if (d < 1.55 && !p.cooldown && !victim.protection && clear(floorView(s, p.deck), p, victim)) {
     damage(s, victim, Math.min(30, 15 + s.round * 2), p)
     p.cooldown = 1.2
     victim.protection = 0.35
@@ -250,6 +335,7 @@ export function waves(s: Match) {
       const p = s.players[i]
       if (!p.hp) {
         Object.assign(p, survivorStart(s, p), {
+          deck: 0,
           ammo: p.maxAmmo,
           protection: 2,
           swapLock: false,

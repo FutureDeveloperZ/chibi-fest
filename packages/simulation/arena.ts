@@ -1,3 +1,4 @@
+import {floorView} from './airfield.ts'
 import type { Cover, Match, Player, Point } from './types.ts'
 
 /** Mirror hand-authored cover groups to provide equivalent routes for both teams. */
@@ -91,6 +92,7 @@ export function open(s: Match, x: number, z: number, r = 0.48) {
   return true
 }
 export function slide(s: Match, p: Point, dx: number, dz: number) {
+  s = floorView(s,p.deck)
   if (open(s, p.x + dx, p.z)) p.x += dx
   if (open(s, p.x, p.z + dz)) p.z += dz
 }

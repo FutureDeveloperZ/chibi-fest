@@ -10,7 +10,7 @@ export function pickups(s: Match) {
       continue
     }
     for (const p of s.players) {
-      if (p.hp <= 0 || dist(item, p) > 1.05 || (s.mode === 'zombies' && p.team)) continue
+      if (p.deck!==(item.deck??0) || p.hp <= 0 || dist(item, p) > 1.05 || (s.mode === 'zombies' && p.team)) continue
       switch (item.kind) {
         case 'medkit':
           if (p.hp >= 100) continue
