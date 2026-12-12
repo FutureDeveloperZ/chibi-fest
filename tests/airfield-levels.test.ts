@@ -56,8 +56,8 @@ test('Airfield lift stays locked until Roof or Basement opens, then enforces gro
   assert(!s.lift?.unlocked)
   assert.equal(Boolean(s.lift!.trip), false)
   step(s)
-  // Unlock Rooftop stairwell gate inside Motor Pool (1250 PT) -> brings the Freight Lift online!
-  Object.assign(p, { x: -27.5, z: 14.5 })
+  // Unlock Rooftop stairwell gate inside Radar (1250 PT) -> brings the Freight Lift online!
+  Object.assign(p, { x: -15.6, z: -14.4 })
   step(s, [use])
   assert.equal(p.points, 1250)
   assert(s.stations[6].open)
@@ -137,13 +137,13 @@ test('Basement and Rooftop stairwells provide real walkable paths back to the Ha
   assert(p.z <= -4.6)
   assert(open(s, p.x, p.z))
   assert(s.lift!.readyAt > s.tick)
-  // Unlock Rooftop stairwell gate deep in Motor Pool (1250 PT) and walk physically up to the Helipad
-  Object.assign(p, { x: -27.5, z: 14.5, points: 1250, swapLock: false })
+  // Unlock Rooftop stairwell gate deep in Radar (1250 PT) and walk physically up to the Helipad
+  Object.assign(p, { x: -15.6, z: -14.4, points: 1250, swapLock: false })
   step(s, [use])
   assert(s.stations[6].open)
-  for (let i = 0; i < 320 && p.x < -13.2; i++) step(s, [{ x: 1, z: 0, aimX: 1, aimZ: 0 }])
-  for (let i = 0; i < 120 && p.z > 12.2; i++) step(s, [{ x: 0, z: -1, aimX: 0, aimZ: -1 }])
-  assert.equal(p.deck, roof, 'Climbed physically up from Motor Pool to Rooftop Helipad')
+  for (let i = 0; i < 320 && p.x < -3.1; i++) step(s, [{ x: 1, z: 0, aimX: 1, aimZ: 0 }])
+  for (let i = 0; i < 120 && p.z < -12.0; i++) step(s, [{ x: 0, z: 1, aimX: 0, aimZ: 1 }])
+  assert.equal(p.deck, roof, 'Climbed physically up from Radar to Rooftop Helipad')
 })
 
 test('All four vertical breaches reach the lift pad and emergency exit', () => {

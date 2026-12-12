@@ -79,17 +79,16 @@ def shell():
     wall(-30,-4,-22,False,7.2)
     wall(-4,30,-22,False,4.4)
     group('Roof')
-    # Radar roof (north) solid; Motor Pool roof (south) leaves an open hatch over the Rooftop staircase (x=-21..-11.8, z=13..15.9)
-    box('Midnight',-17,-17.5,7.29,26,9,.18)
-    box('Midnight',-17,18.95,7.29,26,6.1,.18)
-    box('Midnight',-25.5,14.45,7.29,9,2.9,.18)
-    box('Midnight',-7.9,14.45,7.29,7.8,2.9,.18)
+    # Motor Pool roof (south) solid; Radar roof (north) leaves an open hatch over the Rooftop staircase (x=-10.8..-4.0, z=-15.75..-13.0)
+    box('Midnight',-17,17.5,7.29,26,9,.18)
+    box('Midnight',-17,-18.9,7.29,26,6.2,.18)
+    box('Midnight',-20.4,-14.4,7.29,19.2,2.8,.18)
     for s in [-1,1]:
         for h in (3.76,4.15):rod('Vermilion',(-30,13*s,h),(-4,13*s,h),.144)
         for x in range(-28,-4,4):
-            if s>0 and -20<=x<=-12:
-                box('Gunmetal',x,18.95,6.93,.29,6.1,.52)
-                box('Lamp',x,19.2,6.64,.25,2.4,.08)
+            if s<0 and x>=-10:
+                box('Gunmetal',x,-18.9,6.93,.29,6.2,.52)
+                box('Lamp',x,-19.1,6.64,.25,2.4,.08)
             else:
                 box('Gunmetal',x,17.5*s,6.93,.29,9,.52)
                 box('Lamp',x,17.5*s,6.64,.25,2.4,.08)

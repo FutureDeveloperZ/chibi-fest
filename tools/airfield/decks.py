@@ -131,12 +131,12 @@ def pad():
     group('Helideck Runway')
     for x,z,w,d in [(-8,-7.5,28,11),(-8,7.5,28,11),(-21.5,0,1,4),(-5.5,0,23,4)]:
         box('Gunmetal',x,z,ROOF-.10,w,d,.2)
-    # North guardrail
+    # North guardrail with 2.6m stairwell opening at x=-4.4..-1.8 into Radar stairs
     guard((-22,-13),(-9.42,-13))
-    guard((-6.58,-13),(6,-13))
-    # South guardrail with 2.8m stairwell opening at x=-14.6..-11.8 into Motor Pool stairs
-    guard((-22,13),(-14.7,13))
-    guard((-11.8,13),(-9.42,13))
+    guard((-6.58,-13),(-4.4,-13))
+    guard((-1.8,-13),(6,-13))
+    # South guardrail
+    guard((-22,13),(-9.42,13))
     guard((-6.58,13),(6,13))
     for z in (-13,13):
         box('Ink',1,z,ROOF+1.33,3.74,.142,2.66,.042)
