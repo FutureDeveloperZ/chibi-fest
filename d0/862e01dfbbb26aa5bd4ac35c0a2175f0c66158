@@ -1,0 +1,19 @@
+artifacts/concepts/airfield-gate-01.md
+  s_0b687b4bbcd2a1::t_79e1b3595245ae 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d0862e01dfbbb26aa5bd4ac35c0a2175f0c66158",
+  "prompts": {},
+  "sessions": {
+    "s_0b687b4bbcd2a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2676e-27e3-7321-97a3-3b4c748ca4bd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
