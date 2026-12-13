@@ -1,0 +1,11 @@
+.git
+node_modules
+dist
+.cache
+artifacts
+docs
+tools/airfield
+*.blend
+*.log
+.env
+.env.*

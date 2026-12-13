@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto'
+import type { Server } from 'node:http'
 import { WebSocketServer } from 'ws'
 import roster from '../../packages/characters/roster.json'
 import { rules, type Input, type Mode } from '../../packages/simulation/types'
@@ -41,19 +42,23 @@ function control(data: Record<string, unknown>): Input {
 }
 
 interface Options extends Partial<Limits> {
-  port: number
+  port?: number
   host?: string
+  server?: Server
   maxRooms?: number
 }
 export function serve({
   port,
   host = '127.0.0.1',
+  server,
   players = 6,
   grace = 15000,
   countdown = 3000,
   maxRooms = 64,
 }: Options) {
-  const wss = new WebSocketServer({ port, host, maxPayload: 2048 })
+  const wss = server
+    ? new WebSocketServer({ server, maxPayload: 2048 })
+    : new WebSocketServer({ port: port ?? 8787, host, maxPayload: 2048 })
   const rooms = new Map<string, Party>()
   let stopping = false
   wss.on('connection', (socket) => {
