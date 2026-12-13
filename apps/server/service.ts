@@ -1,0 +1,186 @@
+import { randomInt } from 'node:crypto'
+import { WebSocketServer } from 'ws'
+import roster from '../../packages/characters/roster.json'
+import { rules, type Input, type Mode } from '../../packages/simulation/types'
+import { Party, send, type Limits, type Seat } from './room'
+
+const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const characters = new Set(roster.map((r) => r.id))
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+function mode(value: unknown): value is Mode {
+  return typeof value === 'string' && Object.hasOwn(rules, value)
+}
+function axis(value: unknown) {
+  return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(-1, value)) : 0
+}
+function control(data: Record<string, unknown>): Input {
+  const input: Input = {
+    x: axis(data.x),
+    z: axis(data.z),
+    aimX: axis(data.aimX),
+    aimZ: axis(data.aimZ),
+  }
+  for (const key of ['fire', 'dash', 'skill', 'reload', 'grenade', 'interact', 'swap','walk','crouch','ads'] as const)
+    input[key] = data[key] === true
+  input.pitch=typeof data.pitch==='number'&&Number.isFinite(data.pitch)?Math.max(-1.4,Math.min(1.4,data.pitch)):0
+  const buy = data.buy
+  if (
+    buy === 'AR' ||
+    buy === 'SG' ||
+    buy === 'SR' ||
+    buy === 'RL' ||
+    buy === 'MG' ||
+    buy === 'SMG' ||
+    buy === 'armor' ||
+    buy === 'kit'
+  )
+    input.buy = buy
+  return input
+}
+
+interface Options extends Partial<Limits> {
+  port: number
+  host?: string
+  maxRooms?: number
+}
+export function serve({
+  port,
+  host = '127.0.0.1',
+  players = 6,
+  grace = 15000,
+  countdown = 3000,
+  maxRooms = 64,
+}: Options) {
+  const wss = new WebSocketServer({ port, host, maxPayload: 2048 })
+  const rooms = new Map<string, Party>()
+  let stopping = false
+  wss.on('connection', (socket) => {
+    let party: Party | undefined, seat: Seat | undefined
+    let lastSeen = Date.now(),
+      allowance = 130,
+      refill = Date.now(),
+      done = false
+    const heartbeat = setInterval(() => {
+      if (Date.now() - lastSeen > 30000 || !seat) socket.terminate()
+      else socket.ping()
+    }, 10000)
+    socket.on('pong', () => {
+      lastSeen = Date.now()
+    })
+    socket.on('error', () => socket.terminate())
+    socket.on('close', () => {
+      clearInterval(heartbeat)
+      if (!stopping && !done && seat) party?.detach(seat, false)
+    })
+    function reject(message: string) {
+      send(socket, { kind: 'error', message })
+      socket.close()
+    }
+    socket.on('message', (raw, binary) => {
+      if (done || binary || stopping) return
+      const now = Date.now()
+      if (now - refill >= 1000) {
+        allowance = 130
+        refill = now
+      }
+      if (--allowance < 0) return
+      let msg: unknown
+      try {
+        msg = JSON.parse(raw.toString())
+      } catch {
+        return reject('Invalid message')
+      }
+      if (!record(msg)) return reject('Invalid message')
+      if (seat && party) {
+        switch (msg.kind) {
+          case 'social':case 'chat':party.social(seat,msg);break
+          case 'input':
+            if (party.match && record(msg.input)) {
+              seat.input = control(msg.input)
+              seat.received = performance.now()
+            }
+            break
+          case 'ready':
+            if (typeof msg.value === 'boolean') party.ready(seat, msg.value)
+            break
+          case 'cancel':
+            if (party.leader === seat.member.slot) party.finish()
+            break
+          case 'leave':
+            done = true
+            party.detach(seat, true)
+            socket.close()
+            break
+        }
+        return
+      }
+      const code = typeof msg.code === 'string' ? msg.code.trim().toUpperCase() : ''
+      if (msg.kind === 'resume') {
+        party = rooms.get(code)
+        seat = party?.seats.find((s) => !s.socket && s.ticket === msg.ticket)
+        if (!seat || !party) return reject('Session expired')
+        party.resume(socket, seat)
+        return
+      }
+      if (
+        typeof msg.name !== 'string' ||
+        typeof msg.character !== 'string' ||
+        !characters.has(msg.character)
+      )
+        return reject('Invalid player')
+      if (msg.kind === 'join') {
+        party = rooms.get(code)
+        if (!party || party.match || party.full) return reject('Room unavailable')
+      } else {
+        if (
+          (msg.kind !== 'create' && msg.kind !== 'public') ||
+          !mode(msg.mode) ||
+          typeof msg.map !== 'number' ||
+          !Number.isInteger(msg.map) ||
+          !rules[msg.mode].maps[msg.map]
+        )
+          return reject('Mode or map unavailable')
+        if (msg.kind === 'public')
+          party = [...rooms.values()].find(
+            (r) =>
+              r.listed &&
+              r.mode === msg.mode &&
+              r.map === msg.map &&
+              !r.match &&
+              !r.full &&
+              r.seats.some((s) => s.socket),
+          )
+        if (!party) {
+          if (rooms.size >= maxRooms) return reject('Service busy')
+          let id = ''
+          do {
+            id = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('')
+          } while (rooms.has(id))
+          party = new Party(
+            id,
+            msg.mode,
+            msg.map,
+            msg.kind === 'public',
+            { players, grace, countdown },
+            () => rooms.delete(id),
+          )
+          rooms.set(id, party)
+        }
+      }
+      seat = party.attach(socket, msg.name.trim().slice(0, 24) || 'Guest', msg.character)
+    })
+  })
+  return {
+    wss,
+    rooms,
+    close() {
+      stopping = true
+      for (const room of rooms.values()) room.dispose()
+      rooms.clear()
+      for (const socket of wss.clients) socket.terminate()
+      return new Promise<void>((resolve) => wss.close(() => resolve()))
+    },
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chibi Fest • Studio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./studio.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Chibi Fest <i>Studio</i></h1>
+      <nav>
+        <button id="actor" aria-pressed="true">Characters</button
+        ><button id="world" aria-pressed="false">Maps</button
+        ><button id="save" aria-pressed="false">Save</button>
+      </nav>
+    </header>
+    <main>
+      <section id="view">
+        <canvas id="live"></canvas>
+        <div id="compare" hidden>
+          <canvas id="reference"></canvas>
+          <div id="divider"></div>
+          <b id="labelA"></b><b id="labelB"></b>
+          <input
+            id="wipe"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Comparison divider"
+          />
+        </div>
+        <output id="title"></output>
+        <output id="metric"></output>
+      </section>
+      <aside>
+        <div id="model">
+          <h2>Character</h2>
+          <input
+            type="search"
+            id="query"
+            aria-label="Search roster"
+            placeholder="Search by name or ID"
+          />
+          <select id="character" aria-label="Character"></select>
+          <label>Animation<select id="clip"></select></label>
+          <label
+            >Material<select id="material">
+              <option>Original</option>
+              <option>Toon</option>
+              <option>Normals</option>
+              <option>Wireframe</option>
+            </select></label
+          >
+        </div>
+        <div id="level" hidden>
+          <h2>Arena</h2>
+          <label>Mode<select id="mode"></select></label>
+          <label>Map<select id="map"></select></label>
+          <label class="inline"
+            ><input type="checkbox" id="collision" checked /> Collision footprints</label
+          >
+          <button id="restart">Restart simulation</button>
+          <output id="sim"></output>
+        </div>
+        <div id="transport">
+          <button id="pause">Pause</button><button id="step">Step 1/60 s</button>
+        </div>
+        <label
+          >Playback speed<select id="speed">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option selected value="1">1×</option>
+            <option value="2">2×</option>
+          </select></label
+        >
+        <h2>Render</h2>
+        <label>Quality<select id="quality"></select></label>
+        <button id="compareButton">Compare presets</button>
+        <button id="camera">Reset camera</button>
+        <button id="thumbnail" class="accent">Export PNG · 1024²</button>
+        <p>Drag to orbit, scroll to zoom, right-drag to pan.</p>
+      </aside>
+    </main>
+    <article hidden>
+      <h2>Local profile</h2>
+      <p id="summary"></p>
+      <div>
+        <button id="refresh">Refresh</button
+        ><button id="download" class="accent">Export JSON</button
+        ><button id="reset">Reset profile</button>
+      </div>
+      <pre></pre>
+    </article>
+    <dialog>
+      <form method="dialog">
+        <h2>Reset this local profile?</h2>
+        <p>
+          Close any game tabs first. This removes your settings, history and unlocks for this
+          origin. Export a backup before continuing.
+        </p>
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="confirm" id="confirm">Delete profile</button>
+      </form>
+    </dialog>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
