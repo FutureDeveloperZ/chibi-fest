@@ -27,7 +27,10 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
   const endpoint =
     url ??
     import.meta.env?.VITE_WS_URL ??
-    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.hostname + ':8787'
+    ((location.protocol === 'https:' ? 'wss://' : 'ws://') +
+      (location.port === '5173' || location.port === '5188' || location.port === '5196'
+        ? location.hostname + ':8787'
+        : location.host + '/ws'))
   let socket: WebSocket | undefined,
     closed = false,
     ticket = '',
