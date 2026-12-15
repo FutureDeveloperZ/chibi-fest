@@ -44,7 +44,10 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
   let events: Match['events'] = []
   let command: Input | undefined,
     sent = -Infinity,
-    stamp = 0
+    stamp = 0,
+    lastSample = 0,
+    intervalMs = 34
+  let pred = { x: 0, z: 0, deck: 0, ready: false }
   function send(packet: unknown) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(packet))
   }
@@ -52,6 +55,9 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     current = previous = null
     events = []
     command = undefined
+    pred.ready = false
+    lastSample = 0
+    intervalMs = 34
   }
   function open() {
     cb.status(ticket ? 'Reconnecting…' : 'Connecting…')
@@ -88,8 +94,13 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         }
         case 'frame':
           if (current) {
+            const now = performance.now()
+            if (stamp > 0) {
+              const gap = Math.max(20, Math.min(95, now - stamp))
+              intervalMs = intervalMs * 0.8 + gap * 0.2
+            }
             previous = current
-            stamp = performance.now()
+            stamp = now
             current = applyFrame(current, packet.frame)
             events.push(...packet.frame.events)
             if (events.length > 256) events.splice(0, events.length - 256)
@@ -146,7 +157,10 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       reset()
     },
     input(input) {
+      const moving = Math.hypot(input.x, input.z) > 0.01
+      const wasMoving = command ? Math.hypot(command.x, command.z) > 0.01 : false
       const edge =
+        moving !== wasMoving ||
         input.fire !== command?.fire || input.ads!==command?.ads || input.crouch!==command?.crouch || input.walk!==command?.walk ||
         input.interact !== command?.interact ||
         input.dash !== command?.dash ||
@@ -157,7 +171,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         input.buy !== command?.buy
       command = { ...input }
       const now = performance.now()
-      if (now - sent >= 32 || edge) {
+      if (now - sent >= 20 || edge) {
         send({ kind: 'input', input })
         sent = now
       }
@@ -165,35 +179,78 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     sample() {
       if (!current) return null
       const frame = current
-      const elapsed = Math.max(0, performance.now() - stamp)
-      const alpha = Math.min(1, elapsed / 50)
+      const now = performance.now()
+      const dt = lastSample ? Math.min(0.05, Math.max(0, (now - lastSample) / 1000)) : 0
+      lastSample = now
+      const elapsed = Math.max(0, now - stamp)
+      const alpha = Math.min(1, elapsed / (intervalMs * 1.15))
       const players = frame.players.map((p, i) => {
         const old = previous?.players[i]
+        if (i === slot) {
+          const actor = { ...p }
+          const riding = !!frame.lift?.trip?.riders.some((r) => r.id === i)
+          if (
+            !pred.ready ||
+            riding ||
+            p.hp <= 0 ||
+            p.respawn > 0 ||
+            p.height > 0 ||
+            frame.phase === 'supply'
+          ) {
+            pred = { x: p.x, z: p.z, deck: p.deck, ready: true }
+            return actor
+          }
+          // Continuous client-side movement prediction with soft authority reconciliation.
+          if (command && dt > 0) {
+            if (p.dashTicks) {
+              slide(frame, pred, p.vx * dt, p.vz * dt)
+            } else {
+              const mag = Math.hypot(command.x, command.z)
+              if (mag > 0.01) {
+                const sprintMode = frame.mode === 'zombies' || frame.mode === 'royale'
+                const base = sprintMode ? 5.6 : 6.1
+                const mult =
+                  (command.crouch ? 0.56 : command.ads ? 0.62 : command.walk ? 0.54 : sprintMode && command.dash && !p.exhausted ? 1.42 : 1) *
+                  (p.slow ? 0.58 : 1) *
+                  (p.boost ? 1.18 : 1)
+                const stepDist = (dt * base * mult) / Math.max(1, mag)
+                slide(frame, pred, command.x * stepDist, command.z * stepDist)
+              }
+            }
+            const err = Math.hypot(p.x - pred.x, p.z - pred.z)
+            const deckErr = Math.abs(p.deck - pred.deck)
+            if (err > 3.2 || deckErr > 2.2) {
+              pred.x = p.x
+              pred.z = p.z
+              pred.deck = p.deck
+            } else {
+              const k = 1 - Math.exp(-dt * (err > 1.0 ? 12 : 6.5))
+              pred.x += (p.x - pred.x) * k
+              pred.z += (p.z - pred.z) * k
+              pred.deck += (p.deck - pred.deck) * k
+            }
+          }
+          actor.x = pred.x
+          actor.z = pred.z
+          actor.deck = pred.deck
+          if (command) {
+            if (command.aimX || command.aimZ) {
+              actor.aimX = command.aimX
+              actor.aimZ = command.aimZ
+            }
+            if (command.pitch !== undefined) actor.pitch = command.pitch
+            actor.ads = !!command.ads
+            actor.crouching = !!command.crouch
+          }
+          return actor
+        }
         if (!old || p.respawn > 0 || old.respawn > 0) return p
         const actor = { ...p }
-        if(frame.lift?.trip?.riders.some(r=>r.id===i))return actor
-        if (i === slot && command) {
-          // Small bounded dead reckoning from the last authority, replaced every snapshot.
-          const ahead = Math.min(elapsed, 60) / 1000
-          if (p.dashTicks) slide(frame, actor, p.vx * ahead, p.vz * ahead)
-          else if (
-            p.hp > 0 &&
-            !p.height &&
-            !p.interacting &&
-            frame.phase !== 'supply' &&
-            frame.phase !== 'break'
-          ) {
-            const speed = Math.hypot(p.vx, p.vz) || 5.6
-            const scale = (ahead * speed) / Math.max(1, Math.hypot(command.x, command.z))
-            slide(frame, actor, command.x * scale, command.z * scale)
-          }
-          if (command.aimX || command.aimZ) {
-            actor.aimX = command.aimX
-            actor.aimZ = command.aimZ
-          }
-        } else if (Math.hypot(old.x - p.x, old.z - p.z) < 4) {
+        if (frame.lift?.trip?.riders.some((r) => r.id === i)) return actor
+        if (Math.hypot(old.x - p.x, old.z - p.z) < 4) {
           actor.x = old.x + (p.x - old.x) * alpha
           actor.z = old.z + (p.z - old.z) * alpha
+          if (Math.abs(old.deck - p.deck) < 2.2) actor.deck = old.deck + (p.deck - old.deck) * alpha
         }
         return actor
       })

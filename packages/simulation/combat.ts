@@ -1,3 +1,4 @@
+import {isCoin} from './coin.ts'
 import { dropKinds } from './drops.ts'
 import {isKino} from './kino.ts'
 import { dt, emit, random, type Match, type Player, type Bullet, type Input } from './types.ts'
@@ -100,10 +101,10 @@ function launch(
   for (let i = 0; i < count; i++) {
     const a = angle + spread * (count > 1 ? i / (count - 1) - 0.5 : random(s) - 0.5)
     s.bullets.push({
-      deck: isKino(s)?0:p.deck,
+      deck: (isKino(s)||isCoin(s))?0:p.deck,
       x: p.x,
       z: p.z,
-      y: y+(isKino(s)?p.deck:0),
+      y: y+((isKino(s)||isCoin(s))?p.deck:0),
       vy,
       id: s.nextBullet++,
       owner: p.id,
@@ -212,7 +213,7 @@ export function attack(s: Match, p: Player, input: Input) {
     power,
     spec.speed,
     spec.range,
-    w === 'RL' ? 2.25 : 0,
+    w === 'RL' ? 3.6 : 0,
     w === 'SR' ? 2 : 1,
   )
   if (p.empowered) p.empowered--
@@ -227,8 +228,8 @@ export function attack(s: Match, p: Player, input: Input) {
 function blast(s: Match, p: Player, b: Bullet) {
   emit(s, 'blast', b, p.id, -1, undefined, b.y)
   for (const q of s.players) {
-    if (Math.abs(q.deck - (b.deck ?? 0)) > 3.2 || q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
-    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight - (isKino(s)?q.deck:0))
+    if ((!isCoin(s)&&Math.abs(q.deck - (b.deck ?? 0)) > 3.2) || q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
+    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight - ((isKino(s)||isCoin(s))?q.deck:0))
     if (d > b.splash || !clear(floorView(s, b.deck), b, q)) continue
     damage(s, q, b.power * (1 - (0.6 * d) / b.splash), p)
   }
@@ -248,7 +249,7 @@ export function projectiles(s: Match) {
         first = wall
       for (const q of s.players) {
         if (
-          Math.abs(q.deck - (b.deck ?? 0)) > 3.2 ||
+          (!isCoin(s)&&Math.abs(q.deck - (b.deck ?? 0)) > 3.2) ||
           q.team === p.team ||
           !q.hp ||
           q.height ||
@@ -256,14 +257,14 @@ export function projectiles(s: Match) {
           b.hits.includes(q.id)
         )
           continue
-        const t = actorContact(b, q, fps ? 0.48 : 0.64, duration, isKino(s)?q.deck:0)
+        const t = actorContact(b, q, fps ? 0.48 : 0.64, duration, (isKino(s)||isCoin(s))?q.deck:0)
         if (t < first) {
           first = t
           target = q
         }
       }
       if (!target) break
-      damage(s, target, b.power, p, b.y + b.vy * duration * first - (isKino(s)?target.deck:0))
+      damage(s, target, b.power, p, b.y + b.vy * duration * first - ((isKino(s)||isCoin(s))?target.deck:0))
       b.hits.push(target.id)
       const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
       if (push && target.hp > 0 && target.breach < 0)
@@ -273,6 +274,7 @@ export function projectiles(s: Match) {
     b.x += b.vx * duration * travel
     b.z += b.vz * duration * travel
     b.y += b.vy * duration * travel
+    if (b.kind === 'RL') b.vy -= 2.4 * duration
     b.life -= duration
     if (Number.isFinite(wall) && b.pierce && fps) emit(s, 'impact', b, b.owner, -1, undefined, b.y)
     if (Number.isFinite(wall) || b.life <= 0 || !b.pierce) {

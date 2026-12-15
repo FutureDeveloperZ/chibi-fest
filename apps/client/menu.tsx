@@ -14,6 +14,8 @@ export const titles={
  royale:'Drop from the carrier with interact. Collect supplies and stay inside the ring with your squad.'
 }
 export const modes=Object.keys(titles) as Mode[]
+// Temporarily restrict the mode selector to Zombies while other modes are being reworked.
+const activeModes:Mode[]=['zombies']
 export function Art({mode,children}:{mode:Mode,children?:ReactNode}){
  if(mode==='zombies')return <div className="art art-zombies">{children}</div>
  const i=modes.indexOf(mode)
@@ -28,14 +30,14 @@ export function Options({p,patch}:MenuProps){
 export function Discover(props:MenuProps&{destination:string}){
  const {p,patch,play,go}=props
  const [q,search]=useState(''),[tab,filter]=useState('All games'),[detail,show]=useState(false)
- const recent=[...new Set(p.history.map(r=>r.mode))]
- const groups:Record<string,Mode[]>={'All games':modes,Recent:recent,Favorites:modes.filter(m=>p.stars.includes(m)),Solo:modes,Multiplayer:modes,Cooperative:['zombies','royale'],Teams:['cube_chase','skirmish','strike','instagib','royale'],Survival:['zombies','royale']}
+ const recent=[...new Set(p.history.map(r=>r.mode).filter(m=>activeModes.includes(m)))]
+ const groups:Record<string,Mode[]>={'All games':activeModes,Recent:recent,Favorites:activeModes.filter(m=>p.stars.includes(m)),Solo:activeModes,Multiplayer:activeModes,Cooperative:activeModes,Survival:activeModes}
  const best=p.history.filter(h=>h.mode===p.mode).map(h=>h.score)
  const list=groups[tab].filter(m=>rules[m].name.toLowerCase().includes(q.toLowerCase()))
  const shelf=(name:string,items:Mode[])=><section><h2>{name}</h2><div className="cards">{items.map(m=><button key={m} onClick={()=>{patch({mode:m,map:m===p.mode?p.map:0});show(true)}}><Art mode={m}><strong>{rules[m].name}</strong></Art><span><Users/> {rules[m].players} slots {p.stars.includes(m)&&<Heart fill="#ff5799"/>}</span></button>)}</div></section>
  return <main className="discover"><div className="row"><h1>Discover</h1><label className="search"><Search/><input placeholder="Find a game" value={q} onChange={e=>search(e.target.value)}/></label></div>
  <div className="row tabs">{Object.keys(groups).map(g=><button className={g===tab?'on':''} key={g} onClick={()=>filter(g)}>{g}</button>)}</div>
- {!list.length?<p>No games in this selection.</p>:tab==='All games'&&!q?<>{shelf('Festival picks',list.slice(0,4))}{shelf('Arcade & survival',list.slice(4))}{recent.length>0&&shelf('Jump back in',recent)}</>:shelf(tab,list)}
+ {!list.length?<p>No games in this selection.</p>:tab==='All games'&&!q?<>{shelf('Available modes',list)}{recent.length>0&&shelf('Jump back in',recent)}</>:shelf(tab,list)}
  {detail&&<div className="veil" role="dialog" aria-label={rules[p.mode].name} onClick={()=>show(false)}><article onClick={e=>e.stopPropagation()}><Art mode={p.mode}><strong>{rules[p.mode].name}</strong></Art>
  <p>{titles[p.mode]}</p><p><Users/> {rules[p.mode].players} player slots • {rules[p.mode].seconds?Math.ceil(rules[p.mode].seconds/60)+' min timer':'Endless waves'} {best.length>0&&' • Best '+Math.max(...best)}</p>
  <Options {...props}/><p>Move with WASD, aim with the pointer and hold to fire. Use touch sticks or a gamepad on supported devices.</p>

@@ -1,3 +1,5 @@
+import {isCoin,coinFloor} from '../../packages/simulation/coin'
+import {coinPrompt} from '../../packages/simulation/coin-actions'
 import {useEffect, useRef, useState, type CSSProperties} from 'react'
 import {
   BatteryCharging, ChevronsUp, ChevronsRight, HeartPulse, LockKeyhole,
@@ -196,6 +198,10 @@ function Effects({s,me,layout}:Pick<HUDProps,'s'|'me'|'layout'>){
 type Instruction={label:string;locked?:boolean;cost?:number;hold?:boolean;bonus?:number}
 function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
   const cost=stationCost(p,q)
+  if(isCoin(s)){
+    const hint=coinPrompt(s,q)
+    if(hint&&!(q.kind==='bench'&&p.upgraded))return {...hint,cost:hint.locked?0:cost}
+  }
   switch(q.kind){
     case 'window':
       if(q.boards===4)return
@@ -216,7 +222,7 @@ function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
     case 'bench':return p.upgraded?{label: p.weapon+' already upgraded',locked:true}:{label:'Upgrade '+p.weapon,cost}
     default:{
       const owned=[p.weapon,p.holster?.weapon,p.third?.weapon].includes(q.kind)
-      return {label:'Buy '+q.kind+(owned?' ammo':''),cost}
+      return {label:'Buy '+(q.name??q.kind)+(owned?' ammo':''),cost}
     }
   }
 }
@@ -248,7 +254,7 @@ function Prompt({s,me,interactKey,onInteract,layout}:Pick<HUDProps,'s'|'me'|'int
 export function ZombieHUD(props:HUDProps){
   const {s,me,pad,toggle,pause,layout}=props
   const travel=s.lift?.trip && riding(s,me.id)
-  const objective=me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+floorName(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
+  const objective=me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+(isCoin(s)?coinFloor:floorName)(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
   return <>
     <Radar s={s} me={me} pad={pad} toggle={toggle} layout={layout}/>
     <Heading s={s} me={me} layout={layout}/>

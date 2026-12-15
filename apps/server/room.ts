@@ -148,14 +148,14 @@ export class Party {
         this.finish(true)
         return
       }
-      if (state.tick % 3 === 0) {
+      if (state.tick % 2 === 0) {
         const payload = JSON.stringify(
           {
             kind: 'frame',
             frame: this.encode(
               state,
               this.events,
-              this.forceFull || state.tick % (state.mode === 'royale' ? 300 : 60) === 0,
+              this.forceFull || state.tick % (state.mode === 'royale' ? 300 : 120) === 0,
             ),
           },
           (_, v) =>

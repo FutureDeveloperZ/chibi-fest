@@ -18,7 +18,7 @@ export const rules = {
     seconds: 0,
     target: 0,
     players: 4,
-    maps: ['Airfield Gate 01', 'Nino Theater'],
+    maps: ['Airfield Gate 01', 'Nino Theater', 'Coin Rush'],
   },
   royale: {
     name: 'Wings of Victory',
@@ -179,8 +179,11 @@ export interface GameEvent extends Point {
     | 'interact'
 }
 export interface Station extends Point {
-  device?: 'perk'|'trap'|'turret'|'box'|'pad'|'link'|'exit'
+  lock?: 'PWR' | 'WIN'
+  span?: number
+  device?: 'perk'|'trap'|'turret'|'box'|'pad'|'link'|'exit'|'chip'|'power'|'encore'
   until?: number
+  cooldownUntil?: number
   uses?: number
   linked?: boolean
   kind: 'kino' | 'window' | 'door' | 'bench' | 'lift' | 'return' | Weapon

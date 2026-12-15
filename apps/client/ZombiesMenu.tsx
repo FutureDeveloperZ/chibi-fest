@@ -1,3 +1,5 @@
+import {isCoin} from '../../packages/simulation/coin'
+import {coinGuide} from '../../packages/simulation/coin-actions'
 import {ArrowLeft, ChevronRight, Gamepad2, Keyboard, RotateCcw, Skull, SlidersHorizontal, Timer, Users, X} from 'lucide-react'
 import {rules,type Match} from '../../packages/simulation/types'
 import {isKino,powerName} from '../../packages/simulation/kino'
@@ -42,6 +44,7 @@ function Guide({p,pad}:{p:Profile;pad:boolean}){
 }
 
 function objective(s:Match){
+  if(isCoin(s))return coinGuide(s)
   if(isKino(s)){
     if(!s.stations.find(q=>q.name===powerName)?.open)return 'Take either hall to the stage. Switch on the power to open the auditorium.'
     const pad=s.stations.find(q=>q.device==='pad')

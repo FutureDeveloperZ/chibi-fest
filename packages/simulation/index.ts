@@ -1,3 +1,4 @@
+import {isCoin} from './coin.ts'
 import { isKino } from './kino.ts'
 import { dt, emit, rules, type Match, type MatchOptions, type Input, type Player } from './types.ts'
 import { buildMap, clamp, dist, slide, spawn, freeForAll } from './arena.ts'
@@ -133,7 +134,7 @@ function separate(s: Match) {
         if (
           q.hp <= 0 ||
           q.height ||
-          (isKino(s) ? Math.abs(q.deck-p.deck) > .7 : q.deck !== p.deck) ||
+          (isKino(s)||isCoin(s) ? Math.abs(q.deck-p.deck) > .7 : q.deck !== p.deck) ||
           riding(s, q.id) ||
           q.breach >= 0 ||
           Math.abs(p.x - q.x) > 0.96 ||

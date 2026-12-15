@@ -1,3 +1,7 @@
+import {coinClear,coinEntrance,coinGoal,gateDistance as coinDistance} from './coin-path.ts'
+import {coinRush} from './coin.ts'
+import {coinUse,coinTick,trapTarget} from './coin-actions.ts'
+import {isCoin} from './coin.ts'
 import {airfieldLane,theaterLane} from './entrance.ts'
 import {giveWeapon,useDevice,tickKino} from './kino-actions.ts'
 import {isKino,kino,poweredBarrier,powerName,onGallery,inPassage,galleryView,gallery} from './kino.ts'
@@ -10,6 +14,7 @@ import { equip, player, stats } from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
 
 function survivorStart(s: Match, p: Player) {
+  if (isCoin(s)) return {x:[0,-2,2,0][p.id],z:p.id===3?33:35,aimX:0,aimZ:-1,pitch:.095}
   if (isKino(s)) return {x:[0,-2,2,0][p.id],z:p.id===3?20.6:22.32,aimX:0,aimZ:-1,pitch:.155}
   if (isAirfield(s)) return { x: -15, z: [0, 1.6, -1.6, 3.2][p.id] }
   return { x: -12 + (p.id % 2) * 1.7, z: Math.floor(p.id / 2) * 1.7 }
@@ -18,6 +23,7 @@ export function bunker(s: Match) {
   for (const p of s.players) Object.assign(p, survivorStart(s, p), { team: 0 })
   s.phase = 'break'
   s.time = 4
+  if (isCoin(s)) return coinRush(s)
   if (isAirfield(s)) return airfield(s)
   if (isKino(s)) return kino(s)
   s.width = 36
@@ -93,6 +99,14 @@ export function nearStation(s: Match, p: Player) {
   let nearest: Station | undefined
   let best = Infinity
   for (const q of s.stations) {
+    if(isCoin(s)){
+      if(q.open||Math.abs(q.deck!-p.deck)>1||q.kind==='window'&&q.boards===4)continue
+      const d=q.kind==='door'?coinDistance(q,p):dist(q,p)
+      if(d<best&&d<=(q.kind==='lift'?2.1:2.65)&&(q.kind==='door'||coinClear(s,p,q)||q.kind==='window')){
+        best=d;nearest=q
+      }
+      continue
+    }
     if (q.open || (isKino(s) ? Math.abs((q.deck??0)-p.deck)>1 : (q.deck ?? 0) !== floorBand(p.deck))) continue
     if (q.kind === 'lift' && (p.x < -16.99 || Math.abs(p.z) > 1.95)) continue
     const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(q, p)
@@ -133,6 +147,10 @@ export function interact(s: Match, p: Player, i: Input) {
   const q = nearStation(s, p)
   if (!q) {
     p.interacting = 0
+    return
+  }
+  if(isCoin(s)&&(q.kind==='door'||q.kind==='lift'||q.kind==='kino'&&q.device!=='box'&&q.device!=='perk')){
+    if(!locked)coinUse(s,p,q)
     return
   }
   if(q.kind==='kino'){if(!locked)useDevice(s,p,q);return}
@@ -196,6 +214,7 @@ export function windowNormal(q: Pick<Station, 'x' | 'z' | 'normal'>) {
   return { x: 0, z: q.z < 0 ? 1 : -1 }
 }
 function entrance(s: Match, seed: number) {
+  if(isCoin(s))return coinEntrance(s,seed)
   const doors = s.stations.filter((q) => q.kind === 'door' && q.open).length
   const choices = s.stations.filter(
     (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : isKino(s) ? q.gate === undefined || s.stations[q.gate].open : q.x < doors * 12 - 6),
@@ -218,15 +237,31 @@ function approach(s: Match, p: Player, q: Station) {
   })
   if (q.normal) (isKino(s) ? theaterLane : airfieldLane).place(p,q)
 }
+export function zombieHealth(round: number) {
+  const r = Math.max(1, round)
+  if (r <= 9) return Math.round(30 + (r - 1) * 18)
+  return Math.round(174 * 1.12 ** (r - 9))
+}
+export const massProduced = [
+  'c300_00', // Soldier EG
+  'c301_00', // Soldier FA
+  'c302_00', // Product 08
+  'c303_00', // Product 12
+  'c304_00', // iDoll Flower
+  'c305_00', // iDoll Ocean
+  'c306_00', // Soldier OW
+  'c307_00', // Product 23
+  'c308_00', // iDoll Sun
+] as const
 function spawnEnemy(s: Match) {
   const q = entrance(s, s.round + s.pending)
   if (!q) return // Everyone is inside the lift.
   const dead = s.players.find((p) => p.team && p.hp <= 0)
   const slot = dead?.id ?? s.players.length
-  const p = player(s, slot, ['c012_00', 'c011_00', 'c020_00'][slot % 3])
+  const p = player(s, slot, massProduced[(slot + s.round) % massProduced.length])
   approach(s, p, q)
   p.protection = 0
-  p.hp = 54 + (s.round - 1) * 17 + Math.max(0, s.round - 8) * 12
+  p.hp = zombieHealth(s.round)
   s.players[slot] = p
   s.pending--
   s.nextSpawn = s.tick + Math.round(60 * Math.max(0.4, 1.8 - s.round * 0.14))
@@ -253,8 +288,8 @@ export function chase(s: Match, p: Player) {
     nearest = Infinity
   for (let n = 0; n < s.humans; n++) {
     const human = s.players[n]
-    if (human.boothUntil || !human.hp || (!isKino(s) && floorBand(human.deck) !== p.deck) || riding(s, human.id)) continue
-    const distance = isKino(s) ? Math.hypot(dist(p,human),human.deck-p.deck) : dist(p,human)
+    if (human.boothUntil || !human.hp || (!isKino(s) && !isCoin(s) && floorBand(human.deck) !== p.deck) || riding(s, human.id)) continue
+    const distance = isKino(s)||isCoin(s) ? Math.hypot(dist(p,human),human.deck-p.deck) : dist(p,human)
     if (distance < nearest) {
       nearest = distance
       victim = human
@@ -322,7 +357,9 @@ export function chase(s: Match, p: Player) {
     p.breach = -1
   }
   if (s.tick >= p.nextThink) {
-    const goal = isKino(s)?theaterRoute(s,p,victim):waypoint(floorView(s, p.deck), p, victim)
+    const lure=isCoin(s)?trapTarget(s,p):undefined
+    if(lure==='stun'){p.vx=p.vz=0;return}
+    const goal = isCoin(s)?coinGoal(s,p,lure??victim):isKino(s)?theaterRoute(s,p,victim):waypoint(floorView(s, p.deck), p, victim)
     const a = Math.atan2(goal.z - p.z, goal.x - p.x)
     p.aimX = Math.cos(a)
     p.aimZ = Math.sin(a)
@@ -344,6 +381,7 @@ export function waveSize(s: Pick<Match,"round"|"humans">) {
 }
 
 export function waves(s: Match) {
+  if(isCoin(s))coinTick(s)
   if(isKino(s))tickKino(s)
   if (!s.players.some((p) => !p.team && p.hp > 0)) return finish(s, 1)
   s.double = Math.max(0, s.double - dt)

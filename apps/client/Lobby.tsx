@@ -79,7 +79,7 @@ export function LobbyHeader(props:LobbyProps){
 }
 
 // Real maps, one-click selection. The carousel never changes the configured match on its own.
-const maps=[{id:1,image:'nino'},{id:0,image:'airfield'}] as const
+const maps=[{id:2,image:'coin'},{id:1,image:'nino'},{id:0,image:'airfield'}] as const
 function Spotlight({patch,p}:MenuProps){
   const [index,setIndex]=useState(0)
   const [hover,setHover]=useState(false)

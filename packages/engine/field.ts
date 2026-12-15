@@ -1,3 +1,4 @@
+import {isCoin} from '../simulation/coin'
 import {dropDisplay} from './drops'
 import {isKino} from '../simulation/kino'
 import {theaterLane} from '../simulation/entrance'
@@ -77,6 +78,7 @@ export class Field{
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
  const wallOffset=isAirfield(s)?.56:.7
  for(const [index,q] of s.stations.entries()){
+ if(isCoin(s)&&q.kind!=='window')continue
  if(isKino(s)&&(q.kind==='kino'||q.kind==='door'||q.kind==='bench'))continue
  if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'||q.kind==='bench'||q.kind==='lift'||q.kind==='return'))continue
  const detail=station(q,wallOffset)
@@ -99,8 +101,10 @@ export class Field{
  }
  event(e:GameEvent){
  if(e.type==='hit'&&e.target===this.slot&&this.prefs.shake)this.shock=.16
+ if(e.type==='blast'&&this.prefs.shake)this.shock=Math.max(this.shock,.24)
  if(['impact','hit','death','dash','blast','pickup','skill'].includes(e.type)){
- this.particles.push({x:e.x,y:e.y??.7,z:e.z,born:this.t,color:e.type==='dash'?0x44ffff:0xffbe47})
+ this.particles.push({x:e.x,y:e.y??.7,z:e.z,born:this.t,color:e.type==='dash'?0x44ffff:e.type==='blast'?0xff5a1f:0xffbe47})
+ if(e.type==='blast')this.particles.push({x:e.x,y:(e.y??.7)+.35,z:e.z,born:this.t-.04,color:0xffd466})
  if(this.particles.length>32)this.particles.shift()
  }
  }
@@ -173,6 +177,14 @@ export class Field{
  }
  this.view?.update(me,dt,this.prefs.motion,this.prefs.bob)
  this.shots.update(s,this.cam,me.id,this.view?.muzzleNdc(this.muzzle,this.cam.aspect))
+ if(s.tick%2===0){
+ for(const b of s.bullets){
+ if(b.kind==='RL'){
+ this.particles.push({x:b.x,y:b.y+(b.deck??0),z:b.z,born:this.t-.14,color:0xd8cfc4})
+ if(this.particles.length>32)this.particles.shift()
+ }
+ }
+ }
  this.particles=this.particles.filter(v=>t-v.born<.38)
  let n=0
  for(const v of this.particles){

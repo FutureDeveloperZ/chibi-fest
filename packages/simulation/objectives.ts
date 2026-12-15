@@ -1,3 +1,4 @@
+import {isCoin} from './coin.ts'
 import { dropNames, isDrop } from './drops.ts'
 import { isKino } from './kino.ts'
 import { lines } from './voice.ts'
@@ -12,7 +13,7 @@ export function pickups(s: Match) {
       continue
     }
     for (const p of s.players) {
-      if (Math.abs(p.deck - (item.deck ?? 0)) > (isKino(s) ? .6 : 0) || p.hp <= 0 || dist(item, p) > 1.05 || (s.mode === 'zombies' && p.team)) continue
+      if (Math.abs(p.deck - (item.deck ?? 0)) > (isKino(s)||isCoin(s) ? .6 : 0) || p.hp <= 0 || dist(item, p) > 1.05 || (s.mode === 'zombies' && p.team)) continue
       switch (item.kind) {
         case 'medkit':
           if (p.hp >= (p.perks?.includes('Juggernog') ? 250 : 100)) continue

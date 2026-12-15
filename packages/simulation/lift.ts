@@ -1,3 +1,4 @@
+import {isCoin} from './coin.ts'
 import { emit, type Match, type Player, type Station, type Lift } from './types.ts'
 import { floorBand, floorName, floorUnlocked, liftAvailable } from './airfield.ts'
 
@@ -64,6 +65,13 @@ export function advanceLift(s: Match) {
     const x = -19.67 + row * 1.33,
       z = trip.riders.length === 1 ? 0 : col ? 0.77 : -0.77
     p.deck = pose.height
+    if(isCoin(s)){
+      const seat=trip.riders.length===1?0:col?.72:-.72
+      p.x=mix(r.x,seat,pose.board)
+      p.z=mix(mix(r.z,-38.25+row*1.14,pose.board),-34.5+1.2*row,pose.exit)
+      p.vx=p.vz=p.interacting=0;p.sprinting=p.ads=false;p.protection=1
+      continue
+    }
     p.x = mix(mix(r.x, x, pose.board), -15.75 + 1.2 * row, pose.exit)
     p.z = mix(r.z, z, pose.board)
     p.vx = p.vz = p.interacting = 0

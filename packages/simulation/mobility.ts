@@ -1,3 +1,4 @@
+import {isCoin} from './coin.ts'
 import { clamp, slide } from './arena.ts'
 import { stepStairs } from './airfield.ts'
 import { riding } from './lift.ts'
@@ -83,7 +84,7 @@ export function move(s: Match, p: Player, i: Input) {
   const beforeX = p.x,
     beforeZ = p.z
   slide(s, p, x * speed * dt, z * speed * dt)
-  if (s.lift && !p.team && !riding(s, p.id)) stepStairs(s, p)
+  if (s.lift && !isCoin(s) && !p.team && !riding(s, p.id)) stepStairs(s, p)
   p.vx = (p.x - beforeX) / dt
   p.vz = (p.z - beforeZ) / dt
 }

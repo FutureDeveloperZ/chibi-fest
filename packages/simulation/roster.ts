@@ -13,7 +13,7 @@ export const ladder: Weapon[] = ['RL', 'MG', 'SG', 'SMG', 'AR', 'SR']
 export const stats = {
   AR: { ammo: 28, reload: 1.35, delay: 0.17, speed: 26, range: 23, damage: 12, move: 1 },
   SG: { ammo: 8, reload: 1.55, delay: 0.62, speed: 23, range: 11, damage: 6.5, move: 1.03 },
-  RL: { ammo: 6, reload: 1.75, delay: 0.88, speed: 17.5, range: 22, damage: 34, move: 0.96 },
+  RL: { ammo: 2, reload: 2.1, delay: 1.05, speed: 15, range: 28, damage: 72, move: 0.94 },
   MG: { ammo: 55, reload: 2.05, delay: 0.17, speed: 27, range: 22, damage: 7.5, move: 0.95 },
   SR: { ammo: 5, reload: 1.6, delay: 0.92, speed: 42, range: 34, damage: 46, move: 0.98 },
   SMG: { ammo: 34, reload: 1.15, delay: 0.105, speed: 24.5, range: 16, damage: 8.5, move: 1.09 },

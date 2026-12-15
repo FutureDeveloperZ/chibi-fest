@@ -1,3 +1,5 @@
+import {coinContact} from './coin-path.ts'
+import {isCoin} from './coin.ts'
 import { approach as theater } from './kino.json' with {type:'json'}
 import { approach as cargo } from './airfield.json' with {type:'json'}
 import {isKino,kinoFloor,beneathGallery} from './kino.ts'
@@ -40,6 +42,7 @@ function perimeter(s: Match, b: Bullet, dx: number, dy: number, dz: number) {
 
 /** Sweep through the deck and expanded scenery, keeping the earliest contact on this tick. */
 export function sceneryContact(s: Match, b: Bullet, duration = dt) {
+  if(isCoin(s))return coinContact(s,b,duration)
   const dx = b.vx * duration,
     dy = b.vy * duration,
     dz = b.vz * duration

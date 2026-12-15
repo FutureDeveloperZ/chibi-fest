@@ -1,3 +1,4 @@
+import {isCoin} from './coin.ts'
 import { clear, dist } from './arena.ts'
 import { damage } from './combat.ts'
 import { powerName } from './kino.ts'
@@ -29,8 +30,8 @@ function pad(s: Match) {
 export function devicePrompt(s: Match, p: Player, q: Station) {
   const hint = (label: string, locked = false) => ({label, locked})
   if (q.device==='box'||q.device==='exit') return hint(q.name!)
-  if (q.name!=='Quick Revive'&&!s.stations.find(a=>a.name===powerName)?.open)
-    return hint('Turn on stage power first',true)
+  if (q.name!=='Quick Revive'&&!s.stations.find(a=>(a.name===powerName||a.device==='power'))?.open)
+    return hint(isCoin(s)?'Restore substation power':'Turn on stage power first',true)
   if (q.device==='perk'&&p.perks?.includes(q.name!))return hint(q.name+' owned',true)
   if (q.device==='pad'||q.device==='link') {
     const stage=pad(s)
@@ -41,6 +42,7 @@ export function devicePrompt(s: Match, p: Player, q: Station) {
       :stage.uses?hint('Link at lobby pad',true):hint('Activate stage pad')
   }
   if ((q.until??0)>s.tick)return hint(q.name+' active · '+Math.ceil((q.until!-s.tick)/60)+'s',true)
+  if ((q.cooldownUntil??0)>s.tick)return hint(q.name+' cooling · '+Math.ceil((q.cooldownUntil!-s.tick)/60)+'s',true)
   return hint(q.name!)
 }
 function travel(p: Player, boothUntil = 0) {
@@ -61,7 +63,7 @@ export function useDevice(s: Match, p: Player, q: Station) {
     q.device !== 'box' &&
     q.device !== 'exit' &&
     q.name !== 'Quick Revive' &&
-    !s.stations.find((a) => a.name === powerName)?.open
+    !s.stations.find((a) => (a.name === powerName||a.device==='power'))?.open
   )
     return
   let message = q.name
@@ -79,7 +81,7 @@ export function useDevice(s: Match, p: Player, q: Station) {
       giveWeapon(p, w)
       message = 'Mystery Box • ' + w
       q.uses = (q.uses ?? 0) + 1
-      if (q.uses >= 5) {
+      if (!isCoin(s) && q.uses >= 5) {
         const others = s.stations.filter((a) => a.device === 'box' && a !== q)
         others[Math.floor(random(s) * others.length)].open = false
         q.open = true
@@ -113,8 +115,9 @@ export function useDevice(s: Match, p: Player, q: Station) {
       break
     case 'trap':
     case 'turret':
-      if ((q.until ?? 0) > s.tick) return
+      if ((q.until ?? 0) > s.tick || (q.cooldownUntil ?? 0) > s.tick) return
       q.until = s.tick + 1800
+      q.cooldownUntil = q.until + 2700
       break
     default:
       return
