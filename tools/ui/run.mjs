@@ -17,6 +17,10 @@ try{
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,500))}})
  await page.addInitScript(()=>{localStorage.festival=JSON.stringify({version:2,mode:'zombies',map:1,history:[],quality:2,shadows:false,resolution:.8,adaptive:false,motion:false,music:0})})
  await page.goto(process.env.GAME_URL||testServer.resolvedUrls.local[0])
+ if(touch&&await page.locator('.guard-cta').isVisible().catch(()=>false)){
+   await page.locator('.guard-cta').click()
+   await page.locator('.mobile-guard').waitFor({state:'hidden'})
+ }
  const click=name=>page.getByRole('button',{name,exact:true}).first().click()
  async function shot(name){
    await page.evaluate(async()=>{await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))})

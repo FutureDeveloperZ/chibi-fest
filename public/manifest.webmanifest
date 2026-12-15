@@ -1,0 +1,9 @@
+{
+  "name": "Chibi Fest",
+  "short_name": "Chibi Fest",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#081437",
+  "theme_color": "#081437"
+}

@@ -1,7 +1,9 @@
 // Visual QA fixtures. Imported only by the development server in hud.mjs.
 import {createRoot} from 'react-dom/client'
 import {ZombieHUD} from '../../apps/client/ZombieHUD'
+import {TouchControls} from '../../apps/client/TouchControls'
 import {FieldMap} from '../../apps/client/FieldMap'
+import {bindings} from '../../packages/progression'
 import {createMatch} from '../../packages/simulation/index'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow/latin-800.css'
@@ -13,7 +15,7 @@ import '../../apps/client/play.css'
 const root=createRoot(document.getElementById('app')!)
 window.fixture=(type:string,scale=1)=>{
   const squad=type==='squad'||type==='map'||type==='airfield'
-  const s=createMatch({mode:'zombies',humans:squad?4:1,map:type==='airfield'?0:5})
+  const s=createMatch({mode:'zombies',humans:squad?4:1,map:type==='airfield'?0:1})
   const me=s.players[0]
   document.documentElement.style.setProperty('--scale',String(scale))
   s.phase='live'
@@ -41,10 +43,7 @@ window.fixture=(type:string,scale=1)=>{
   root.render(<div key={type} className="hud zombies no-motion">
     <ZombieHUD s={s} me={me} interactKey="E" reloadKey="R" pad={false} pause={()=>{}} toggle={()=>{}} swapKey="Q"/>
     <div className="reticle" style={{width:22}}>{[0,90,180,270].map(r=><i key={r} style={{transform:'rotate('+r+'deg)'}}/>)}</div>
-    <button className="stick">Move</button>
-    <div className="actions">{['Sprint','Interact','Reload','Crouch','Swap'].map(key=><button key={key}>{key}</button>)}</div>
-    <button className="touch-action fire">Fire</button>
-    <button className="touch-action ads">Aim</button>
+    <TouchControls controls={null} mode="zombies" match={s} me={me} binds={bindings}/>
     {['map','airfield'].includes(type)&&<FieldMap s={s} slot={0} close={()=>{}}/>}
   </div>)
 }

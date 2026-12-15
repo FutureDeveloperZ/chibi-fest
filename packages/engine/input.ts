@@ -7,6 +7,10 @@ export class Controls{
  keys=new Set<string>()
  mouse=false
  ads=false
+ touchAds=false
+ touchCrouch=false
+ touchSprint=false
+ autoSprint=false
  x=0;z=0;ax=0;az=0
  pad=false
  active=false
@@ -72,7 +76,7 @@ export class Controls{
  if(!this.active||this.map)return
  if(e.pointerType==='touch'){
  if(this.touchId===e.pointerId){
- this.rig.look((e.clientX-this.lastX)*.006,(e.clientY-this.lastY)*.006,this.ads)
+ this.lookTouch(e.clientX-this.lastX,e.clientY-this.lastY)
  this.lastX=e.clientX;this.lastY=e.clientY
  }
  return
@@ -96,8 +100,25 @@ export class Controls{
  this.clear()
  if(!this.map)this.lock()
  }
+ lookTouch(dx:number,dy:number){
+ if(!this.active||this.map||!this.rig.fp)return
+ const speed=Math.hypot(dx,dy)
+ const boost=1+Math.min(.85,speed*.018)
+ const scale=.0052*boost
+ const aiming=this.ads||this.keys.has('ads')||this.touchAds
+ this.rig.look(dx*scale,dy*scale,aiming)
+ }
+ toggleTouchAds(){this.touchAds=!this.touchAds}
+ toggleTouchCrouch(){
+ this.touchCrouch=!this.touchCrouch
+ if(this.touchCrouch){this.autoSprint=false;this.touchSprint=false}
+ }
+ setAutoSprint(on:boolean){
+ this.autoSprint=on
+ if(on)this.touchCrouch=false
+ }
  clear(){
- this.keys.clear();this.mouse=this.ads=false;this.x=this.z=this.ax=this.az=0;this.cycle=0
+ this.keys.clear();this.mouse=this.ads=this.touchAds=this.touchCrouch=this.touchSprint=this.autoSprint=false;this.x=this.z=this.ax=this.az=0;this.cycle=0
  this.touchId=-1;this.lockWanted=false;this.buy=undefined
  if(document.pointerLockElement===this.canvas)document.exitPointerLock()
  }
@@ -117,13 +138,15 @@ export class Controls{
  const stick=!!(axis(2)||axis(3))
  this.pad=!!g
  if(this.map||!this.active)return this.rig.command({x:0,z:0,aimX:0,aimZ:0})
+ const sprintMode=this.p.mode==='zombies'||this.p.mode==='royale'
+ if(this.autoSprint&&this.z>.25)this.autoSprint=false
  const x=axis(0)||this.x||Number(key('right')||this.keys.has('ArrowRight'))-Number(key('left')||this.keys.has('ArrowLeft'))
- const z=axis(1)||this.z||Number(key('down')||this.keys.has('ArrowDown'))-Number(key('up')||this.keys.has('ArrowUp'))
+ const z=axis(1)||this.z||(this.autoSprint&&sprintMode&&!this.x?-1:0)||Number(key('down')||this.keys.has('ArrowDown'))-Number(key('up')||this.keys.has('ArrowUp'))
  const ax=stick?axis(2):this.ax,az=stick?axis(3):this.az
  const d=Math.max(.001,Math.hypot(ax,az))
- const sprintMode=this.p.mode==='zombies'||this.p.mode==='royale'
- const sprinting=sprintMode&&(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||press(10))
- const value:Input={x,z,aimX:ax/d,aimZ:az/d,ads:this.ads||press(6)||this.keys.has('ads'),walk:key('walk'),crouch:key('crouch')||press(11),fire:this.mouse||press(7)||this.keys.has('fire'),dash:key('dash')||sprinting||press(0),skill:key('skill')||press(3),grenade:key('grenade')||press(4),reload:key('reload')||press(2),interact:key('interact')||press(1),swap:key('swap')||press(5)}
+ const sprinting=sprintMode&&(this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')||press(10)||this.touchSprint||this.autoSprint)
+ if(sprinting&&this.touchCrouch)this.touchCrouch=false
+ const value:Input={x,z,aimX:ax/d,aimZ:az/d,ads:this.ads||press(6)||this.keys.has('ads')||this.touchAds,walk:key('walk'),crouch:key('crouch')||press(11)||this.touchCrouch,fire:this.mouse||press(7)||this.keys.has('fire')||this.keys.has('fire-left'),dash:key('dash')||sprinting||press(0),skill:key('skill')||press(3),grenade:key('grenade')||press(4),reload:key('reload')||press(2),interact:key('interact')||press(1),swap:key('swap')||press(5)}
  const now=performance.now(),dt=Math.min(.05,(now-this.then)/1000)
  this.then=now
  this.rig.look(ax*dt*3.8,az*dt*2.6,!!value.ads)
