@@ -1,0 +1,24 @@
+apps/client/style.css
+  s_6c5ce38b37d94a::t_2b3d92c2c248bf 33-35
+  s_6c5ce38b37d94a::t_61453c0c18fabc 27-32,36
+apps/client/menu.tsx
+  s_6c5ce38b37d94a::t_61453c0c18fabc 18
+ASSET_INVENTORY.md
+  s_6c5ce38b37d94a::t_d7736ef7c0c600 5-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "caa7864722668f515abf7af1fd7af81138a89683",
+  "prompts": {},
+  "sessions": {
+    "s_6c5ce38b37d94a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b63-1c79-7f70-ac45-a04e2957a77d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
