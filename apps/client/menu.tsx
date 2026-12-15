@@ -15,6 +15,7 @@ export const titles={
 }
 export const modes=Object.keys(titles) as Mode[]
 export function Art({mode,children}:{mode:Mode,children?:ReactNode}){
+ if(mode==='zombies')return <div className="art art-zombies">{children}</div>
  const i=modes.indexOf(mode)
  return <div className="art" style={{backgroundPosition:(i%2)*100+'% '+Math.floor(i/2)*100/3+'%'}}>{children}</div>
 }
