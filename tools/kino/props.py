@@ -38,18 +38,23 @@ def chest(i,x,z,nx,nz):
     group('Mystery'+str(i))
     y=H if i==8 else level(x,z)
     f=Face(x,z,y,nx,nz)
-    f.b('Ebony',0,0,.426,2.21,.91,.78,.034)
-    f.b('Oak',0,0,.859,2.31,.99,.201,.031)
+    f.b('Ebony',0,0,.385,2.21,.91,.74,.034)
+    f.b('GoldLight',0,0,.74,2.08,.78,.04)
     for j in range(4):
-        f.b('Timber',0,.469,.171+j*.153,2.175,.045,.142)
+        f.b('Timber',0,.469,.165+j*.145,2.175,.045,.132)
     for a in [-1.02,-.73,.73,1.02]:
-        f.b('Iron',a,0,.507,.113,1.021,.934,.018)
-        for k in range(4):f.dot('Brass',a,.526,.156+.231*k,.026,6)
-    f.b('GoldLight',0,.489,.75,2.23,.024,.038)
+        f.b('Iron',a,0,.385,.113,1.01,.75,.018)
+        for k in range(3):f.dot('Brass',a,.526,.156+.22*k,.026,6)
+    f.b('GoldLight',0,.489,.74,2.23,.024,.038)
     for j in sides:
         f.type('Hot','?',.367*j,.517,.443,.26,.421,True)
-        f.b('Brass',j*.079,.525,.706,.096,.074,.213)
-    f.b('Iron',0,.54,.688,.157,.09,.178,.018)
+        f.b('Brass',j*.079,.525,.695,.096,.074,.19)
+    f.b('Iron',0,.54,.68,.157,.09,.17,.018)
+    group('MysteryLid'+str(i))
+    f.b('Oak',0,0,.859,2.31,.99,.201,.031)
+    for a in [-1.02,-.73,.73,1.02]:
+        f.b('Iron',a,0,.865,.118,1.03,.215,.018)
+        f.dot('Brass',a,.526,.865,.026,6)
 
 def pad(name,x,z,r):
     group(name)
@@ -91,11 +96,15 @@ def grid():
     for side in sides:
         f.dot('Cream',side*.33,.482,2.009,.163,14)
         f.r('Iron',(side*.33,.515,2.01),(side*.33-.05,.515,2.12),.014)
-        f.r('Brass',(side*.34,.507,1.45),(side*.34,.839,1.044),.043)
+        f.r('Bronze',(side*.34,.44,1.45),(side*.34,.55,1.45),.078,12)
+        f.b('Iron',side*.34,.485,1.45,.12,.14,.58,.018)
         for i in range(4):f.b('Carbon',side*.32,.399,.36+i*.09,.58,.054,.044)
-    f.r('Red',(-.44,.839,1.044),(.44,.839,1.044),.089,12)
     f.type('GoldLight','S T R O M',0,.452,2.483,1.26,.193)
     light(0,-23.51,2.21,warm,3,.41)
+    group('SwitchLever')
+    for side in sides:
+        f.r('Brass',(side*.34,.507,1.45),(side*.34,.895,1.76),.043,10)
+    f.r('Red',(-.44,.895,1.76),(.44,.895,1.76),.089,12)
     group('Bench')
     f=Face(0,-33.34)
     f.b('Iron',0,0,1.13,2.73,1.13,2.26,.169)
@@ -121,22 +130,70 @@ def build():
     pad('StagePad',0,-17,1.96)
     pad('Return',0,-27,1.035)
     grid()
-    for i,(x,z) in enumerate(cfg['traps']):
+    for i,(dx,dz,nx,nz,span,offset,two_sided,gate_idx,name) in enumerate(cfg['traps']):
         group('Trap'+str(i))
-        y=level(x,z)
-        for r in [.46,.63]:
-            ring('Iron',x,z,y+.026,r,.104,.042,16)
-        for j in range(8):
-            a=tau*j/8
-            box('Signal' if i==4 else 'Frost',x+.55*cos(a),z+.55*sin(a),y+.055,.19,.062,.018,0,(0,0,a))
-        for j in range(-3,4):box('Iron',x+j*.096,z,y+.032,.054,.638,.031)
-        # The live effect uses this socket, leaving the crossing clear.
+        y=level(dx,dz)
+        fire=name=='Fire trap'
+        f=Face(dx,dz,y,nx,nz)
+        # Overhead emitter manifold mounted inside the doorway lintel.
+        f.b('Iron',0,0,2.86,span-.16,.24,.14,.02)
+        f.b('Bronze',0,0,2.78,span-.28,.16,.06)
+        emitters=5 if span<=4.5 else 7
+        for j in range(emitters):
+            u=(j/(emitters-1)-.5)*(span-.76)
+            if fire:
+                f.r('Iron',(u,0,2.82),(u,0,2.63),.065,10)
+                f.r('Brass',(u,0,2.65),(u,0,2.56),.045,10)
+                f.dot('Signal',u,0,2.55,.032,8)
+            else:
+                f.r('Bronze',(u,0,2.82),(u,0,2.60),.058,10)
+                f.b('Cream',u,0,2.71,.11,.11,.05)
+                f.r('Radium',(u,0,2.61),(u,0,2.52),.03,8)
+        # Jamb electrodes / pilot manifolds tucked cleanly along the doorway edges.
+        for s in sides:
+            ju=s*(span*.5-.08)
+            if fire:
+                f.r('Iron',(ju,0,.12),(ju,0,.64),.055,8)
+                f.r('Brass',(ju,0,.38),(ju-s*.12,0,.38),.038,8)
+            else:
+                f.r('Bronze',(ju,0,.35),(ju,0,2.58),.034,8)
+                for h in [.68,1.35,2.02]:
+                    f.b('Cream',ju,0,h,.095,.11,.08)
+                    f.r('Radium',(ju,0,h),(ju-s*.11,0,h),.026,8)
+        # Wall-mounted trap switch box(es) beside the doorway + conduit to lintel.
+        for face_sign in ([1,-1] if two_sided else [1]):
+            sx,sz,_=f.p(offset,0,0)
+            sf=Face(sx,sz,y,nx*face_sign,nz*face_sign)
+            v=.31
+            sf.b('Iron',0,v+.07,1.42,.42,.16,.64,.02)
+            sf.b('Military',0,v+.14,1.42,.36,.06,.56,.012)
+            sf.frame('Bronze',0,v+.175,1.42,.35,.54,.025,.028)
+            sf.b('Carbon',0,v+.172,1.34,.24,.04,.30)
+            sf.b('Signal' if fire else 'GoldLight',0,v+.182,1.62,.26,.025,.065)
+            # Conduit pipe linking the switch box directly up into the doorway emitter bar.
+            sf.r('Iron',(0,v+.05,1.74),(0,v+.05,2.86),.036,8)
+            edge_u=-offset*face_sign
+            dir_u=1 if edge_u>0 else -1
+            reach=max(.15,abs(edge_u)-span*.5+.05)
+            sf.r('Iron',(0,v+.05,2.86),(dir_u*reach,v+.05,2.86),.036,8)
     for i,(x,z) in enumerate(cfg['turrets']):
         group('Sentinel'+str(i))
-        lathe('Iron',x,z,0,[(.36,0),(.36,.13),(.18,.19),(.13,.76),(.32,.89),(.32,1.1)])
-        ring('Signal',x,z,.98,.337,.05,.079,18)
-        globe('Military',x,z,1.27,.427,16)
+        lathe('Iron',x,z,0,[(.42,0),(.42,.12),(.22,.20),(.16,.76),(.34,.88),(.34,1.08),(.20,1.16)])
+        ring('Signal',x,z,.98,.355,.05,.075,18)
+        for k in range(3):
+            a=tau*k/3+pi/6
+            rod('Iron',(x+cos(a)*.16,z+sin(a)*.16,.48),(x+cos(a)*.46,z+sin(a)*.46,.08),.055,8)
+        group('SentinelHead'+str(i))
+        # Turret head centered at (x, z, 1.28), facing +Z in local space.
+        globe('Military',x,z,1.28,.38,16)
+        box('Iron',x,z-.22,1.29,.48,.42,.34,.04)
+        box('Bronze',x,z-.06,1.56,.26,.34,.11,.02)
+        rod('Signal',(x,z+.28,1.42),(x,z+.44,1.42),.095,12)
+        rod('Radium',(x,z+.34,1.42),(x,z+.46,1.42),.045,10)
         for j in sides:
-            rod('Iron',(x+.246*j,z,1.24),(x+.514*j,z,1.24),.257,14)
-            rod('Brass',(x+.478*j,z,1.24),(x+.53*j,z,1.24),.144,14)
-        rod('Signal',(x,z+.38,1.29),(x,z+.46,1.29),.127,12)
+            bx=x+.28*j
+            box('Iron',bx,z+.14,1.24,.18,.48,.22,.025)
+            rod('Iron',(bx,z+.18,1.24),(bx,z+.94,1.24),.062,12)
+            for k in range(3):
+                rod('Brass',(bx,z+.40+k*.18,1.24),(bx,z+.45+k*.18,1.24),.078,12)
+            rod('Signal',(bx,z+.90,1.24),(bx,z+.98,1.24),.042,10)

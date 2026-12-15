@@ -126,9 +126,9 @@ export function kino(s:Match){
    if(side>0)wall(outer,(landing+11)/2,.21,landing-11,gallery)
    wall(side*outer,(foot+landing)/2,.22,foot-landing,gallery+1)
    wall(23+2*side,(7+foyerFoot)/2,.22,7-foyerFoot,gallery+1)
-   place(side<0?'SG':'AR',11*side,24,500,{normal:{x:0,z:-1}})
+   place(side<0?'SG':'AR',12*side,24,500,{normal:{x:0,z:-1}})
    place('SMG',28*side,11,1000,{normal:{x:-side,z:0}})
-   place(side<0?'AR':'SMG',28*side,3,side<0?1200:1000,{normal:{x:-side,z:0}})
+   place(side<0?'AR':'SMG',side<0?-18:28,side<0?-3.8:3,side<0?1200:1000,{normal:{x:-1,z:0}})
  }
  wall((17+outer)/2,balconyEdge,17-outer,.26,gallery+1)
  // The stationary furniture has simple, independent navigation proxies.
@@ -148,7 +148,14 @@ export function kino(s:Match){
  place('kino',0,15,0,{name:'Lobby link pad',device:'link'})
  place('kino',0,-27,0,{name:'Return to lobby',device:'exit'})
  place('bench',0,-33,5000,{normal:{x:0,z:1}})
- for(const [x,z] of plan.traps)place('kino',x,z,1000,{device:'trap',name:x===-20?'Fire trap':'Electric trap'})
+ for(const row of plan.traps){
+    const [dx,dz,nx,nz,span,offset,twoSided,gate,name]=row as [number,number,number,number,number,number,number,number,string]
+    const sx=dx+offset*nz,sz=dz-offset*nx
+    const x=sx+.95*nx,z=sz+.95*nz
+    const alt=twoSided?{x:sx-.95*nx,z:sz-.95*nz}:undefined
+    const zone={x:dx,z:dz,w:nx?2.2:span+.2,d:nx?span+.2:2.2}
+    place('kino',x,z,1000,{device:'trap',name,span,normal:{x:nx,z:nz},alt,zone,gate:gate<0?undefined:gate})
+ }
  for(const [x,z] of plan.turrets)place('kino',x,z,1500,{device:'turret',name:z===-17?'Stage turret':'Foyer turret'})
  const first=Math.floor(random(s)*(plan.boxes.length-1))
  plan.boxes.forEach(([x,z],i)=>place('kino',x,z,950,{device:'box',name:'Mystery Box',open:i!==first}))

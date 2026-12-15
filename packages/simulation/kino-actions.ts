@@ -41,6 +41,7 @@ export function devicePrompt(s: Match, p: Player, q: Station) {
     return stage.linked?hint('Teleport to projector booth')
       :stage.uses?hint('Link at lobby pad',true):hint('Activate stage pad')
   }
+  if (q.device==='trap'&&q.gate!==undefined&&!s.stations[q.gate]?.open)return hint('Open doorway first',true)
   if ((q.until??0)>s.tick)return hint(q.name+' active · '+Math.ceil((q.until!-s.tick)/60)+'s',true)
   if ((q.cooldownUntil??0)>s.tick)return hint(q.name+' cooling · '+Math.ceil((q.cooldownUntil!-s.tick)/60)+'s',true)
   return hint(q.name!)
@@ -79,6 +80,7 @@ export function useDevice(s: Match, p: Player, q: Station) {
       )
       const w = pool[Math.floor(random(s) * pool.length)]
       giveWeapon(p, w)
+      q.openedAt = s.tick
       message = 'Mystery Box • ' + w
       q.uses = (q.uses ?? 0) + 1
       if (!isCoin(s) && q.uses >= 5) {
@@ -114,8 +116,11 @@ export function useDevice(s: Match, p: Player, q: Station) {
       travel(p)
       break
     case 'trap':
+      if (q.gate !== undefined && !s.stations[q.gate]?.open) return
     case 'turret':
       if ((q.until ?? 0) > s.tick || (q.cooldownUntil ?? 0) > s.tick) return
+      q.openedAt = s.tick
+      q.target = undefined
       q.until = s.tick + 1800
       q.cooldownUntil = q.until + 2700
       break
@@ -132,21 +137,45 @@ export function tickKino(s: Match) {
   for (const p of s.players)
     if (p.boothUntil && p.boothUntil <= s.tick) travel(p)
   for (const q of s.stations) {
-    if (!q.until || q.until <= s.tick) continue
+    if (!q.until || q.until <= s.tick) {
+      if (q.target) q.target = undefined
+      continue
+    }
     const turret = q.device === 'turret'
-    if (turret ? s.tick % 12 !== 0 : q.device !== 'trap') continue
+    if (turret) {
+      if (s.tick % 12 !== 0) continue
+      let best: Player | undefined
+      let bestD = 14
+      for (const enemy of s.players) {
+        if (!enemy.team || !enemy.hp || enemy.breach >= 0) continue
+        if (Math.abs((q.deck ?? 0) - enemy.deck) > 3.6) continue
+        const d = dist(q, enemy)
+        if (d > bestD || !clear(s, q, enemy)) continue
+        best = enemy
+        bestD = d
+      }
+      if (!best) continue
+      q.target = { x: best.x, y: (best.deck ?? 0) + 1.05, z: best.z, tick: s.tick }
+      emit(s, 'fire', q, -1)
+      emit(s, 'impact', { x: best.x, z: best.z }, -1, best.id, undefined, (best.deck ?? 0) + 1.05)
+      damage(s, best, 45)
+      continue
+    }
+    if (q.device !== 'trap') continue
     for (const enemy of s.players) {
-      if (
-        !enemy.team ||
-        !enemy.hp ||
-        enemy.breach >= 0 ||
-        Math.abs((q.deck??0)-enemy.deck)>1.5 ||
-        dist(q, enemy) > (turret ? 10 : 3.2) ||
-        !clear(s, q, enemy)
-      )
+      if (!enemy.team || !enemy.hp || enemy.breach >= 0) continue
+      if (Math.abs((q.deck ?? 0) - enemy.deck) > 1.4) continue
+      if (q.zone) {
+        if (
+          Math.abs(enemy.x - q.zone.x) > q.zone.w / 2 ||
+          Math.abs(enemy.z - q.zone.z) > q.zone.d / 2
+        )
+          continue
+      } else if (dist(q, enemy) > 3.2 || !clear(s, q, enemy)) {
         continue
-      damage(s, enemy, turret ? 45 : enemy.hp + enemy.shield)
-      if (turret) break
+      }
+      emit(s, 'impact', { x: enemy.x, z: enemy.z }, -1, enemy.id, undefined, enemy.deck + 1.0)
+      damage(s, enemy, enemy.hp + enemy.shield)
     }
   }
 }

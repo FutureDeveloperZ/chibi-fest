@@ -126,9 +126,9 @@ def reception():
     trunk(f,-1.46,0,.829)
     sign(Face(-13.56,11.43),12,0,.6,1.06,1.84)
     # Braced steel panels partially cover the old auditorium doors.
-    group('MainDoors')
     f=Face(0,11)
     for s in sides:
+        group('MainDoor'+('L' if s<0 else 'R'))
         f.b('Slate',s*1.41,.32,1.366,2.72,.081,2.664)
         faceplate(f,s*1.431,.368,1.41,2.57,2.409,s,'Ivory')
         faceplate(f,s*1.426,.43,1.436,2.33,2.13,s,'Slate')
@@ -138,11 +138,13 @@ def reception():
         for k in range(5):f.b('Night',s*1.969,.515,.51+k*.061,.82,.06,.03)
         for k in range(3):f.b('Ivory',s*(2.45-k*.19),.534,1.53,.092,.036,.325,0,s*.48)
         for k in range(2):f.b('Iron',s*2.67,.548,.54+k*1.75,.62,.148,.182)
+        if s<0:
+            plate(f,12,-1.48,.56,1.38,1.64).rotation_euler.y=-.167
+        else:
+            for i in range(3):
+                cable('Wire',f.p(1.63,.421,2.89),f.p(2.8,.73,.127),.83+i*.27,.029)
+    group('MainDoors')
     sign(f,9,0,.571,2.21,2.53)
-    plate(f,12,-1.48,.56,1.38,1.64).rotation_euler.y=-.167
-    # Cable harnesses loop past the maroon upper panels.
-    for i in range(3):
-        cable('Wire',f.p(1.63,.421,2.89),f.p(2.8,.73,.127),.83+i*.27,.029)
     f.b('Night',0,.597,1.41,.572,.183,.498,.026)
     for i in range(3):f.b('Signal',0,.701,1.284+i*.115,.338,.02,.04)
 

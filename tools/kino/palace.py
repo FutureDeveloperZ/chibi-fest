@@ -69,8 +69,9 @@ def pillar(x,z,y,h,r=.3):
     for a in [.51,.63,h-.55]:
         rod('Brass',(x,z,y+a-.035),(x,z,y+a+.035),r*1.1,16)
 
-def gate(f,w,h,stage=False):
+def gate(f,w,h,prefix=None,braces=None):
     for side in sides:
+        if prefix:group(prefix+('L' if side<0 else 'R'))
         a=side*w*.25
         f.b('Ebony',a,0,h*.5,w*.5-.025,.24,h)
         for sign in sides:
@@ -85,6 +86,8 @@ def gate(f,w,h,stage=False):
             for level in [.3,h-.3]:
                 f.b('Iron',side*(w/2-.21),.194*sign,level,.37,.052,.08)
     # Splintered cross braces, aged enamel route plate and a central lock
+    if braces:group(braces)
+    elif prefix:group(prefix)
     for j in sides:
         f.b('Timber',.06*j,.25+.035*j,1.24,w*.87,.061,.17,.009,.27*j)
         for k in sides:
@@ -106,7 +109,7 @@ def public_entry():
     box('Oak',0,11.35,2.907,6,.26,.15)
     box('Brass',0,11.52,2.975,6.2,.12,.075)
     group('MainDoors')
-    gate(Face(0,11),6,2.91,True)
+    gate(Face(0,11),6,2.91,'MainDoor','MainDoors')
     f=Face(0,11)
     f.b('Black',0,.227,2.26,3.38,.08,.48)
     f.frame('Brass',0,.28,2.26,3.37,.476,.026,.023)

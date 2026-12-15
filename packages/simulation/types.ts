@@ -181,6 +181,9 @@ export interface GameEvent extends Point {
 export interface Station extends Point {
   lock?: 'PWR' | 'WIN'
   span?: number
+  alt?: Point
+  zone?: { x: number; z: number; w: number; d: number }
+  target?: { x: number; y: number; z: number; tick: number }
   device?: 'perk'|'trap'|'turret'|'box'|'pad'|'link'|'exit'|'chip'|'power'|'encore'
   until?: number
   cooldownUntil?: number

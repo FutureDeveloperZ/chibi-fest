@@ -51,7 +51,7 @@ def shell():
         f.type('Hot',['KELLER','HOF','MAGAZIN','BÜHNE','BALKON','FOYER','GARDEROBE','BÜHNE'][i],0,.625,3.32,2.12,.24,True)
         light(*f.p(0,.91,3),warm,2.78,.24,.83)
         group('Gate'+str(i))
-        gate(f,4,3.0)
+        gate(f,4,3.0,'Gate'+str(i))
         f.b('Green',0,.246,2.16,1.84,.08,.527)
         f.frame('Bronze',0,.295,2.16,1.81,.49,.032,.047)
         f.type('White',str(cost),0,.327,2.16,1.08,.31)

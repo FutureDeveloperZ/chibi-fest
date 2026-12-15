@@ -109,10 +109,11 @@ export function nearStation(s: Match, p: Player) {
     }
     if (q.open || (isKino(s) ? Math.abs((q.deck??0)-p.deck)>1 : (q.deck ?? 0) !== floorBand(p.deck))) continue
     if (q.kind === 'lift' && (p.x < -16.99 || Math.abs(p.z) > 1.95)) continue
-    const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(q, p)
+    const anchor = q.alt && dist(q.alt, p) < dist(q, p) ? q.alt : q
+    const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(anchor, p)
     // Keep an out-of-view vendor behind the player from obscuring the lobby.
     if (isKino(s) && q.device === 'perk' && d > 1.25 && (q.x-p.x)*p.aimX+(q.z-p.z)*p.aimZ < 0) continue
-    if (d > 2.65 || (isKino(s) && q.kind!=='door' && !clear(galleryView(s,p.deck),p,q))) continue
+    if (d > 2.65 || (isKino(s) && q.kind!=='door' && !clear(galleryView(s,p.deck),p,anchor))) continue
     if (
       s.lift &&
       q.kind !== 'door' &&
@@ -187,8 +188,9 @@ export function interact(s: Match, p: Player, i: Input) {
     if (locked || price > p.points) return
     if (q.kind === 'door') {
       q.open = true
-      if (q.name === powerName) q.openedAt = s.tick
+      q.openedAt = s.tick
       s.cover = s.cover.filter((c) => q.name === powerName ? !poweredBarrier(c) : c.x !== q.x || c.z !== q.z)
+      if (q.name !== powerName) emit(s, 'splinter', q, p.id)
       if (s.lift && !s.lift.unlocked && liftAvailable(s)) {
         s.lift.unlocked = true
         emit(s, 'interact', q, p.id, -1, (q.name ?? 'Floor') + ' open • Freight lift online')

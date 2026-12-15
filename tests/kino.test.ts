@@ -139,7 +139,7 @@ test('Kino perks, self-revive, third slot and rotating box', () => {
   assert(p.third)
   assert.equal(new Set([p.weapon, p.holster?.weapon, p.third.weapon]).size, 3)
 })
-test('Timed defenses hit nearby zombies and reject duplicate purchases', () => {
+test('Doorway traps only kill zombies crossing their doorway, turrets track and emit shots, and duplicates are rejected', () => {
   for (const name of [
     'Fire trap',
     'Electric trap',
@@ -148,22 +148,61 @@ test('Timed defenses hit nearby zombies and reject duplicate purchases', () => {
   ]) {
     const { s, p, use } = setup()
     use('Stage power')
+    const targetStation = s.stations.find((q) => q.name === name)!
+    if (targetStation.gate !== undefined) {
+      // Doorway traps stay locked until their doorway is opened.
+      const before = p.points
+      use(name)
+      assert.equal(p.points, before)
+      const door = s.stations[targetStation.gate]
+      Object.assign(p, { x: door.x, z: door.z + 1.5, deck: door.deck, swapLock: false })
+      interact(s, p, { x: 0, z: 0, aimX: 0, aimZ: -1, interact: true })
+      assert.equal(door.open, true)
+      assert.equal(typeof door.openedAt, 'number')
+    }
     const q = use(name)
     const balance = p.points
     use(name)
     assert.equal(p.points, balance)
+
     const enemy = player(s, 1)
-    Object.assign(enemy, {
-      x: q.x,
-      z: q.z,
-      team: 1,
-      hp: 30,
-      protection: 0,
-      breach: -1,
-    })
-    s.players.push(enemy)
-    tickKino(s)
-    assert.equal(enemy.hp, 0)
+    if (q.device === 'trap') {
+      assert(q.zone, name + ' should have a doorway kill zone')
+      // A zombie standing beside the wall switch (outside the doorway) must survive.
+      Object.assign(enemy, {
+        x: q.x,
+        z: q.z,
+        deck: q.deck ?? 0,
+        team: 1,
+        hp: 30,
+        protection: 0,
+        breach: -1,
+      })
+      s.players.push(enemy)
+      tickKino(s)
+      assert.equal(enemy.hp, 30, name + ' must not kill zombies outside the doorway')
+      // Moving the zombie into the doorway kills it immediately.
+      Object.assign(enemy, { x: q.zone.x, z: q.zone.z })
+      tickKino(s)
+      assert.equal(enemy.hp, 0, name + ' must kill zombies crossing the doorway')
+    } else {
+      // Turret shoots visible zombies (including Foyer stairs elevation) and records fire telemetry.
+      Object.assign(enemy, {
+        x: q.name === 'Foyer turret' ? 23 : q.x,
+        z: q.name === 'Foyer turret' ? 3.5 : q.z + 3,
+        deck: q.name === 'Foyer turret' ? 1.6 : q.deck ?? 0,
+        team: 1,
+        hp: 30,
+        protection: 0,
+        breach: -1,
+      })
+      s.players.push(enemy)
+      s.events.length = 0
+      tickKino(s)
+      assert.equal(enemy.hp, 0)
+      assert(q.target, name + ' must record target for visible laser fire')
+      assert(s.events.some((e) => e.type === 'fire'), name + ' must emit fire event')
+    }
     enemy.hp = 30
     s.tick = 1800
     tickKino(s)
@@ -241,11 +280,15 @@ test('Kino runtime model has separate doors, curtain leaves, stations and galler
   assert.equal(data.readUInt32LE(8),data.length)
   const gltf=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString())
   const layers=new Set(gltf.nodes.map((n:{name:string})=>n.name))
-  for(const name of ['MainDoors','Lobby','House','Seats','CurtainL','CurtainR','Stage','Switch','Bench','StagePad','LobbyPad','Booth','Return','Alley']){
+  for(const name of ['MainDoors','MainDoorL','MainDoorR','Lobby','House','Seats','CurtainL','CurtainR','Stage','Switch','SwitchLever','Bench','StagePad','LobbyPad','Booth','Return','Alley']){
     assert(layers.has(name),name)
   }
-  for(const [base,count] of Object.entries({Gate:8,Window:8,Mystery:9,Vendor:5,Trap:5,Sentinel:2})){
+  for(const [base,count] of Object.entries({Gate:8,Window:8,Mystery:9,MysteryLid:9,Vendor:5,Trap:5,Sentinel:2,SentinelHead:2})){
     for(let i=0;i<count;i++)assert(layers.has(base+i),base+i)
+  }
+  for(let i=0;i<8;i++){
+    assert(layers.has('Gate'+i+'L'),'Gate'+i+'L')
+    assert(layers.has('Gate'+i+'R'),'Gate'+i+'R')
   }
   const {art}=JSON.parse(readFileSync(new URL('../public/environment/kino.json',import.meta.url),'utf8'))
   for(let i=4;i<8;i++)assert(art.some((row:unknown[])=>row[4]===i))
