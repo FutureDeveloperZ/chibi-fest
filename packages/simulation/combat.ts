@@ -1,8 +1,10 @@
+import { dropKinds } from './drops.ts'
+import {isKino} from './kino.ts'
 import { dt, emit, random, type Match, type Player, type Bullet, type Input } from './types.ts'
 import { floorView } from './airfield.ts'
 import { sceneryContact, actorContact } from './contacts.ts'
 import { clear, dist, slide, clamp } from './arena.ts'
-import { equip, ladder, roles, stats } from './roster.ts'
+import { reloadTime, equip, ladder, roles, stats } from './roster.ts'
 
 import { elimination, recordHit } from './scoring.ts'
 function charge(p: Player, amount: number) {
@@ -21,12 +23,20 @@ export function damage(s: Match, victim: Player, amount: number, source?: Player
     recordHit(s, source, victim, dealt)
     charge(source, amount * 0.45)
     if (source.active > 0 && source.role === 3 && source.hp > 0)
-      source.hp = Math.min(100, source.hp + amount * 0.25)
+      source.hp = Math.min(source.perks?.includes('Juggernog')?250:100, source.hp + amount * 0.25)
     if (s.mode === 'zombies' && !source.team)
       source.points += (victim.hp > 0 ? 10 : 100) * (s.double ? 2 : 1)
   }
   emit(s, 'hit', victim, source?.id ?? -1, victim.id, undefined, impactY)
   if (victim.hp > 0) return
+  if(victim.perks?.includes('Quick Revive')){
+    victim.perks=victim.perks.filter(name=>name!=='Quick Revive')
+    victim.hp=victim.perks.includes('Juggernog')?250:100
+    victim.protection=4
+    emit(s,'interact',victim,victim.id,-1,'Quick Revive')
+    return
+  }
+  if(victim.perks){victim.perks=[];victim.third=null}
   victim.deaths++
   victim.vx = victim.vz = victim.dashTicks = 0
   victim.respawn = s.mode === 'strike' || s.mode === 'royale' || s.mode === 'zombies' ? 0 : 4
@@ -50,11 +60,10 @@ export function damage(s: Match, victim: Player, amount: number, source?: Player
     source.points = Math.min(16000, source.points + bounty)
   }
   if (s.mode === 'zombies' && victim.team && source.kills % 5 === 0) {
-    const cycle = ['ammo', 'double', 'purge', 'repair'] as const
     const q = s.stations[victim.breach]
     const pos = q?.normal ? { x: q.x + q.normal.x, z: q.z + q.normal.z } : victim
     s.pickups.push({
-      kind: cycle[(source.kills / 5 - 1) % 4],
+      kind: dropKinds[(source.kills / 5 - 1) % dropKinds.length],
       x: pos.x,
       z: pos.z,
       deck: victim.deck,
@@ -91,10 +100,10 @@ function launch(
   for (let i = 0; i < count; i++) {
     const a = angle + spread * (count > 1 ? i / (count - 1) - 0.5 : random(s) - 0.5)
     s.bullets.push({
-      deck: p.deck,
+      deck: isKino(s)?0:p.deck,
       x: p.x,
       z: p.z,
-      y,
+      y: y+(isKino(s)?p.deck:0),
       vy,
       id: s.nextBullet++,
       owner: p.id,
@@ -145,7 +154,7 @@ function burst(s: Match, p: Player) {
     case 5:
       emit(s, 'blast', p, p.id)
       for (const q of s.players) {
-        if (q.team === p.team && q.hp > 0 && dist(q, p) < 11) q.hp = Math.min(100, q.hp + 45)
+        if (q.team === p.team && q.hp > 0 && dist(q, p) < 11) q.hp = Math.min(q.perks?.includes('Juggernog')?250:100, q.hp + 45)
         if (q.team !== p.team && dist(q, p) < 6.5) {
           q.slow = 4
           damage(s, q, 28, p)
@@ -185,7 +194,7 @@ export function attack(s: Match, p: Player, input: Input) {
     return
   }
   if ((input.reload || !p.ammo) && p.ammo < p.maxAmmo && (!limited || p.reserve > 0)) {
-    p.reload = spec.reload * (p.upgraded ? 0.8 : 1)
+    p.reload = reloadTime(p)
     emit(s, 'reload', p, p.id)
     return
   }
@@ -209,7 +218,7 @@ export function attack(s: Match, p: Player, input: Input) {
   if (p.empowered) p.empowered--
   if (s.mode !== 'instagib' && !(p.role === 3 && p.active)) p.ammo--
   p.cooldown =
-    (spec.delay - (w === 'MG' ? 0.095 * p.spin : 0)) *
+    (p.perks?.includes('Double Tap')?0.75:1) * (spec.delay - (w === 'MG' ? 0.095 * p.spin : 0)) *
     (p.active && p.role === 0 ? 0.72 : 1) *
     (s.chains[p.team].active ? 0.8 : 1)
   p.protection = 0
@@ -219,7 +228,7 @@ function blast(s: Match, p: Player, b: Bullet) {
   emit(s, 'blast', b, p.id, -1, undefined, b.y)
   for (const q of s.players) {
     if (Math.abs(q.deck - (b.deck ?? 0)) > 3.2 || q.team === p.team || q.hp <= 0 || b.hits.includes(q.id)) continue
-    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight)
+    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight - (isKino(s)?q.deck:0))
     if (d > b.splash || !clear(floorView(s, b.deck), b, q)) continue
     damage(s, q, b.power * (1 - (0.6 * d) / b.splash), p)
   }
@@ -247,14 +256,14 @@ export function projectiles(s: Match) {
           b.hits.includes(q.id)
         )
           continue
-        const t = actorContact(b, q, fps ? 0.48 : 0.64, duration)
+        const t = actorContact(b, q, fps ? 0.48 : 0.64, duration, isKino(s)?q.deck:0)
         if (t < first) {
           first = t
           target = q
         }
       }
       if (!target) break
-      damage(s, target, b.power, p, b.y + b.vy * duration * first)
+      damage(s, target, b.power, p, b.y + b.vy * duration * first - (isKino(s)?target.deck:0))
       b.hits.push(target.id)
       const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
       if (push && target.hp > 0 && target.breach < 0)

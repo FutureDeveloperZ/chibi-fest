@@ -18,6 +18,9 @@ export const stats = {
   SR: { ammo: 5, reload: 1.6, delay: 0.92, speed: 42, range: 34, damage: 46, move: 0.98 },
   SMG: { ammo: 34, reload: 1.15, delay: 0.105, speed: 24.5, range: 16, damage: 8.5, move: 1.09 },
 }
+export function reloadTime(p: Player) {
+  return stats[p.weapon].reload * (p.perks?.includes('Speed Cola') ? 0.5 : 1) * (p.upgraded ? 0.8 : 1)
+}
 export function equip(p: Player, weapon: Weapon, upgraded = false) {
   p.weapon = weapon
   p.upgraded = upgraded

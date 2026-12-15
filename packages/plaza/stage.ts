@@ -1,4 +1,5 @@
 import * as T from "three";
+import type {Lineup} from "./layout";
 
 // Radial profile of the turned, lacquered pedestal. Bands use vertex colours so the
 // centre pedestal and party stands share a single draw call for their metalwork.
@@ -42,15 +43,16 @@ function bevels() {
 }
 
 export function stage(group: T.Group, time: T.IUniform<number>) {
+  const hq = { value: 1 };
   const metal = new T.InstancedMesh(
     bevels(),
     new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-    3,
+    4,
   );
   const top = new T.InstancedMesh(
     new T.CircleGeometry(0.697, 96).rotateX(-Math.PI / 2),
     new T.ShaderMaterial({
-      uniforms: { time },
+      uniforms: { time, hq },
       vertexShader: /* glsl */ `
         varying vec2 v;
         varying float hero;
@@ -62,7 +64,7 @@ export function stage(group: T.Group, time: T.IUniform<number>) {
       fragmentShader: /* glsl */ `
         varying vec2 v;
         varying float hero;
-        uniform float time;
+        uniform float time,hq;
         float line(float x,float target,float w){
           float edge=max(fwidth(x)*.55,.0001);
           return 1.-smoothstep(w-edge,w+edge,abs(x-target));
@@ -80,24 +82,69 @@ export function stage(group: T.Group, time: T.IUniform<number>) {
           col+=vec3(.75,.95,1.)*line(r,.938,.009)*smoothstep(.3,.89,cos(8.*a-time));
           col*=1.-.48*hero*(1.-smoothstep(.06,.43,length(v*vec2(.85,1.54))));
           col+=vec3(.54,.74,.99)*exp(-abs(r-.92)*18.)*(.55+.15*sin(time*2.));
+          if(hq>.5){
+            vec3 energy=mix(vec3(.46,.31,.99),vec3(.1,.86,1.),hero);
+            col=vec3(.024,.037,.062)+energy*(.26+.84*hero)*(1.-smoothstep(.16,.87,r));
+            col+=energy*(.14+.64*hero)*exp(-abs(r-.87)*10.);
+            col+=energy*(.5*line(r,.74,.007)+.92*line(r,.96,.011));
+            col+=energy*line(r,.85,.027)*smoothstep(.12,.44,cos(a*48.+time*.67))*.71;
+            col+=vec3(.52,.68,.8)*line(r,.91,.003);
+            col+=energy*.22*(line(r,.49,.006)+line(r,.36,.004));
+            col+=vec3(.89,.96,1.)*line(r,.948,.024)*smoothstep(.905,.92,sin(a*4.+time*.35));
+            col*=1.-.69*hero*(1.-smoothstep(.07,.42,length(v*vec2(.8,1.6))));
+          }
           gl_FragColor=vec4(col,1.);
           #include <colorspace_fragment>
         }`,
     }),
-    3,
+    4,
   );
   const m = new T.Matrix4();
-  for (const [i, x] of [0, -2.05, 2.05].entries()) {
-    const s = i === 0 ? 1 : 0.81;
-    m.makeScale(s, 1, s).setPosition(x, 0, i === 0 ? 0 : -1);
-    metal.setMatrixAt(i, m);
-    top.setMatrixAt(i, m);
-  }
+  const contact = new T.InstancedMesh(
+    new T.PlaneGeometry(2.85,2.85).rotateX(-Math.PI/2),
+    new T.ShaderMaterial({
+      transparent:true,depthWrite:false,
+      vertexShader:`
+        varying vec2 st;
+        varying float center;
+        void main(){
+          st=uv; center=step(.95,instanceMatrix[0].x);
+          gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+        }`,
+      fragmentShader:`
+        varying vec2 st;
+        varying float center;
+        void main(){
+          float r=length(st-.5)*2.;
+          float energy=exp(-abs(r-.52)*18.);
+          vec3 aura=mix(vec3(.14,.04,.44),vec3(.025,.59,1.),center);
+          gl_FragColor=vec4(vec3(.013,.017,.039)+aura*energy*.9,.91*(1.-smoothstep(.27,.99,r)));
+          #include <colorspace_fragment>
+        }`,
+    }),4)
+  contact.renderOrder=-3
+  for (const part of [metal,top,contact]) part.frustumCulled=false
   const receiver = new T.Mesh(
     new T.CircleGeometry(0.697, 64).rotateX(-Math.PI / 2),
     new T.ShadowMaterial({ color: 0x20316e, opacity: 0.38, depthWrite: false }),
   );
   receiver.position.y = 0.001;
   receiver.receiveShadow = true;
-  group.add(metal, top, receiver);
+  group.add(metal,top,receiver,contact)
+  return (layout:Lineup,command:boolean,showSquad:boolean)=>{
+    hq.value=command?1:0
+    contact.visible=command
+    const slots=showSquad?layout.positions:[]
+    for(const batch of [metal,top,contact]){
+      batch.count=slots.length+1
+      m.identity()
+      if(batch===contact)m.setPosition(0,-.132,0)
+      batch.setMatrixAt(0,m)
+      slots.forEach(({x,z,scale},i)=>{
+        const radius=scale*.87
+        batch.setMatrixAt(i+1,m.makeScale(radius,1,radius).setPosition(x,batch===contact?-.131:0,z))
+      })
+      batch.instanceMatrix.needsUpdate=true
+    }
+  }
 }

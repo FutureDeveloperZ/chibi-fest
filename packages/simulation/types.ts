@@ -1,3 +1,4 @@
+import type { DropKind } from './drops.ts'
 const arenas = ['Relay Yard 07', 'Lost Sector X', 'Tetra Dome']
 export const rules = {
   cube_chase: { name: 'Cube Chase', seconds: 300, target: 100, players: 6, maps: arenas },
@@ -17,7 +18,7 @@ export const rules = {
     seconds: 0,
     target: 0,
     players: 4,
-    maps: ['Airfield Gate 01', 'Sump Nine', 'First Light Freight', 'Isolation Ward', 'Nacht der Untoten'],
+    maps: ['Airfield Gate 01', 'Nino Theater'],
   },
   royale: {
     name: 'Wings of Victory',
@@ -118,6 +119,9 @@ export interface Player extends Point {
   points: number
   upgraded: boolean
   reserve: number
+  perks?: string[]
+  third?: Player['holster']
+  boothUntil?: number
   holster: { weapon: Weapon; ammo: number; reserve: number; upgraded: boolean } | null
   interacting: number
   swapLock: boolean
@@ -151,6 +155,8 @@ export interface Pickup extends Point {
 export interface GameEvent extends Point {
   y?: number
   message?: string
+  /** Typed feedback survives collection even after the pickup despawns. */
+  cue?: DropKind | 'perk' | 'box' | 'upgrade' | 'power' | 'link' | 'teleport'
   id: number
   target: number
   type:
@@ -173,12 +179,17 @@ export interface GameEvent extends Point {
     | 'interact'
 }
 export interface Station extends Point {
-  kind: 'window' | 'door' | 'bench' | 'lift' | 'return' | Weapon
+  device?: 'perk'|'trap'|'turret'|'box'|'pad'|'link'|'exit'
+  until?: number
+  uses?: number
+  linked?: boolean
+  kind: 'kino' | 'window' | 'door' | 'bench' | 'lift' | 'return' | Weapon
   name?: string
   normal?: Point
   gate?: number
   destination?: number
   cost: number
+  openedAt?: number
   brokenAt?: number
   boards: number
   open: boolean
@@ -245,6 +256,7 @@ export function emit(
   if (message) event.message = message
   if (y !== undefined || p.deck) event.y = (y??.7)+(p.deck??0)
   s.events.push(event)
+  return event
 }
 export function random(s: Match) {
   s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0

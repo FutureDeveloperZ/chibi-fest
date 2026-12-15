@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createMatch, open, step, type Match, type Bullet } from '../packages/simulation/index.ts'
 import { basement, roof, floorView, activeBreach } from '../packages/simulation/airfield.ts'
-import { liftPose } from '../packages/simulation/lift.ts'
+import {airfieldLane} from '../packages/simulation/entrance.ts'
+import {liftPose} from '../packages/simulation/lift.ts'
 import { chase, nearStation } from '../packages/simulation/zombies.ts'
 import { player } from '../packages/simulation/roster.ts'
 import { sceneryContact } from '../packages/simulation/contacts.ts'
@@ -146,7 +147,7 @@ test('Basement and Rooftop stairwells provide real walkable paths back to the Ha
   assert.equal(p.deck, roof, 'Climbed physically up from Radar to Rooftop Helipad')
 })
 
-test('All four vertical breaches reach the lift pad and emergency exit', () => {
+test('All four vertical breaches reach the lift pad and the far side of each deck', () => {
   const s = createMatch({ mode: 'zombies' })
   const bot = player(s, 1)
   s.players.push(bot)
@@ -199,5 +200,36 @@ test('Perimeter contact follows the opening on every storey, solids still stop m
     assert.equal(sceneryContact(s, b), Infinity)
     assert(sceneryContact(s, { ...b, y: 0.16 }) < 1)
     assert(sceneryContact(s, { ...b, x: b.x + n.z * 1.5, z: b.z + n.x * 1.5 }) < 1)
+  }
+})
+
+test('All twelve airfield entries start off-axis and follow a continuous turn to the boards',()=>{
+  const s = createMatch({mode:'zombies'})
+  const actor=player(s,1)
+  s.players.push(actor)
+  const windows=s.stations.filter(q=>q.kind==='window')
+  assert.equal(windows.length,12)
+  for(const q of windows){
+    const n=q.normal!, deck=q.deck??0
+    Object.assign(s.players[0],{x:q.x+1.35*n.x,z:q.z+1.35*n.z,deck,protection:100})
+    Object.assign(actor,{deck,breach:s.stations.indexOf(q),interacting:0,jumpHeight:0})
+    airfieldLane.place(actor,q)
+    assert(Math.abs(airfieldLane.distance(actor,q)-airfieldLane.length)<1e-6)
+    assert(Math.abs((actor.x-q.x)*n.z-(actor.z-q.z)*n.x)>4)
+    assert(Math.abs(actor.aimX*n.x+actor.aimZ*n.z)<1e-6)
+    let turning=false
+    for(s.tick=0;s.tick<245&&!actor.interacting;s.tick++){
+      const x=actor.x,z=actor.z
+      chase(s,actor)
+      const heading=actor.aimX*n.x+actor.aimZ*n.z
+      if(heading>.1&&heading<.9)turning=true
+      assert(Math.hypot(actor.x-x,actor.z-z)<.06)
+    }
+    assert(turning)
+    assert(actor.interacting>0)
+    assert.equal(q.boards,4)
+    assert(Math.abs(airfieldLane.distance(actor,q)-.63)<.002)
+    assert(open(floorView(s,deck),s.players[0].x,s.players[0].z))
+    assert.equal(nearStation(s,s.players[0]),q)
   }
 })

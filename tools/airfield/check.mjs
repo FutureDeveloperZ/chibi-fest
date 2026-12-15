@@ -1,8 +1,12 @@
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
 
-const server = await createServer({ server: { host: '127.0.0.1', port: 5198 }, logLevel: 'error' })
+const directory=process.env.AIRFIELD_OUTPUT || 'artifacts/airfield'
+mkdirSync(directory,{recursive:true})
+
+const server = await createServer({ server: { host: '127.0.0.1', port: 5198, hmr:false }, logLevel: 'error' })
 await server.listen()
 const browser = await chromium.launch({
   executablePath: '/usr/bin/chromium',
@@ -66,6 +70,7 @@ try {
       r.setSize(innerWidth, innerHeight)
       Object.assign(s.players[0], { x, z })
       s.stations[0].open = open
+      s.stations[5].open = s.stations[6].open = open
       c.rig.yaw = Math.PI / 2 + yaw
       c.rig.pitch = pitch
       r.info.autoReset = false
@@ -78,7 +83,7 @@ try {
         cabin: f.scene.getObjectByName('Cabin_Armor').parent.position.y,
         opening: f.scene.getObjectByName('Door0R_Armor').parent.position.z,
         outdoor: f.scene.getObjectByName('Gate3_Armor').parent.visible,
-        boards: s.stations[6].boards,
+        boards: s.stations.find(q=>q.kind==='window'&&q.x===-30&&q.z===7)?.boards,
         inbound: s.players[1]?.breach,
         calls: r.info.render.calls,
         triangles: r.info.render.triangles,
@@ -98,7 +103,7 @@ try {
     if (name === 'boards') assert.equal(metrics.boards, 2)
     if (name === 'entry') assert.equal(metrics.boards, 0)
     if (name === 'inside') assert.equal(metrics.inbound, -1)
-    await page.screenshot({ path: 'artifacts/airfield/' + name + '.jpg', quality: 94 })
+    await page.screenshot({ path: directory + '/' + name + '.jpg', quality: 94 })
   }
   await shot('hangar', -15, 0, -0.064, 0.092, false, true)
   await shot('spawn', -15, 0, 0, 0, false, false)
@@ -115,8 +120,22 @@ try {
   await shot('roof', -15, 0, 0, -0.09, true, true, 7.4)
   await shot('basement', -15, 0, 0, 0.018, true, true, -5)
   await shot('radar', -17, -14.2, -Math.PI / 2, -0.069, true, true)
+  await shot('line', 3, 2.26, .28, .193, true, true)
+  await shot('terminal', 21.35, 2.17, .24, .178, true, true)
+  await shot('workshop', -16.52, 14.55, 2.06, .1, true, true)
+  await shot('research', -1.34, -9.5, -1.344, .11, true, true)
+  await shot('control', -18.74, -14.75, -1.79, .244, true, true)
   await shot('motor', -16, 14, 1.07, -0.06, true, true)
-  await page.evaluate(() => window.advance(350))
+  await shot('stairs', -15.88, -14.4, 0, .48, true, true)
+  await shot('stairway', -8.67, -14.4, 0, .42, true, true, 4.36)
+  await shot('landing', -3.05, -14.4, Math.PI, -.58, true, true, 7.4)
+  await shot('basementstairs', -23.8, -5.81, Math.PI/2, -.41, true, true)
+  await shot('rooflane', -13.5, -10.48, -Math.PI/2, .065, true, true,7.4)
+  await shot('west', -27.39, 2.96, Math.PI, .028, false, true)
+  await shot('cleanroom', 2.33, -13.8, Math.PI/2, .079, true, true)
+  await page.evaluate(() => window.advance(240))
+  await shot('screen', -27.94, 7, Math.PI, .02, false, true)
+  await page.evaluate(() => window.advance(110))
   await shot('approach', -26, 7, Math.PI, -0.069, false, true)
   await page.evaluate(() => window.advance(370))
   await shot('boards', -26, 7, Math.PI, -0.069, false, true)

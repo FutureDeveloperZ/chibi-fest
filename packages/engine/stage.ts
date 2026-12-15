@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {loadCharacter,type Character} from '../characters'
+import {lineup} from '../plaza/layout'
 import {createPlaza} from '../plaza'
 import type {Profile} from '../progression'
 
@@ -49,12 +50,26 @@ export function cosmetic(p:Pick<Profile,'effect'|'pet'>){
 import {ResolutionBudget} from './quality'
 export class Stage{
  private budget=new ResolutionBudget()
+ private members:string[]=[]
+ private seats=lineup(innerWidth,innerHeight,false,0)
  private companions=new Map<number,{id:string,actor?:Character}>()
  party(ids:string[]){
- for(const slot of [0,1]){
- const id=ids[slot]
+ this.members=ids
+ this.arrange()
+ }
+ private arrange(){
+ const seats=this.seats=lineup(innerWidth,innerHeight,this.page==='Social',this.members.length)
+ const command=this.prefs.backdrop!=='Lantern Pier'
+ this.plaza.configure(seats,command,this.page==='Play'||this.page==='Social')
+ this.lights.color.setHex(command?0xfff1ee:0xffede2)
+ for(const slot of [0,1,2]){
+ const seat=seats.positions[slot]
+ const id=seat&&this.members[slot]
  const old=this.companions.get(slot)
- if(old?.id===id)continue
+ if(old?.id===id){
+  if(old?.actor&&seat){old.actor.root.position.set(seat.x,0,seat.z);old.actor.root.scale.setScalar(seat.scale)}
+  continue
+ }
  old?.actor?.dispose()
  this.companions.delete(slot)
  if(!id)continue
@@ -63,8 +78,9 @@ export class Stage{
  loadCharacter(id).then(actor=>{
  if(this.companions.get(slot)!==entry){actor.dispose();return}
  entry.actor=actor;actor.play('talk_idle')
- actor.root.position.set(slot===0?-2.05:2.05,0,-1)
- actor.root.scale.setScalar(.87);this.scene.add(actor.root)
+ const position=this.seats.positions[slot]
+ actor.root.position.set(position.x,0,position.z)
+ actor.root.scale.setScalar(position.scale);this.scene.add(actor.root)
  }).catch(()=>{if(this.companions.get(slot)===entry)this.companions.delete(slot)})
  }
  }
@@ -75,8 +91,6 @@ export class Stage{
  hero?:Character
  plaza=createPlaza(this.scene)
  lights=light(this.scene)
- private background=this.scene.background
- private backdrop=this.scene.children.filter(o=>!(o instanceof T.Light))
  private decor=new T.Group()
  private desired=''
  private yaw=0
@@ -105,11 +119,12 @@ export class Stage{
  this.camera.aspect=innerWidth/innerHeight;this.camera.updateProjectionMatrix()
  this.renderer.setPixelRatio(Math.min(devicePixelRatio,2)*this.prefs.resolution*this.budget.scale)
  this.renderer.setSize(innerWidth,innerHeight,false)
+ this.arrange()
  }
  set(p:Profile,page:string){
  const prev=this.prefs
  this.prefs=p
- if(page!==this.page){this.zoom=1;this.yaw=0;this.page=page;this.hero?.play('talk_idle')}
+ if(page!==this.page||prev.backdrop!==p.backdrop){this.zoom=1;this.yaw=0;this.page=page;this.hero?.play('talk_idle');this.arrange()}
  if(prev.resolution!==p.resolution||prev.adaptive!==p.adaptive){this.budget.reset();this.resize()}
  this.renderer.shadowMap.enabled=p.shadows
  if(prev.effect!==p.effect||prev.pet!==p.pet||!this.decor.parent){
@@ -132,18 +147,16 @@ export class Stage{
  if(this.match)this.match(dt)
  else if(this.page!=='Discover'){
  this.elapsed+=dt
- const t=this.prefs.motion?this.elapsed:0,home=this.page==='Play'
- this.scene.background=home?this.background:null
- for(const obj of this.backdrop)obj.visible=home
- if(home)this.plaza.update(t)
+ const t=this.prefs.motion?this.elapsed:0,home=this.page==='Play'||this.page==='Social'
+ this.plaza.update(t)
  for(const {actor} of this.companions.values())if(actor){actor.root.visible=home;if(home)actor.update(dt)}
- const portrait=innerWidth<700&&innerHeight>innerWidth
+ const portrait=innerHeight>=innerWidth
  const side=!home&&!portrait
- const distance=home?(portrait?7.55:4.6):portrait?8.6:4.85*this.zoom
- const height=portrait?(home?.78:.07):1+(1-this.zoom)*.76
- const x=side?-distance*this.camera.aspect*.135:0
+ const distance=home?this.seats.distance:portrait?10.2:5.02*this.zoom
+ const height=home?this.seats.center:portrait?-.18:1.09+(1-this.zoom)*.76
+ const x=home?this.seats.x:side?-distance*this.camera.aspect*.146:0
  const ease=1-Math.exp(-dt*10)
- this.camera.position.lerp(new T.Vector3(x+Math.sin(t*.4)*.033,height+.36,distance),this.prefs.motion&&this.camera.position.z?ease:1)
+ this.camera.position.lerp(new T.Vector3(x+Math.sin(t*.4)*.033,Math.max(1.22,height+.36),distance),this.prefs.motion&&this.camera.position.z?ease:1)
  this.camera.lookAt(this.camera.position.x,height,0)
  if(this.hero){
  if(this.until&&this.elapsed>this.until){this.until=0;this.hero.play('talk_idle')}

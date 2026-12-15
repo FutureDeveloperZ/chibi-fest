@@ -1,6 +1,8 @@
 import * as T from "three";
 import { waterfront } from "./waterfront";
 import { stage } from "./stage";
+import { operations } from "./operations";
+import type {Lineup} from "./layout";
 import { festival } from "./festival";
 
 /** Adds the festival pier without changing caller-owned camera, fog or lighting. Time is in seconds. */
@@ -12,14 +14,22 @@ export function createPlaza(scene: T.Scene) {
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const time = { value: 0 };
-  const panorama = waterfront(plaza, time);
-  stage(plaza, time);
-  const animate = festival(plaza, random);
+  const pier = new T.Group()
+  const {room, texture}=operations(time)
+  plaza.add(pier,room)
+  const panorama=waterfront(pier,time)
+  const arrange=stage(plaza,time)
+  const animate=festival(pier,random)
   animate(0);
   return {
+    configure(layout:Lineup,command:boolean,showSquad:boolean){
+      pier.visible=!command
+      room.visible=command
+      arrange(layout,command,showSquad)
+    },
     update(t: number) {
       time.value = t;
-      animate(t);
+      if(pier.visible)animate(t);
     },
     dispose() {
       scene.remove(plaza);
@@ -32,6 +42,7 @@ export function createPlaza(scene: T.Scene) {
         }
       });
       panorama.dispose();
+      texture.dispose()
     },
   };
 }

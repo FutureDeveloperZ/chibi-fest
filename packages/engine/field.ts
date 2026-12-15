@@ -1,3 +1,6 @@
+import {dropDisplay} from './drops'
+import {isKino} from '../simulation/kino'
+import {theaterLane} from '../simulation/entrance'
 import {corrupted} from './corruption'
 import {isAirfield} from '../simulation/airfield'
 import * as T from 'three'
@@ -48,6 +51,7 @@ export class Field{
  private t=0
  private shock=0
  private cube=new T.Mesh(new T.BoxGeometry(.65,.65,.65),new T.MeshStandardMaterial({color:0xffed45,emissive:0xffa000,emissiveIntensity:.65}))
+ private drops?:ReturnType<typeof dropDisplay>
  private loot=new Map<string,T.Sprite>()
  private stations:{index:number,detail:ReturnType<typeof station>}[]=[]
  private zone=ring(1,0x72edff)
@@ -58,6 +62,7 @@ export class Field{
  private fx:T.Group
  constructor(s:Match,private slot:number,private prefs:Profile,private controls:Controls){
  this.sun=fieldLight(this.scene,s.mode,prefs)
+ if(s.mode==='zombies')this.drops=dropDisplay(this.scene)
  this.environment=createArena(this.scene,s,prefs.quality)
  if(controls.rig.fp)this.view=new Viewmodel()
  if(s.mode==='royale'){this.railway=transit(this.scene);this.supplies=caches(this.scene)}
@@ -72,8 +77,10 @@ export class Field{
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
  const wallOffset=isAirfield(s)?.56:.7
  for(const [index,q] of s.stations.entries()){
+ if(isKino(s)&&(q.kind==='kino'||q.kind==='door'||q.kind==='bench'))continue
  if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'||q.kind==='bench'||q.kind==='lift'||q.kind==='return'))continue
  const detail=station(q,wallOffset)
+ if(isKino(s)&&q.kind==='window'&&q.normal)detail.group.translateZ(-theaterLane.sill)
  this.stations.push({index,detail});this.scene.add(detail.group)
  }
  }
@@ -88,7 +95,7 @@ export class Field{
  }finally{this.pending.delete(id)}
  }
  async prepare(s:Match){
- await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character,Boolean(s.lift&&p.team)))])
+ await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character,Boolean((s.lift||isKino(s))&&p.team)))])
  }
  event(e:GameEvent){
  if(e.type==='hit'&&e.target===this.slot&&this.prefs.shake)this.shock=.16
@@ -122,7 +129,7 @@ export class Field{
  for(const p of s.players){
  const show=p===me||distance(p,me)<(fp?65:26)&&p.height!==60
  const a=this.actors.get(p.id)
- if(!a){if(show)void this.actor(p.id,p.character,Boolean(s.lift&&p.team)).catch(()=>{});continue}
+ if(!a){if(show)void this.actor(p.id,p.character,Boolean((s.lift||isKino(s))&&p.team)).catch(()=>{});continue}
  const ally=p.team===me.team
  const color=p.id===this.slot?0xffff7a:ally?0x52f6ff:this.prefs.contrast?0xff922b:0xff4078
  let g=this.marks.get(p.id)
@@ -133,16 +140,16 @@ export class Field{
  bar.position.y=1.84;bar.rotation.x=-.94
  g.add(tag,bar);this.marks.set(p.id,g);this.scene.add(g)
  }
- g.visible=show&&p.hp>0&&(!fp||p!==me)
+ g.visible=show&&p.hp>0&&(!fp||p!==me)&&(s.mode!=="zombies"||ally||this.prefs.contrast)
  g.children[0].visible=p.breach<0
- g.children[1].visible=!s.lift||p.breach<0
+ g.children[1].visible=(!s.lift&&!isKino(s))||p.breach<0
  a.root.visible=show&&(p.hp>0||p.respawn>3)
  if(!a.root.visible)continue
  g.position.set(p.x,p.deck+p.height+p.jumpHeight+.05,p.z)
  if(fp)g.children[1].quaternion.copy(this.cam.quaternion);g.children[1].scale.x=Math.min(1,p.hp/100)
  a.root.position.set(p.x,p.deck+p.height+p.jumpHeight,p.z);a.root.scale.y=p.crouching?.58:.82
  a.root.rotation.y=Math.atan2(p.aimX,p.aimZ)
- const inbound=s.lift&&p.breach>=0
+ const inbound=(s.lift||isKino(s))&&p.breach>=0
  if(inbound&&p.interacting){
  const lean=Math.pow(p.interacting/1.55,3)*.28
  a.root.position.x+=p.aimX*lean
@@ -155,13 +162,14 @@ export class Field{
  this.cube.rotation.set(t,t*1.3,.7)
  this.zone.scale.setScalar(s.radius);this.zone.position.y=.035
  this.stations.forEach(({index,detail})=>detail.update(s.stations[index],s.tick,this.prefs.motion))
+ this.drops?.(s,me,this.cam,this.prefs.motion?t:0)
  this.loot.forEach(m=>m.visible=false)
  for(const q of s.pickups){
- if(this.supplies||me.deck!==(q.deck??0)||q.cd>0||distance(q,me)>30)continue
+ if(this.drops||this.supplies||Math.abs(me.deck-(q.deck??0))>(isKino(s)?.6:0)||q.cd>0||distance(q,me)>30)continue
  const key=q.x+':'+q.z+q.kind
  let m=this.loot.get(key)
  if(!m){m=marker(q.kind.toUpperCase(),q.kind==='medkit'?'#6dff96':'#ffe977');this.loot.set(key,m);this.scene.add(m)}
- m.position.set(q.x,me.deck+.52+Math.sin(t*3)*.09,q.z);m.visible=true
+ m.position.set(q.x,(q.deck??0)+.52+Math.sin(t*3)*.09,q.z);m.visible=true
  }
  this.view?.update(me,dt,this.prefs.motion,this.prefs.bob)
  this.shots.update(s,this.cam,me.id,this.view?.muzzleNdc(this.muzzle,this.cam.aspect))

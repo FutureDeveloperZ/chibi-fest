@@ -66,11 +66,11 @@ def tactical_suv(x, z, yaw=0.0, tag='01'):
     for i in range(5):
         f.part('Ink', 0, 1.18 + i * 0.17, 1.38 - i * 0.01, 0.96, 0.08, 0.04)
     # Armored windshield glass & center mullion
-    f.part('Radar', 0, 0.81, 1.62, 1.96, 0.12, 0.62, 0.02, tilt=0.49)
+    f.part('Cab glass', 0, 0.81, 1.62, 1.96, 0.12, 0.62, 0.02, tilt=0.49)
     f.part('Ink', 0, 0.84, 1.62, 0.10, 0.15, 0.66, 0.01, tilt=0.49)
     # Side windows & door seams + handles + side mirrors
     for s in (-1, 1):
-        f.part('Radar', s * 1.12, -0.34, 1.63, 0.08, 1.92, 0.48, 0.02)
+        f.part('Cab glass', s * 1.12, -0.34, 1.63, 0.08, 1.92, 0.48, 0.02)
         for dv in (0.62, -0.36, -1.32):
             f.part('Ink', s * 1.14, dv, 1.63, 0.10, 0.12, 0.52)
         # Door handles & side steps
@@ -135,10 +135,10 @@ def tow_tug(x, z, yaw=0.0):
     ], 0.05)
     f.part('Armor', 0, -0.32, 2.02, 2.18, 2.16, 0.13, 0.04)
     # Glazed front, rear & side cab windows with crisp pillars
-    f.part('Radar', 0, 0.76, 1.60, 1.82, 0.10, 0.56, 0.02, tilt=0.26)
-    f.part('Radar', 0, -1.40, 1.60, 1.76, 0.10, 0.54, 0.02, tilt=-0.16)
+    f.part('Cab glass', 0, 0.76, 1.60, 1.82, 0.10, 0.56, 0.02, tilt=0.26)
+    f.part('Cab glass', 0, -1.40, 1.60, 1.76, 0.10, 0.54, 0.02, tilt=-0.16)
     for s in (-1, 1):
-        f.part('Radar', s * 1.02, -0.30, 1.60, 0.08, 1.74, 0.52, 0.02)
+        f.part('Cab glass', s * 1.02, -0.30, 1.60, 0.08, 1.74, 0.52, 0.02)
         for dv in (0.58, -0.30, -1.24):
             f.part('Ink', s * 1.04, dv, 1.60, 0.09, 0.11, 0.58)
         # Side cooling intakes & alloy louver fins
@@ -181,9 +181,9 @@ def fuel_bowser(x, z, yaw=0.0):
     f.profile('Cases', 0, 2.46, [
         (1.05, 0.60), (2.78, 0.60), (2.82, 1.38), (2.52, 2.38), (1.05, 2.38)
     ], 0.05)
-    f.part('Radar', 0, 2.66, 1.88, 2.16, 0.12, 0.68, 0.02, tilt=0.28)
+    f.part('Cab glass', 0, 2.66, 1.88, 2.16, 0.12, 0.68, 0.02, tilt=0.28)
     for s in (-1, 1):
-        f.part('Radar', s * 1.24, 1.86, 1.88, 0.08, 1.24, 0.62, 0.02)
+        f.part('Cab glass', s * 1.24, 1.86, 1.88, 0.08, 1.24, 0.62, 0.02)
         f.part('Ice', s * 0.92, 2.82, 0.94, 0.40, 0.06, 0.18)
         f.part('Alarm', s * 0.98, -2.80, 0.72, 0.34, 0.06, 0.18)
     f.part('Ink', 0, 2.81, 1.02, 1.32, 0.08, 0.56)
@@ -221,9 +221,9 @@ def cargo_truck(x, z, yaw=0.0):
     f.profile('Gunmetal', 0, 2.42, [
         (1.05, 0.62), (2.78, 0.62), (2.82, 1.36), (2.56, 2.34), (1.05, 2.34)
     ], 0.05)
-    f.part('Radar', 0, 2.66, 1.84, 2.10, 0.12, 0.62, 0.02, tilt=0.25)
+    f.part('Cab glass', 0, 2.66, 1.84, 2.10, 0.12, 0.62, 0.02, tilt=0.25)
     for s in (-1, 1):
-        f.part('Radar', s * 1.22, 1.86, 1.84, 0.08, 1.20, 0.56, 0.02)
+        f.part('Cab glass', s * 1.22, 1.86, 1.84, 0.08, 1.20, 0.56, 0.02)
         f.part('Lamp', s * 0.92, 2.82, 0.96, 0.38, 0.06, 0.18)
         f.part('Alarm', s * 0.96, -2.78, 0.72, 0.34, 0.06, 0.16)
     f.part('Gunmetal', 0, 2.86, 0.58, 2.54, 0.24, 0.24, 0.04)

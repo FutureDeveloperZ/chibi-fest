@@ -21,7 +21,7 @@ if(!process.env.QUICK){await shot('lobby');console.log(await metrics())
 for(const name of ['Locker','Discover','Career','Settings']){await btn(name);await shot(name)}
 await btn('Lobby')
 await page.setViewportSize({width:390,height:844});await shot('mobile')
-await btn('Menu');await btn('Locker');await shot('mobile-locker');await btn('Lobby')
+await btn('Locker');await shot('mobile-locker');await btn('Lobby')
 await page.setViewportSize({width:1280,height:720})
 }await context.setOffline(true);await page.reload();await page.waitForTimeout(800)
 await page.locator('.big').click()

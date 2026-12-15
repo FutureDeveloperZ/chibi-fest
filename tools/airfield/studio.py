@@ -71,13 +71,3 @@ def weather():
         bump.inputs['Distance'].default_value=.018 if ground else .008
         tree.links.new(noise.outputs[0],bump.inputs['Height'])
         tree.links.new(bump.outputs[0],bsdf.inputs['Normal'])
-
-def runtime_materials():
-    # Three uses its own world-space detail maps, retain the original base factors.
-    for m in bpy.data.materials:
-        if not m.use_nodes: continue
-        tree=m.node_tree
-        bsdf=tree.nodes.get('Principled BSDF')
-        if bsdf:
-            for socket in ['Base Color','Roughness','Normal']:
-                for link in list(bsdf.inputs[socket].links):tree.links.remove(link)

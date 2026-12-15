@@ -38,23 +38,55 @@ export function sky(scene:T.Scene,s:Match,group:T.Group){
       vec4 a=vec4(hash(st),hash(st+vec2(1,0)),hash(st+vec2(0,1)),hash(st+vec2(1)));
       return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
     }
+    #ifdef AIRFIELD
+    // Rotate successive octaves so the cloud banks have no preferred grid axis.
+    float bank(vec2 st){
+      float sum=0.;
+      float scale=.49;
+      for(int i=0;i<6;i++){
+        sum+=noise(st)*scale;
+        st=mat2(1.57,1.29,-1.29,1.57)*st+vec2(7.3,17.7);
+        scale*=.52;
+      }
+      return sum;
+    }
+    #endif
     void main(){
       vec3 d=normalize(ray);
       float el=clamp(d.y,0.,1.);
       vec3 col=mix(lower,upper,smoothstep(-.02,.7,el));
       vec2 p=d.xz*2./(.16+el)+vec2(wind,0.);
+      #ifdef AIRFIELD
+      vec3 moon=normalize(vec3(1.,.292,.315));
+      float sun=clamp(dot(d,moon),0.,1.);
+      float radius=length(d-moon);
+      float moonlight=.21*pow(sun,13.)+.47*pow(sun,92.)+.32*pow(sun,340.);
+      col*=.47;
+      col+=vec3(.19,.38,.82)*moonlight;
+      vec2 starUV=d.xz/(el+1.)*320.;
+      float pin=1.-smoothstep(.025,.32,length(fract(starUV)-.5));
+      col+=vec3(.55,.64,.88)*pin*smoothstep(.982,.9999,hash(floor(starUV)))*smoothstep(.14,.52,el);
+      // Pitted basalt on the moon, with a thin rim and a soft silver aureole.
+      float rock=bank(d.zy*57.);
+      float basin=smoothstep(.43,.64,rock+.063*noise(d.yz*438.));
+      vec3 disc=mix(vec3(.86,.94,1.),vec3(.35,.56,.87),basin*.77);
+      disc+=.11*noise(d.yz*198.)+.13*smoothstep(.043,.055,radius);
+      col=mix(col,disc,1.-smoothstep(.054,.056,radius));
+      col+=vec3(.11,.22,.41)*exp(-86.*abs(radius-.055));
+      vec2 st=p*vec2(1.22,1.7);
+      st+=vec2(.85*noise(st*.56),.73*noise(st*.71+3.));
+      float n=bank(st)-.21*(1.-smoothstep(.055,.235,radius));
+      float sheet=smoothstep(.409,.645,n)*smoothstep(.008,.12,el);
+      float edge=smoothstep(.413,.527,n)*(1.-smoothstep(.528,.679,n));
+      vec3 storm=mix(vec3(.035,.065,.14),vec3(.006,.012,.045),smoothstep(.47,.7,n));
+      storm+=vec3(.135,.228,.445)*moonlight;
+      storm+=vec3(.051,.073,.14)*edge*(.5+moonlight*3.45);
+      col=mix(col,storm,sheet);
+      // Faint illuminated mist along the apron, strongest above the horizon.
+      col+=vec3(.047,.062,.073)*exp(-13.*el);
+      #else
       float n=noise(p)*.54+noise(p*2.2)*.24+noise(p*4.8)*.12+noise(p*11.)*.1;
       col=mix(col,clouds,smoothstep(.5,.67,n)*smoothstep(.027,.21,el)*.87);
-      #ifdef AIRFIELD
-      float sun=max(0.,dot(d,normalize(vec3(1.,.292,.315))));
-      col*=.52;
-      col+=vec3(.056,.087,.185)*smoothstep(.49,.66,n);
-      col+=vec3(.52,.61,.87)*smoothstep(.9985,.9999,hash(floor(d.xz*329.)))*smoothstep(.23,.46,el);
-      col=mix(col,vec3(.007,.014,.067),.66*smoothstep(.59,.79,n));
-      col+=vec3(.3,.56,1.)*(.24*pow(sun,24.)+.36*pow(sun,235.));
-      float craters=noise(d.yz*85.)*.26+noise(d.yz*235.)*.26;
-      col+=smoothstep(.99838,.99855,sun)*(vec3(.78,.87,1.14)-craters);
-      #else
       float sun=dot(d,normalize(vec3(-.69,.32,-.62)));
       col+=clouds*(.38*pow(max(0.,sun),12.)+.9*smoothstep(.996,.997,sun));
       #endif

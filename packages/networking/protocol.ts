@@ -63,7 +63,7 @@ const keys = [
   'points',
   'interacting',
   'upgraded',
-  'holster',
+  'holster','perks','third','boothUntil',
   'boost',
   'slow',
   'overclock',
@@ -145,7 +145,7 @@ export function encoder() {
       if (!before || full) return row
       const changed: Row = []
       for (let j = 0; j < row.length; j++)
-        if (row[j] !== before[j] || (keys[j] === 'holster' && row[j])) {
+        if (row[j] !== before[j] || ((keys[j] === 'holster'||keys[j]==='third') && row[j])) {
           changed.push(j, row[j])
         }
       return changed.length >= row.length ? row : changed

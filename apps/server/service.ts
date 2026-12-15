@@ -107,6 +107,9 @@ export function serve({
               seat.received = performance.now()
             }
             break
+          case 'outfit':
+            if(typeof msg.character==='string'&&characters.has(msg.character)) party.outfit(seat,msg.character)
+            break
           case 'ready':
             if (typeof msg.value === 'boolean') party.ready(seat, msg.value)
             break
