@@ -4,6 +4,7 @@ import {
   Pause, Timer, Footprints, ShieldPlus, Skull, Sparkles, Star, Zap, type LucideIcon,
 } from 'lucide-react'
 import type {Match, Player, Station} from '../../packages/simulation/types'
+import {hudBindings,type HudLayout} from '../../packages/progression/layout'
 import {devicePrompt} from '../../packages/simulation/kino-actions'
 import {powerName} from '../../packages/simulation/kino'
 import {nearStation, stationCost, waveSize} from '../../packages/simulation/zombies'
@@ -16,7 +17,7 @@ import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import './zombies.css'
 
-type HUDProps={s:Match;me:Player;interactKey:string;reloadKey:string;swapKey:string;pad:boolean;toggle:()=>void;pause:()=>void}
+type HUDProps={s:Match;me:Player;interactKey:string;reloadKey:string;swapKey:string;pad:boolean;toggle:()=>void;pause:()=>void;onInteract?:(active:boolean)=>void;layout?:HudLayout}
 const emblems:Record<string,[LucideIcon,string]>={
   'Quick Revive':[HeartPulse,'#22a9e1'],
   Juggernog:[ShieldPlus,'#e63324'],
@@ -53,13 +54,13 @@ export function matchTime(s:Match){
   return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
 const directions=['N','NE','E','SE','S','SW','W','NW']
-function Heading({s,me}:Pick<HUDProps,'s'|'me'>){
+function Heading({s,me,layout}:Pick<HUDProps,'s'|'me'|'layout'>){
   const degrees=bearing(me)
   const center=Math.round(degrees/15)
   const total=waveSize(s)
   const remaining=s.phase==='break'?total:s.pending+s.players.filter(p=>p.team&&p.hp>0).length
   const progress=Math.max(0,Math.min(1,1-remaining/total))
-  return <div className="z-navigation">
+  return <div className="z-navigation" {...hudBindings(layout,'nav')}>
     <div className="compass" aria-label={'Heading '+Math.round(degrees)%360+' degrees'} role="img">
       <div className="azimuth" style={{transform:'translateX('+((center-degrees/15)*100/9)+'%)'}} aria-hidden="true">
         {Array.from({length:11},(_,i)=>{
@@ -117,9 +118,9 @@ function SquadMember({player,local}:{player:Player;local:boolean}){
   </div>
 }
 
-function Vitals({s,me}:Pick<HUDProps,'s'|'me'>){
-  return <div className="z-vitals health">
-    {s.humans>1&&<div className="z-squad">{s.players.slice(0,s.humans).filter(p=>p.id!==me.id).map(p=>
+function Vitals({s,me,layout}:Pick<HUDProps,'s'|'me'|'layout'>){
+  return <div className="z-vitals health" {...hudBindings(layout,'vitals')}>
+    {s.humans>1&&<div className="z-squad" {...hudBindings(layout,'squad')}>{s.players.slice(0,s.humans).filter(p=>p.id!==me.id).map(p=>
       <SquadMember key={p.id} player={p} local={false}/>)}</div>}
     <SquadMember player={me} local/>
   </div>
@@ -153,10 +154,10 @@ function Cell({me}:{me:Player}){
   </div>
 }
 
-function Loadout({me,reloadKey,swapKey}:Pick<HUDProps,'me'|'reloadKey'|'swapKey'>){
+function Loadout({me,reloadKey,swapKey,layout}:Pick<HUDProps,'me'|'reloadKey'|'swapKey'|'layout'>){
   if(me.hp<=0)return null
   const low=me.ammo<=Math.max(1,me.maxAmmo*.23)
-  return <div className={'z-resources'+(me.upgraded?' upgraded':'')+(low&&!me.reload?' low':'')}>
+  return <div className={'z-resources'+(me.upgraded?' upgraded':'')+(low&&!me.reload?' low':'')} {...hudBindings(layout,'resources')}>
     <div className="z-ammo">
       <div className="magazine" aria-label={me.ammo+' loaded, '+me.reserve+' reserve'}>
         <b>{me.ammo}</b><span className="divider">/</span><span className="reserve">{me.reserve}</span>
@@ -172,8 +173,8 @@ function Loadout({me,reloadKey,swapKey}:Pick<HUDProps,'me'|'reloadKey'|'swapKey'
   </div>
 }
 
-function Effects({s,me}:Pick<HUDProps,'s'|'me'>){
-  return <div className="z-effects">
+function Effects({s,me,layout}:Pick<HUDProps,'s'|'me'|'layout'>){
+  return <div className="z-effects" {...hudBindings(layout,'effects')}>
     {(s.double>0||s.purge>0)&&<div className="z-boosts">
       {([['double','Double points'],['purge','Purge']] as const).map(([key,label])=>{
         const seconds=Math.ceil(s[key])
@@ -220,12 +221,20 @@ function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
   }
 }
 
-function Prompt({s,me,interactKey}:Pick<HUDProps,'s'|'me'|'interactKey'>){
+function Prompt({s,me,interactKey,onInteract,layout}:Pick<HUDProps,'s'|'me'|'interactKey'|'onInteract'|'layout'>){
   const q=nearStation(s,me)
   const action=q&&instruction(s,me,q)
   if(!action||me.hp<=0)return null
   const {label,locked,cost=0,hold,bonus}=action
-  return <div className={'interact-prompt'+(cost>me.points?' short':'')} role="status">
+  const interactive=!locked&&!!onInteract
+  return <div
+    className={'interact-prompt'+(cost>me.points?' short':'')+(interactive?' touchable':'')}
+    role="status"
+    {...hudBindings(layout,'prompt')}
+    onPointerDown={interactive?e=>{if(e.pointerType==='touch'){e.currentTarget.setPointerCapture(e.pointerId);onInteract(true)}}:undefined}
+    onPointerUp={interactive?()=>onInteract(false):undefined}
+    onPointerCancel={interactive?()=>onInteract(false):undefined}
+    onLostPointerCapture={interactive?()=>onInteract(false):undefined}>
     <div className="prompt-line">
       {locked?<LockKeyhole/>:<>{hold&&<span>Hold</span>}<kbd>{interactKey}</kbd></>}
       <span>{label}</span>
@@ -237,22 +246,22 @@ function Prompt({s,me,interactKey}:Pick<HUDProps,'s'|'me'|'interactKey'>){
 }
 
 export function ZombieHUD(props:HUDProps){
-  const {s,me,pad,toggle,pause}=props
+  const {s,me,pad,toggle,pause,layout}=props
   const travel=s.lift?.trip && riding(s,me.id)
   const objective=me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+floorName(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
   return <>
-    <Radar s={s} me={me} pad={pad} toggle={toggle}/>
-    <Heading s={s} me={me}/>
-    <div className="z-tools">
+    <Radar s={s} me={me} pad={pad} toggle={toggle} layout={layout}/>
+    <Heading s={s} me={me} layout={layout}/>
+    <div className="z-tools" {...hudBindings(layout,'tools')}>
       <div className="z-clock">
         <Timer/><time>{matchTime(s)}</time>
         <button aria-label="Pause" title="Pause" className="pause" onClick={pause}><Pause fill="currentColor"/><kbd>{pad?'Menu':'Esc'}</kbd></button>
       </div>
       <Round round={s.round}/>
     </div>
-    <Vitals s={s} me={me}/>
+    <Vitals s={s} me={me} layout={layout}/>
     <Loadout {...props}/>
-    <Effects s={s} me={me}/>
+    <Effects s={s} me={me} layout={layout}/>
     <Prompt {...props}/>
     {objective&&<div className="objective z-status" role="status">{objective}</div>}
   </>

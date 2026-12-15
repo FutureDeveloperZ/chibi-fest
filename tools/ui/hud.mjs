@@ -31,7 +31,7 @@ try {
         const off=[]
         const selList=document.querySelector('.fieldmap')?
           ['.fieldmap article','.fieldmap .map-info button']:
-          ['.z-vitals .local','.z-squad','.round-ink','.z-clock','.radar','.z-navigation','.z-resources','.z-reload','.interact-prompt','.z-status','.z-effects','.actions','.stick','.fire','.ads']
+          ['.z-vitals .local','.z-squad','.round-ink','.z-clock','.radar','.z-navigation','.z-resources','.z-reload','.interact-prompt','.z-status','.z-effects','.actions','.touch-stick','.sprint-lock','.fire-left','.fire','.ads','.interact','.reload','.crouch','.swap']
         const boxes=[]
         for(const sel of selList){
           const el=document.querySelector(sel)

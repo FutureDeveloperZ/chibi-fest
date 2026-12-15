@@ -1,4 +1,4 @@
-import {ArrowLeft, ChevronRight, Gamepad2, Keyboard, RotateCcw, Skull, Timer, Users, X} from 'lucide-react'
+import {ArrowLeft, ChevronRight, Gamepad2, Keyboard, RotateCcw, Skull, SlidersHorizontal, Timer, Users, X} from 'lucide-react'
 import {rules,type Match} from '../../packages/simulation/types'
 import {isKino,powerName} from '../../packages/simulation/kino'
 import type {Profile} from '../../packages/progression'
@@ -16,6 +16,7 @@ type Props={
   restart:()=>void
   online:boolean
   cancel?:()=>void
+  customize?:()=>void
 }
 
 export function keyTitle(value:string){
@@ -36,7 +37,7 @@ function Guide({p,pad}:{p:Profile;pad:boolean}){
       <dl>{bindings.map(([key,action])=><div key={action}><dt>{action}</dt><dd><kbd>{key}</kbd></dd></div>)}</dl>
       <p>{pad?'Use the triggers to focus and fire.':'Hold the left mouse button to fire.'}</p>
     </div>
-    <p className="touch-guide">Use the left stick to move. Drag the view to look around. Hold Fire to shoot and tap the radar to open the map.</p>
+    <p className="touch-guide">Push the left stick up to sprint or lock auto-sprint. Drag anywhere or on Fire to aim while shooting. Tap Aim or Crouch to toggle, and tap the radar to open the map.</p>
   </>
 }
 
@@ -52,7 +53,7 @@ function objective(s:Match){
     'Open Flight Line to reach the wreck. Unlock the basement or rooftop stairs to power the lift.'
   return 'Open gates to reach new rooms and upgrade your gear. Watch the barriers between rounds.'
 }
-export function ZombiesMenu({phase,s,slot,p,pad,exit,start,restart,online,cancel}:Props){
+export function ZombiesMenu({phase,s,slot,p,pad,exit,start,restart,online,cancel,customize}:Props){
   const paused=phase==='Paused',loading=phase==='Loading',failed=phase==='Failed'
   const name=rules.zombies.maps[s?.map??p.map]
   const me=s?.players[slot]
@@ -68,6 +69,7 @@ export function ZombiesMenu({phase,s,slot,p,pad,exit,start,restart,online,cancel
       </>}
       <div className="brief-buttons">
         {(!loading&&!failed)&&<button className="primary go" autoFocus onClick={start}>{paused?'Resume':'Start'} <ChevronRight/></button>}
+        {paused&&customize&&<button onClick={customize}><SlidersHorizontal/>Layout</button>}
         {!online&&(paused||failed)&&<button onClick={restart}><RotateCcw/>{failed?'Retry':'Restart'}</button>}
         <button onClick={exit}><ArrowLeft/>Lobby</button>
         {cancel&&paused&&<button onClick={cancel}><X/>Cancel match</button>}

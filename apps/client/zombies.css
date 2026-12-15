@@ -145,10 +145,8 @@
 .zombies .reticle.hit i{background:linear-gradient(to left,#ffb755 0 10px,transparent 10px);height:2px}
 .zombies .reticle.hit:before{display:none}
 .zombies .reticle:after{height:2px;width:2px;background:white}
-.zombies .actions,.zombies .stick,.zombies .touch-action{display:none}
-.zombies .actions button,.zombies .touch-action,.zombies .stick{background:#0f18268f;border:1px solid #edf7ffc9;color:#fff;text-shadow:var(--ink-shadow);box-shadow:inset 0 0 0 2px #1220349a;transform:none;padding:0;letter-spacing:.02em;touch-action:none;gap:.14em}
-.zombies .actions button:active,.zombies .touch-action:active,.zombies .stick:active{background:#195669bd;color:var(--sky)}
-.zombies .z-tools button>*,.zombies .actions button>*,.zombies .stick>*{pointer-events:none}
+.zombies .actions{display:none}
+.zombies .z-tools button>*{pointer-events:none}
 @media(max-width:900px),(max-height:545px){
   .hud.zombies{--bottom:max(12px,3dvh,env(safe-area-inset-bottom));--top:max(11px,2.9dvh,env(safe-area-inset-top));font-size:clamp(11px,calc(1.84dvh * var(--scale)),13px)}
   .z-squad{font-size:.9em}
@@ -189,32 +187,17 @@
   .zombies .z-tools .pause{min-width:44px;min-height:44px}
   .zombies .z-tools kbd,.zombies .prompt-line kbd,.zombies .z-reload kbd,.zombies .z-swap kbd{display:none}
   .zombies .z-tools .pause svg{width:20px;height:20px}
-  .zombies .stick,.zombies .touch-action{display:flex;right:var(--right);z-index:3;font:800 1.2em/1 'Barlow Condensed',sans-serif}
-  .zombies .stick{right:auto;left:var(--left);width:clamp(74px,23dvh,122px);height:auto;aspect-ratio:1;bottom:calc(var(--bottom) + 5.3em)}
-  .zombies .stick svg{width:31%;height:31%}
-  .zombies .touch-action{bottom:calc(var(--bottom) + 8em);width:clamp(52px,14dvh,84px);height:auto;aspect-ratio:1}
-  .zombies .touch-action.ads{right:calc(var(--right) + clamp(60px,16dvh,93px));bottom:calc(var(--bottom) + 6.6em)}
-  .zombies .actions{display:flex;width:max-content;gap:clamp(3px,1vw,10px);bottom:var(--bottom);left:50%;right:auto;transform:translateX(-50%)}
-  .zombies .actions button{font:600 clamp(12px,1.5vw,16px)/1 'Barlow Condensed',sans-serif;width:clamp(44px,6vw,66px);height:clamp(44px,7.3vw,66px);border-radius:6px}
-  .zombies .actions button svg{width:1.45em;height:1.45em}
-  .zombies .interact-prompt{max-width:min(50vw,28em);bottom:31%}
-  .zombies .z-effects{bottom:calc(var(--bottom) + clamp(52px,8vw,74px));gap:1em;flex-direction:row}
+  .zombies .interact-prompt{max-width:min(42vw,26em);bottom:auto;top:58%}
+  .zombies .z-effects{bottom:var(--bottom);gap:.85em;flex-direction:row}
   .z-boost{flex-direction:row;gap:.3em}
   .z-boost svg,.z-boost b{font-size:1.7em}
   .zombies:has(.z-squad) .z-navigation{width:min(31em,36vw)}
   .zombies .z-squad{position:fixed;left:calc(var(--left) + clamp(92px,min(15vw,18dvh),208px) + 1em);top:var(--top);font-size:clamp(9px,1.16vw,16px);gap:.32em}
 }
 @media(pointer:coarse) and (orientation:portrait){
-  .zombies .actions{gap:clamp(5px,2vw,14px)}
-  .zombies .actions button{width:clamp(44px,15vw,64px);height:clamp(44px,14vw,56px)}
-  .zombies .z-vitals.health,.zombies .z-resources{bottom:calc(var(--bottom) + 63px)}
-  .zombies .stick,.zombies .touch-action{bottom:calc(var(--bottom) + clamp(125px,21dvh,230px))}
-  .zombies .stick{width:clamp(70px,22vw,125px)}
-  .zombies .touch-action{width:clamp(52px,15.6vw,72px)}
-  .zombies .touch-action.ads{right:calc(var(--right) + clamp(62px,17.6vw,84px));bottom:calc(var(--bottom) + clamp(130px,21dvh,210px))}
-  .zombies .z-effects{bottom:auto;top:calc(var(--top) + 10.3em);flex-direction:column;gap:.45em}
-  .zombies .interact-prompt{max-width:95vw;top:56%;bottom:auto}
-  .zombies .z-effects{font-size:clamp(10px,2.8vw,13px)}
+  .zombies .z-vitals.health,.zombies .z-resources{bottom:var(--bottom)}
+  .zombies .z-effects{bottom:auto;top:calc(var(--top) + 10.3em);flex-direction:column;gap:.45em;font-size:clamp(10px,2.8vw,13px)}
+  .zombies .interact-prompt{max-width:94vw;top:38%;bottom:auto}
   .zombies .z-squad{left:var(--left);top:calc(var(--top) + clamp(72px,21vw,120px) + 1em);font-size:clamp(9px,2.5vw,12px)}
   .zombies .z-squad .crew-name,.zombies .z-squad .z-hp b{display:none}
   .zombies .z-squad .z-readout{width:5em}
@@ -224,9 +207,9 @@
   .zombies .radar.view{--size:clamp(66px,22dvh,92px)}
   .zombies .z-squad .crew-name,.zombies .z-squad .z-hp b{display:none}
   .zombies .z-squad .z-readout{width:5em}
-  .zombies .z-effects{bottom:calc(var(--bottom) + clamp(50px,7.6vw,68px));top:auto;flex-direction:row}
+  .zombies .z-effects{bottom:var(--bottom);top:auto;flex-direction:row}
   .zombies .z-status{font-size:1.14em;top:calc(var(--top) + 4.2em)}
-  .zombies .interact-prompt{bottom:auto;top:56%}
+  .zombies .interact-prompt{bottom:auto;top:59%;max-width:min(42vw,24em)}
 }
 @media(orientation:landscape) and (max-width:660px){
   .hud.zombies{--left:max(9px,env(safe-area-inset-left));--right:max(9px,env(safe-area-inset-right));font-size:10px}
@@ -253,7 +236,4 @@
   .zombies .z-resources{gap:.16em}
   .zombies .z-kills{display:none}
   .zombies .z-vitals.health,.zombies .z-resources{font-size:8px}
-  .zombies .touch-action{width:44px}
-  .zombies .touch-action.ads{right:calc(var(--right) + 49px)}
-  .zombies .actions{gap:2px}
 }

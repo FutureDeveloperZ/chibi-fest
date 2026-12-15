@@ -3,6 +3,7 @@ import {ArrowLeft, ChevronRight, MapPin, Navigation2} from 'lucide-react'
 import {floorBand,floorName,floorView,isAirfield} from '../../packages/simulation/airfield'
 import {galleryView,isKino,onGallery,powerName,rooms} from '../../packages/simulation/kino'
 import {rules,type Cover,type Match,type Player,type Station} from '../../packages/simulation/types'
+import {hudBindings,type HudLayout} from '../../packages/progression/layout'
 import './tactical-map.css'
 
 type Pilot={s:Match;me:Player}
@@ -125,8 +126,8 @@ function Blueprint({s,me,mini=false}:{mini?:boolean}&Pilot){
   </svg>
 }
 
-export function Radar({s,me,toggle,pad}:{toggle:()=>void;pad:boolean}&Pilot){
-  return <button type="button" aria-label="Map" className="view radar" onClick={toggle} title="Open map">
+export function Radar({s,me,toggle,pad,layout}:{toggle:()=>void;pad:boolean;layout?:HudLayout}&Pilot){
+  return <button type="button" aria-label="Map" className="view radar" onClick={toggle} title="Open map" {...hudBindings(layout,'radar')}>
     <span className="scope"><Blueprint s={s} me={me} mini/></span>
     <span className="north" style={{'--north':-bearing(me)+'deg'} as CSSProperties}><span>N</span></span>
     <kbd>{pad?'View':'M'}</kbd>
