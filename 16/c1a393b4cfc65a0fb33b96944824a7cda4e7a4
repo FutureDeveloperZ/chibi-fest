@@ -1,0 +1,38 @@
+packages/arena/kino-devices.ts
+  h_0d2b7dea709e7c 3,5-10,16-54,80-86,88,90-114,117-213,215-218,220-389
+packages/arena/kino.ts
+  h_0d2b7dea709e7c 2,8,17-22,32-33,36-38,48-60,101-122,147,160,163-171,174-177,179-190,198-199,201-234,236-237,239,241-255,263
+packages/simulation/kino-actions.ts
+  h_0d2b7dea709e7c 44,83,119,122-123,140-143,145-164,166-174,176-178
+packages/simulation/kino.json
+  h_0d2b7dea709e7c 45-46,54-60
+packages/simulation/kino.ts
+  h_0d2b7dea709e7c 129,131,151-158
+packages/simulation/types.ts
+  h_0d2b7dea709e7c 184-186
+packages/simulation/zombies.ts
+  h_0d2b7dea709e7c 112-113,116,191,193
+public/environment/kino.json
+  h_0d2b7dea709e7c 1
+tests/kino.test.ts
+  h_0d2b7dea709e7c 142,151-162,167,169-205,283,286,289-292
+tools/kino/annex.py
+  h_0d2b7dea709e7c 54
+tools/kino/palace.py
+  h_0d2b7dea709e7c 72,74,89-90,112
+tools/kino/props.py
+  h_0d2b7dea709e7c 41-42,44,46-48,51-57,99-100,104-107,133,135-178,181-192,194-199
+tools/kino/research.py
+  h_0d2b7dea709e7c 131,141-146
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "16c1a393b4cfc65a0fb33b96944824a7cda4e7a4",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
