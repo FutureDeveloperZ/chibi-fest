@@ -1,0 +1,410 @@
+packages/plaza/ART.md
+  s_8b8899baabbea6::t_f85a667aa9c557 8-15
+tests/airfield-levels.test.ts
+  s_8b8899baabbea6::t_d59c59ef385d87 5-6,150,205-233
+  s_8b8899baabbea6::t_e1c474cccc59c2 234-235
+packages/audio/index.ts
+  s_8b8899baabbea6::t_6bb41ff798ecd8 2-3,13-14,30-32,43,47-67
+packages/simulation/airfield.ts
+  s_8b8899baabbea6::t_93d6d38b230337 124,162
+apps/client/main.tsx
+  s_8b8899baabbea6::t_56f1ff48863664 3,10,14-16,24-25,29,31-34,36,60,65,68,71,73-75,80,83,85
+  s_8b8899baabbea6::t_d6c232539a8d0e 35,37-40,72,77
+tools/kino/workshop.py
+  s_8b8899baabbea6::t_8a5f583efc8b8e 1-19,21-24,27-31,33,35-153,163-215
+  s_8b8899baabbea6::t_964856b825b405 20,25-26,32,34,225,241-242
+  s_8b8899baabbea6::t_eb2c05950283a4 154-162,216-224,226-240,243-253
+apps/client/menu.tsx
+  s_8b8899baabbea6::t_b8e1177dee23ab 80
+  s_8b8899baabbea6::t_d6c232539a8d0e 27,38-39,41,50,56
+  s_8b8899baabbea6::t_56f1ff48863664 57
+packages/simulation/combat.ts
+  s_8b8899baabbea6::t_823639b41c38e2 7,197
+  s_8b8899baabbea6::t_0b1316c4ccc50b 26,32-39,157,221
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 2,103,106,231,259,266
+  s_8b8899baabbea6::t_e91e8c94b7cd10 1,66
+packages/simulation/roster.ts
+  s_8b8899baabbea6::t_823639b41c38e2 21-23
+tools/kino/research.py
+  s_8b8899baabbea6::t_0a8574994d2bb1 1-80,91-184,187-223,243,260,272,296,310-311,314,353,361,376,384,386,395
+  s_8b8899baabbea6::t_464ba273fc8586 81-90,185-186,224-242,244-259,261-271,273-295,297-309,312-313,315-352,354-360,362-375,377-383,385,387-394,396-427
+tools/airfield/check.mjs
+  s_8b8899baabbea6::t_d0caf803cb7719 86
+  s_8b8899baabbea6::t_d62252c2cca0b4 9
+  s_8b8899baabbea6::t_7e474aa76350b7 4,6-8,73,106,123-127,129-138
+tools/ui/lobby.mjs
+  s_8b8899baabbea6::t_0e4ab9112bb961 1-100
+tools/airfield/expansion.py
+  s_8b8899baabbea6::t_af0a35bf119753 214
+  s_8b8899baabbea6::t_65344f52a2b31e 200
+  s_8b8899baabbea6::t_e8316563a1737f 212
+  s_8b8899baabbea6::t_972f6cbe08265d 7-15,17-18,22,25-28,30,32-62,101,103,131,199,206
+packages/audio/clips/cues.json
+  s_8b8899baabbea6::t_6995073aa578ef 41,53,75,78,82,86,90,94,98,102,106,110,114,118,122,126,130,185,317
+  s_8b8899baabbea6::t_38e59ed17ad35e 1-7,9-11,13-15,17-19,21-23,25-27,29-31,33-35,37-39,42-43,45-47,49-51,54-55,57-59,61-63,65-74,76-77,79-81,83-85,87-89,91-93,95-97,99-101,103-105,107-109,111-113,115-117,119-121,123-125,127-129,131-179,181-183,186-187,189-191,193-195,197-311,313-315,318-319,322-323,325-327,330-452
+  s_8b8899baabbea6::t_3c7206d7245da7 8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,180,184,188,192,196,312,316,320-321,324,328-329
+apps/client/zombies.css
+  s_8b8899baabbea6::t_f03e15c8dda1d7 2,11,13,15,17,19,53-54,74,92,108
+  s_8b8899baabbea6::t_d4c29374cbc81b 162,204,207,211-212,216-217,223,230-258
+  s_8b8899baabbea6::t_4c3af13ffbc5ac 214
+  s_8b8899baabbea6::t_712d0264a3c474 1,3-10,12,14,16,18,20-52,55-73,75-91,93-107,109-113
+  s_8b8899baabbea6::t_b58a8cf7fb5fb0 114-161,163-203,206,208-210,213,215,218-222,224-229,259
+  s_8b8899baabbea6::t_a8bd3fad535949 205
+tools/audio/voices.py
+  s_8b8899baabbea6::t_6995073aa578ef 29,32,39,68,104
+  s_8b8899baabbea6::t_a44be54e173fe9 1-19,21-28,30-31,33-38,40-65,67,69-101,103,106,108-155
+  s_8b8899baabbea6::t_b9338b182dc1c5 20,66,102,105,107
+packages/arena/kino-finish.ts
+  s_8b8899baabbea6::t_6b5a48eea4fd6d 45-50,53-73,75-88,90-108
+  s_8b8899baabbea6::t_cf4240cddaf889 1-44,51-52,74,89,109-113
+packages/plaza/stage.ts
+  s_8b8899baabbea6::t_7cb3f742181fda 2,46,50,55,67,85-86,89-95,100,103-126,133-149
+  s_8b8899baabbea6::t_7e584217ea9620 87-88
+tests/kino.test.ts
+  s_8b8899baabbea6::t_2cbf74685d3bef 5-7,16-26,36,41,77-84
+  s_8b8899baabbea6::t_56d15dcccc43d6 292-295
+  s_8b8899baabbea6::t_caf6b27690df7d 10-12,85-93,95-170,172,197,217,225-226,228,233,237,249,343
+  s_8b8899baabbea6::t_2506282b53a03d 2-4,65,176,182,184,195-196,215,246,252-266,269-272,274-275,277-281,284-291,296-342
+  s_8b8899baabbea6::t_93d6d38b230337 1,267-268,273,276,282-283
+  s_8b8899baabbea6::t_64d22b00ff9f58 8-9
+  s_8b8899baabbea6::t_5f62033eba3585 13-15
+  s_8b8899baabbea6::t_a1c72e27754fd7 27-29,33-35
+  s_8b8899baabbea6::t_548728a83d67e9 37-40
+  s_8b8899baabbea6::t_da39cd043d5760 42-44,62-64
+  s_8b8899baabbea6::t_d23adc82fb9091 66-68,74-76
+  s_8b8899baabbea6::t_f3fd8978f04ac5 94
+  s_8b8899baabbea6::t_c7426159fa6414 171
+  s_8b8899baabbea6::t_33c9417442140c 173-175
+  s_8b8899baabbea6::t_1b493d4d0888b2 177-181
+  s_8b8899baabbea6::t_9ab276d8f051e9 183
+  s_8b8899baabbea6::t_6e7ba7cb21c4c0 185-187,192-194
+  s_8b8899baabbea6::t_0e443046610def 198-200,212-214
+  s_8b8899baabbea6::t_5e2d6d81278df3 216
+  s_8b8899baabbea6::t_9b26a03a36976d 218-220,222-224
+  s_8b8899baabbea6::t_78ee85e8a1ea37 227
+  s_8b8899baabbea6::t_a366eb2f410956 229-232
+  s_8b8899baabbea6::t_15d4aa065e23bb 234-236
+  s_8b8899baabbea6::t_a605dbdc1ddcb3 238-240,243-245
+  s_8b8899baabbea6::t_c31aa9e13ca028 247-248
+  s_8b8899baabbea6::t_772e5383d8ba57 250-251
+packages/arena/airfield.ts
+  s_8b8899baabbea6::t_884fb305df3ed3 10,139
+  s_8b8899baabbea6::t_af0a35bf119753 187
+  s_8b8899baabbea6::t_5304a57507e87b 112-124,140-146,157-158,163,166-167,174-184,194,210-219,221-222
+  s_8b8899baabbea6::t_0ca733c4962cfe 8,208
+  s_8b8899baabbea6::t_417a82b6dcc629 33-39,209,223
+  s_8b8899baabbea6::t_3cd4409794d789 11,137,186,188-193,205
+apps/client/play.tsx
+  s_8b8899baabbea6::t_d6c232539a8d0e 16,18,168-170,173,175
+  s_8b8899baabbea6::t_823639b41c38e2 2
+  s_8b8899baabbea6::t_77d4e4ebb1721c 13,105,108-116,122,125,131,135,137-141,143,157-164
+  s_8b8899baabbea6::t_f4557d905a5b00 88-89
+  s_8b8899baabbea6::t_0b1316c4ccc50b 117,145
+  s_8b8899baabbea6::t_6bb41ff798ecd8 47,60-61
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 46
+  s_8b8899baabbea6::t_decef86a0f8315 14
+  s_8b8899baabbea6::t_ee8433ed8e35b1 45
+  s_8b8899baabbea6::t_bd1dfa1ed02d29 106-107
+  s_8b8899baabbea6::t_a6d9bb4757fcbc 123-124
+  s_8b8899baabbea6::t_e21b3dc3d546c0 167
+  s_8b8899baabbea6::t_6dca463d86f00f 37,179
+packages/plaza/layout.ts
+  s_8b8899baabbea6::t_d6c232539a8d0e 4,17,24,26
+  s_8b8899baabbea6::t_d0caf803cb7719 5,15
+  s_8b8899baabbea6::t_7cb3f742181fda 2-3,16,21-22,25,27-28
+  s_8b8899baabbea6::t_dc9c58f76d9d18 1,6-14,18-20,23
+packages/arena/plume.ts
+  s_8b8899baabbea6::t_0ca733c4962cfe 3-21,23,26-31,33,36,38-39,41-47,50-52,54-96
+tools/check.mjs
+  s_8b8899baabbea6::t_d6c232539a8d0e 24
+apps/client/TacticalMap.tsx
+  s_8b8899baabbea6::t_a6d65f0bb9b7bf 1-106,108-153
+  s_8b8899baabbea6::t_d792c8601dc311 107
+tests/zombie-audio.test.ts
+  s_8b8899baabbea6::t_ddb81f09ab872d 1-65
+packages/arena/kino-devices.ts
+  s_8b8899baabbea6::t_6b5a48eea4fd6d 2,4-74
+  s_8b8899baabbea6::t_94052c766671b4 1,3,75
+apps/client/lobby.css
+  s_8b8899baabbea6::t_b731208b60add6 1-74,78-119
+  s_8b8899baabbea6::t_143118fc37a0bc 75-77,225-231,233,254,276-277,310-311,328-329
+  s_8b8899baabbea6::t_7e584217ea9620 120-224,232,234-253,255-260
+  s_8b8899baabbea6::t_9f66f375c6bc6f 261-275,278-309,312-327,330-332,336,339
+  s_8b8899baabbea6::t_7c43e636041070 333-335,337-338
+tools/cache.mjs
+  s_8b8899baabbea6::t_b6dd6e6d974d17 3
+packages/plaza/operations.ts
+  s_8b8899baabbea6::t_7cb3f742181fda 1-59
+packages/arena/airfield-finish.ts
+  s_8b8899baabbea6::t_af0a35bf119753 49,64-86,108
+  s_8b8899baabbea6::t_417a82b6dcc629 53-54,96-104,110,113-121
+  s_8b8899baabbea6::t_07b4c58fb1a93c 3-10,12-48,50-52,55-63,87-95,105-107,109,111-112,122-125
+index.html
+  s_8b8899baabbea6::t_56f1ff48863664 1
+apps/client/tactical-map.css
+  s_8b8899baabbea6::t_a6d65f0bb9b7bf 1-52
+tools/ui/squad.ts
+  s_8b8899baabbea6::t_8f5485066f8989 1-68,70-85
+  s_8b8899baabbea6::t_f5603ba82c57be 69
+tools/airfield/build.py
+  s_8b8899baabbea6::t_af0a35bf119753 7,23,44-46,68
+  s_8b8899baabbea6::t_efa29601dacb15 2,5
+tools/airfield/decks.py
+  s_8b8899baabbea6::t_af0a35bf119753 134,137
+  s_8b8899baabbea6::t_65344f52a2b31e 89,97-99
+  s_8b8899baabbea6::t_ee45676f160eaa 6,139-142
+tools/airfield/apron.py
+  s_8b8899baabbea6::t_af0a35bf119753 127
+tools/kino/industry.py
+  s_8b8899baabbea6::t_964856b825b405 1-75,77-99,101-119,121-144
+  s_8b8899baabbea6::t_b3ba8d8195fe59 76,100,120
+packages/networking/index.ts
+  s_8b8899baabbea6::t_56f1ff48863664 8,132
+tests/airfield.test.ts
+  s_8b8899baabbea6::t_d59c59ef385d87 83,87-101,108-112
+tools/kino/props.py
+  s_8b8899baabbea6::t_964856b825b405 80,83-142
+  s_8b8899baabbea6::t_56e66c87a08822 1-79,81-82
+tools/airfield/offline.mjs
+  s_8b8899baabbea6::t_f1d70057ebea39 24-27,61-64,106-112,115-117,121-124,127
+  s_8b8899baabbea6::t_9b280958db6de6 105,113-114,125
+  s_8b8899baabbea6::t_7ef9fa5a56faba 5,20,43,49,56-60,95-96,118-120
+tools/airfield/detail.py
+  s_8b8899baabbea6::t_e8316563a1737f 178-277,283,288,365
+  s_8b8899baabbea6::t_65344f52a2b31e 343-360
+  s_8b8899baabbea6::t_af0a35bf119753 1-177,316,375
+  s_8b8899baabbea6::t_61ecc925e9eceb 278-282,284-287,289-315,317-342,361-364,366-374,376-383
+tools/audio/mix.py
+  s_8b8899baabbea6::t_38e59ed17ad35e 1-230
+tools/audio/check.mjs
+  s_8b8899baabbea6::t_01b17f8e3d16b6 1-118
+packages/simulation/kino-actions.ts
+  s_8b8899baabbea6::t_d57362b3840875 30-41,43-44
+  s_8b8899baabbea6::t_94052c766671b4 1-12,14-24,26-27,29,42,46-50,52-55,57-122,127-139,141-148
+  s_8b8899baabbea6::t_b8e1177dee23ab 123-126
+  s_8b8899baabbea6::t_c7c0b47d9c1078 13,25,28,45,56,149
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 51,140
+tools/kino/approaches.py
+  s_8b8899baabbea6::t_32a6c4c7fe858b 1-59,62-116,119,149,178,213
+  s_8b8899baabbea6::t_b3ca0861460a42 60-61,117-118,120-148,150-177,179-212,214-246
+apps/client/ZombieHUD.tsx
+  s_8b8899baabbea6::t_823639b41c38e2 3-4,9,12-13,19,32,46-47,51-68,70-74,79,87,90-115,117-152,156-157,159-162,165,167,169-171,175,177-191,240,242,244-253,255
+  s_8b8899baabbea6::t_d57362b3840875 193-239,241,243,254,256-258
+  s_8b8899baabbea6::t_7c5a0231cdb29b 1-2,5-8,10-11,14-18,20-31,33-45,48-50,69,75-78,80-86,88-89,116,153-155,158,163-164,166,168,172-174,176,192,259
+tools/ui/fixtures.tsx
+  s_8b8899baabbea6::t_823639b41c38e2 21-42
+  s_8b8899baabbea6::t_119c1722e0c92d 1-20,43-50
+packages/arena/sky.ts
+  s_8b8899baabbea6::t_417a82b6dcc629 41-53,60-86,88-89
+tools/kino/check.mjs
+  s_8b8899baabbea6::t_80df8402c882c9 1-6,8-22,25-43,52-62,72,75-84,87-88,100,102-107,110-112,139,144-148,150-153
+  s_8b8899baabbea6::t_1439cfd7c32cb1 95-96
+  s_8b8899baabbea6::t_d62252c2cca0b4 7
+  s_8b8899baabbea6::t_93d6d38b230337 23,69
+  s_8b8899baabbea6::t_0778f912ab6826 24
+  s_8b8899baabbea6::t_8c7ac4de89e56b 44-46,49-51
+  s_8b8899baabbea6::t_64de87029529f8 63-68
+  s_8b8899baabbea6::t_dc0f8ecf937744 70-71
+  s_8b8899baabbea6::t_549db1a00fc837 73-74
+  s_8b8899baabbea6::t_c8ed21f92d3c81 85-86
+  s_8b8899baabbea6::t_4cf279a5732db6 89-94
+  s_8b8899baabbea6::t_0137eddb092e58 97-99
+  s_8b8899baabbea6::t_ae34fbf6b003ed 101
+  s_8b8899baabbea6::t_478d6e1b09a931 108-109
+  s_8b8899baabbea6::t_9ab3b3552d694e 113-115,136-138
+  s_8b8899baabbea6::t_b257d3eeb9a8ce 140-143
+  s_8b8899baabbea6::t_49dcaf1acf639c 149
+tools/kino/build.py
+  s_8b8899baabbea6::t_964856b825b405 36-38
+  s_8b8899baabbea6::t_32a6c4c7fe858b 8,39
+  s_8b8899baabbea6::t_dc157894bee140 1-4,7,9-35,41-46
+  s_8b8899baabbea6::t_68ff8f2272e52a 5-6,40,47-48
+apps/client/FieldMap.tsx
+  s_8b8899baabbea6::t_a6d65f0bb9b7bf 1,8
+  s_8b8899baabbea6::t_065e3145737f99 17,20
+packages/arena/kino-atmosphere.ts
+  s_8b8899baabbea6::t_71f82c90ebc19f 1-18,20,25,29-38,41-93,95-134
+  s_8b8899baabbea6::t_84427677fe626e 19,21-24,26-28,39-40,94
+packages/arena/kino.ts
+  s_8b8899baabbea6::t_d62252c2cca0b4 18
+  s_8b8899baabbea6::t_32a6c4c7fe858b 113
+  s_8b8899baabbea6::t_6b5a48eea4fd6d 77
+  s_8b8899baabbea6::t_8fc67bbb7a9e95 4,7-10,14,19,34,76,87,91,93,95-97,127,136-137,145-147
+  s_8b8899baabbea6::t_d3da0705a05d6e 1-3,5-6,11-13,15-17,20-33,35-75,78-86,88-90,92,94,98-112,114-126,128-135,138-144
+tools/kino/textures.py
+  s_8b8899baabbea6::t_ed1f8009a73189 1-93
+  s_8b8899baabbea6::t_7c7e6a63ed3560 94-101
+tools/kino/.gitignore
+  s_8b8899baabbea6::t_39657c02f1ee99 1
+packages/arena/index.ts
+  s_8b8899baabbea6::t_8fc67bbb7a9e95 1-2
+  s_8b8899baabbea6::t_f66554380628ad 21
+apps/server/room.ts
+  s_8b8899baabbea6::t_56f1ff48863664 107-111
+packages/simulation/types.ts
+  s_8b8899baabbea6::t_d62252c2cca0b4 21
+  s_8b8899baabbea6::t_c7c0b47d9c1078 122-124,182-186
+  s_8b8899baabbea6::t_b8e1177dee23ab 1,158-159,259
+packages/simulation/zombies.ts
+  s_8b8899baabbea6::t_0b1316c4ccc50b 2,88,126,138,172-173,185-186,347,385
+  s_8b8899baabbea6::t_6efd31c84abd31 238-243
+  s_8b8899baabbea6::t_b8e1177dee23ab 189-191
+  s_8b8899baabbea6::t_a6d65f0bb9b7bf 342-345,355
+  s_8b8899baabbea6::t_93d6d38b230337 1,208-209,219,277-279,284,288-291
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 13,96,99-101,235-237,244,250,256,272,325,336
+  s_8b8899baabbea6::t_3a4b46d7aabb54 287
+  s_8b8899baabbea6::t_e51630c0828991 339
+  s_8b8899baabbea6::t_2b19b9e1f27592 3,22,201,245-249,257
+packages/simulation/kino.json
+  s_8b8899baabbea6::t_3a4b46d7aabb54 13-15,37
+  s_8b8899baabbea6::t_8a5f583efc8b8e 1-7,10-11,26-36,38-56
+  s_8b8899baabbea6::t_5bd022b6c5b54e 8-9,12,16-25
+tools/kino/gallery.md
+  s_8b8899baabbea6::t_8a5f583efc8b8e 1-3
+  s_8b8899baabbea6::t_340e258f3c2563 4-7
+packages/engine/field.ts
+  s_8b8899baabbea6::t_93d6d38b230337 3,83
+  s_8b8899baabbea6::t_5fba8a6ce1356e 2
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 98,132,172
+  s_8b8899baabbea6::t_77d4e4ebb1721c 143
+  s_8b8899baabbea6::t_3a4b46d7aabb54 145
+  s_8b8899baabbea6::t_4d34ec0e209fd3 1,54,65,80,152,165,168
+packages/simulation/kino.ts
+  s_8b8899baabbea6::t_8fc67bbb7a9e95 6,8-39,159
+  s_8b8899baabbea6::t_94052c766671b4 5,7
+  s_8b8899baabbea6::t_c7c0b47d9c1078 93-94
+  s_8b8899baabbea6::t_116353fe15cfaf 1-4,40,42,50,52,54-61,63-64,67-76,79-92,95-101,105-121,125,128-158,160
+  s_8b8899baabbea6::t_92dd8f9897a2f3 41
+  s_8b8899baabbea6::t_a8f8529da66c5c 43-45,47-49
+  s_8b8899baabbea6::t_2cb6f88ed882aa 51
+  s_8b8899baabbea6::t_0bbd85a5259de8 53
+  s_8b8899baabbea6::t_3faef544a4ca5a 62
+  s_8b8899baabbea6::t_07ab05c99bd8d4 65-66
+  s_8b8899baabbea6::t_c53fc353f8dd28 77-78
+  s_8b8899baabbea6::t_4581134da9a3ee 102-104
+  s_8b8899baabbea6::t_62c3909d950552 122-124
+  s_8b8899baabbea6::t_4ca5516a6d5d17 126-127
+packages/simulation/objectives.ts
+  s_8b8899baabbea6::t_0b1316c4ccc50b 19,38
+  s_8b8899baabbea6::t_b8e1177dee23ab 60-64
+  s_8b8899baabbea6::t_46ee52f851f036 1-2,15,18
+tools/kino/banner.py
+  s_8b8899baabbea6::t_964856b825b405 35
+  s_8b8899baabbea6::t_eb2c05950283a4 1-34,36-43
+packages/progression/index.ts
+  s_8b8899baabbea6::t_7cb3f742181fda 6
+  s_8b8899baabbea6::t_b8e1177dee23ab 9
+apps/server/service.ts
+  s_8b8899baabbea6::t_56f1ff48863664 110-112
+tools/kino/palace.py
+  s_8b8899baabbea6::t_3a4b46d7aabb54 149-150
+  s_8b8899baabbea6::t_88328beb838841 332-384,386-413
+  s_8b8899baabbea6::t_a23292bcc158f0 254-265
+  s_8b8899baabbea6::t_fb872b0416a37c 414-488
+  s_8b8899baabbea6::t_215328e45723a7 1-70
+  s_8b8899baabbea6::t_3d0e53a694537e 71-100,104-144,146-148,169-180,184,186
+  s_8b8899baabbea6::t_b94b1558bca451 153,187-200,211-233,266-280,282-331
+  s_8b8899baabbea6::t_5c11dec3d7b327 101-103,145,151-152,154-168,181-183,185,201-210,234-253,281,385
+packages/simulation/contacts.ts
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 49,52-55,57-60,67-68,87,94
+  s_8b8899baabbea6::t_93d6d38b230337 1-2,31-34
+  s_8b8899baabbea6::t_177bd835423a9a 3,12-13,17,22-24,27,35-36,56
+packages/plaza/index.ts
+  s_8b8899baabbea6::t_7cb3f742181fda 4-5,17-22,25-29,32,45
+apps/client/Lobby.tsx
+  s_8b8899baabbea6::t_56f1ff48863664 13
+  s_8b8899baabbea6::t_d6c232539a8d0e 82,100,102,170-172,176-178
+  s_8b8899baabbea6::t_b6dd6e6d974d17 1-12,14-81,83-99,101,103-130,132-169,173-175,179-204
+  s_8b8899baabbea6::t_81aafb3649ad15 131
+packages/arena/airfield-displays.ts
+  s_8b8899baabbea6::t_884fb305df3ed3 1-164
+packages/simulation/airfield.json
+  s_8b8899baabbea6::t_a49fd1a05ae53e 3
+  s_8b8899baabbea6::t_93d6d38b230337 4-7,9-10
+  s_8b8899baabbea6::t_65344f52a2b31e 8
+packages/simulation/arena.ts
+  s_8b8899baabbea6::t_02e8e88b8b6aa6 1,96-97,100
+apps/client/ZombiesMenu.tsx
+  s_8b8899baabbea6::t_d4c29374cbc81b 22
+  s_8b8899baabbea6::t_d6c232539a8d0e 17-18,55-71
+  s_8b8899baabbea6::t_400cd2da086fe7 1-16,19-21,23-54,72-77
+packages/simulation/entrance.ts
+  s_8b8899baabbea6::t_93d6d38b230337 1-2,5-7,11-25,27-42,44-46
+  s_8b8899baabbea6::t_3a4b46d7aabb54 3-4,8-10,26,43
+tools/floor-wear.py
+  s_8b8899baabbea6::t_a23ca9f6ce20c4 1-67
+apps/client/PartyLobby.tsx
+  s_8b8899baabbea6::t_56f1ff48863664 1-75
+tools/airfield/stairs.py
+  s_8b8899baabbea6::t_65344f52a2b31e 38,40-47,97-108,113-118
+  s_8b8899baabbea6::t_5990768e90c1ad 39
+packages/audio/zombie-radio.ts
+  s_8b8899baabbea6::t_1b9dba52eee1a4 1-154
+packages/engine/stage.ts
+  s_8b8899baabbea6::t_d6c232539a8d0e 153,155-156
+  s_8b8899baabbea6::t_d0caf803cb7719 159
+  s_8b8899baabbea6::t_0286a532db89c9 3,53-54,57-67,69-72,81-83,122,127,150-151,157
+packages/arena/rain.ts
+  s_8b8899baabbea6::t_0ca733c4962cfe 18,31,41-51,78-110,112-129
+  s_8b8899baabbea6::t_417a82b6dcc629 73-77,111
+packages/audio/zombie-score.ts
+  s_8b8899baabbea6::t_6bb41ff798ecd8 40-49
+packages/networking/protocol.ts
+  s_8b8899baabbea6::t_c7c0b47d9c1078 66,148
+tools/kino/annex.py
+  s_8b8899baabbea6::t_56e66c87a08822 261-301
+  s_8b8899baabbea6::t_117a1af1838738 1-7,9-77,79-81,83-84,86-128,130-132
+  s_8b8899baabbea6::t_32a6c4c7fe858b 8
+  s_8b8899baabbea6::t_50b60bc357fd6f 133-160,162-236,238-260
+  s_8b8899baabbea6::t_bc85e3e6c4afe7 78,82,85,129,161,237
+apps/client/briefing.css
+  s_8b8899baabbea6::t_33c90b46f3aabb 1-49
+apps/client/style.css
+  s_8b8899baabbea6::t_728a020c6b53fd 2,6,9,14,22,27-31,33-41,43,45-159
+packages/engine/drops.ts
+  s_8b8899baabbea6::t_8fa06974653d99 1-203
+packages/simulation/drops.ts
+  s_8b8899baabbea6::t_48e9d9952c9d86 1-14
+packages/simulation/index.ts
+  s_8b8899baabbea6::t_9fbe5ec5e3119c 1,136
+public/environment/kino.json
+  s_8b8899baabbea6::t_bce9206baf8ec4 1
+tests/rooms.test.ts
+  s_8b8899baabbea6::t_72fc693bdcf278 194-220
+tools/airfield/elevator.py
+  s_8b8899baabbea6::t_4a0b5bc16f6b74 22-23
+tools/airfield/kit.py
+  s_8b8899baabbea6::t_7ce3d48076507c 37,44-50
+tools/airfield/transport.py
+  s_8b8899baabbea6::t_ffacaf02c49ab1 1-134
+tools/airfield/vehicles.py
+  s_8b8899baabbea6::t_8e2307758df0f3 69,73,138-139,141,184,186,224,226
+tools/kino/build.sh
+  s_8b8899baabbea6::t_e9efaa3c310a77 1-9
+tools/lighting/.gitignore
+  s_8b8899baabbea6::t_df523f245a57c4 1
+tools/lighting/bake.py
+  s_8b8899baabbea6::t_58ded5f4cad4c0 1-153
+tools/lighting/extract.py
+  s_8b8899baabbea6::t_79e995fffa65ad 1-49
+tools/lighting/light.cpp
+  s_8b8899baabbea6::t_3eb2264d007c35 1-96
+tools/ui/hud.mjs
+  s_8b8899baabbea6::t_3a0893e99051e6 1-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bad5c4f4b7177927f0b2ce04e719587ee4b51989",
+  "prompts": {},
+  "sessions": {
+    "s_8b8899baabbea6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a277e8-6d53-71d2-9171-f57493013ac3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
