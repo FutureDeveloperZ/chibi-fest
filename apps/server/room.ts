@@ -104,6 +104,11 @@ export class Party {
         },
       })
   }
+  outfit(seat: Seat, character: string) {
+    if (this.match || seat.member.character === character) return
+    seat.member.character = character
+    this.publish()
+  }
   ready(seat: Seat, value: boolean) {
     if (this.match || seat.member.ready === value) return
     seat.member.ready = value

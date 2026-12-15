@@ -24,7 +24,7 @@ export function Options({p,patch}:MenuProps){
  return <div className="row"><select aria-label="Map" value={p.map} onChange={e=>patch({map:+e.target.value})}>{rules[p.mode].maps.map((n,i)=><option key={n} value={i}>{n}</option>)}</select>
  <select aria-label="Difficulty" value={p.difficulty} onChange={e=>patch({difficulty:+e.target.value})}>{['Easy','Casual','Normal','Hard','Nightmare'].map((n,i)=><option key={n} value={i}>{n}</option>)}</select></div>
 }
-export function Discover(props:MenuProps){
+export function Discover(props:MenuProps&{destination:string}){
  const {p,patch,play,go}=props
  const [q,search]=useState(''),[tab,filter]=useState('All games'),[detail,show]=useState(false)
  const recent=[...new Set(p.history.map(r=>r.mode))]
@@ -35,10 +35,10 @@ export function Discover(props:MenuProps){
  return <main className="discover"><div className="row"><h1>Discover</h1><label className="search"><Search/><input placeholder="Find a game" value={q} onChange={e=>search(e.target.value)}/></label></div>
  <div className="row tabs">{Object.keys(groups).map(g=><button className={g===tab?'on':''} key={g} onClick={()=>filter(g)}>{g}</button>)}</div>
  {!list.length?<p>No games in this selection.</p>:tab==='All games'&&!q?<>{shelf('Festival picks',list.slice(0,4))}{shelf('Arcade & survival',list.slice(4))}{recent.length>0&&shelf('Jump back in',recent)}</>:shelf(tab,list)}
- {detail&&<div className="veil" onClick={()=>show(false)}><article onClick={e=>e.stopPropagation()}><Art mode={p.mode}><strong>{rules[p.mode].name}</strong></Art>
- <p>{titles[p.mode]}</p><p><Users/> {rules[p.mode].players} slots including bots • {rules[p.mode].seconds?Math.ceil(rules[p.mode].seconds/60)+' min timer':'Endless waves'} {best.length>0&&' • Best '+Math.max(...best)}</p>
+ {detail&&<div className="veil" role="dialog" aria-label={rules[p.mode].name} onClick={()=>show(false)}><article onClick={e=>e.stopPropagation()}><Art mode={p.mode}><strong>{rules[p.mode].name}</strong></Art>
+ <p>{titles[p.mode]}</p><p><Users/> {rules[p.mode].players} player slots • {rules[p.mode].seconds?Math.ceil(rules[p.mode].seconds/60)+' min timer':'Endless waves'} {best.length>0&&' • Best '+Math.max(...best)}</p>
  <Options {...props}/><p>Move with WASD, aim with the pointer and hold to fire. Use touch sticks or a gamepad on supported devices.</p>
- <div className="row"><button onClick={()=>show(false)}>Back</button><button aria-label="Favorite mode" onClick={()=>patch({stars:toggle(p.stars,p.mode)})}><Heart fill={p.stars.includes(p.mode)?'#ff5799':'none'}/></button><button onClick={()=>go('Play')}>Select</button><button className="primary" onClick={play}>Play solo</button></div></article></div>}
+ <div className="row"><button onClick={()=>show(false)}>Back</button><button aria-label="Favorite mode" onClick={()=>patch({stars:toggle(p.stars,p.mode)})}><Heart fill={p.stars.includes(p.mode)?'#ff5799':'none'}/></button><button onClick={()=>go(props.destination)}>Select</button><button className="primary" onClick={play}>Play solo</button></div></article></div>}
  </main>
 }
 function toggle(arr:string[],v:string){return arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}
@@ -47,13 +47,14 @@ export function Locker({p,patch,emote}:MenuProps){
  const hero=getChar(p.character)
  const list=roster.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())&&(sort!=='Favorites'||p.stars.includes(c.id)))
  if(sort==='A–Z')list.sort((a,b)=>a.name.localeCompare(b.name))
+ else list.sort((a,b)=>Number(/^C\d+$/.test(a.name))-Number(/^C\d+$/.test(b.name)))
  const outfit={character:p.character,effect:p.effect,pet:p.pet}
  return <><main className="panel locker"><h1>Locker</h1>
  <div className="row tabs">{['Character','Style','Emotes','Presets'].map(t=><button key={t} className={tab===t?'on':''} onClick={()=>set(t)}>{t}</button>)}</div>
  {tab==='Character'?<>
  <div className="row"><input type="search" placeholder="Search outfits" value={q} onChange={e=>search(e.target.value)}/><select aria-label="Sort" value={sort} onChange={e=>order(e.target.value)}>{['Roster','A–Z','Favorites'].map(s=><option key={s}>{s}</option>)}</select><button title="Random outfit" disabled={!list.length} onClick={()=>patch({character:list[Math.floor(Math.random()*list.length)].id})}><Shuffle/></button></div>
- <div className="grid">{list.map(c=><button aria-label={c.name} title={c.name} key={c.id} className={hero===c?'equipped':''} onClick={()=>patch({character:c.id})}><img loading="lazy" src={c.portrait} alt=""/>{hero===c&&<Check/>}</button>)}</div>
- </>:tab==='Style'?<><h2>Aura</h2>{p.owned.filter(n=>n!=='Mochi').map(n=><button key={n} onClick={()=>patch({effect:n})}>{n} {n===p.effect&&<Check/>}</button>)}<h2>Companion</h2>{p.owned.includes('Mochi')?<button onClick={()=>patch({pet:!p.pet})}>Mochi {p.pet&&<Check/>}</button>:<button onClick={()=>patch({})} disabled>Unlock Mochi in Shop</button>}</>:tab==='Emotes'?<div className="wheel">{['talk_1','talk_2','run','idle'].map((s,i)=><button key={s} onClick={()=>emote(s)}>{['Hello','Cheer','Sprint','Rest'][i]}</button>)}</div>:<>
+ {!list.length&&<p>{sort==='Favorites'?'No matching favorites. Use the heart to save an outfit.':'No outfits found.'}</p>}<div className="grid">{list.map(c=><button aria-label={c.name} title={c.name} key={c.id} className={hero===c?'equipped':''} onClick={()=>patch({character:c.id})}><img loading="lazy" src={c.portrait} alt=""/>{hero===c&&<Check/>}</button>)}</div>
+ </>:tab==='Style'?<><h2>Aura</h2>{p.owned.filter(n=>n!=='Mochi').map(n=><button key={n} onClick={()=>patch({effect:n})}>{n} {n===p.effect&&<Check/>}</button>)}{p.owned.includes('Mochi')&&<><h2>Companion</h2><button onClick={()=>patch({pet:!p.pet})}>Mochi {p.pet&&<Check/>}</button></>}</>:tab==='Emotes'?<div className="wheel">{['talk_1','talk_2','run','idle'].map((s,i)=><button key={s} onClick={()=>emote(s)}>{['Hello','Cheer','Sprint','Rest'][i]}</button>)}</div>:<>
  <button onClick={()=>patch({loadouts:[outfit,...p.loadouts].slice(0,10)})}><Save/> Save current look</button>
  {p.loadouts.map((s,i)=><div key={i} className="line"><button onClick={()=>patch(s)}>{getChar(s.character).name} • {s.effect}</button><button onClick={()=>patch({loadouts:p.loadouts.filter((_,j)=>j!==i)})}>Remove</button></div>)}</>}
  </main><aside className="identity"><small>{hero.rarity} • Outfit</small><h2>{hero.name}</h2><button onClick={()=>patch({stars:toggle(p.stars,hero.id)})}><Heart fill={p.stars.includes(hero.id)?'#ff5799':'none'}/> Favorite</button> <button onClick={()=>{patch({loadouts:[outfit,...p.loadouts].slice(0,10)});set('Presets')}}><Save/> Save look</button></aside></>
@@ -76,7 +77,7 @@ export function Extras({page,p,patch,go}:MenuProps&{page:string}){
 export function Settings({p,patch}:MenuProps){
  const [key,set]=useState<keyof Profile['bindings']>()
  return <main className="panel"><h1>Settings</h1><div className="line">Graphics<select aria-label="Graphics" value={p.quality} onChange={e=>{const n=+e.target.value;patch({quality:n,...n<5?{resolution:[.5,.68,.85,1,1.25][n],shadows:n>=2}:{}})}}>{qualities.map((s,i)=><option key={s} value={i}>{s}</option>)}</select></div>
- {(['resolution','scale','sensitivity','volume','music','sfx','ui'] as const).map((k,i)=><label className="line" key={k}>{['Resolution','UI scale','Sensitivity','Master','Music','Effects','Interface'][i]}<input type="range" min={[.5,.8,.25][i]||0} max={[1.5,1.25,2][i]||100} step={i<3?.05:1} value={p[k]} onChange={e=>patch({[k]:+e.target.value,...k==='resolution'?{quality:5}:{}})}/>{Math.round(p[k]*(i<3?100:1))}%</label>)}
+ {(['resolution','scale','sensitivity','volume','music','sfx','voice','ui'] as const).map((k,i)=><label className="line" key={k}>{['Resolution','UI scale','Sensitivity','Master','Music','Effects','Squad voices','Interface'][i]}<input type="range" min={[.5,.8,.25][i]||0} max={[1.5,1.25,2][i]||100} step={i<3?.05:1} value={p[k]} onChange={e=>patch({[k]:+e.target.value,...k==='resolution'?{quality:5}:{}})}/>{Math.round(p[k]*(i<3?100:1))}%</label>)}
  {(['shadows','motion','shake','invert','contrast','adaptive','bob'] as const).map((k,i)=><label className="line" key={k}>{['Dynamic shadows','Menu motion','Screen shake','Invert vertical aim','High contrast teams','Adaptive resolution','Head bob'][i]}<input type="checkbox" checked={p[k]} onChange={()=>patch({[k]:!p[k],...k==='shadows'?{quality:5}:{}})}/></label>)}
  <label className="line">First-person FOV<input type="range" min="55" max="100" step="1" value={p.fov} onChange={e=>patch({fov:+e.target.value})}/>{p.fov}°</label><h2>Controls</h2>{(Object.keys(p.bindings) as (keyof Profile['bindings'])[]).map(k=><div className="line" key={k}>{k}<button onClick={()=>set(k)} onBlur={()=>set(undefined)} onKeyDown={e=>{if(k===key){e.preventDefault();e.stopPropagation();const b={...p.bindings};for(const a of Object.keys(b) as (keyof typeof b)[])if(b[a]===e.code)b[a]=b[k];b[k]=e.code;patch({bindings:b});set(undefined)}}}>{key===k?'Press key':p.bindings[k]}</button></div>)}</main>
 }

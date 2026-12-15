@@ -37,6 +37,16 @@ export class ZombieScore {
     this.sync()
   }
 
+  /** Lower the score under the squad channel without restarting the loop. */
+  duck(until: number) {
+    if (!this.playing) return
+    const now = this.ctx.currentTime
+    const level = this.playing.gain.gain
+    level.cancelScheduledValues(now)
+    level.setTargetAtTime(this.volume * 0.16, now, 0.055)
+    level.setTargetAtTime(this.volume * 0.36, until, 0.19)
+  }
+
   private sync = () => {
     if (!this.buffer) return
     if (this.paused || document.hidden || !this.volume) return this.stop()

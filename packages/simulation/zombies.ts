@@ -1,3 +1,6 @@
+import {airfieldLane,theaterLane} from './entrance.ts'
+import {giveWeapon,useDevice,tickKino} from './kino-actions.ts'
+import {isKino,kino,poweredBarrier,powerName,onGallery,inPassage,galleryView,gallery} from './kino.ts'
 import { dispatch, riding } from './lift.ts'
 import { floorBand, gateDistance, floorView, airfield, activeBreach, isAirfield, liftAvailable } from './airfield.ts'
 import { clear, dist, slide, waypoint } from './arena.ts'
@@ -7,6 +10,7 @@ import { equip, player, stats } from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
 
 function survivorStart(s: Match, p: Player) {
+  if (isKino(s)) return {x:[0,-2,2,0][p.id],z:p.id===3?20.6:22.32,aimX:0,aimZ:-1,pitch:.155}
   if (isAirfield(s)) return { x: -15, z: [0, 1.6, -1.6, 3.2][p.id] }
   return { x: -12 + (p.id % 2) * 1.7, z: Math.floor(p.id / 2) * 1.7 }
 }
@@ -15,6 +19,7 @@ export function bunker(s: Match) {
   s.phase = 'break'
   s.time = 4
   if (isAirfield(s)) return airfield(s)
+  if (isKino(s)) return kino(s)
   s.width = 36
   s.depth = 26
   const gates = [
@@ -80,7 +85,7 @@ function loadout(p: Player) {
 }
 
 export function stationCost(p: Player, q: Station) {
-  const owned = p.weapon === q.kind ? p : p.holster?.weapon === q.kind ? p.holster : null
+  const owned = p.weapon === q.kind ? p : p.holster?.weapon === q.kind ? p.holster : p.third?.weapon === q.kind ? p.third : null
   return owned ? (owned.upgraded ? 900 : Math.floor(q.cost / 2)) : q.cost
 }
 export function nearStation(s: Match, p: Player) {
@@ -88,10 +93,12 @@ export function nearStation(s: Match, p: Player) {
   let nearest: Station | undefined
   let best = Infinity
   for (const q of s.stations) {
-    if (q.open || (q.deck ?? 0) !== floorBand(p.deck)) continue
+    if (q.open || (isKino(s) ? Math.abs((q.deck??0)-p.deck)>1 : (q.deck ?? 0) !== floorBand(p.deck))) continue
     if (q.kind === 'lift' && (p.x < -16.99 || Math.abs(p.z) > 1.95)) continue
     const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(q, p)
-    if (d > 2.65) continue
+    // Keep an out-of-view vendor behind the player from obscuring the lobby.
+    if (isKino(s) && q.device === 'perk' && d > 1.25 && (q.x-p.x)*p.aimX+(q.z-p.z)*p.aimZ < 0) continue
+    if (d > 2.65 || (isKino(s) && q.kind!=='door' && !clear(galleryView(s,p.deck),p,q))) continue
     if (
       s.lift &&
       q.kind !== 'door' &&
@@ -116,7 +123,7 @@ export function interact(s: Match, p: Player, i: Input) {
     const prev = loadout(p),
       next = p.holster
     equip(p, next.weapon, next.upgraded)
-    Object.assign(p, next, { holster: prev })
+    Object.assign(p, next, { holster: p.third??prev, third:p.third?prev:null })
     emit(s, 'interact', p, p.id)
   }
   if (!i.interact) {
@@ -128,6 +135,7 @@ export function interact(s: Match, p: Player, i: Input) {
     p.interacting = 0
     return
   }
+  if(q.kind==='kino'){if(!locked)useDevice(s,p,q);return}
   if (q.kind === 'lift') {
     if (!locked) dispatch(s, p, q)
     return
@@ -161,7 +169,8 @@ export function interact(s: Match, p: Player, i: Input) {
     if (locked || price > p.points) return
     if (q.kind === 'door') {
       q.open = true
-      s.cover = s.cover.filter((c) => c.x !== q.x || c.z !== q.z)
+      if (q.name === powerName) q.openedAt = s.tick
+      s.cover = s.cover.filter((c) => q.name === powerName ? !poweredBarrier(c) : c.x !== q.x || c.z !== q.z)
       if (s.lift && !s.lift.unlocked && liftAvailable(s)) {
         s.lift.unlocked = true
         emit(s, 'interact', q, p.id, -1, (q.name ?? 'Floor') + ' open • Freight lift online')
@@ -173,14 +182,13 @@ export function interact(s: Match, p: Player, i: Input) {
     } else if (q.kind === p.weapon) p.reserve = p.maxAmmo * 5
     else if (q.kind === p.holster?.weapon)
       p.holster.reserve = Math.ceil((p.holster.upgraded ? 1.5 : 1) * stats[q.kind].ammo) * 5
-    else {
-      if (!p.holster) p.holster = loadout(p)
-      equip(p, q.kind)
-      p.reserve = p.maxAmmo * 3
-    }
+    else if(q.kind===p.third?.weapon)p.third.reserve=Math.ceil(stats[q.kind].ammo*(p.third.upgraded?1.5:1))*5
+    else giveWeapon(p,q.kind)
     p.points -= price
   }
-  emit(s, 'interact', q, p.id)
+  const event = emit(s, 'interact', q, p.id)
+  if (q.kind === 'bench') event.cue = 'upgrade'
+  if (q.name === powerName) event.cue = 'power'
 }
 export function windowNormal(q: Pick<Station, 'x' | 'z' | 'normal'>) {
   if (q.normal) return q.normal
@@ -190,17 +198,15 @@ export function windowNormal(q: Pick<Station, 'x' | 'z' | 'normal'>) {
 function entrance(s: Match, seed: number) {
   const doors = s.stations.filter((q) => q.kind === 'door' && q.open).length
   const choices = s.stations.filter(
-    (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : q.x < doors * 12 - 6),
+    (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : isKino(s) ? q.gate === undefined || s.stations[q.gate].open : q.x < doors * 12 - 6),
   )
   return choices[seed % choices.length]
 }
 function approach(s: Match, p: Player, q: Station) {
   const n = windowNormal(q)
-  const lateral = q.normal ? 0.48 * Math.sin(p.id * 13 + s.tick) : 0
-  const run = q.normal ? 7.6 : 0.18
   Object.assign(p, {
-    x: q.x - n.x * run - n.z * lateral,
-    z: q.z - n.z * run + n.x * lateral,
+    x: q.x - n.x * 0.18,
+    z: q.z - n.z * 0.18,
     aimX: n.x,
     aimZ: n.z,
     deck: q.deck ?? 0,
@@ -210,6 +216,7 @@ function approach(s: Match, p: Player, q: Station) {
     vx: 0,
     vz: 0,
   })
+  if (q.normal) (isKino(s) ? theaterLane : airfieldLane).place(p,q)
 }
 function spawnEnemy(s: Match) {
   const q = entrance(s, s.round + s.pending)
@@ -225,13 +232,29 @@ function spawnEnemy(s: Match) {
   s.nextSpawn = s.tick + Math.round(60 * Math.max(0.4, 1.8 - s.round * 0.14))
   emit(s, 'spawn', p, p.id)
 }
+// The gallery crosses a playable corridor. Route via either stair landing
+// before handing a pursuit back to the ordinary planar visibility graph.
+function theaterRoute(s:Match,p:Player,victim:Player){
+  if(!onGallery(p)&&!onGallery(victim)){
+    // A partly opened east route can require the gallery even if both
+    // endpoints are on the main floor. A blocked direct fallback has no leg.
+    const lower=waypoint(s,p,victim)
+    if(lower!==victim || clear(s,p,victim,.48))return lower
+  }
+  const upper=galleryView(s,gallery)
+  // When the targets share x,z but are on different floors, approach the
+  // visible end of the flight first. Each layer owns a separate path graph.
+  if(inPassage(p))return waypoint(s,p,{x:p.x<0?-6.15:6.15,z:21.32})
+  if(inPassage(victim))return waypoint(upper,p,{x:victim.x<0?-6.15:6.15,z:21.32})
+  return waypoint(upper,p,victim)
+}
 export function chase(s: Match, p: Player) {
   let victim: Player | undefined,
     nearest = Infinity
   for (let n = 0; n < s.humans; n++) {
     const human = s.players[n]
-    if (!human.hp || floorBand(human.deck) !== p.deck || riding(s, human.id)) continue
-    const distance = dist(p, human)
+    if (human.boothUntil || !human.hp || (!isKino(s) && floorBand(human.deck) !== p.deck) || riding(s, human.id)) continue
+    const distance = isKino(s) ? Math.hypot(dist(p,human),human.deck-p.deck) : dist(p,human)
     if (distance < nearest) {
       nearest = distance
       victim = human
@@ -246,25 +269,26 @@ export function chase(s: Match, p: Player) {
     return
   }
   const window = p.breach >= 0 ? s.stations[p.breach] : undefined
-  const d = dist(p, victim)
+  const d = nearest
   if (window) {
     const n = windowNormal(window)
     p.aimX = n.x
     p.aimZ = n.z
-    const progress = (p.x - window.x) * n.x + (p.z - window.z) * n.z
+    const lane = isKino(s) ? theaterLane : airfieldLane
+    const distance = window.normal ? lane.distance(p,window) : (window.x-p.x)*n.x+(window.z-p.z)*n.z
+    const progress = lane.sill - distance
     if (window.normal && progress < -0.631) {
       // Queue the lane behind the closest attacker. Only the first can tear a board.
       const ahead = s.players.some((o) => {
         if (!o.hp || o === p || o.breach !== p.breach) return false
-        const gap = (o.x - p.x) * n.x + (o.z - p.z) * n.z
+        const gap = distance-lane.distance(o,window)
         return gap < 1.14 && (gap > 0 || (gap === 0 && o.id < p.id))
       })
-      const length = Math.hypot(window.x - 0.63 * n.x - p.x, window.z - 0.63 * n.z - p.z)
-      const step = ahead ? 0 : Math.min(length, dt * Math.min(3.8, 1.7 + s.round * 0.13))
-      p.vx = (((window.x - 0.63 * n.x - p.x) / length) * step) / dt
-      p.vz = (((window.z - 0.63 * n.z - p.z) / length) * step) / dt
-      p.x += p.vx * dt
-      p.z += p.vz * dt
+      const speed = ahead ? 0 : Math.min(3.8, 1.7 + s.round * 0.13)
+      const x=p.x,z=p.z
+      lane.place(p,window,Math.max(lane.sill+.63,distance-speed*lane.speedScale*dt))
+      p.vx=(p.x-x)/dt
+      p.vz=(p.z-z)/dt
       return
     }
     if (window.boards > 0 && (!window.normal || progress < -0.62)) {
@@ -298,7 +322,7 @@ export function chase(s: Match, p: Player) {
     p.breach = -1
   }
   if (s.tick >= p.nextThink) {
-    const goal = waypoint(floorView(s, p.deck), p, victim)
+    const goal = isKino(s)?theaterRoute(s,p,victim):waypoint(floorView(s, p.deck), p, victim)
     const a = Math.atan2(goal.z - p.z, goal.x - p.x)
     p.aimX = Math.cos(a)
     p.aimZ = Math.sin(a)
@@ -309,13 +333,18 @@ export function chase(s: Match, p: Player) {
   p.vx = p.aimX * speed
   p.vz = p.aimZ * speed
   if (d > 1) slide(s, p, p.vx * dt, p.vz * dt)
-  if (d < 1.55 && !p.cooldown && !victim.protection && clear(floorView(s, p.deck), p, victim)) {
+  if (d < 1.55 && !p.cooldown && !victim.protection && clear(isKino(s)?galleryView(s,p.deck):floorView(s, p.deck), p, victim)) {
     damage(s, victim, Math.min(30, 15 + s.round * 2), p)
     p.cooldown = 1.2
-    victim.protection = 0.35
+    victim.protection = Math.max(victim.protection, 0.35)
   }
 }
+export function waveSize(s: Pick<Match,"round"|"humans">) {
+  return Math.ceil((6 + (s.round - 1) * 3) * (1 + (s.humans - 1) * 0.5))
+}
+
 export function waves(s: Match) {
+  if(isKino(s))tickKino(s)
   if (!s.players.some((p) => !p.team && p.hp > 0)) return finish(s, 1)
   s.double = Math.max(0, s.double - dt)
   s.purge = Math.max(0, s.purge - dt)
@@ -323,7 +352,7 @@ export function waves(s: Match) {
   if (s.phase === 'break') {
     if (s.time) return
     s.phase = 'live'
-    s.pending = Math.ceil((6 + (s.round - 1) * 3) * (1 + (s.humans - 1) * 0.5))
+    s.pending = waveSize(s)
     s.nextSpawn = s.tick
     s.repairs = 0
     emit(s, 'round', s.players[0], 0)
@@ -353,7 +382,7 @@ export function waves(s: Match) {
         p.reserve = Math.max(p.reserve, p.maxAmmo)
         emit(s, 'spawn', p, p.id)
       }
-      p.hp = 100
+      p.hp = p.perks?.includes('Juggernog')?250:100
     }
     emit(s, 'score', s.players[0], 0)
   }

@@ -80,16 +80,36 @@ test('Zombies route around the plane and through opened service gates', () => {
   }
 })
 
-test('Blender export includes five independent gates, moving lift assemblies, roof, apron and crashed aircraft', () => {
+test('Blender export includes seven independent gates and prelit scenery, cabin and landings', () => {
   const data = readFileSync(new URL('../public/environment/airfield.glb', import.meta.url))
   assert.equal(data.readUInt32LE(8), data.length)
   const gltf = JSON.parse(data.subarray(20, 20 + data.readUInt32LE(12)).toString())
+  for (const mesh of gltf.meshes) {
+    assert.equal(mesh.primitives.length,1,mesh.name)
+    const { COLOR_0, TEXCOORD_0, POSITION } = mesh.primitives[0].attributes
+    const color=gltf.accessors[COLOR_0], chart=gltf.accessors[TEXCOORD_0]
+    assert.equal(color.type,'VEC4',mesh.name)
+    assert(color.normalized&&chart.normalized,mesh.name)
+    assert.equal(chart.count,gltf.accessors[POSITION].count,mesh.name)
+    assert.equal(color.count,chart.count,mesh.name)
+    // A control panel once slid along with the opposite landing door.
+    if(mesh.name.startsWith('Door')){
+      const bounds=gltf.accessors[POSITION]
+      if(mesh.name.includes('L_'))assert(bounds.max[2]<.001,mesh.name)
+      else assert(bounds.min[2]>-.001,mesh.name)
+    }
+  }
   for (const prefix of [
     'Gate1_Armor',
     'Gate2_Armor',
     'Gate3_',
     'Gate4_',
     'Gate5_',
+    'Gate6_',
+    'Gate7_',
+    'Exterior_Terminal',
+    'Helideck_Ingress',
+    'Sublevel_Ingress',
     'Cabin_',
     'Helideck_',
     'Sublevel_',

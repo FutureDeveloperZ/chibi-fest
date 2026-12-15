@@ -1,0 +1,153 @@
+import {memo, type CSSProperties} from 'react'
+import {ArrowLeft, ChevronRight, MapPin, Navigation2} from 'lucide-react'
+import {floorBand,floorName,floorView,isAirfield} from '../../packages/simulation/airfield'
+import {galleryView,isKino,onGallery,powerName,rooms} from '../../packages/simulation/kino'
+import {rules,type Cover,type Match,type Player,type Station} from '../../packages/simulation/types'
+import './tactical-map.css'
+
+type Pilot={s:Match;me:Player}
+export const bearing=(p:Player)=>(Math.atan2(p.aimX,-p.aimZ)*180/Math.PI+360)%360
+
+export function location(s:Match,p:Player){
+  if(isKino(s)){
+    const room=rooms.find(r=>Math.abs(p.x-r.x)<=r.w/2&&Math.abs(p.z-r.z)<=r.d/2)
+    return room?.name==='Lobby'&&onGallery(p)?'Balcony':(room?.name??'Theater')
+  }
+  if(isAirfield(s)){
+    if(floorBand(p.deck))return floorName(p.deck)
+    if(p.x< -4)return p.z< -13?'Radar':p.z>13?'Motor Pool':'Hangar'
+    return p.z< -7.5?(p.x<6?'Research':'Forge'):'Flight Line'
+  }
+  return rules.zombies.maps[s.map]
+}
+
+function guidance(s:Match,me:Player){
+  if(isKino(s)){
+    if(!s.stations.find(q=>q.name===powerName)?.open)return 'Reach the stage by either hall and switch on the power.'
+    if(me.boothUntil)return 'Use the upgrade bench before the booth timer ends.'
+    const pad=s.stations.find(q=>q.device==='pad')!
+    if((pad.until??0)>s.tick)return 'Teleporter recharging · '+Math.ceil((pad.until!-s.tick)/60)+'s'
+    if(pad.linked)return 'Gather on the stage pad to enter the projector booth.'
+    return pad.uses?'Link the teleporter at the lobby pad.':'Activate the teleporter on stage.'
+  }
+  if(s.lift){
+    if(floorBand(me.deck))return 'Use the stairs or the lift to change floors.'
+    return s.lift.unlocked?'Use the hangar lift to reach unlocked floors.':'Open the basement or rooftop stairs to start the lift.'
+  }
+  return 'Open gates to reach supplies and the upgrade bench.'
+}
+
+const icons={
+  power:['#ffd467','Power','M0 -8 -6 1 -1 1 -2 8 6 -2 1 -2 3 -8Z'],
+  box:['#ffcd54','Mystery box','M-5 -3Q-5 -7 0 -7Q6 -7 6 -3Q6 -1 3 1L1.5 2V3H-1.7V1L2 -2Q4 -5 0 -5Q-2 -5 -2 -3ZM-2 4H1.5V7H-2Z'],
+  perk:['#4ef5c5','Perk','M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z'],
+  pad:['#b4a3ff','Teleporter','M0 -7 6 -2H3L0 -4 -3 -2H-6ZM0 7 -6 2H-3L0 4 3 2H6ZM0 -2 2 0 0 2 -2 0Z'],
+  guard:['#ff8268','Defense','M-6 -5H6V1Q5 4 0 7Q-5 4 -6 1ZM-3 -2V1L0 4 3 1V-2Z'],
+  lift:['#cba2ff','Lift','M0 -7 5 -1H-5ZM0 7 -5 1H5Z'],
+  bench:['#ff9bdf','Upgrade','M-6 0V-3L0 -7 6 -3V0L0 -3ZM-6 6V3L0 -1 6 3V6L0 3Z'],
+  supply:['#83d8ff','Supply','M-6 -4 -4 -7 -3 -4V4H-6ZM-1 -4 0 -7 2 -4V4H-1ZM4 -4 5 -7 7 -4V4H4ZM-6 5H7V7H-6Z'],
+  gate:['#ffb866','Gate','M-5 -7H5V7H-5ZM-3 -5V5H3V-5ZM0 -1H2V1H0Z'],
+} as const
+type Mark=keyof typeof icons
+function mark(q:Station):Mark{
+  if(q.name===powerName)return 'power'
+  if(q.kind==='door')return 'gate'
+  if(q.kind==='lift'||q.kind==='return')return 'lift'
+  if(q.kind==='bench')return 'bench'
+  if(q.device==='pad'||q.device==='link'||q.device==='exit')return 'pad'
+  if(q.device==='perk'||q.device==='box')return q.device
+  if(q.device==='turret'||q.device==='trap')return 'guard'
+  return 'supply'
+}
+function SymbolMark({type}:{type:Mark}){
+  const [color,,d]=icons[type]
+  return <g strokeWidth="1.25">
+    <path fill="#111923" stroke={color} d="M-7 -10H7L10 -7V7L7 10H-7L-10 7V-7Z"/>
+    <path fill={color} fillRule="evenodd" d={d}/>
+  </g>
+}
+const airLabels=[['Radar',-20,-19],['Motor Pool',-16.7,17.7],['Hangar',-10,1],['Flight Line',18,7],['Research',1,-14],['Forge',18,-13]] as const
+const kinoLabels=rooms.map(r=>[r.name,r.x,({Auditorium:-10,Stage:-20,Lobby:18.2,Foyer:-1.1,Alley:0,'Lower Hall':13,'Upper Hall':13} as Record<string,number>)[r.name]??r.z] as const)
+// A single compound path per surface keeps the moving map cheap on mobile.
+const pathOf=(c:Cover)=>'M'+(c.x-c.w/2)+' '+(c.z-c.d/2)+'h'+c.w+'v'+c.d+'h-'+c.w+'Z'
+const Ground=memo(function Ground({cover,kino,deck,width,depth,mini}:{cover:Cover[];kino:boolean;deck:number;width:number;depth:number;mini:boolean}){
+  const area=kino?rooms.map(pathOf).join(''):deck?
+    (deck>0?'M-22 -13H-15V-16H-1.8V-13H6V13H-22Z':'M-22 -13H6V13H-22V8.6H-25.5V-4.6H-22Z'):
+    pathOf({x:0,z:0,w:width,d:depth})
+  const pieces=cover.filter(c=>!(kino&&((c.z===29.5||c.z===-25.5||Math.abs(c.x)===15&&c.z===0||c.z===23||c.z===-30)))&&(!deck||c.h!==15||c.w<.5||c.d<.5))
+  return <>
+    <path d={area} stroke="#99b8c9" strokeWidth=".26" fill={mini?'#b9c9cc42':'#273b4a'}/>
+    <path d={pieces.filter(c=>(c.h??0)<3).map(pathOf).join('')} fill={mini?'#a9c3d38c':'#536877'}/>
+    <path d={pieces.filter(c=>(c.h??0)>=3).map(pathOf).join('')} fill={mini?'#a1b1bd':'#96abb8'}/>
+  </>
+})
+
+function Blueprint({s,me,mini=false}:{mini?:boolean}&Pilot){
+  const kino=isKino(s)
+  const deck=s.lift?floorBand(me.deck):0
+  const cover=kino?galleryView(s,me.deck).cover:floorView(s,me.deck).cover
+  const labels=kino?kinoLabels:s.lift&&!deck?airLabels:[]
+  const heading=mini?bearing(me):0
+  const scale=mini?1.18:deck?.73:s.width/60
+  const range=mini?13:Infinity
+  const view=mini?'-12 -12 24 24':deck?'-27 -17 35 32':[-s.width/2-1.8,-s.depth/2-1.8,s.width+3.6,s.depth+3.6].join(' ')
+  return <svg className="floor-plan" viewBox={view} aria-label={mini?'Local area':'Field map'} role="img">
+    <g transform={mini?'rotate('+-heading+') translate('+-me.x+' '+-me.z+')':undefined}>
+      <Ground cover={cover} kino={kino} deck={deck} width={s.width} depth={s.depth} mini={mini}/>
+      {!mini&&labels.map(([name,x,z])=><text key={name} className="room-tag" x={x} y={z+.5} fontSize={name.length>11?1.45:1.72}>{name.toUpperCase()}</text>)}
+      {s.stations.map((q,i)=>{
+        if(q.open||(!kino&&(q.deck??0)!==deck)||Math.hypot(q.x-me.x,q.z-me.z)>range)return null
+        if(q.kind==='window'){
+          if(!q.normal)return null
+          return <path key={i} d="M-1.35 0h2.7" transform={'translate('+q.x+' '+q.z+') rotate('+(q.normal.x?90:0)+')'} stroke={q.boards?'#a68868':'#ff8961'} strokeWidth=".38" strokeDasharray=".75 .16"/>
+        }
+        const type=mark(q)
+        const price=type==='gate'&&!mini
+        // Separate two adjacent wall mounts enough for their symbols to stay readable.
+        const z=price&&q.name==='ROOFTOP'?-15.7:kino&&q.x===-28&&q.z===3?1.2:kino&&q.x===-23&&q.z===-13?-14.1:q.z
+        return <g key={i} transform={'translate('+q.x+' '+z+') rotate('+heading+') scale('+scale+')'}>
+          {!mini&&<title>{q.name??icons[type][1]}{q.cost?' · '+q.cost:''}</title>}
+          {price?<><rect x="-2.13" y="-1.02" width="4.26" height="2.04" rx=".32" fill="#38251b" stroke="#f1b35e" strokeWidth=".14"/>
+            <text className="door-price" y=".51" fontSize="1.6">{q.cost}</text></>:
+          <g transform="scale(.108)"><SymbolMark type={type}/></g>}
+        </g>
+      })}
+      {s.players.slice(0,s.humans).filter(p=>p.id!==me.id&&p.hp>0&&(!s.lift||floorBand(p.deck)===deck)).map(p=>
+        <g key={p.id} transform={'translate('+p.x+' '+p.z+') rotate('+bearing(p)+') scale('+scale+')'}>
+          <path d="M0 -1.3 1 .9 0 .6 -1 .9Z" fill="#55ecff" stroke="#06121f" strokeWidth=".21"/>
+        </g>)}
+      <g transform={'translate('+me.x+' '+me.z+') rotate('+bearing(me)+') scale('+scale+')'}>
+        {mini&&<path d="M0 0 -5 -7 Q0 -10 5 -7Z" fill="#cceeff34"/>}
+        <path d="M0 -1.43 1.06 1 -.02 .65 -1.06 1Z" fill="#ffd957" stroke="#090e16" strokeWidth=".46" paintOrder="stroke"/>
+        <path d="M0 -1.43 1.06 1 -.02 .65 -1.06 1Z" fill="none" stroke="white" strokeWidth=".15"/>
+      </g>
+    </g>
+  </svg>
+}
+
+export function Radar({s,me,toggle,pad}:{toggle:()=>void;pad:boolean}&Pilot){
+  return <button type="button" aria-label="Map" className="view radar" onClick={toggle} title="Open map">
+    <span className="scope"><Blueprint s={s} me={me} mini/></span>
+    <span className="north" style={{'--north':-bearing(me)+'deg'} as CSSProperties}><span>N</span></span>
+    <kbd>{pad?'View':'M'}</kbd>
+  </button>
+}
+
+export function TacticalMap({s,me,close}:Pilot&{close:()=>void}){
+  const legend=(Object.keys(icons) as Mark[]).filter(k=>s.stations.some(q=>q.kind!=='window'&&mark(q)===k))
+  return <div className="veil fieldmap tactical" role="dialog" aria-modal="true" aria-label="Tactical map">
+    <article>
+      <div className="blueprint"><Blueprint s={s} me={me}/><span className="north-key">N<Navigation2 fill="currentColor"/></span></div>
+      <div className="map-info">
+        <span className="live-location"><MapPin/>{location(s,me)}</span>
+        <h2>{rules.zombies.maps[s.map]}</h2>
+        <p>{guidance(s,me)}</p>
+        <div className="map-key">
+          <span><Navigation2 fill="#ffd957"/>You</span><span><Navigation2 fill="#55ecff"/>Squad</span>
+          {legend.map(type=><span key={type}><svg viewBox="-11 -11 22 22"><SymbolMark type={type}/></svg>{icons[type][1]}</span>)}
+        </div>
+        <button onClick={close} autoFocus><ArrowLeft/>Close map<ChevronRight/></button>
+      </div>
+    </article>
+  </div>
+}

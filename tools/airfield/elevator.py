@@ -19,6 +19,8 @@ def elevator():
         box('Ink',-16.84,0,y+2.96,.28,4,.54,.042)
         label('Ice',['G   /   FREIGHT LIFT','R   /   HELIPAD','B1   /   CONTAINMENT'][i],-16.685,0,y+2.96,3.1,.27,pi/2)
         for s in (-1,1):
+            # Neither panel belongs to a moving leaf.
+            group('Shaft')
             box('Armor',-17,s*1.65,y+1.35,.32,.71,2.7,.037)
             box('Ink',-16.8,s*1.49,y+1.52,.18,.65,.91,.052)
             color='Ice' if s<0 else 'Lamp'

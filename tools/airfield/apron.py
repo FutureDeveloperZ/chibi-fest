@@ -114,11 +114,6 @@ def apron():
             for j in range(4):
                 box('Ink',x,z+j*.5-.75,8+k*.44,.38,.485,.405)
                 box('Lamp',x-.2,z+j*.5-.75,8+k*.44,.055,.37,.31)
-    for i in range(38):
-        a=2*pi*i/38
-        x,z=58*math.cos(a),54*math.sin(a)
-        h=rng.uniform(3,10)
-        rod('Midnight',(x,z,-9),(x,z,h),12,7,1.1)
     x,z=36,-17
     rod('Gunmetal',(x,z,0),(x,z,10),2.3,10,1.4)
     for h,r,mat in [(10,3.1,'Ink'),(10.45,2.75,'Radar'),(11.45,3.25,'Gunmetal')]:
@@ -129,7 +124,7 @@ def apron():
         a=i*pi/5
         rod('Ink',(x+2.76*math.cos(a),z+2.76*math.sin(a),10.4),
             (x+2.76*math.cos(a),z+2.76*math.sin(a),11.5),.09)
-    for x,z in [(44,6),(36,29),(6,37),(-9,39)]:
+    for x,z in [(36,31),(6,42),(-9,44)]:
         box('Gunmetal',x,z,1.6,9,16,3.3)
         rod('Armor',(x-4.6,z,3.1),(x+4.6,z,3.1),4.9,14)
         for i in range(6):

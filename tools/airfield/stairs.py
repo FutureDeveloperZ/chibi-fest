@@ -35,7 +35,16 @@ def basement_stair():
     # Steel handrails & bulkhead lights along both stairwell walls
     for s in (-1, 1):
         rx = cx + s * 1.32
-        rod('Alloy', (rx, -4.4, 0.92), (rx, 5.4, -4.08), 0.036, 8)
+        rod('Alloy', (rx, -4.4, 0.92), (rx, 5.4, -4.08), 0.045, 10)
+        for i in range(1,5):
+            z=-4.4+i*1.96
+            h=.92-i
+            rod('Gunmetal',(rx,z,h),(rx,z,h-.155),.048)
+            rod('Gunmetal',(rx,z,h-.155),(rx+s*.147,z,h-.155),.037)
+            box('Hazard',rx+s*.083,z,h-.155,.037,.143,.205,.02)
+        for z,h in [(-4.4,.92),(5.4,-4.08)]:
+            rod('Alloy',(rx,z,h),(rx,z,h-.157),.045,10)
+            rod('Alloy',(rx,z,h-.157),(rx+s*.155,z,h-.157),.045,10)
         for k in range(5):
             t = k / 4
             z = -3.8 + t * 8.4
@@ -85,13 +94,28 @@ def roof_stair():
     # Steel handrails & glowing bulkhead lights up the enclosed stair flight
     for s in (-1, 1):
         rz = cz + s * 1.12
-        rod('Alloy', (-14.6, rz, 0.92), (-4.4, rz, 8.32), 0.036, 8)
+        rod('Alloy', (-14.6, rz, 0.92), (-4.4, rz, 8.32), 0.046, 10)
+        # Land the handrail in real posts on the treads, including the open
+        # upper landing. The slope continues past the tops of both walls.
+        for i in range(7):
+            x=-14.6+i*1.7
+            h=.92+i*7.4/6
+            foot=min(7.4,(int((x+14.8)*24/10.4)+1)*7.4/24)
+            box('Gunmetal',x,rz,(h+foot)/2,.096,.096,h-foot+.043,.008)
+            box('Alloy',x,rz,foot+.03,.18,.14,.067,.012)
+            box('Hazard',x,rz,h-.149,.106,.106,.105)
+        for x,h in [(-14.6,.92),(-4.4,8.32)]:
+            box('Gunmetal',x,rz,h,.135,.133,.16,.03)
     for k in range(5):
         t = k / 4
         x = -13.8 + t * 8.6
         y = 7.4 * ((x + 14.8) / 10.4)
-        box('Ink', x, -15.55, y + 1.65, 0.72, 0.10, 0.20, 0.02)
-        box('Ice' if k % 2 == 0 else 'Lamp', x, -15.49, y + 1.65, 0.58, 0.04, 0.09)
+        light_height=min(y+1.65,7.97)
+        box('Ink', x, -15.55, light_height, 0.72, 0.10, 0.20, 0.02)
+        box('Ice' if k % 2 == 0 else 'Lamp', x, -15.49, light_height, 0.58, 0.04, 0.09)
+        if light_height>7.12:
+            box('Gunmetal',x,-15.665,light_height,.51,.196,.132)
+            box('Gunmetal',x,-15.75,7.88,.104,.089,1.15)
     # Radar portal entrance frame at x=-14.8 (facing West -X into wide-open Radar room)
     box('Ink', -14.8, cz, 3.15, 0.56, 2.95, 0.54, 0.04)
     for s in (-1, 1):

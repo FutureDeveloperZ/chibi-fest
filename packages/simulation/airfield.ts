@@ -121,6 +121,7 @@ export function airfield(s: Match) {
       ...layout.barricades,
       ...layout.wreck,
       ...layout.equipment,
+      ...layout.fixtures,
       layout.lift,
       // Basement stairwell shaft parapet walls on Ground level
       [-25.4, 2.0, 0.36, 13.4, 2.2],
@@ -158,7 +159,7 @@ export function airfield(s: Match) {
     for (const sign of [-1, 1]) {
       const destination = sign < 0 ? (deck === roof ? 0 : roof) : deck === basement ? 0 : basement
       place('lift', -16.92, sign * 1.38, 0, { deck, destination })
-      if (deck) place('window', -8, sign * 13, 0, { deck, normal: { x: 0, z: -sign } })
+      if (deck) place('window', deck === roof && sign < 0 ? layout.northRoofWindow : -8, sign * 13, 0, { deck, normal: { x: 0, z: -sign } })
     }
     if (deck) {
       place('SMG', 1, -12.35, 600, { deck })

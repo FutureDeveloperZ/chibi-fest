@@ -15,6 +15,7 @@ export function rainFilm(grain: T.Texture, quality: number) {
         textureMatrix: { value: null },
         color: { value: null },
         grain: { value: null },
+        time: { value: 0 },
       },
       vertexShader: `
         uniform mat4 textureMatrix;
@@ -27,6 +28,7 @@ export function rainFilm(grain: T.Texture, quality: number) {
         }`,
       fragmentShader: `
         uniform sampler2D tDiffuse,grain;
+        uniform float time;
         varying vec4 projected;
         varying vec2 deck;
         void main(){
@@ -36,6 +38,17 @@ export function rainFilm(grain: T.Texture, quality: number) {
           vec2 q=projected.xy/projected.w;
           vec2 rough=texture2D(grain,p).xy-.5;
           float wet=smoothstep(-.065,.055,texture2D(grain,p*.17).r-.5+rough.y*.3);
+          // z on the ground is -deck.y after the reflector is rotated.
+          bool openSky=(deck.x>6.&&deck.y<7.45)||(deck.x> -4.&&deck.y< -13.);
+          if(time>0.&&openSky){
+            vec2 cell=floor(deck*1.82);
+            float seed=fract(dot(fract(cell*.1773),vec2(15.3,34.7)));
+            vec2 center=fract(deck*1.82)-vec2(.23+.54*seed,.29+.42*fract(seed*11.));
+            float elapsed=fract(time*.91+seed*12.);
+            float wave=length(center)-elapsed*.27;
+            float ring=sin(wave*83.)*exp(-abs(wave)*49.)*(1.-elapsed);
+            rough+=.42*ring*center;
+          }
           q+=rough*vec2(.034,.135)*(1.5-wet);
           vec3 reflected=texture2D(tDiffuse,q).rgb;
           reflected+=texture2D(tDiffuse,q+vec2(.001,.005)).rgb;
@@ -57,5 +70,61 @@ export function rainFilm(grain: T.Texture, quality: number) {
   mirror.rotation.x = -Math.PI / 2
   mirror.position.y = 0.019
   mirror.renderOrder = -2
-  return mirror
+  return Object.assign(mirror,{
+    advance(t:number){
+      if(m instanceof T.ShaderMaterial)m.uniforms.time.value=t
+    },
+  })
+}
+
+/** Windblown rain in fixed world space, clipped to open sky. Instancing keeps
+ * all streaks in a single call and avoids a per-frame particle buffer upload. */
+export function showers(root:T.Group,quality:number){
+  const time={value:0}
+  const material=new T.ShaderMaterial({
+    uniforms:{time},
+    transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+    vertexShader:`
+      uniform float time;
+      varying vec2 st;
+      varying float strength;
+      float hash(float n){
+        n=fract(n*.1031); n*=n+33.33; n*=n+n; return fract(n);
+      }
+      void main(){
+        float k=float(gl_InstanceID);
+        float seed=hash(13.7*k);
+        float age=fract(seed+time*(.73+.31*hash(9.95*k)));
+        vec3 pos=vec3(-39.+hash(k+2.47)*78.+age*3.65,17.4*(1.-age),-26.+hash(k*2.282)*56.-age*2.17);
+        bool covered=pos.x>=-30.2&&pos.x<=30.1&&pos.z>-22.2&&pos.z<22.2;
+        float ground=-.08;
+        if(covered){
+          if(pos.x< -4. || (pos.x<6. && abs(pos.z)<13.))ground=7.43;
+          else if(pos.z< -7.45)ground=4.67;
+        }
+        vec4 eye=modelViewMatrix*vec4(pos,1.);
+        float d=length(cameraPosition-pos);
+        strength=step(ground+.15,pos.y)*smoothstep(1.25,5.6,d)*(1.-smoothstep(16.,43.,d))*(.085+.215*hash(3.387*k));
+        vec3 v=mat3(modelViewMatrix)*vec3(-.215,1.,.125);
+        eye.xy+=position.y*v.xy*(.14+.18*seed)+position.x*vec2(v.y,-v.x)*(.008+.00088*d);
+        st=uv;
+        gl_Position=strength>0.?projectionMatrix*eye:vec4(2.,2.,2.,1.);
+      }`,
+    fragmentShader:`
+      varying vec2 st;
+      varying float strength;
+      void main(){
+        float a=(1.-abs(st.x*2.-1.))*(1.-st.y)*strength;
+        gl_FragColor=vec4(.61,.8,1.,a);
+        #include <colorspace_fragment>
+      }`,
+  })
+  const drops=new T.InstancedMesh(new T.PlaneGeometry(),material,quality>=3?13400:quality===2?7200:3100)
+  drops.frustumCulled=false
+  drops.renderOrder=3
+  root.add(drops)
+  return (t:number,camera:T.Camera)=>{
+    drops.visible=t>0&&camera.position.y>-.18
+    time.value=t
+  }
 }

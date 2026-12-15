@@ -3,7 +3,7 @@ import json
 from math import cos, sin, tau, pi
 from random import Random
 
-from kit import add, box, cable, group, label, material, rod, root
+from kit import add, box, cable, group, label, material, rod, root, layout
 
 ROOF, LAB = 7.4, -5.0
 
@@ -86,7 +86,7 @@ def lookout(x,z,w,d,h):
     for y,height,base,top,mat in [
         (0,.37,1.95,1.95,'Ink'), (.37,2.17,1.86,1.67,'Armor'),
         (2.54,.57,1.7,2.4,'Gunmetal'), (3.11,.16,2.45,2.45,'Hazard'),
-        (3.27,1.43,2.17,2.49,'Radar'), (4.7,.36,2.68,2.56,'Gunmetal'),
+        (3.27,1.43,2.17,2.49,'Sonde'), (4.7,.36,2.68,2.56,'Gunmetal'),
         (5.06,.13,2.54,2.49,'Alloy'), (5.19,.42,1.7,1.24,'Ink'),
     ]:
         rod(mat,(x,z,ROOF+y),(x,z,ROOF+y+height),base,8,top)
@@ -94,6 +94,9 @@ def lookout(x,z,w,d,h):
         a=i*pi/4
         rod('Ink',(x+2.18*cos(a),z+2.18*sin(a),ROOF+3.2),
             (x+2.49*cos(a),z+2.49*sin(a),ROOF+4.76),.086,6)
+        b=a+pi/4
+        for y,r,tint in [(3.39,2.219,'Gunmetal'),(4.44,2.457,'Gunmetal'),(4.58,2.488,'Lamp' if i%4==3 else 'Radar')]:
+            rod(tint,(x+r*cos(a),z+r*sin(a),ROOF+y),(x+r*cos(b),z+r*sin(b),ROOF+y),.044,6)
         if i%2==0:
             box('Alarm',x+2.43*cos(a),z+2.43*sin(a),ROOF+5.23,.14,.14,.15)
     box('Ink',x-w/2+.02,z,ROOF+1.21,.14,1.78,2.42,.06)
@@ -128,12 +131,15 @@ def antenna(x,z,w,d,h):
 
 
 def pad():
-    group('Helideck Runway')
+    group('Roof Helideck')
     for x,z,w,d in [(-8,-7.5,28,11),(-8,7.5,28,11),(-21.5,0,1,4),(-5.5,0,23,4)]:
         box('Gunmetal',x,z,ROOF-.10,w,d,.2)
+    group('Helideck Runway')
     # North guardrail with 2.6m stairwell opening at x=-4.4..-1.8 into Radar stairs
-    guard((-22,-13),(-9.42,-13))
-    guard((-6.58,-13),(-4.4,-13))
+    # Route the inbound gangway west of the open stair shaft.
+    hatch=layout['northRoofWindow']
+    guard((-22,-13),(hatch-1.42,-13))
+    guard((hatch+1.42,-13),(-4.4,-13))
     guard((-1.8,-13),(6,-13))
     # South guardrail
     guard((-22,13),(-9.42,13))

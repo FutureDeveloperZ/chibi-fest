@@ -1,3 +1,5 @@
+import { dropNames, isDrop } from './drops.ts'
+import { isKino } from './kino.ts'
 import { lines } from './voice.ts'
 import { stats } from './roster.ts'
 import { dist } from './arena.ts'
@@ -10,11 +12,11 @@ export function pickups(s: Match) {
       continue
     }
     for (const p of s.players) {
-      if (p.deck!==(item.deck??0) || p.hp <= 0 || dist(item, p) > 1.05 || (s.mode === 'zombies' && p.team)) continue
+      if (Math.abs(p.deck - (item.deck ?? 0)) > (isKino(s) ? .6 : 0) || p.hp <= 0 || dist(item, p) > 1.05 || (s.mode === 'zombies' && p.team)) continue
       switch (item.kind) {
         case 'medkit':
-          if (p.hp >= 100) continue
-          p.hp = Math.min(100, p.hp + 40)
+          if (p.hp >= (p.perks?.includes('Juggernog') ? 250 : 100)) continue
+          p.hp = Math.min(p.perks?.includes('Juggernog')?250:100, p.hp + 40)
           item.cd = 14
           break
         case 'shield':
@@ -33,6 +35,7 @@ export function pickups(s: Match) {
           for (const ally of s.players) {
             if (ally.team) continue
             ally.reserve = ally.maxAmmo * 5
+            if(ally.third)ally.third.reserve=Math.ceil(stats[ally.third.weapon].ammo*(ally.third.upgraded?1.5:1))*5
             if (ally.holster)
               ally.holster.reserve =
                 Math.ceil(stats[ally.holster.weapon].ammo * (ally.holster.upgraded ? 1.5 : 1)) * 5
@@ -54,7 +57,11 @@ export function pickups(s: Match) {
         default:
           continue
       }
-      emit(s, 'pickup', item, p.id)
+      const event = emit(s, 'pickup', item, p.id)
+      if (s.mode === 'zombies' && isDrop(item.kind)) {
+        event.cue = item.kind
+        event.message = dropNames[item.kind]
+      }
       break
     }
   }

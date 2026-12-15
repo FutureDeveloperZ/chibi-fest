@@ -1,4 +1,6 @@
 import type { Profile } from '../progression'
+import type { GameEvent, Match } from '../simulation/types'
+import { announcement, ZombieRadio } from './zombie-radio'
 import { ZombieScore } from './zombie-score'
 
 export class Sound {
@@ -8,6 +10,8 @@ export class Sound {
   private current = 'Play'
   private isPaused = false
   private score?: ZombieScore
+  private radio?: ZombieRadio
+  private squad: number[] = []
   constructor(private profile: Profile) {}
   get prefs() {
     return this.profile
@@ -23,6 +27,9 @@ export class Sound {
     if (next === this.current) return
     this.score?.dispose()
     this.score = undefined
+    this.radio?.dispose()
+    this.radio = undefined
+    this.squad = []
     this.current = next
     this.isPaused = false
     this.mix()
@@ -33,10 +40,31 @@ export class Sound {
   }
   private mix() {
     if (this.current !== 'zombies' || !this.ctx) return
-    const { volume, music } = this.profile
+    const { volume, music, voice, sfx } = this.profile
     const level = (volume * music) / 10000
     if (level) this.score ??= new ZombieScore(this.ctx)
     this.score?.mix(level, this.isPaused)
+    if (!this.radio && volume && (voice || sfx)) {
+      this.radio = new ZombieRadio(this.ctx, (until) => this.score?.duck(until))
+      this.radio.squad(this.squad)
+    }
+    this.radio?.mix(volume * sfx / 10000, volume * voice / 10000, this.isPaused)
+  }
+  prepareSquad(s: Match) {
+    if (s.mode !== 'zombies') return
+    this.squad = s.players.slice(0, s.humans).map(p => p.role)
+    this.radio?.squad(this.squad)
+  }
+  event(s: Match, e: GameEvent, slot: number) {
+    if (this.isPaused || document.hidden) return
+    const call = announcement(s, e, slot)
+    if (call) {
+      this.radio?.call(call)
+      return
+    }
+    if (e.cue) return
+    const me = s.players[slot]
+    if (Math.hypot(e.x - me.x, e.z - me.z) < 18) this.cue(e.type, (e.x - me.x) / 10)
   }
   unlock = () => {
     this.ctx ??= new AudioContext()

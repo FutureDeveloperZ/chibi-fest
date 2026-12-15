@@ -34,11 +34,19 @@ def finishes():
         material(name,color)
     material('Cement','68708a',.91,0)
     material('Tarmac','444963',.29,.1)
+    material('Cab glass','13283d',.19,.42)
     material('Alarm','ff1218',glow=4)
     material('Ice','71dcff',glow=3)
     material('Lamp','ff9c62',glow=1.9)
     material('Plasma','c049ff',glow=3)
     material('Radar','05759b',glow=1.5)
+
+def approaches():
+    for x,z,nx,nz,_ in layout['windows']:
+        yield x,z,nx,nz,0
+    for y in layout['levels']:
+        yield (layout['northRoofWindow'] if y>0 else -8),-13,0,1,y
+        yield -8,13,0,-1,y
 
 def group(s):
     global section
