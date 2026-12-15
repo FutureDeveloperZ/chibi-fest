@@ -1,0 +1,70 @@
+packages/simulation/zombies.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1-4,17,26,102-109,152-155,217,240-255,261,264,291-292,360-362,384
+packages/engine/field.ts
+  s_6c5ce38b37d94a::t_195d14ef6e561c 1,81
+packages/simulation/types.ts
+  s_6c5ce38b37d94a::t_776706967af99b 21,182-184
+packages/arena/coin/kit.ts
+  s_6c5ce38b37d94a::t_bd2e981250215a 1-103,105-250
+  s_6c5ce38b37d94a::t_86de4ec6fcad10 104
+packages/simulation/contacts.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1-2,45
+packages/simulation/combat.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1,104,107,216,231-232,252,260,267
+tools/coin/README.md
+  s_6c5ce38b37d94a::t_7ac22c6f50efee 1-12
+packages/simulation/objectives.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1,16
+tools/coin/plan.py
+  s_6c5ce38b37d94a::t_776706967af99b 48-49,71
+  s_6c5ce38b37d94a::t_7ac22c6f50efee 1-47,50-70
+packages/engine/drops.ts
+  s_6c5ce38b37d94a::t_195d14ef6e561c 181
+packages/simulation/coin-actions.ts
+  s_6c5ce38b37d94a::t_195d14ef6e561c 1-113
+  s_6c5ce38b37d94a::t_7c3dc45e62744e 114-116
+apps/client/Lobby.tsx
+  s_6c5ce38b37d94a::t_195d14ef6e561c 82
+apps/client/ZombiesMenu.tsx
+  s_6c5ce38b37d94a::t_195d14ef6e561c 1-2,47
+packages/simulation/kino-actions.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1,33-34,45,66,84
+packages/simulation/index.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1,137
+packages/simulation/lift.ts
+  s_6c5ce38b37d94a::t_195d14ef6e561c 68-74
+  s_6c5ce38b37d94a::t_20aff937719692 1
+packages/arena/coin/house.ts
+  s_6c5ce38b37d94a::t_86de4ec6fcad10 1-235
+packages/simulation/coin-plan.json
+  s_6c5ce38b37d94a::t_7ac22c6f50efee 498
+  s_6c5ce38b37d94a::t_776706967af99b 1-497
+packages/simulation/arena.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1-2,98,108
+packages/simulation/coin.ts
+  s_6c5ce38b37d94a::t_86de4ec6fcad10 53,170
+  s_6c5ce38b37d94a::t_776706967af99b 1-52,54-169,171-211
+packages/simulation/mobility.ts
+  s_6c5ce38b37d94a::t_20aff937719692 1,87
+packages/simulation/coin-path.ts
+  s_6c5ce38b37d94a::t_187ee5089a2c80 1-51,53-201
+  s_6c5ce38b37d94a::t_20aff937719692 52
+apps/client/ZombieHUD.tsx
+  s_6c5ce38b37d94a::t_195d14ef6e561c 1-2,201-204,225,257
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8afd9c5c5519db27d96b1df87d686c778874cae8",
+  "prompts": {},
+  "sessions": {
+    "s_6c5ce38b37d94a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b63-1c79-7f70-ac45-a04e2957a77d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
