@@ -141,7 +141,7 @@ function App(){
  return <div className={'shell '+page+(p.motion?'':' still')}>
  {page!=='Results'&&<LobbyHeader {...hub}/>}
  {(page==='Play'||page==='Social')&&<Lobby {...hub}/>}
- {page==='Locker'&&<Locker {...props}/>}
+ {page==='Locker'&&<Locker {...props} inventory={cloud.authenticated?cloud.inventory:undefined}/>}
  {page==='Discover'&&<Discover {...props} destination={destination}/>}
  {page==='Career'&&<Career {...props}/>}
  {page==='Settings'&&<Settings {...props} openHudEditor={()=>setEditingHud(true)}/>}

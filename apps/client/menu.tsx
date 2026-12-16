@@ -1,6 +1,12 @@
 import {useState,type ReactNode} from 'react'
 import {Check,Heart,Search,Shuffle,Star,Trophy,Users,Clock,ChevronRight,Save} from 'lucide-react'
 import {roster} from '../../packages/characters'
+import type {SyncedInventory} from './cloud'
+
+export function rosterUnitCode(id:string){
+ const m=/^c(\d+)_/.exec(id)
+ return m?String(parseInt(m[1],10)):''
+}
 import {rules,type Mode} from '../../packages/simulation/types'
 import {qualities,quests,type Profile} from '../../packages/progression'
 export const titles={
@@ -45,10 +51,14 @@ export function Discover(props:MenuProps&{destination:string}){
  </main>
 }
 function toggle(arr:string[],v:string){return arr.includes(v)?arr.filter(x=>x!==v):[...arr,v]}
-export function Locker({p,patch,emote}:MenuProps){
+export function Locker({p,patch,emote,inventory}:MenuProps&{inventory?:SyncedInventory|null}){
  const [tab,set]=useState('Character'),[q,search]=useState(''),[sort,order]=useState('Roster')
  const hero=getChar(p.character)
- const list=roster.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())&&(sort!=='Favorites'||p.stars.includes(c.id)))
+ const pool=inventory?roster.filter(c=>{
+  const code=rosterUnitCode(c.id)
+  return (code&&(inventory.units[code]??0)>0)||(Object.keys(inventory.units).length===0&&c.id==='c010_00')
+ }):roster
+ const list=pool.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())&&(sort!=='Favorites'||p.stars.includes(c.id)))
  if(sort==='A–Z')list.sort((a,b)=>a.name.localeCompare(b.name))
  else list.sort((a,b)=>Number(/^C\d+$/.test(a.name))-Number(/^C\d+$/.test(b.name)))
  const outfit={character:p.character,effect:p.effect,pet:p.pet}

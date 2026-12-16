@@ -77,7 +77,7 @@ function formatCookie(name: string, value: string, maxAgeSeconds: number, secure
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
+    secure ? 'SameSite=None' : 'SameSite=Lax',
     `Max-Age=${maxAgeSeconds}`,
   ]
   if (secure) attrs.push('Secure')
@@ -138,7 +138,9 @@ export function createApiHandler(options: {
     if (!url.pathname.startsWith('/api/')) return false
 
     const cookies = parseCookies(req.headers.cookie)
-    const session = verifySession(cookies[SESSION_COOKIE], config.sessionSecret)
+    const authHeader = req.headers.authorization
+    const bearer = typeof authHeader === 'string' && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined
+    const session = verifySession(bearer || cookies[SESSION_COOKIE], config.sessionSecret)
 
     if (req.method === 'GET' && url.pathname === '/api/auth/discord') {
       if (!configured) {
@@ -302,6 +304,7 @@ export function createApiHandler(options: {
           200,
           {
             access_token: tokenData.access_token,
+            sessionToken: token,
             user: {
               discordId: record.discordId,
               username: record.username,

@@ -1,6 +1,6 @@
 import { DiscordSDK } from '@discord/embedded-app-sdk'
 import type { Profile } from '../../packages/progression'
-import type { CloudUser, SyncedInventory } from './cloud'
+import { setCloudSessionToken, type CloudUser, type SyncedInventory } from './cloud'
 
 export type ActivityBootResult = {
   instanceId: string
@@ -39,12 +39,14 @@ export async function bootDiscordActivity(clientId: string): Promise<ActivityBoo
   if (!res.ok) return null
   const data = (await res.json()) as {
     access_token?: string
+    sessionToken?: string
     user?: CloudUser
     profile?: Profile
     inventory?: SyncedInventory
     updatedAt?: number
   }
   if (!data.access_token || !data.user || !data.profile || !data.inventory) return null
+  if (data.sessionToken) setCloudSessionToken(data.sessionToken)
   await sdk.commands.authenticate({ access_token: data.access_token })
   return {
     instanceId: sdk.instanceId,
