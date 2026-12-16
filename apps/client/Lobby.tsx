@@ -158,7 +158,11 @@ function Queue({p,room,patch,go,play,ready,leave}:LobbyProps){
     </button>
     <div className="play-config">
       {room?<div className="squad-details">
-        <span><MapPin/>{game.maps[room.map]}</span>
+        {room.self===room.leader&&!room.playing?
+          <label><MapPin/><select aria-label="Map" value={room.map} onChange={e=>patch({map:+e.target.value})}>
+            {game.maps.map((n,i)=><option key={n} value={i}>{n}</option>)}
+          </select><ChevronDown/></label>:
+          <span><MapPin/>{game.maps[room.map]}</span>}
         <span><Users/>{room.players.length} in party</span>
       </div>:<>
       <div className="segmented">

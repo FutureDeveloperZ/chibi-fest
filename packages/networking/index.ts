@@ -6,6 +6,7 @@ export type { Room, RequestRoom } from './protocol'
 import type { Action, Phrase } from './social'
 export interface OnlineSession {
   outfit(character: string): void
+  map(index: number): void
   social(action: Action, slot: number): void
   chat(text: Phrase): void
   ready(value: boolean): void
@@ -133,6 +134,9 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
   return {
     outfit(character) {
       send({ kind: 'outfit', character })
+    },
+    map(index) {
+      send({ kind: 'map', map: index })
     },
     social(action, slot) {
       send({ kind: 'social', action, slot })

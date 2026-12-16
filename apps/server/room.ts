@@ -40,7 +40,7 @@ export class Party {
   constructor(
     readonly code: string,
     readonly mode: Mode,
-    readonly map: number,
+    public map: number,
     readonly listed: boolean,
     private limits: Limits,
     private destroy: () => void,
@@ -112,6 +112,11 @@ export class Party {
   outfit(seat: Seat, character: string) {
     if (this.match || seat.member.character === character) return
     seat.member.character = character
+    this.publish()
+  }
+  setMap(seat: Seat, map: number) {
+    if (this.match || seat.member.slot !== this.leader || this.map === map || !rules[this.mode].maps[map]) return
+    this.map = map
     this.publish()
   }
   ready(seat: Seat, value: boolean) {

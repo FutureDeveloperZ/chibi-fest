@@ -35,6 +35,7 @@ function App(){
  notify=warn
  const patch=(v:Partial<Profile>)=>{
    if(v.character&&room&&!room.playing)session?.outfit(v.character)
+   if(v.map!==undefined&&room&&!room.playing&&room.self===room.leader)session?.map(v.map)
    set(old=>({...old,...v}))
  }
  const [destination,returnTo]=useState('Play')
