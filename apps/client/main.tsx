@@ -65,25 +65,6 @@ function App(){
   void fetchCloudSession().then(async s=>{
    if(cancelled)return
    setCloud(s)
-   if(s.authenticated&&s.profile){
-    let syncedProfile=s.profile
-    set(local=>{
-     const merged=mergeProfiles(local,s.profile!)
-     syncedProfile=merged
-     void pushCloudProfile(merged).then(r=>{
-      if(cancelled)return
-      setSyncState(r?'synced':'error')
-      if(r?.inventory)setCloud(c=>({...c,inventory:r.inventory}))
-     })
-     return merged
-    })
-    cloudReady.current=true
-    if(isDiscordActivity()){
-     const instanceId=new URLSearchParams(location.search).get('instance_id')
-     if(instanceId){join('activity',{code:instanceId,name:syncedProfile.name,character:syncedProfile.character,mode:syncedProfile.mode,map:syncedProfile.map});show('Social')}
-    }
-    return
-   }
    if(isDiscordActivity()&&s.clientId){
     try{
      const booted=await bootDiscordActivity(s.clientId)
@@ -106,6 +87,19 @@ function App(){
     }catch(err){
      console.warn('Discord Activity boot failed:',err)
     }
+    return
+   }
+   if(s.authenticated&&s.profile){
+    set(local=>{
+     const merged=mergeProfiles(local,s.profile!)
+     void pushCloudProfile(merged).then(r=>{
+      if(cancelled)return
+      setSyncState(r?'synced':'error')
+      if(r?.inventory)setCloud(c=>({...c,inventory:r.inventory}))
+     })
+     return merged
+    })
+    cloudReady.current=true
    }
   })
   return ()=>{cancelled=true}
@@ -136,7 +130,7 @@ function App(){
  },[game,pop,page])
  useEffect(()=>{stage.party(room?.players.filter(m=>m.slot!==room.self).map(m=>m.character)??[])},[room])
  const props={p,patch,go,play,emote:stage.emote}
- const hub={...props,page,room,muted,mute,pop,open,status,leave,ready:()=>session?.ready(!room?.players.find(m=>m.slot===room.self)?.ready),cloud,syncState,loginDiscord:()=>{location.href=discordLoginUrl()},logoutDiscord:()=>{void logoutCloudSession().then(()=>{cloudReady.current=false;setCloud(c=>({...c,authenticated:false,user:null,profile:null}));setSyncState('idle')})}}
+ const hub={...props,page,room,muted,mute,pop,open,status,leave,ready:()=>session?.ready(!room?.players.find(m=>m.slot===room.self)?.ready),cloud,syncState,inActivity:isDiscordActivity(),loginDiscord:()=>{location.href=discordLoginUrl()},logoutDiscord:()=>{void logoutCloudSession().then(()=>{cloudReady.current=false;setCloud(c=>({...c,authenticated:false,user:null,profile:null}));setSyncState('idle')})}}
  if(game)return <><Battle {...props} stage={stage} sound={sound} online={game.match?session:undefined} leader={room?.self===room?.leader} initial={game.match} slot={game.slot} complete={complete} exit={()=>{leave();go('Play')}} restart={()=>start({slot:0})}/><MobileGuard/></>
  return <div className={'shell '+page+(p.motion?'':' still')}>
  {page!=='Results'&&<LobbyHeader {...hub}/>}

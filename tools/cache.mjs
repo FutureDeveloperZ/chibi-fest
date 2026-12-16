@@ -9,7 +9,7 @@ self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(${JSON.stringif
 self.onactivate=e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('fest-')&&k!==name)await caches.delete(k)})())
 self.onfetch=e=>{
  const url=new URL(e.request.url)
- if(url.origin!==location.origin||e.request.method!=='GET')return
+ if(url.origin!==location.origin||e.request.method!=='GET'||url.pathname.startsWith('/api/'))return
  e.respondWith((async()=>{
  const c=await caches.open(name),key=e.request.mode==='navigate'?'/':e.request
  const found=await c.match(key,{ignoreVary:true})

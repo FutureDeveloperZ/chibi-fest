@@ -24,11 +24,12 @@ export type LobbyProps=MenuProps&{
   leave:()=>void
   cloud?:CloudSession
   syncState?:'idle'|'syncing'|'synced'|'error'
+  inActivity?:boolean
   loginDiscord?:()=>void
   logoutDiscord?:()=>void
 }
 
-function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,loginDiscord,logoutDiscord}:LobbyProps){
+function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,inActivity,loginDiscord,logoutDiscord}:LobbyProps){
   useEffect(()=>{
     if(!pop)return
     const outside=(e:PointerEvent)=>{
@@ -48,8 +49,8 @@ function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,loginD
         {cloud?.authenticated&&cloud.user?<>
           <p><Cloud/> {cloud.user.globalName||cloud.user.username} · {syncState==='syncing'?'Syncing…':syncState==='error'?'Sync failed':'Cloud synced'}</p>
           {cloud.inventory&&<p>💎 {cloud.inventory.gems.toLocaleString()} · 🎟️ {cloud.inventory.tickets} · {Object.keys(cloud.inventory.units).length} units</p>}
-          <button onClick={()=>{logoutDiscord?.();open('')}}><LogOut/>Sign out of Discord</button>
-        </>:cloud?.configured?
+          {!inActivity&&<button onClick={()=>{logoutDiscord?.();open('')}}><LogOut/>Sign out of Discord</button>}
+        </>:!inActivity&&cloud?.configured?
           <button onClick={()=>{loginDiscord?.()}}><LogIn/>Sign in with Discord</button>:null}
         <button onClick={()=>go('Career')}><Trophy/>Edit profile</button>
         <button onClick={()=>go('Social')}><Users/>Party</button></>:pop==='backdrop'?

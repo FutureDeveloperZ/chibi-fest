@@ -15,6 +15,7 @@ const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').re
 
 export function isDiscordActivity(): boolean {
   if (typeof window === 'undefined') return false
+  if (window.location.hostname.endsWith('.discordsays.com')) return true
   const params = new URLSearchParams(window.location.search)
   return Boolean(params.get('frame_id') && params.get('instance_id'))
 }
