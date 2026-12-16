@@ -17,13 +17,25 @@ export function packUrl(id: string) {
   return "/characters/" + id + "/" + id + ".sdp";
 }
 
+const weaponMeshPattern =
+  /(?:weapon|sword|shield|bullet|(?:^|_)wp(?:$|_|\d)|(?:^|_)wea\d*|(?:^|_)hose(?:$|_|\d)|^cheble$)/i;
+
+export function isDefaultWeaponMesh(node: Pick<Mesh, "name" | "userData">) {
+  const role = typeof node.userData?.role === "string" ? node.userData.role : "";
+  return weaponMeshPattern.test(role) || weaponMeshPattern.test(node.name);
+}
+
 type Source = Awaited<ReturnType<typeof readPack>>;
 const sources = new Map<string, { data: Promise<Source>; users: number }>();
 
-function instantiate(source: Source, release: () => void) {
+function instantiate(id: string, source: Source, release: () => void) {
   const root = new Group();
   const rig = clone(source.scene);
   root.add(rig);
+  const ownMeshes: Mesh[] = [];
+  rig.traverse((node) => {
+    if (node instanceof Mesh) ownMeshes.push(node);
+  });
   const mixer = new AnimationMixer(rig);
   const idle =
     source.motion("idle") ??
@@ -37,14 +49,33 @@ function instantiate(source: Source, release: () => void) {
     talk_2: "talk_1",
   };
   let action: AnimationAction | undefined;
+  let activeMotion = idle;
+  let activeName = "idle";
+  let defaultWeaponHidden = false;
   let target = 0;
   let disposed = false;
+  function applyVisibility() {
+    const hidePropForClip =
+      activeName.startsWith("talk") || activeName === "portrait";
+    for (const node of ownMeshes) {
+      const hiddenByMotion = activeMotion.hidden.has(node.userData.role);
+      const hideProp =
+        (defaultWeaponHidden || hidePropForClip) && isDefaultWeaponMesh(node);
+      node.visible = !hiddenByMotion && !hideProp;
+    }
+  }
   function play(name: string) {
     if (disposed) return;
     const motion = source.motion(name) ?? source.motion(fallback[name]) ?? idle;
 
     if (!motion) return;
-    if (action?.getClip() === motion.clip) return;
+    if (action?.getClip() === motion.clip) {
+      if (activeName !== name) {
+        activeName = name;
+        applyVisibility();
+      }
+      return;
+    }
     const next = mixer.clipAction(motion.clip).reset();
     if (name === "death" && motion !== idle) {
       next.setLoop(LoopOnce, 1);
@@ -54,11 +85,9 @@ function instantiate(source: Source, release: () => void) {
     if (action) next.crossFadeFrom(action, 0.16, false);
     else rig.rotation.y = target;
     action = next.play();
-    rig.traverse((node) => {
-      if (node instanceof Mesh)
-        node.visible = !motion.hidden.has(node.userData.role) &&
-          !((name.startsWith("talk") || name === "portrait") && /weapon|sword|shield|bullet/i.test(node.userData.role ?? node.name));
-    });
+    activeMotion = motion;
+    activeName = name;
+    applyVisibility();
   }
   play("idle");
   mixer.update(0);
@@ -74,9 +103,23 @@ function instantiate(source: Source, release: () => void) {
   rig.position.y = -bounds.min.y * scale;
   rig.updateMatrixWorld(true);
   return {
+    id,
     root,
+    rig,
     play,
     clips: source.clips,
+    currentClip() {
+      return activeName;
+    },
+    setDefaultWeaponHidden(hidden: boolean) {
+      if (disposed || defaultWeaponHidden === hidden) return;
+      defaultWeaponHidden = hidden;
+      applyVisibility();
+    },
+    setTimeScale(scale: number) {
+      if (disposed) return;
+      mixer.timeScale = scale;
+    },
     update(dt: number) {
       if (disposed) return;
       const delta = target - rig.rotation.y;
@@ -111,7 +154,7 @@ export async function loadCharacter(id: string) {
   }
   try {
     source = await entry.data;
-    return instantiate(source, release);
+    return instantiate(id, source, release);
   } catch (error) {
     release();
     throw error;

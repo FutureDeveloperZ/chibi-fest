@@ -1,8 +1,9 @@
 import * as T from 'three'
-import type { Character } from '../characters'
+import { isDefaultWeaponMesh, type Character } from '../characters'
+import { withZombieShuffle } from '../characters/zombie-shuffle'
 
 /** Keep the unmodified character available to a survivor wearing the same outfit. */
-export function corrupted(actor: Character) {
+export function corrupted(actor: Character, seed = 0) {
   const overrides = new Set<T.Material>()
   const skin = (original: T.Material) => {
     const m = original.clone()
@@ -11,15 +12,17 @@ export function corrupted(actor: Character) {
     overrides.add(m)
     return m
   }
+  actor.setDefaultWeaponHidden(true)
   actor.root.traverse((o) => {
     if (!(o instanceof T.Mesh)) return
-    if (/weapon/i.test(o.userData.role ?? o.name)) {
+    if (isDefaultWeaponMesh(o)) {
       // Exclude equipment from every clip, including the barricade lunge.
       o.layers.mask = 0
       return
     }
     o.material = Array.isArray(o.material) ? o.material.map(skin) : skin(o.material)
   })
+  const shuffler = withZombieShuffle(actor, { seed })
   const geometry = new T.BufferGeometry()
   const motes = new T.BufferAttribute(new Float32Array(12 * 3), 3)
   geometry.setAttribute('position', motes)
@@ -32,12 +35,12 @@ export function corrupted(actor: Character) {
   })
   const cloud = new T.Points(geometry, material)
   cloud.frustumCulled = false
-  actor.root.add(cloud)
+  shuffler.root.add(cloud)
   let t = 0
   return {
-    ...actor,
+    ...shuffler,
     update(dt: number) {
-      actor.update(dt)
+      shuffler.update(dt)
       t += dt
       for (let i = 0; i < motes.count; i++) {
         const k = (i * 0.618 + t * 0.58) % 1
@@ -51,7 +54,7 @@ export function corrupted(actor: Character) {
       material.dispose()
       geometry.dispose()
       overrides.forEach((m) => m.dispose())
-      actor.dispose()
+      shuffler.dispose()
     },
   }
 }

@@ -1,0 +1,616 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import * as T from "three";
+import { isDefaultWeaponMesh, type Character } from "../packages/characters/index";
+import {
+  createEquippedItem,
+  isNativeWeaponMatch,
+  WeaponPropCache,
+} from "../packages/characters/equipment";
+import {
+  isMassProducedVariant,
+  withZombieShuffle,
+} from "../packages/characters/zombie-shuffle";
+import { massProduced } from "../packages/simulation/zombies";
+import type { Weapon } from "../packages/simulation/types";
+
+function makeWeaponScene(name: string) {
+  const g = new T.Group();
+  const geo = new T.BoxGeometry(0.08, 0.3, 1.0);
+  const mat = new T.MeshBasicMaterial({ color: 0xffffff });
+  const mesh = new T.Mesh(geo, mat);
+  mesh.name = name;
+  g.add(mesh);
+  return { group: g, geometry: geo, material: mat };
+}
+
+function makeFakeCharacter(
+  id: string,
+  opts: {
+    withProp1?: boolean;
+    prop1Pos?: [number, number, number];
+    withHands?: boolean;
+    withForearm?: boolean;
+    withHumanoid?: boolean;
+  } = {},
+) {
+  const root = new T.Group();
+  const rig = new T.Group();
+  root.add(rig);
+
+  const skinMesh = new T.Mesh(
+    new T.BoxGeometry(0.4, 1.5, 0.3),
+    new T.MeshBasicMaterial(),
+  );
+  skinMesh.name = id + "_skin_1";
+  skinMesh.userData.role = "skin";
+
+  const weaponMesh = new T.Mesh(
+    new T.BoxGeometry(0.1, 0.2, 0.8),
+    new T.MeshBasicMaterial(),
+  );
+  weaponMesh.name = id + "_weapon_skin_1";
+  weaponMesh.userData.role = "weapon_skin";
+  rig.add(skinMesh, weaponMesh);
+
+  let pelvis: T.Object3D | undefined;
+  let spine: T.Object3D | undefined;
+  let spine1: T.Object3D | undefined;
+  let neck: T.Object3D | undefined;
+  let head: T.Object3D | undefined;
+  let lFoot: T.Object3D | undefined;
+  let rFoot: T.Object3D | undefined;
+  let lHand: T.Object3D | undefined;
+  let rHand: T.Object3D | undefined;
+
+  if (opts.withHumanoid) {
+    // Construct a Bip001-like hierarchy matching real SDP1 orientation (+X along bone)
+    const bip = new T.Group();
+    bip.name = "Bip001";
+    rig.add(bip);
+
+    pelvis = new T.Group();
+    pelvis.name = "Bip001 Pelvis";
+    pelvis.position.set(0, 0.65, 0);
+    pelvis.quaternion.setFromRotationMatrix(
+      new T.Matrix4().makeBasis(
+        new T.Vector3(0, 1, 0),
+        new T.Vector3(0, 0, 1),
+        new T.Vector3(1, 0, 0),
+      ),
+    );
+    bip.add(pelvis);
+
+    spine = new T.Group();
+    spine.name = "Bip001 Spine";
+    spine.position.set(0.12, 0, 0);
+    pelvis.add(spine);
+
+    spine1 = new T.Group();
+    spine1.name = "Bip001 Spine1";
+    spine1.position.set(0.16, 0, 0);
+    spine.add(spine1);
+
+    neck = new T.Group();
+    neck.name = "Bip001 Neck";
+    neck.position.set(0.18, 0, 0);
+    spine1.add(neck);
+
+    head = new T.Group();
+    head.name = "Bip001 Head";
+    head.position.set(0.15, 0, 0);
+    neck.add(head);
+
+    const makeArm = (side: "L" | "R", sign: 1 | -1) => {
+      const clav = new T.Group();
+      clav.name = `Bip001 ${side} Clavicle`;
+      clav.position.set(0.12, 0, sign * 0.04);
+      // Point clavicle outward along ±X in root space
+      clav.quaternion.setFromRotationMatrix(
+        new T.Matrix4().makeBasis(
+          new T.Vector3(0, 0, sign),
+          new T.Vector3(0, -1, 0),
+          new T.Vector3(sign, 0, 0),
+        ),
+      );
+      spine1!.add(clav);
+
+      const upper = new T.Group();
+      upper.name = `Bip001 ${side} UpperArm`;
+      upper.position.set(0.12, 0, 0);
+      // Start arm hanging slightly downward
+      upper.quaternion.setFromAxisAngle(new T.Vector3(0, 0, 1), -sign * 1.1);
+      clav.add(upper);
+
+      const fore = new T.Group();
+      fore.name = `Bip001 ${side} Forearm`;
+      fore.position.set(0.22, 0, 0);
+      upper.add(fore);
+
+      const hand = new T.Group();
+      hand.name = `Bip001 ${side} Hand`;
+      hand.position.set(0.2, 0, 0);
+      fore.add(hand);
+      return hand;
+    };
+
+    lHand = makeArm("L", 1);
+    rHand = makeArm("R", -1);
+
+    lFoot = new T.Group();
+    lFoot.name = "Bip001 L Foot";
+    lFoot.position.set(-0.55, 0.15, 0.14);
+    pelvis.add(lFoot);
+
+    rFoot = new T.Group();
+    rFoot.name = "Bip001 R Foot";
+    rFoot.position.set(-0.55, -0.15, -0.14);
+    pelvis.add(rFoot);
+  } else {
+    if (opts.withHands !== false) {
+      const headNode = new T.Group();
+      headNode.name = "Bip001 Head";
+      headNode.position.set(0, 1.26, 0);
+      const pelvisNode = new T.Group();
+      pelvisNode.name = "Bip001 Pelvis";
+      pelvisNode.position.set(0, 0.64, 0);
+      const spineNode = new T.Group();
+      spineNode.name = "Bip001 Spine1";
+      spineNode.position.set(0, 0.9, 0);
+      rHand = new T.Group();
+      rHand.name = "Bip001 R Hand";
+      rHand.position.set(-0.2, 0.85, 0.22);
+      lHand = new T.Group();
+      lHand.name = "Bip001 L Hand";
+      lHand.position.set(0.22, 0.85, 0.25);
+      rig.add(headNode, pelvisNode, spineNode, rHand, lHand);
+    }
+    if (opts.withForearm) {
+      const fa = new T.Group();
+      fa.name = "Bip001 R Forearm001";
+      fa.position.set(-0.35, 1.0, 0.3);
+      const sr = new T.Group();
+      sr.name = "socket_rifle";
+      sr.position.set(0, 0, 0.5);
+      fa.add(sr);
+      rig.add(fa);
+    }
+    if (opts.withProp1 !== false) {
+      const p1 = new T.Group();
+      p1.name = "Bip001 Prop1";
+      const pos = opts.prop1Pos ?? [0.05, 0.85, 0.24];
+      p1.position.set(pos[0], pos[1], pos[2]);
+      // Prop1: +X right, +Y forward, +Z up
+      p1.quaternion.setFromRotationMatrix(
+        new T.Matrix4().makeBasis(
+          new T.Vector3(0, 0, 1),
+          new T.Vector3(1, 0, 0),
+          new T.Vector3(0, 1, 0),
+        ),
+      );
+      rig.add(p1);
+    }
+  }
+
+  let current = "idle";
+  let defaultHidden = false;
+  let timeScale = 1;
+  let disposed = false;
+
+  const actor: Character = {
+    id,
+    root,
+    rig,
+    clips: ["idle", "walk", "run", "shot", "death"],
+    play(name: string) {
+      if (disposed) return;
+      current = name;
+      const hideForTalk = name.startsWith("talk") || name === "portrait";
+      weaponMesh.visible = !defaultHidden && !hideForTalk;
+    },
+    currentClip() {
+      return current;
+    },
+    setDefaultWeaponHidden(hidden: boolean) {
+      if (disposed) return;
+      defaultHidden = hidden;
+      const hideForTalk = current.startsWith("talk") || current === "portrait";
+      weaponMesh.visible = !defaultHidden && !hideForTalk;
+    },
+    setTimeScale(scale: number) {
+      timeScale = scale;
+    },
+    update(_dt: number) {
+      root.updateMatrixWorld(true);
+    },
+    dispose() {
+      disposed = true;
+      root.removeFromParent();
+      skinMesh.geometry.dispose();
+      weaponMesh.geometry.dispose();
+      (skinMesh.material as T.Material).dispose();
+      (weaponMesh.material as T.Material).dispose();
+      root.clear();
+    },
+  };
+
+  return {
+    actor,
+    weaponMesh,
+    skinMesh,
+    bones: { pelvis, spine, spine1, neck, head, lFoot, rFoot, lHand, rHand },
+    getTimeScale: () => timeScale,
+  };
+}
+
+function readSdpMeshes(id: string) {
+  const buf = readFileSync(`public/characters/${id}/${id}.sdp`);
+  const headerSize = buf.readUInt32LE(4);
+  const header = JSON.parse(buf.subarray(8, 8 + headerSize).toString("utf8"));
+  const glbStart = 8 + headerSize + header.glb[0];
+  const jsonLen = buf.readUInt32LE(glbStart + 12);
+  const gltf = JSON.parse(
+    buf.subarray(glbStart + 20, glbStart + 20 + jsonLen).toString("utf8"),
+  );
+  return (gltf.nodes as Array<{ name?: string; mesh?: number; extras?: { role?: string } }>)
+    .filter((n) => n.mesh !== undefined)
+    .map((n) => ({ name: n.name ?? "", userData: n.extras ?? {} }));
+}
+
+test("default weapon mesh predicate catches supplementary prop meshes while preserving body cosmetics", () => {
+  for (const id of [
+    "c010_00",
+    "c262_00",
+    "c262_01",
+    "c511_00",
+    "c094_01",
+    "c580_01",
+    "c140_03",
+    "c232_00",
+    "c810_00",
+    "c993_00",
+    ...massProduced,
+  ]) {
+    const meshes = readSdpMeshes(id);
+    const weapons = meshes.filter((m) => isDefaultWeaponMesh(m));
+    const bodies = meshes.filter((m) => !isDefaultWeaponMesh(m));
+    assert.ok(weapons.length >= 1, `${id} should identify at least one default weapon mesh`);
+    assert.ok(bodies.length >= 1, `${id} should preserve at least one body/cosmetic mesh`);
+    for (const b of bodies) {
+      assert.ok(
+        !/weapon|sword|shield|bullet|(?:^|_)wea\d*|(?:^|_)wp(?:$|_|\d)|(?:^|_)hose(?:$|_|\d)|^cheble$/i.test(
+          (b.userData.role ?? "") + " " + b.name,
+        ),
+        `${id} left weapon-like mesh visible: ${b.name} (${b.userData.role})`,
+      );
+    }
+  }
+  // Specific cosmetic preservation checks
+  const c262 = readSdpMeshes("c262_00");
+  assert.equal(
+    isDefaultWeaponMesh(c262.find((m) => m.userData.role === "hose")!),
+    true,
+  );
+  assert.equal(
+    isDefaultWeaponMesh(c262.find((m) => m.userData.role === "acc")!),
+    false,
+  );
+  assert.equal(
+    isDefaultWeaponMesh(c262.find((m) => m.userData.role === "skin")!),
+    false,
+  );
+});
+
+test("equipped item handles bidirectional switches, same-slot replacement, upgrade tint isolation, and reset", async () => {
+  const loaded = new Map<Weapon, { count: number; material: T.MeshBasicMaterial }>();
+  const cache = new WeaponPropCache(async (w) => {
+    const built = makeWeaponScene("mock_" + w);
+    const prev = loaded.get(w)?.count ?? 0;
+    loaded.set(w, { count: prev + 1, material: built.material });
+    return built.group;
+  });
+
+  const rapi = makeFakeCharacter("c010_00");
+  const anis = makeFakeCharacter("c012_00");
+  const eqRapi = createEquippedItem(rapi.actor, cache);
+  const eqAnis = createEquippedItem(anis.actor, cache);
+
+  // 1. Native match: Rapi with unupgraded AR keeps her default mesh, zero loads.
+  assert.equal(isNativeWeaponMatch("c010_00", "AR", false), true);
+  eqRapi.sync({ weapon: "AR", upgraded: false, visible: true });
+  assert.equal(eqRapi.mountedWeapon, null);
+  assert.equal(rapi.weaponMesh.visible, true);
+  assert.equal(cache.size(), 0);
+
+  // 2. Non-native start: Anis with starting AR hides default RL and mounts AR.
+  eqAnis.sync({ weapon: "AR", upgraded: false, visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eqAnis.mountedWeapon, "AR");
+  assert.equal(anis.weaponMesh.visible, false);
+
+  // 3. Wall-buy switch: Rapi buys SG -> hides default mesh, mounts SG near R Hand.
+  eqRapi.sync({ weapon: "SG", upgraded: false, visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eqRapi.mountedWeapon, "SG");
+  assert.equal(rapi.weaponMesh.visible, false);
+
+  // Switching animations must NOT unhide the default weapon mesh!
+  rapi.actor.play("run");
+  rapi.actor.play("shot");
+  assert.equal(rapi.weaponMesh.visible, false);
+
+  // 4. Same-slot replacement: Rapi replaces SG with SMG.
+  eqRapi.sync({ weapon: "SMG", upgraded: false, visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eqRapi.mountedWeapon, "SMG");
+  assert.equal(cache.users("SG"), 0);
+  assert.equal(rapi.weaponMesh.visible, false);
+
+  // 5. Upgrade tint isolation: Anis also equips upgraded SMG; neither mutates the other or source!
+  eqAnis.sync({ weapon: "SMG", upgraded: true, visible: true });
+  // Cache already has SMG, so this attaches synchronously!
+  assert.equal(eqAnis.mountedWeapon, "SMG");
+  assert.equal(loaded.get("SMG")!.count, 1);
+  assert.equal(loaded.get("SMG")!.material.color.getHex(), 0xffffff);
+
+  const findGunMat = (root: T.Object3D) => {
+    let found: T.MeshBasicMaterial | null = null;
+    root.traverse((o) => {
+      if (o instanceof T.Mesh && o.name === "mock_SMG") {
+        found = o.material as T.MeshBasicMaterial;
+      }
+    });
+    return found!;
+  };
+  assert.equal(findGunMat(rapi.actor.root).color.getHex(), 0xffffff);
+  assert.equal(findGunMat(anis.actor.root).color.getHex(), 0xf698ff);
+
+  // Upgrading in-place updates tint without reloading.
+  eqRapi.sync({ weapon: "SMG", upgraded: true, visible: true });
+  assert.equal(findGunMat(rapi.actor.root).color.getHex(), 0xf698ff);
+  assert.equal(loaded.get("SMG")!.count, 1);
+
+  // 6. Switch back in opposite direction: Rapi swaps back to unupgraded AR -> native restored!
+  eqRapi.sync({ weapon: "AR", upgraded: false, visible: true });
+  assert.equal(eqRapi.mountedWeapon, null);
+  assert.equal(rapi.weaponMesh.visible, true);
+
+  // 7. Visibility toggle (e.g. FP shadowOnly target) detaches cleanly.
+  eqAnis.sync({ weapon: "SMG", upgraded: true, visible: false });
+  assert.equal(eqAnis.mountedWeapon, null);
+  assert.equal(anis.actor.root.getObjectByName("equipped_weapon_mount"), undefined);
+
+  // 8. Match reset & cleanup drains the cache to zero.
+  eqRapi.reset();
+  eqAnis.reset();
+  eqRapi.dispose();
+  eqAnis.dispose();
+  rapi.actor.dispose();
+  anis.actor.dispose();
+  assert.equal(cache.size(), 0);
+});
+
+test("equipped item cancels stale async loads, survives load errors, and stays gripped on bad/missing Prop1 rigs", async () => {
+  const resolvers = new Map<Weapon, { resolve: (g: T.Group) => void; reject: (e: Error) => void }>();
+  const cache = new WeaponPropCache(
+    (w) =>
+      new Promise<T.Group>((resolve, reject) => {
+        resolvers.set(w, { resolve, reject });
+      }),
+  );
+
+  // Unsuitable Prop1 parked 20m away (like c223_00)
+  const badProp = makeFakeCharacter("c223_00", { prop1Pos: [0, -20, 0] });
+  const eq = createEquippedItem(badProp.actor, cache);
+
+  // Start SG load, then supersede with SMG before SG resolves
+  eq.sync({ weapon: "SG", visible: true });
+  eq.sync({ weapon: "SMG", visible: true });
+
+  const smgAsset = makeWeaponScene("mock_SMG");
+  resolvers.get("SMG")!.resolve(smgAsset.group);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eq.mountedWeapon, "SMG");
+
+  // Now stale SG resolves late: must NOT replace SMG and must release SG from cache!
+  const sgAsset = makeWeaponScene("mock_SG");
+  resolvers.get("SG")!.resolve(sgAsset.group);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eq.mountedWeapon, "SMG");
+  assert.equal(cache.users("SG"), 0);
+
+  // Verify mount sits directly at R Hand (not at the 20m parked Prop1!)
+  eq.update();
+  const mount = badProp.actor.root.getObjectByName("equipped_weapon_mount")!;
+  assert.ok(mount);
+  assert.ok(mount.position.distanceTo(badProp.bones.rHand!.position) < 0.001);
+
+  // Load failure recovers cleanly without leaving stale weapon mounted or retrying every frame
+  let srAttempts = 0;
+  const retryCache = new WeaponPropCache({
+    loadFn: async (w) => {
+      if (w === "SR") {
+        srAttempts++;
+        throw new Error("network offline");
+      }
+      return makeWeaponScene("mock_" + w).group;
+    },
+    maxRetained: 2,
+  });
+  const retryChar = makeFakeCharacter("c010_00");
+  const eqRetry = createEquippedItem(retryChar.actor, retryCache);
+  eqRetry.sync({ weapon: "SG", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eqRetry.mountedWeapon, "SG");
+  assert.equal(retryChar.weaponMesh.visible, false);
+  eqRetry.sync({ weapon: "SR", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eqRetry.mountedWeapon, null);
+  assert.equal(retryChar.weaponMesh.visible, true);
+  assert.equal(srAttempts, 1);
+  // Repeated frames with the same failed weapon must NOT trigger per-frame retries
+  for (let i = 0; i < 10; i++) eqRetry.sync({ weapon: "SR", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(srAttempts, 1);
+  eqRetry.dispose();
+  retryCache.dispose();
+  retryChar.actor.dispose();
+  assert.equal(retryCache.size(), 0);
+
+  // Bounded retention avoids re-parsing on recent swaps and releases completely on cache.dispose()
+  let sgLoads = 0;
+  const swapCache = new WeaponPropCache({
+    loadFn: async (w) => {
+      if (w === "SG") sgLoads++;
+      return makeWeaponScene("mock_" + w).group;
+    },
+    maxRetained: 2,
+  });
+  const rapiSwap = makeFakeCharacter("c010_00");
+  const eqSwap = createEquippedItem(rapiSwap.actor, swapCache);
+  eqSwap.sync({ weapon: "SG", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(eqSwap.mountedWeapon, "SG");
+  assert.equal(sgLoads, 1);
+  // Switch back to native AR then back to SG: synchronous, zero re-parse!
+  eqSwap.sync({ weapon: "AR", visible: true });
+  assert.equal(eqSwap.mountedWeapon, null);
+  eqSwap.sync({ weapon: "SG", visible: true });
+  assert.equal(eqSwap.mountedWeapon, "SG");
+  assert.equal(sgLoads, 1);
+  // Exceeding maxRetained=2 evicts oldest idle entry
+  eqSwap.sync({ weapon: "SMG", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  eqSwap.sync({ weapon: "MG", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  eqSwap.sync({ weapon: "RL", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(swapCache.size() <= 3); // 1 active + at most 2 retained
+  eqSwap.dispose();
+  swapCache.dispose();
+  rapiSwap.actor.dispose();
+  assert.equal(swapCache.size(), 0);
+
+  // Dispose while an async load is in flight releases the resolved asset cleanly
+  eq.sync({ weapon: "RL", visible: true });
+  eq.dispose();
+  resolvers.get("RL")!.resolve(makeWeaponScene("mock_RL").group);
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(cache.size(), 0);
+  badProp.actor.dispose();
+
+  // Handless mech fallback (c993_00) and completely boneless fallback never throw or produce NaN
+  const mech = makeFakeCharacter("c993_00", { withHands: false, withProp1: false, withForearm: true });
+  const eqMech = createEquippedItem(mech.actor, cache);
+  const fastCache = new WeaponPropCache(async (w) => makeWeaponScene("mock_" + w).group);
+  const eqMechFast = createEquippedItem(mech.actor, fastCache);
+  eqMechFast.sync({ weapon: "SR", visible: true });
+  await new Promise((r) => setTimeout(r, 10));
+  eqMechFast.update();
+  const mechMount = mech.actor.root.getObjectByName("equipped_weapon_mount")!;
+  assert.ok(mechMount.matrixWorld.elements.every(Number.isFinite));
+  eqMech.dispose();
+  eqMechFast.dispose();
+  mech.actor.dispose();
+  assert.equal(fastCache.size(), 0);
+});
+
+test("zombie shuffle applies outstretched asymmetric arms, hunch, and footfall-driven sway only to walking mass-produced humanoids", () => {
+  assert.equal(isMassProducedVariant("c300_00"), true);
+  assert.equal(isMassProducedVariant("c010_00"), false);
+
+  // 1. Non-mass-produced player character is retained untouched.
+  const playerRig = makeFakeCharacter("c010_00", { withHumanoid: true });
+  const wrappedPlayer = withZombieShuffle(playerRig.actor);
+  assert.equal(wrappedPlayer, playerRig.actor);
+  playerRig.actor.dispose();
+
+  // 2. Non-humanoid mob (missing humanoid Bip001 bones) is retained untouched even if forced.
+  const mechRig = makeFakeCharacter("c993_00", { withHands: false, withProp1: false, withForearm: true });
+  const wrappedMech = withZombieShuffle(mechRig.actor, { onlyMassProduced: false });
+  assert.equal(wrappedMech, mechRig.actor);
+  mechRig.actor.dispose();
+
+  // 3. Mass-produced humanoid zombie shuffles during walk & run and preserves non-walking states.
+  const z = makeFakeCharacter("c300_00", { withHumanoid: true });
+  const zombie = withZombieShuffle(z.actor, { seed: 3 });
+
+  const worldInRoot = (node: T.Object3D) => {
+    z.actor.root.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(z.actor.root.matrixWorld).invert();
+    return node.getWorldPosition(new T.Vector3()).applyMatrix4(inv);
+  };
+
+  // Idle pose baseline (non-walking state)
+  zombie.play("idle");
+  zombie.update(0.1);
+  const idlePelvisPos = z.bones.pelvis!.position.clone();
+  const idleHeadQuat = z.bones.head!.quaternion.clone();
+  const idleLHand = worldInRoot(z.bones.lHand!);
+  const idleRHand = worldInRoot(z.bones.rHand!);
+
+  // Walking pose: arms reach clearly forward (+Z), asymmetrically
+  zombie.play("walk");
+  assert.ok(z.getTimeScale() < 1);
+  for (let i = 0; i < 20; i++) zombie.update(1 / 30);
+  const walkLHand = worldInRoot(z.bones.lHand!);
+  const walkRHand = worldInRoot(z.bones.rHand!);
+  assert.ok(walkLHand.z > idleLHand.z + 0.2, `L hand should reach forward: ${walkLHand.z} vs ${idleLHand.z}`);
+  assert.ok(walkRHand.z > idleRHand.z + 0.2, `R hand should reach forward: ${walkRHand.z} vs ${idleRHand.z}`);
+  assert.ok(
+    Math.abs(walkLHand.y - walkRHand.y) > 0.04,
+    `Arms should have asymmetrical reach height: L=${walkLHand.y.toFixed(3)}, R=${walkRHand.y.toFixed(3)}`,
+  );
+
+  // Footfall-driven weight shift & head sway respond directly to which foot is planted
+  // Left foot lifted (+y in root -> Pelvis local +x), Right foot planted => weight shifts right (-X)
+  z.bones.lFoot!.position.set(-0.35, 0.2, 0.14);
+  z.bones.rFoot!.position.set(-0.58, -0.2, -0.14);
+  for (let i = 0; i < 15; i++) zombie.update(1 / 30);
+  const pelvisRightStance = worldInRoot(z.bones.pelvis!);
+  const headRightStance = z.bones.head!.quaternion.clone();
+
+  // Swap footfall: Right foot lifted, Left foot planted => weight shifts left (+X)
+  z.bones.lFoot!.position.set(-0.58, -0.2, 0.14);
+  z.bones.rFoot!.position.set(-0.35, 0.2, -0.14);
+  for (let i = 0; i < 15; i++) zombie.update(1 / 30);
+  const pelvisLeftStance = worldInRoot(z.bones.pelvis!);
+  const headLeftStance = z.bones.head!.quaternion.clone();
+
+  assert.ok(
+    pelvisLeftStance.x > pelvisRightStance.x + 0.04,
+    `Weight shift must track planted foot: leftStance.x=${pelvisLeftStance.x.toFixed(3)} vs rightStance.x=${pelvisRightStance.x.toFixed(3)}`,
+  );
+  // Gentle vertical drop keeps boots planted without clipping into the floor
+  assert.ok(
+    idlePelvisPos.y - pelvisLeftStance.y <= 0.025 &&
+      idlePelvisPos.y - pelvisRightStance.y <= 0.025,
+    `Pelvis drop should stay gentle to prevent boot floor clipping: dropL=${(idlePelvisPos.y - pelvisLeftStance.y).toFixed(4)}`,
+  );
+  assert.ok(
+    headLeftStance.angleTo(headRightStance) > 0.12,
+    "Head sway must respond to footfall shift",
+  );
+
+  // Paused frames (dt = 0) must not drift/accumulate bone rotations
+  const frozenHead = z.bones.head!.quaternion.clone();
+  const frozenPelvis = z.bones.pelvis!.position.clone();
+  for (let i = 0; i < 10; i++) zombie.update(0);
+  assert.ok(frozenHead.angleTo(z.bones.head!.quaternion) < 1e-6);
+  assert.ok(frozenPelvis.distanceTo(z.bones.pelvis!.position) < 1e-6);
+
+  // Run state increases shuffle cadence while keeping shuffle active
+  zombie.play("run");
+  assert.ok(z.getTimeScale() > 1);
+  assert.equal(zombie.currentClip(), "run");
+
+  // Non-walking states (shot, death, idle) smoothly restore untouched non-walking pose
+  zombie.play("death");
+  assert.equal(z.getTimeScale(), 1);
+  for (let i = 0; i < 20; i++) zombie.update(1 / 30);
+  assert.ok(z.bones.pelvis!.position.distanceTo(idlePelvisPos) < 1e-4);
+  assert.ok(z.bones.head!.quaternion.angleTo(idleHeadQuat) < 1e-4);
+
+  zombie.dispose();
+});

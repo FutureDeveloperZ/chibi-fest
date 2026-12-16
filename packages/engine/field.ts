@@ -8,6 +8,7 @@ import {isAirfield} from '../simulation/airfield'
 import * as T from 'three'
 import {createArena} from '../arena'
 import {loadCharacter,type Character} from '../characters'
+import {createEquippedItem,WeaponPropCache,type EquippedItemController} from '../characters/equipment'
 import type {Match,GameEvent,Point} from '../simulation/types'
 import type {Profile} from '../progression'
 import {Viewmodel} from '../viewmodel'
@@ -47,6 +48,8 @@ export class Field{
  private hidden=-1
  private subject=-1
  private actors=new Map<number,Character>()
+ private equipment=new Map<number,EquippedItemController>()
+ private weaponCache=new WeaponPropCache({maxRetained:4})
  private pending=new Set<number>()
  private outfits=new Map<number,string>()
  private standby=new Map<string,Promise<Character>>()
@@ -116,11 +119,11 @@ export class Field{
  this.outfits.set(id,character)
  if(this.disposed){actor.dispose();return}
  actor.root.scale.setScalar(.82)
- this.actors.set(id,infected?corrupted(actor):actor);this.scene.add(actor.root)
+ this.actors.set(id,infected?corrupted(actor,id):actor);this.scene.add(actor.root)
  }finally{this.pending.delete(id)}
  }
  async prepare(s:Match){
- await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character,Boolean((s.lift||isKino(s))&&p.team)))])
+ await Promise.all([this.environment.ready,...s.players.filter(p=>p.id===this.slot||s.mode!=='royale').map(p=>this.actor(p.id,p.character,s.mode==='zombies'&&p.team>0))])
  }
  event(e:GameEvent){
  if(e.type==='hit'&&e.target===this.slot&&this.prefs.shake)this.shock=.16
@@ -150,7 +153,10 @@ export class Field{
  if(fp&&this.hidden!==me.id){
  this.restore?.();this.restore=undefined;this.hidden=-1
  const actor=this.actors.get(me.id)
- if(actor){this.restore=shadowOnly(actor.root,this.cam);this.hidden=me.id}
+ if(actor){
+  this.equipment.get(me.id)?.sync({weapon:null,visible:false})
+  this.restore=shadowOnly(actor.root,this.cam);this.hidden=me.id
+ }
  }
  this.sun.position.set(me.x+8,16+me.deck,me.z+9);this.sun.target.position.set(me.x,me.deck,me.z)
  this.fx.position.set(me.x,h,me.z);this.fx.visible=me.hp>0&&!fp
@@ -158,11 +164,14 @@ export class Field{
  const show=p===me||distance(p,me)<(fp?65:26)&&p.height!==60
  let a=this.actors.get(p.id)
  if(a&&this.outfits.get(p.id)!==p.character){
+   if(this.hidden===p.id){this.restore?.();this.restore=undefined;this.hidden=-1}
+   this.equipment.get(p.id)?.dispose()
+   this.equipment.delete(p.id)
    a.dispose()
    this.actors.delete(p.id)
    a=undefined
  }
- if(!a){if(show&&p.hp>0)void this.actor(p.id,p.character,Boolean((s.lift||isKino(s))&&p.team)).catch(()=>{});continue}
+ if(!a){if(show&&p.hp>0)void this.actor(p.id,p.character,s.mode==='zombies'&&p.team>0).catch(()=>{});continue}
  const ally=p.team===me.team
  const color=p.id===this.slot?0xffff7a:ally?0x52f6ff:this.prefs.contrast?0xff922b:0xff4078
  let g=this.marks.get(p.id)
@@ -177,6 +186,11 @@ export class Field{
  g.children[0].visible=p.breach<0
  g.children[1].visible=(!s.lift&&!isKino(s))||p.breach<0
  a.root.visible=show&&(p.hp>0||p.respawn>3)
+ if(s.mode==='zombies'&&!p.team){
+  let eq=this.equipment.get(p.id)
+  if(!eq){eq=createEquippedItem(a,this.weaponCache);this.equipment.set(p.id,eq)}
+  eq.sync({weapon:p.maxAmmo>0?p.weapon:null,upgraded:p.upgraded,visible:a.root.visible&&!(fp&&p===me)})
+ }
  if(!a.root.visible)continue
  g.position.set(p.x,p.deck+p.height+p.jumpHeight+.05,p.z)
  if(fp)g.children[1].quaternion.copy(this.cam.quaternion);g.children[1].scale.x=Math.min(1,p.hp/100)
@@ -190,6 +204,7 @@ export class Field{
  }
  a.play(p.hp<=0?'death':p.cooldown>.04||(p.breach>=0&&p.interacting>0)?'shot':Math.hypot(p.vx,p.vz)>.15?inbound?'walk':'run':'idle')
  a.update(dt)
+ this.equipment.get(p.id)?.update()
  }
  this.cube.position.set(s.cube.x,(s.cube.owner===-1?1:2.48)+Math.sin(t*3)*.12,s.cube.z)
  this.cube.rotation.set(t,t*1.3,.7)
@@ -229,7 +244,7 @@ export class Field{
  this.disposed=true
  this.standby.forEach(task=>void task.then(actor=>actor.dispose(),()=>{}))
  this.standby.clear()
- this.restore?.();this.view?.dispose();this.environment.dispose();this.stations.forEach(s=>s.detail.dispose());this.actors.forEach(a=>a.dispose())
+ this.restore?.();this.view?.dispose();this.environment.dispose();this.stations.forEach(s=>s.detail.dispose());this.equipment.forEach(e=>e.dispose());this.equipment.clear();this.weaponCache.dispose();this.actors.forEach(a=>a.dispose())
  this.scene.traverse(m=>{if(m instanceof T.Sprite){m.material.map?.dispose();m.material.dispose()}})
  disposeTree(this.scene)
  }
