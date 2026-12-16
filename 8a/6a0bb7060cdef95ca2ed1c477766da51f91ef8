@@ -1,0 +1,38 @@
+packages/simulation/horde.ts
+  s_d3bcf4b259cad4::t_4c65ffe5f94521 7,10
+  s_d3bcf4b259cad4::t_51dbb61a1bc473 1-6,8,11,13-14,19-20,34-37,42-43,60-63,70-71,73-74,84,86,97,99-101,103
+  s_d3bcf4b259cad4::t_d06e87e08c6496 9,12,15-18,21-33,38-41,44-59,64-69,72,75-83,85,87-96,98,102
+tests/horde.test.ts
+  s_d3bcf4b259cad4::t_6dd202bb4b1e9e 1-5,7-10,17-18,22-25,28-31,36-37,74-76,94,97,99-100,116-117,137-138,158-161,170-171,180
+  s_d3bcf4b259cad4::t_d06e87e08c6496 6,11-16,19-21,26-27,32-35,38-73,77-93,95-96,98,101-115,118-136,139-157,162-169,172-179
+packages/simulation/zombies.ts
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 363-367,369-372,375-377
+  s_d3bcf4b259cad4::t_413683bcd7da02 3,5
+  s_d3bcf4b259cad4::t_4c65ffe5f94521 1
+  s_d3bcf4b259cad4::t_ba9af2e8343f39 2,9,218,228-231,236,254,258,287,294-298,302,368,373-374,378,416-432
+  s_d3bcf4b259cad4::t_37b4fdd2fcdb1c 303,313,433
+packages/simulation/types.ts
+  s_d3bcf4b259cad4::t_d00704a431e950 134-136
+packages/simulation/entrance.ts
+  s_d3bcf4b259cad4::t_51dbb61a1bc473 3,51-53,67-68,72
+  s_d3bcf4b259cad4::t_d06e87e08c6496 19-20,50,54-66,69-71
+  s_d3bcf4b259cad4::t_413683bcd7da02 48-49
+packages/simulation/coin-path.ts
+  s_d3bcf4b259cad4::t_25a4334903b301 2,192-193,195-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8a6a0bb7060cdef95ca2ed1c477766da51f91ef8",
+  "prompts": {},
+  "sessions": {
+    "s_d3bcf4b259cad4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c40-386b-7dd0-8ea3-f4a3bb2273d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
