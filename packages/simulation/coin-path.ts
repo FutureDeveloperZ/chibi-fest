@@ -1,4 +1,5 @@
 import {B,U,coinBand,coinDecks,outline,walls,gates,windows,fittings} from './coin.ts'
+import {localBreach} from './entrance.ts'
 import type {Match,Point,Player,Station,Bullet} from './types.ts'
 
 // Collision is derived from the same oriented wall segments as the renderer.
@@ -188,14 +189,15 @@ export function coinGoal(s:Match,p:Player,goal:Point){
  }
  return next
 }
-export function coinEntrance(s:Match,seed:number){
- const players=s.players.slice(0,s.humans).filter(p=>p.hp&&!s.lift?.trip?.riders.some(r=>r.id===p.id))
+export function coinEntrance(s:Match,seed:number,assigned?:Player,maxDistance=Infinity){
+ const players=s.players.slice(0,s.humans).filter(p=>p.hp>0&&!p.boothUntil&&!s.lift?.trip?.riders.some(r=>r.id===p.id))
  if(!players.length)return
- const goal=players[seed%players.length]
- const choices=s.stations.filter(q=>q.kind==='window').map(q=>{
-   const d=pathDistance(s,{x:q.x+q.normal!.x,z:q.z+q.normal!.z,deck:q.deck},goal)
-   return {q,d}
- }).filter(a=>a.d<Infinity).sort((a,b)=>a.d-b.d)
- const near=choices.filter(a=>a.d<Math.max(26,(choices[0]?.d??0)+10))
- return near[seed%Math.min(5,near.length)]?.q
+ const goal=assigned??players[seed%players.length]
+ // Sample the playable side of each sill. A wall or an entire floor can
+ // separate a nearby window from a survivor at the same coordinates.
+ const choices=s.stations.filter(q=>q.kind==='window').map(q=>({
+   q,d:pathDistance(s,{x:q.x+q.normal!.x,z:q.z+q.normal!.z,deck:q.deck},goal)
+ }))
+ const pick=seed%players.length+Math.floor(seed/players.length)
+ return localBreach(s,choices,pick,maxDistance)
 }

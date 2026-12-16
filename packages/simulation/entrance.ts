@@ -1,6 +1,6 @@
 import { approach as street } from './kino.json' with { type: 'json' }
 import { approach as cargo } from './airfield.json' with { type: 'json' }
-import type { Player, Station } from './types.ts'
+import type { Match, Player, Station } from './types.ts'
 
 // Distances start at the interaction point, which can be set back from the
 // actual window. The Blender builders use these same dimensions and handedness.
@@ -16,7 +16,8 @@ function approach({ bend, radius, run, sill }: typeof street) {
   /** Arc length to the window, including the return hidden around the corner. */
   function distance(p: Player, q: Station) {
     const n = q.normal!
-    const x = p.x - q.x, z = p.z - q.z
+    const x = p.x - q.x,
+      z = p.z - q.z
     const depth = -x * n.x - z * n.z
     if (depth <= corner) return depth
     const u = side(q) * (x * n.z - z * n.x)
@@ -44,3 +45,28 @@ function approach({ bend, radius, run, sill }: typeof street) {
 
 export const theaterLane = approach(street)
 export const airfieldLane = approach(cargo)
+
+// Short, straight service recesses fit between the casino's neighbouring rooms.
+export const coinLane = approach({ sill: 0, bend: 5.6, radius: 0.25, run: 0.25, halfWidth: 1.46 })
+
+// Rotate among the short, reachable routes. Give empty lanes priority over
+// a queue, but never send extra attackers across the map to find one.
+export function localBreach(
+  s: Match,
+  choices: { q: Station; d: number }[],
+  seed: number,
+  maxDistance = Infinity,
+) {
+  const sorted = choices.filter(({ d }) => d < maxDistance).sort((a, b) => a.d - b.d)
+  if (!sorted.length) return
+  const limit = Math.max(16, sorted[0].d + 9)
+  const near = sorted.filter((row) => row.d <= limit).slice(0, 5)
+  const queues = near.map(({ q }) => {
+    let count = 0
+    for (const p of s.players) if (p.hp > 0 && p.team && s.stations[p.breach] === q) count++
+    return count
+  })
+  const shortest = Math.min(...queues)
+  const free = near.filter((_, i) => queues[i] === shortest)
+  return free[seed % free.length].q
+}

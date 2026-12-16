@@ -1,12 +1,12 @@
-import {coinClear,coinEntrance,coinGoal,gateDistance as coinDistance} from './coin-path.ts'
-import {coinRush} from './coin.ts'
+import { available, horde, type Assignment } from './horde.ts'
+import {coinClear,coinGoal,gateDistance as coinDistance} from './coin-path.ts'
+import {coinRush,isCoin} from './coin.ts'
 import {coinUse,coinTick,trapTarget} from './coin-actions.ts'
-import {isCoin} from './coin.ts'
-import {airfieldLane,theaterLane} from './entrance.ts'
+import {airfieldLane,theaterLane,coinLane} from './entrance.ts'
 import {giveWeapon,useDevice,tickKino} from './kino-actions.ts'
 import {isKino,kino,poweredBarrier,powerName,onGallery,inPassage,galleryView,gallery} from './kino.ts'
 import { dispatch, riding } from './lift.ts'
-import { floorBand, gateDistance, floorView, airfield, activeBreach, isAirfield, liftAvailable } from './airfield.ts'
+import { floorBand, gateDistance, floorView, airfield, isAirfield, liftAvailable } from './airfield.ts'
 import { clear, dist, slide, waypoint } from './arena.ts'
 import { damage } from './combat.ts'
 import { pickups } from './objectives.ts'
@@ -215,15 +215,7 @@ export function windowNormal(q: Pick<Station, 'x' | 'z' | 'normal'>) {
   if (Math.abs(q.x) > 16) return { x: q.x < 0 ? 1 : -1, z: 0 }
   return { x: 0, z: q.z < 0 ? 1 : -1 }
 }
-function entrance(s: Match, seed: number) {
-  if(isCoin(s))return coinEntrance(s,seed)
-  const doors = s.stations.filter((q) => q.kind === 'door' && q.open).length
-  const choices = s.stations.filter(
-    (q) => q.kind === 'window' && (isAirfield(s) ? activeBreach(s, q) : isKino(s) ? q.gate === undefined || s.stations[q.gate].open : q.x < doors * 12 - 6),
-  )
-  return choices[seed % choices.length]
-}
-function approach(s: Match, p: Player, q: Station) {
+function approach(s: Match, p: Player, {q,target}: Assignment) {
   const n = windowNormal(q)
   Object.assign(p, {
     x: q.x - n.x * 0.18,
@@ -233,11 +225,15 @@ function approach(s: Match, p: Player, q: Station) {
     deck: q.deck ?? 0,
     jumpHeight: q.normal ? 0 : 0.44,
     breach: s.stations.indexOf(q),
+    pursuit: target.id,
+    distantSince: undefined,
+    nextThink: s.tick,
+    jumpVelocity: 0,
     interacting: 0,
     vx: 0,
     vz: 0,
   })
-  if (q.normal) (isKino(s) ? theaterLane : airfieldLane).place(p,q)
+  if (q.normal) (isCoin(s) ? coinLane : isKino(s) ? theaterLane : airfieldLane).place(p,q)
 }
 export function zombieHealth(round: number) {
   const r = Math.max(1, round)
@@ -255,13 +251,11 @@ export const massProduced = [
   'c307_00', // Product 23
   'c308_00', // iDoll Sun
 ] as const
-function spawnEnemy(s: Match) {
-  const q = entrance(s, s.round + s.pending)
-  if (!q) return // Everyone is inside the lift.
+function spawnEnemy(s: Match, assignment: Assignment) {
   const dead = s.players.find((p) => p.team && p.hp <= 0)
   const slot = dead?.id ?? s.players.length
   const p = player(s, slot, massProduced[(slot + s.round) % massProduced.length])
-  approach(s, p, q)
+  approach(s, p, assignment)
   p.protection = 0
   p.hp = zombieHealth(s.round)
   s.players[slot] = p
@@ -290,18 +284,23 @@ export function chase(s: Match, p: Player) {
     nearest = Infinity
   for (let n = 0; n < s.humans; n++) {
     const human = s.players[n]
-    if (human.boothUntil || !human.hp || (!isKino(s) && !isCoin(s) && floorBand(human.deck) !== p.deck) || riding(s, human.id)) continue
+    if (!available(s,human) || isAirfield(s) && floorBand(human.deck) !== p.deck) continue
     const distance = isKino(s)||isCoin(s) ? Math.hypot(dist(p,human),human.deck-p.deck) : dist(p,human)
     if (distance < nearest) {
       nearest = distance
       victim = human
     }
   }
+  const assigned = p.pursuit === undefined ? undefined : s.players[p.pursuit]
+  if (assigned && nearest > 8 && available(s,assigned) && (!isAirfield(s) || floorBand(assigned.deck) === p.deck)) {
+    victim = assigned
+    nearest = Math.hypot(dist(p,assigned), assigned.deck-p.deck)
+  }
   if (!victim) {
     // Redirect stranded enemies through a live lane without resetting their HP or wave.
     if (s.lift) {
-      const q = entrance(s, p.id + s.round)
-      if (q) approach(s, p, q)
+      const assignment = horde(s).assign(p.id + s.round)
+      if (assignment) approach(s, p, assignment)
     }
     return
   }
@@ -311,7 +310,7 @@ export function chase(s: Match, p: Player) {
     const n = windowNormal(window)
     p.aimX = n.x
     p.aimZ = n.z
-    const lane = isKino(s) ? theaterLane : airfieldLane
+    const lane = isCoin(s) ? coinLane : isKino(s) ? theaterLane : airfieldLane
     const distance = window.normal ? lane.distance(p,window) : (window.x-p.x)*n.x+(window.z-p.z)*n.z
     const progress = lane.sill - distance
     if (window.normal && progress < -0.631) {
@@ -361,7 +360,22 @@ export function chase(s: Match, p: Player) {
   if (s.tick >= p.nextThink) {
     const lure=isCoin(s)?trapTarget(s,p):undefined
     if(lure==='stun'){p.vx=p.vz=0;return}
-    const goal = isCoin(s)?coinGoal(s,p,lure??victim):isKino(s)?theaterRoute(s,p,victim):waypoint(floorView(s, p.deck), p, victim)
+    let goal = isCoin(s)?coinGoal(s,p,lure??victim):isKino(s)?theaterRoute(s,p,victim):waypoint(floorView(s, p.deck), p, victim)
+    if(isCoin(s)&&goal===p){
+      // A lift trip can split the party before the connecting stairs are
+      // bought. Prefer any reachable survivor, then re-enter via a live lane.
+      for(let n=0;n<s.humans;n++){
+        const other=s.players[n]
+        if(!available(s,other))continue
+        goal=coinGoal(s,p,other)
+        if(goal!==p)break
+      }
+      if(goal===p){
+        const assignment=horde(s).assign(p.id+s.round)
+        if(assignment)approach(s,p,assignment)
+        return
+      }
+    }
     const a = Math.atan2(goal.z - p.z, goal.x - p.x)
     p.aimX = Math.cos(a)
     p.aimZ = Math.sin(a)
@@ -399,7 +413,24 @@ export function waves(s: Match) {
   }
   let living = 0
   for (const p of s.players) if (p.hp && p.team) living++
-  if (s.pending && living < 20 && s.tick >= s.nextSpawn) return spawnEnemy(s)
+  const spawning = s.pending > 0 && living < 20 && s.tick >= s.nextSpawn
+  const rebalance = living > 0 && s.tick % 12 === 0
+  if (spawning || rebalance) {
+    const {assign,distant} = horde(s,rebalance)
+    // Re-enter through a genuinely shorter route, at most two every 200 ms.
+    // Reusing the wave slot retains damage and never creates a kill or reward.
+    let moved = 0
+    for (const {enemy,range} of distant) {
+      const assignment = assign(enemy.id + s.round, range - 7)
+      if (!assignment) continue
+      approach(s,enemy,assignment)
+      if (++moved === 2) break
+    }
+    if (spawning) {
+      const assignment = assign(s.round+s.pending)
+      if (assignment) return spawnEnemy(s,assignment)
+    }
+  }
   if (!living && !s.pending) {
     s.round++
     s.phase = 'break'

@@ -131,6 +131,9 @@ export interface Player extends Point {
   exhausted: boolean
   rest: number
   breach: number
+  /** Server-side horde assignment and first tick outside everyone's reach. */
+  pursuit?: number
+  distantSince?: number
   nextThink: number
   height: number
 }
