@@ -1,0 +1,260 @@
+packages/arena/coin/house.ts
+  s_d3bcf4b259cad4::t_68f40204a81bd4 81
+  s_d3bcf4b259cad4::t_5dabcdb564682f 151,165,170,202,270,272-274,481,496,591-598,604-605,630-631
+  s_d3bcf4b259cad4::t_47140922b467d1 4,65-66,90-110,180,203-206,214-216,279,299,427,429,441,452,459,470,482,634
+  s_d3bcf4b259cad4::t_0fb68c7b0ce125 2,7-64,148,159-161,416-426
+  s_d3bcf4b259cad4::t_6a279e35b55c8e 3,219-221,277-278,599,621
+  s_d3bcf4b259cad4::t_cd6b872997bc48 135-136,171,184-201,207,211,213,218,225
+  s_d3bcf4b259cad4::t_ea769738663601 1,5,119,126-129,282,502-505,511-530,532-541,543-550,574,577,627-628,632-633
+  s_d3bcf4b259cad4::t_3b792b8bb1c501 120,283
+  s_d3bcf4b259cad4::t_fb93fff9743c7c 179,217,234-241,243-257,259,300,310,317,320,330,338,349,359,367,379,385,392,398,403,408
+  s_d3bcf4b259cad4::t_d7bb9f6eedc7b8 603
+  s_d3bcf4b259cad4::t_a2602f79176982 68-80,82-89,152-157
+  s_d3bcf4b259cad4::t_76b5443a51e0aa 6
+  s_d3bcf4b259cad4::t_7e74ce2d9c1984 67
+  s_d3bcf4b259cad4::t_15da488dbfddcc 124-125
+  s_d3bcf4b259cad4::t_3cc9ff5cb07f81 133-134
+  s_d3bcf4b259cad4::t_c0aedf03d609dc 137-139,145-147
+  s_d3bcf4b259cad4::t_080f48ac801adf 149-150
+  s_d3bcf4b259cad4::t_8a4cb37a127f3a 158
+  s_d3bcf4b259cad4::t_5570c947f04a28 162-164
+  s_d3bcf4b259cad4::t_d98281b84b1552 166-169
+  s_d3bcf4b259cad4::t_15d110136045b6 177-178
+  s_d3bcf4b259cad4::t_1a0d247408f162 181-183
+  s_d3bcf4b259cad4::t_600349b0de2f0e 224
+  s_d3bcf4b259cad4::t_2d5c5d6340975d 226-228
+  s_d3bcf4b259cad4::t_a879db42265e79 296-298
+  s_d3bcf4b259cad4::t_0370d586257612 301-303,307-309
+  s_d3bcf4b259cad4::t_b2f82fcfed18c0 314-316
+  s_d3bcf4b259cad4::t_6d5aa63f507f1f 318-319
+  s_d3bcf4b259cad4::t_9d5847137f9694 321-323,327-329
+  s_d3bcf4b259cad4::t_3a1f8ab7a9b158 331-333,335-337
+  s_d3bcf4b259cad4::t_6ea7cb0f3246e8 339-341,346-348
+  s_d3bcf4b259cad4::t_2c0a1f2dcd42cc 350-352,356-358
+  s_d3bcf4b259cad4::t_5fde5a56dc540d 360-362,364-366
+  s_d3bcf4b259cad4::t_467e9fbb43b803 368-370,376-378
+  s_d3bcf4b259cad4::t_9b434d8b9582fa 380-384
+  s_d3bcf4b259cad4::t_7a6673fc44c40e 386-391
+  s_d3bcf4b259cad4::t_dbc74c83f323d9 393-397
+  s_d3bcf4b259cad4::t_6db7a2ffdf1012 399-402
+  s_d3bcf4b259cad4::t_a636815e7a6b2e 404-407
+  s_d3bcf4b259cad4::t_5d19e55c2fe25d 409
+  s_d3bcf4b259cad4::t_616ab9f06b28a3 428
+  s_d3bcf4b259cad4::t_2376b2220e4d51 430-432,438-440
+  s_d3bcf4b259cad4::t_e03db69139ab43 442-444,449-451
+  s_d3bcf4b259cad4::t_07c07c20be391d 453-458
+  s_d3bcf4b259cad4::t_cac650f776c715 460-462,467-469
+  s_d3bcf4b259cad4::t_eb4c8a7937926e 471-473,478-480
+  s_d3bcf4b259cad4::t_7dc0d8c9969432 493-495
+  s_d3bcf4b259cad4::t_5dfaf55509218e 626
+  s_d3bcf4b259cad4::t_018c661ee9c9cf 629
+  s_d3bcf4b259cad4::t_17cf6f78e29707 635
+  s_d3bcf4b259cad4::t_9788da09a5a02a 122,140-144,175,285-295,304-306,312-313,324-326,334,342-345,353-355,363,371-375,433-437,445-448,463-466,474-477,486-492,624
+packages/arena/coin/staircase.ts
+  s_d3bcf4b259cad4::t_d7bb9f6eedc7b8 117
+  s_d3bcf4b259cad4::t_2afb5f0245f5a1 3,151-164,168-170
+  s_d3bcf4b259cad4::t_292b96d2ad86d2 70-72,174-181,201-205
+  s_d3bcf4b259cad4::t_70577739b96515 14,25,29-30,32,36,40,42-43,49,54-61
+  s_d3bcf4b259cad4::t_7451986438218e 1,62-69,142-143,147-148,182,185-189,191-196
+  s_d3bcf4b259cad4::t_d00704a431e950 28,33
+  s_d3bcf4b259cad4::t_4fa05a37430134 2,4-13,15-24,26-27,31,34-35,37-39,41,44-48,50-53,73-116,118-141,144-146,149-150,165-167,171-173,183-184,190,197-200,206
+packages/arena/coin/kit.ts
+  s_d3bcf4b259cad4::t_2afb5f0245f5a1 197,199,223-240
+  s_d3bcf4b259cad4::t_844b3c61b557c8 3,20-24
+  s_d3bcf4b259cad4::t_af7634aa1994d3 220
+  s_d3bcf4b259cad4::t_f26d4ffab16508 272-273
+  s_d3bcf4b259cad4::t_5dabcdb564682f 170
+  s_d3bcf4b259cad4::t_36fbd77c994a33 2,313-316
+  s_d3bcf4b259cad4::t_6a279e35b55c8e 305-309,312
+  s_d3bcf4b259cad4::t_4a001cad186045 5,117-124,126,136,149,155-159,165,188-196,198,200-205,212-219,221-222,310-311,326-328
+  s_d3bcf4b259cad4::t_323ca9f109b14d 297-298
+  s_d3bcf4b259cad4::t_45c7e2942dbeee 321
+  s_d3bcf4b259cad4::t_bc95fde07a6498 42-64,67,79,85,88-100,102-104,271,304,323,340,348,362,365,368,371,376,383,385,394-404,409,412,444
+  s_d3bcf4b259cad4::t_3b792b8bb1c501 247
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 245-246
+  s_d3bcf4b259cad4::t_fc5ae3ed2b9e23 241-244
+  s_d3bcf4b259cad4::t_38c11f4626cde8 105-107
+  s_d3bcf4b259cad4::t_21c427cc162b34 171-173
+  s_d3bcf4b259cad4::t_66e20bc40d7fba 248-250,268-270
+  s_d3bcf4b259cad4::t_8ce8e00cb948d8 274-276,294-296
+  s_d3bcf4b259cad4::t_edf7e028e8364d 299-303
+  s_d3bcf4b259cad4::t_008ec8a07334ca 317-320
+  s_d3bcf4b259cad4::t_e07b696ffaa15c 322
+  s_d3bcf4b259cad4::t_ec6e2b53b0a599 324-325
+  s_d3bcf4b259cad4::t_a6179eb1fe11c6 329-331,337-339
+  s_d3bcf4b259cad4::t_036340551349c4 341-343,345-347
+  s_d3bcf4b259cad4::t_2dc7d4ad21f42e 349-351,359-361
+  s_d3bcf4b259cad4::t_18ea45cd25b2b6 363-364
+  s_d3bcf4b259cad4::t_7f356918e15cdc 366-367
+  s_d3bcf4b259cad4::t_d1b2adc5e14256 369-370
+  s_d3bcf4b259cad4::t_4271f540103e89 372-375
+  s_d3bcf4b259cad4::t_365f49f89e0002 377-382
+  s_d3bcf4b259cad4::t_118e30dbe521ef 384
+  s_d3bcf4b259cad4::t_b1952f4e7c3278 386-388,391-393
+  s_d3bcf4b259cad4::t_a3aaa6a771baa6 413-415
+tools/coin/check.mjs
+  s_d3bcf4b259cad4::t_2afb5f0245f5a1 84,180-183
+  s_d3bcf4b259cad4::t_fb93fff9743c7c 120-123,140-146
+  s_d3bcf4b259cad4::t_3b792b8bb1c501 204-205
+  s_d3bcf4b259cad4::t_055af2893d7436 136-139
+  s_d3bcf4b259cad4::t_3220ef49061dea 28,62,66-83,85-91,218-225
+  s_d3bcf4b259cad4::t_602b9336e1f682 192-202
+  s_d3bcf4b259cad4::t_8f5bc0abfc9542 128-135
+  s_d3bcf4b259cad4::t_ea769738663601 147-164,167-168,185-187,189
+  s_d3bcf4b259cad4::t_5dabcdb564682f 1-27,29-61,63-65,92-119,165-166,169-179,184,188,190-191,203,206-217,226-238
+  s_d3bcf4b259cad4::t_465ce59021a0f1 124-127
+tests/coin-geometry.test.ts
+  s_d3bcf4b259cad4::t_68f40204a81bd4 1-114
+packages/arena/coin/bills.ts
+  s_d3bcf4b259cad4::t_ec975cbedf7e8b 3,5,55-56
+  s_d3bcf4b259cad4::t_844b3c61b557c8 1-2,4,6-54,57-108
+packages/engine/field.ts
+  s_d3bcf4b259cad4::t_45c7e2942dbeee 88
+packages/simulation/lift.ts
+  s_d3bcf4b259cad4::t_413683bcd7da02 67-68
+packages/arena/coin/devices.ts
+  s_d3bcf4b259cad4::t_d7bb9f6eedc7b8 33-34,97-98,156-157
+  s_d3bcf4b259cad4::t_053a518516eb84 50
+  s_d3bcf4b259cad4::t_7451986438218e 1-32,35-49,51-96,99-155,158-202
+tests/coin.test.ts
+  s_d3bcf4b259cad4::t_c8c945677d4c3e 44-92
+  s_d3bcf4b259cad4::t_639db5193bfda0 1-43,93-248
+packages/arena/coin/ink.ts
+  s_d3bcf4b259cad4::t_36fbd77c994a33 1-4,6-7,9-17,19-121,138-141
+  s_d3bcf4b259cad4::t_fc5ae3ed2b9e23 5,8,18,122-137
+packages/simulation/coin-path.ts
+  s_d3bcf4b259cad4::t_7e5fe98247aacc 115-122,143,255
+  s_d3bcf4b259cad4::t_c3b390f0770e4c 23-28,63-68,77-78,93-103
+  s_d3bcf4b259cad4::t_af7634aa1994d3 69-75,79-80,89-92
+  s_d3bcf4b259cad4::t_9f9bb692f7eb0c 1,7,10-11,29,31-35,38-53,56-57,109,114,131-132,146,173,183-187,203,205,219
+packages/arena/coin/index.ts
+  s_d3bcf4b259cad4::t_36fbd77c994a33 7,35-37
+  s_d3bcf4b259cad4::t_ec975cbedf7e8b 29
+  s_d3bcf4b259cad4::t_323ca9f109b14d 11
+  s_d3bcf4b259cad4::t_3b792b8bb1c501 4,22,65
+  s_d3bcf4b259cad4::t_f26d4ffab16508 9-10,39
+  s_d3bcf4b259cad4::t_844b3c61b557c8 1,3,5-6,8,15-20,24-28,30-34,38,41-42,45-50,66-86
+  s_d3bcf4b259cad4::t_45c7e2942dbeee 14
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 12,40,64
+  s_d3bcf4b259cad4::t_3ea610bffac7ac 2,43-44,52-62
+  s_d3bcf4b259cad4::t_3b25058b05c421 13
+  s_d3bcf4b259cad4::t_a3dc707803625b 21
+  s_d3bcf4b259cad4::t_b61a5d4c2ce917 23
+  s_d3bcf4b259cad4::t_948fd1520c1070 51
+  s_d3bcf4b259cad4::t_47e2a2a90b201e 63
+packages/arena/coin/doors.ts
+  s_d3bcf4b259cad4::t_ec975cbedf7e8b 75,120,122-123
+  s_d3bcf4b259cad4::t_45c7e2942dbeee 1-9,11-15,17-31,33,35,37-71,74,76-119,121,124-133,135-136,138,140-197,203-212
+  s_d3bcf4b259cad4::t_d7bb9f6eedc7b8 72-73
+  s_d3bcf4b259cad4::t_3ea610bffac7ac 10,16,32,34,36,134,137,139,198-202
+apps/client/TacticalMap.tsx
+  s_d3bcf4b259cad4::t_d12a92078e1311 1,7-9,16,30,47-48,61,94-95,97-100,102,104,107,110,115-116,118,122,125,129,133,137,151-153,155,157,159,161-165
+  s_d3bcf4b259cad4::t_fce7267bd3253b 167
+apps/client/CoinPlan.tsx
+  s_d3bcf4b259cad4::t_d12a92078e1311 1-68
+apps/client/tactical-map.css
+  s_d3bcf4b259cad4::t_d12a92078e1311 53-83
+packages/arena/coin/effects.ts
+  s_d3bcf4b259cad4::t_c3b390f0770e4c 40,84,94-95
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 1-18,21-39,41-83,85-93,96-105
+  s_d3bcf4b259cad4::t_af7634aa1994d3 19-20
+packages/simulation/coin-actions.ts
+  s_d3bcf4b259cad4::t_c3b390f0770e4c 16,90
+  s_d3bcf4b259cad4::t_c1da7895356f00 13
+  s_d3bcf4b259cad4::t_af7634aa1994d3 106
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 77-80,115
+  s_d3bcf4b259cad4::t_9fc7a6e6d9835c 1,4,19,33,46,49
+packages/arena/coin/works.ts
+  s_d3bcf4b259cad4::t_5a2659e186769c 1-3,6-12,14,24-67,69-70,73-84,87,121-145
+  s_d3bcf4b259cad4::t_47140922b467d1 90
+  s_d3bcf4b259cad4::t_cd6b872997bc48 4,13,15-23,68,71
+  s_d3bcf4b259cad4::t_20a2b49eff741a 5
+  s_d3bcf4b259cad4::t_5061bb9ecbc242 72
+  s_d3bcf4b259cad4::t_f5cf5f179bf6d6 85-86
+  s_d3bcf4b259cad4::t_1804504b59e5cf 88-89
+  s_d3bcf4b259cad4::t_273726dd3e12cf 91-93,118-120
+apps/client/ZombieHUD.tsx
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 28
+  s_d3bcf4b259cad4::t_69555ade7f9822 2,76
+packages/simulation/coin.ts
+  s_d3bcf4b259cad4::t_7451986438218e 156,177-183,188
+  s_d3bcf4b259cad4::t_292b96d2ad86d2 85-86
+  s_d3bcf4b259cad4::t_413683bcd7da02 53,61,118,162,185,239-243,267-282
+  s_d3bcf4b259cad4::t_3b792b8bb1c501 89,91-92,97
+  s_d3bcf4b259cad4::t_9433db39c108b9 18,24-25,50,57,62-63,69,72-75,90,161,163-176,184,219,263
+  s_d3bcf4b259cad4::t_053a518516eb84 84
+  s_d3bcf4b259cad4::t_c1da7895356f00 12-13
+  s_d3bcf4b259cad4::t_7e5fe98247aacc 248
+  s_d3bcf4b259cad4::t_d7bb9f6eedc7b8 235,258
+  s_d3bcf4b259cad4::t_2fa9c6cd419e9d 56,107-108,112,115-117,119-128,131-146,154,186-187,189,193-217,220-221,227-231,234,237,244,249-257,259-262,264
+packages/arena/coin/lounge.ts
+  s_d3bcf4b259cad4::t_d7bb9f6eedc7b8 236-237
+  s_d3bcf4b259cad4::t_54349afb386684 1-74,77-235,238-272,274-282
+  s_d3bcf4b259cad4::t_7451986438218e 75-76,273
+packages/simulation/mobility.ts
+  s_d3bcf4b259cad4::t_413683bcd7da02 86
+  s_d3bcf4b259cad4::t_a2a71991f5d16f 30
+packages/simulation/coin-plan.json
+  s_d3bcf4b259cad4::t_413683bcd7da02 220-221,226-227,237-238,248-249
+  s_d3bcf4b259cad4::t_ea276fc2220b24 1-7,74-94,110-156,335-340,391-393,396-397,400-419,434-437,446-460,466
+  s_d3bcf4b259cad4::t_26c76abe65900a 72-73,157,222-225,230-231,274-291,317-318,332-334,341-345,394-395,427-433
+packages/simulation/zombies.ts
+  s_d3bcf4b259cad4::t_413683bcd7da02 26
+  s_d3bcf4b259cad4::t_bc49497ed57b14 2
+packages/arena/coin/floor.ts
+  s_d3bcf4b259cad4::t_323ca9f109b14d 3-76,79-80,89,91-93,99
+  s_d3bcf4b259cad4::t_fc5ae3ed2b9e23 1,78
+  s_d3bcf4b259cad4::t_cd6b872997bc48 2,77,81-88,90
+  s_d3bcf4b259cad4::t_8b7a47cd1d3708 94-98
+  s_d3bcf4b259cad4::t_aa14169d4f7147 100-102
+tools/coin/plan.py
+  s_d3bcf4b259cad4::t_26c76abe65900a 29
+  s_d3bcf4b259cad4::t_ea276fc2220b24 20-25,28,38,54-55,64
+  s_d3bcf4b259cad4::t_413683bcd7da02 43
+packages/arena/coin/rooms.ts
+  s_d3bcf4b259cad4::t_cd6b872997bc48 1-413,415-416,420-426,429-980
+  s_d3bcf4b259cad4::t_0427cf942c29d8 414,417-419,427-428
+packages/arena/coin/club.ts
+  s_d3bcf4b259cad4::t_ea769738663601 246,254
+  s_d3bcf4b259cad4::t_47140922b467d1 253
+  s_d3bcf4b259cad4::t_f26d4ffab16508 3-245,247-252,255-274
+  s_d3bcf4b259cad4::t_07392e209948d0 1-2
+packages/arena/coin/sun.ts
+  s_d3bcf4b259cad4::t_6a279e35b55c8e 2,45-47,62-63,87-88
+  s_d3bcf4b259cad4::t_e459678f37ee3e 1,3-44,48-61,64-86
+packages/engine/drops.ts
+  s_d3bcf4b259cad4::t_a59af8fb0d37ca 4,182
+tools/coin/gallery.md
+  s_d3bcf4b259cad4::t_ec975cbedf7e8b 8-11
+  s_d3bcf4b259cad4::t_590e03dc7c8506 1-7
+packages/arena/index.ts
+  s_d3bcf4b259cad4::t_844b3c61b557c8 1-2,23
+packages/arena/sky.ts
+  s_d3bcf4b259cad4::t_3b792b8bb1c501 7-9,12,41,59-62,64,106
+apps/client/zombies.css
+  s_d3bcf4b259cad4::t_1de45a7637f206 240-245
+tools/ui/fixtures.tsx
+  s_d3bcf4b259cad4::t_7d3e205bc0076d 17-18,47
+tools/ui/hud.mjs
+  s_d3bcf4b259cad4::t_2b7d5e9c72e4df 21,58
+tools/ui/run.mjs
+  s_d3bcf4b259cad4::t_9f80b55f9c8b75 10-11,19,46-53
+packages/simulation/types.ts
+  s_d3bcf4b259cad4::t_012182bd33841d 197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1affbbce4c2baa434bb7adb5c556574fc2b3e71c",
+  "prompts": {},
+  "sessions": {
+    "s_d3bcf4b259cad4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c40-386b-7dd0-8ea3-f4a3bb2273d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
