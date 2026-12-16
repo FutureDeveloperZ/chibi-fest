@@ -1,7 +1,7 @@
 import type { Match, Mode, Player, GameEvent, Station } from '../simulation/types'
 
 export interface RequestRoom {
-  kind: 'public' | 'create' | 'join'
+  kind: 'public' | 'create' | 'join' | 'activity'
   name: string
   character: string
   mode: Mode

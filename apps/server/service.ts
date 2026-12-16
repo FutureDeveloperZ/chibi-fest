@@ -143,6 +143,33 @@ export function serve({
       if (msg.kind === 'join') {
         party = rooms.get(code)
         if (!party || party.match || party.full) return reject('Room unavailable')
+      } else if (msg.kind === 'activity') {
+        const instanceKey = typeof msg.code === 'string' ? msg.code.trim().slice(0, 64) : ''
+        if (
+          !instanceKey ||
+          !mode(msg.mode) ||
+          typeof msg.map !== 'number' ||
+          !Number.isInteger(msg.map) ||
+          !rules[msg.mode].maps[msg.map]
+        )
+          return reject('Invalid activity room')
+        const existing = rooms.get(instanceKey)
+        if (existing && !existing.match && !existing.full) {
+          party = existing
+        } else if (!existing) {
+          if (rooms.size >= maxRooms) return reject('Party service is full')
+          party = new Party(
+            instanceKey,
+            msg.mode,
+            msg.map,
+            false,
+            { players, grace, countdown },
+            () => rooms.delete(instanceKey),
+          )
+          rooms.set(instanceKey, party)
+        } else {
+          return reject('Activity party is full or already in match')
+        }
       } else {
         if (
           (msg.kind !== 'create' && msg.kind !== 'public') ||

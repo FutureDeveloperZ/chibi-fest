@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ChevronLeft,Star} from 'lucide-react'
 import '@fontsource/barlow/latin-600.css'
@@ -7,7 +7,7 @@ import '@fontsource/kanit/latin-900-italic.css'
 import '@fontsource/kanit/latin-800.css'
 import './style.css'
 import {Stage} from '../../packages/engine/stage'
-import {award,read,save,type Profile,type Result} from '../../packages/progression'
+import {award,mergeProfiles,read,save,type Profile,type Result} from '../../packages/progression'
 import {Sound} from '../../packages/audio'
 import {rules,type Match} from '../../packages/simulation/types'
 import {connect,type Room,type OnlineSession,type RequestRoom} from '../../packages/networking'
@@ -17,6 +17,8 @@ import {PartyLobby} from './PartyLobby'
 import {Battle} from './play'
 import {HudEditor} from './HudEditor'
 import {MobileGuard,enterMobileFullscreen} from './MobileGuard'
+import {discordLoginUrl,fetchCloudSession,logoutCloudSession,pushCloudProfile,type CloudSession} from './cloud'
+import {bootDiscordActivity,isDiscordActivity} from './discord'
 const initial=read()
 const sound=new Sound(initial)
 window.addEventListener('pointerdown',sound.unlock,{once:true})
@@ -28,7 +30,8 @@ const pages=new Set(['Play','Discover','Locker','Career','Settings','Social'])
 const invite=new URLSearchParams(location.search).get('room')??''
 let session:OnlineSession|undefined
 function App(){
- const [p,set]=useState(initial),[page,show]=useState(invite?'Social':'Play'),[error,warn]=useState(''),[status,statusChange]=useState('Local play'),[code,enter]=useState(invite),[room,update]=useState<Room>(),[game,start]=useState<{match?:Match,slot:number}>(),[result,finish]=useState<Result>(),[pop,open]=useState<Popup>(''),[muted,mute]=useState(false),[editingHud,setEditingHud]=useState(false)
+ const [p,set]=useState(initial),[page,show]=useState(invite?'Social':'Play'),[error,warn]=useState(''),[status,statusChange]=useState('Local play'),[code,enter]=useState(invite),[room,update]=useState<Room>(),[game,start]=useState<{match?:Match,slot:number}>(),[result,finish]=useState<Result>(),[pop,open]=useState<Popup>(''),[muted,mute]=useState(false),[editingHud,setEditingHud]=useState(false),[cloud,setCloud]=useState<CloudSession>({configured:false,authenticated:false,user:null,profile:null}),[syncState,setSyncState]=useState<'idle'|'syncing'|'synced'|'error'>('idle'),[dismissedLogin,setDismissedLogin]=useState(()=>sessionStorage.getItem('cf_guest')==='1')
+ const cloudReady=useRef(false)
  notify=warn
  const patch=(v:Partial<Profile>)=>{
    if(v.character&&room&&!room.playing)session?.outfit(v.character)
@@ -51,17 +54,77 @@ function App(){
  const r={mode:s.mode,win,score,kills:me.kills,at:Date.now(),seconds:Math.floor(s.tick/60),xp:40+Math.min(100,me.kills*4)+(win?60:0),online:!!session}
  set(old=>award(old,r));start(undefined);finish(r);show('Results');sound.track='Play';sound.finish(win);stage.emote(win?'talk_2':'death')
  }
- function join(kind:RequestRoom['kind']){
+ function join(kind:RequestRoom['kind'],override?:{code?:string,name?:string,character?:string,mode?:Profile['mode'],map?:number}){
  leave()
- session=connect({kind,code,name:p.name||'Commander',mode:p.mode,map:p.map,character:p.character},{
+ session=connect({kind,code:override?.code??code,name:(override?.name??p.name)||'Commander',mode:override?.mode??p.mode,map:override?.map??p.map,character:override?.character??p.character},{
  status:statusChange,room:r=>{update(r);patch({mode:r.mode,map:r.map})},start:(match,slot)=>{finish(undefined);start({match,slot})},end:complete,cancel:()=>{start(undefined);go('Social')}
  })
  }
  useEffect(()=>{
+  let cancelled=false
+  void fetchCloudSession().then(async s=>{
+   if(cancelled)return
+   setCloud(s)
+   if(s.authenticated&&s.profile){
+    let syncedProfile=s.profile
+    set(local=>{
+     const merged=mergeProfiles(local,s.profile!)
+     syncedProfile=merged
+     void pushCloudProfile(merged).then(r=>{
+      if(cancelled)return
+      setSyncState(r?'synced':'error')
+      if(r?.inventory)setCloud(c=>({...c,inventory:r.inventory}))
+     })
+     return merged
+    })
+    cloudReady.current=true
+    if(isDiscordActivity()){
+     const instanceId=new URLSearchParams(location.search).get('instance_id')
+     if(instanceId){join('activity',{code:instanceId,name:syncedProfile.name,character:syncedProfile.character,mode:syncedProfile.mode,map:syncedProfile.map});show('Social')}
+    }
+    return
+   }
+   if(isDiscordActivity()&&s.clientId){
+    try{
+     const booted=await bootDiscordActivity(s.clientId)
+     if(cancelled||!booted)return
+     setCloud({configured:true,clientId:s.clientId,authenticated:true,user:booted.user,profile:booted.profile,inventory:booted.inventory,updatedAt:booted.updatedAt})
+     let syncedProfile=booted.profile
+     set(local=>{
+      const merged=mergeProfiles(local,booted.profile)
+      syncedProfile=merged
+      void pushCloudProfile(merged).then(r=>{
+       if(cancelled)return
+       setSyncState(r?'synced':'error')
+       if(r?.inventory)setCloud(c=>({...c,inventory:r.inventory}))
+      })
+      return merged
+     })
+     cloudReady.current=true
+     join('activity',{code:booted.instanceId,name:syncedProfile.name,character:syncedProfile.character,mode:syncedProfile.mode,map:syncedProfile.map})
+     show('Social')
+    }catch(err){
+     console.warn('Discord Activity boot failed:',err)
+    }
+   }
+  })
+  return ()=>{cancelled=true}
+ },[])
+ useEffect(()=>{
  try{save(p)}catch{warn('Local storage is full. Changes are temporary.')}
  stage.set(p,page);sound.prefs=muted?{...p,volume:0}:p
  document.documentElement.style.setProperty('--scale',String(p.scale))
- },[p,page,muted])
+ if(!cloud.authenticated||!cloudReady.current)return
+ setSyncState('syncing')
+ const timer=setTimeout(()=>{
+  void pushCloudProfile(p).then(r=>{
+   if(!r){setSyncState('error');return}
+   setSyncState('synced')
+   if(r.inventory)setCloud(c=>({...c,inventory:r.inventory}))
+  })
+ },600)
+ return ()=>clearTimeout(timer)
+ },[p,page,muted,cloud.authenticated])
 
  useEffect(()=>{
  function key(e:KeyboardEvent){
@@ -73,7 +136,7 @@ function App(){
  },[game,pop,page])
  useEffect(()=>{stage.party(room?.players.filter(m=>m.slot!==room.self).map(m=>m.character)??[])},[room])
  const props={p,patch,go,play,emote:stage.emote}
- const hub={...props,page,room,muted,mute,pop,open,status,leave,ready:()=>session?.ready(!room?.players.find(m=>m.slot===room.self)?.ready)}
+ const hub={...props,page,room,muted,mute,pop,open,status,leave,ready:()=>session?.ready(!room?.players.find(m=>m.slot===room.self)?.ready),cloud,syncState,loginDiscord:()=>{location.href=discordLoginUrl()},logoutDiscord:()=>{void logoutCloudSession().then(()=>{cloudReady.current=false;setCloud(c=>({...c,authenticated:false,user:null,profile:null}));setSyncState('idle')})}}
  if(game)return <><Battle {...props} stage={stage} sound={sound} online={game.match?session:undefined} leader={room?.self===room?.leader} initial={game.match} slot={game.slot} complete={complete} exit={()=>{leave();go('Play')}} restart={()=>start({slot:0})}/><MobileGuard/></>
  return <div className={'shell '+page+(p.motion?'':' still')}>
  {page!=='Results'&&<LobbyHeader {...hub}/>}
@@ -90,6 +153,12 @@ function App(){
  {page!=='Play'&&page!=='Social'&&!result&&<button className="back" onClick={()=>go('Play')}><ChevronLeft/> Lobby</button>}
  {error&&<button className="error" onClick={()=>{warn('');patch({character:'c010_00'})}}>{error} • Restore Rapi</button>}
  {editingHud&&<HudEditor p={p} onSave={hudLayout=>patch({hudLayout})} onClose={()=>setEditingHud(false)}/>}
+ {!cloud.authenticated&&cloud.configured&&!dismissedLogin&&!isDiscordActivity()&&<div className="popup pop-account" role="dialog" aria-label="Discord sign in" style={{position:'fixed',inset:'auto auto 24px 24px',zIndex:40,maxWidth:320}}>
+  <div className="pop-title">Sync with Discord</div>
+  <p>Sign in with Discord to sync your Enikk inventory, gems, and loadouts.</p>
+  <button className="primary" onClick={()=>{location.href=discordLoginUrl()}}>Sign in with Discord</button>
+  <button onClick={()=>{sessionStorage.setItem('cf_guest','1');setDismissedLogin(true)}}>Continue as guest</button>
+ </div>}
  <MobileGuard/>
  </div>
 }

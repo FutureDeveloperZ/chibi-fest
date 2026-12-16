@@ -1,12 +1,13 @@
 import {useEffect,useState} from 'react'
-import {Check,ChevronDown,ChevronLeft,ChevronRight,ChevronsRight,Compass,Crown,
-  Gamepad2,Gauge,Images,MapPin,Menu,Plus,Settings,Shirt,Smile,Star,
+import {Check,ChevronDown,ChevronLeft,ChevronRight,ChevronsRight,Cloud,Compass,Crown,
+  Gamepad2,Gauge,Images,LogIn,LogOut,MapPin,Menu,Plus,Settings,Shirt,Smile,Star,
   Trophy,Users,Volume2,VolumeX,X} from 'lucide-react'
 import {roster} from '../../packages/characters'
 import {lineup} from '../../packages/plaza/layout'
 import type {Room} from '../../packages/networking'
 import {rules} from '../../packages/simulation/types'
 import {Art,getChar,type MenuProps} from './menu'
+import type {CloudSession} from './cloud'
 import './lobby.css'
 
 const tabs=[['Play',Gamepad2],['Discover',Compass],['Locker',Shirt],['Career',Trophy]] as const
@@ -21,9 +22,13 @@ export type LobbyProps=MenuProps&{
   open:(s:Popup)=>void
   ready:()=>void
   leave:()=>void
+  cloud?:CloudSession
+  syncState?:'idle'|'syncing'|'synced'|'error'
+  loginDiscord?:()=>void
+  logoutDiscord?:()=>void
 }
 
-function PopupMenu({pop,page,open,p,patch,go,status,emote}:LobbyProps){
+function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,loginDiscord,logoutDiscord}:LobbyProps){
   useEffect(()=>{
     if(!pop)return
     const outside=(e:PointerEvent)=>{
@@ -40,6 +45,12 @@ function PopupMenu({pop,page,open,p,patch,go,status,emote}:LobbyProps){
       <button key={label} onClick={()=>go(label)}><Icon/>{label}{page===label&&<Check/>}</button>)}
       <button onClick={()=>go('Social')}><Users/>Party</button></>:pop==='account'?<>
         <p>{status}</p>
+        {cloud?.authenticated&&cloud.user?<>
+          <p><Cloud/> {cloud.user.globalName||cloud.user.username} · {syncState==='syncing'?'Syncing…':syncState==='error'?'Sync failed':'Cloud synced'}</p>
+          {cloud.inventory&&<p>💎 {cloud.inventory.gems.toLocaleString()} · 🎟️ {cloud.inventory.tickets} · {Object.keys(cloud.inventory.units).length} units</p>}
+          <button onClick={()=>{logoutDiscord?.();open('')}}><LogOut/>Sign out of Discord</button>
+        </>:cloud?.configured?
+          <button onClick={()=>{loginDiscord?.()}}><LogIn/>Sign in with Discord</button>:null}
         <button onClick={()=>go('Career')}><Trophy/>Edit profile</button>
         <button onClick={()=>go('Social')}><Users/>Party</button></>:pop==='backdrop'?
         (['Operations','Lantern Pier'] as const).map(n=><button key={n} aria-pressed={p.backdrop===n}

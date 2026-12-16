@@ -15,15 +15,56 @@ export type Profile=typeof defaults
 export function award(p:Profile,r:Result):Profile{
  return {...p,xp:p.xp+r.xp,coins:p.coins+Math.ceil(r.xp/5),history:[r,...p.history]}
 }
+export function sanitizeProfile(data: unknown): Profile {
+ if(!data||typeof data!=='object')return defaults
+ const raw=data as Partial<Profile>
+ const merged={...defaults,...raw,version:2,bindings:{...bindings,...raw.bindings},hudLayout:sanitizeHudLayout(raw.hudLayout)}
+ const mode:Mode='zombies'
+ const rawMap=mode==='zombies'&&merged.map===5?1:merged.map
+ const map=Number.isInteger(rawMap)&&rawMap>=0&&rawMap<rules[mode].maps.length?rawMap:0
+ const uniq=(list:unknown)=>Array.isArray(list)?[...new Set(list.filter((v):v is string=>typeof v==='string'))]:[]
+ const owned=[...new Set([...defaults.owned,...uniq(raw.owned)])]
+ const claimed=uniq(raw.claimed)
+ const stars=uniq(raw.stars)
+ const loadouts=Array.isArray(raw.loadouts)
+  ?raw.loadouts.filter(l=>l&&typeof l.character==='string'&&typeof l.effect==='string').slice(0,24).map(l=>({character:l.character,effect:l.effect,pet:Boolean(l.pet)}))
+  :[]
+ const history=Array.isArray(raw.history)
+  ?raw.history.filter(h=>h&&typeof h.at==='number'&&typeof h.score==='number').slice(0,200)
+  :[]
+ const xp=typeof raw.xp==='number'&&Number.isFinite(raw.xp)&&raw.xp>=0?Math.floor(raw.xp):0
+ const coins=typeof raw.coins==='number'&&Number.isFinite(raw.coins)&&raw.coins>=0?Math.floor(raw.coins):0
+ return {...merged,mode,map,owned,claimed,stars,loadouts,history,xp,coins}
+}
+export function mergeProfiles(local: Profile, remote: Profile): Profile {
+ const a=sanitizeProfile(local),b=sanitizeProfile(remote)
+ const owned=[...new Set([...b.owned,...a.owned])]
+ const claimed=[...new Set([...b.claimed,...a.claimed])]
+ const stars=[...new Set([...b.stars,...a.stars])]
+ const seenLoadouts=new Set<string>()
+ const loadouts=[...b.loadouts,...a.loadouts].filter(l=>{
+  const k=`${l.character}|${l.effect}|${l.pet?1:0}`
+  if(seenLoadouts.has(k))return false
+  seenLoadouts.add(k);return true
+ }).slice(0,24)
+ const seenHistory=new Set<number>()
+ const history=[...b.history,...a.history]
+  .sort((x,y)=>y.at-x.at)
+  .filter(h=>{if(seenHistory.has(h.at))return false;seenHistory.add(h.at);return true})
+  .slice(0,200)
+ return {
+  ...b,
+  owned,claimed,stars,loadouts,history,
+  xp:Math.max(a.xp,b.xp),
+  coins:Math.max(a.coins,b.coins),
+  hudLayout:Object.keys(b.hudLayout).length?b.hudLayout:a.hudLayout,
+ }
+}
 export function read():Profile{
  try{
  const data=JSON.parse(localStorage.getItem('festival')??'null')
  if(!data||![1,2].includes(data.version)||!Array.isArray(data.history))return defaults
- const merged={...defaults,...data,version:2,bindings:{...bindings,...data.bindings},hudLayout:sanitizeHudLayout(data.hudLayout)}
- const mode:Mode='zombies'
- const rawMap=mode==='zombies'&&merged.map===5?1:merged.map
- const map=Number.isInteger(rawMap)&&rawMap>=0&&rawMap<rules[mode].maps.length?rawMap:0
- return {...merged,mode,map}
+ return sanitizeProfile(data)
  }catch{return defaults}
 }
 export function save(profile:Profile){localStorage.setItem('festival',JSON.stringify(profile))}
