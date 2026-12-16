@@ -13,6 +13,7 @@ export type SyncedInventory = {
   highQualityMolds: number
   midQualityMolds: number
   units: Record<string, number>
+  resourceIds?: string[]
   revision: number
 }
 

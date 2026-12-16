@@ -34,6 +34,7 @@ export type SyncedInventory = {
   highQualityMolds: number
   midQualityMolds: number
   units: Record<string, number>
+  resourceIds: string[]
   revision: number
 }
 
@@ -84,11 +85,44 @@ function defaultWishInventory(userId: string): WishInventoryDoc {
   }
 }
 
-function toSyncedInventory(doc: Partial<WishInventoryDoc> | null | undefined): SyncedInventory {
+let unitMapCache: { at: number; map: Map<string, string> } | undefined
+
+async function getNameCodeToResourceId(): Promise<Map<string, string>> {
+  const now = Date.now()
+  if (unitMapCache && now - unitMapCache.at < 3600_000) return unitMapCache.map
+  try {
+    const res = await fetch('https://nkas.pages.dev/nk_data/blablalink/nikke_list.json')
+    if (res.ok) {
+      const list = (await res.json()) as { name_code?: number; resource_id?: number }[]
+      const map = new Map<string, string>()
+      for (const n of list) {
+        if (typeof n.name_code === 'number' && typeof n.resource_id === 'number') {
+          map.set(String(n.name_code), String(n.resource_id))
+        }
+      }
+      unitMapCache = { at: now, map }
+      return map
+    }
+  } catch {
+    // Fall back to cached or empty map if offline
+  }
+  return unitMapCache?.map ?? new Map()
+}
+
+function toSyncedInventory(
+  doc: Partial<WishInventoryDoc> | null | undefined,
+  codeMap?: Map<string, string>,
+): SyncedInventory {
   const rawUnits = doc?.units && typeof doc.units === 'object' && !Array.isArray(doc.units) ? doc.units : {}
   const units: Record<string, number> = {}
+  const resourceSet = new Set<string>()
   for (const [k, v] of Object.entries(rawUnits)) {
-    if (typeof v === 'number' && Number.isFinite(v) && v > 0) units[k] = Math.floor(v)
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) {
+      units[k] = Math.floor(v)
+      const resId = codeMap?.get(k)
+      if (resId) resourceSet.add(resId)
+      else resourceSet.add(k)
+    }
   }
   return {
     gems: typeof doc?.gems === 'number' && Number.isFinite(doc.gems) ? Math.floor(doc.gems) : 0,
@@ -102,6 +136,7 @@ function toSyncedInventory(doc: Partial<WishInventoryDoc> | null | undefined): S
         ? Math.floor(doc.midQualityMolds)
         : 0,
     units,
+    resourceIds: [...resourceSet],
     revision: typeof doc?.revision === 'number' && Number.isFinite(doc.revision) ? Math.floor(doc.revision) : 0,
   }
 }
@@ -133,12 +168,15 @@ export function createMongoStore(uri: string, dbName?: string): PlayerStore {
     wishInventories: Collection<WishInventoryDoc>,
     discordId: string,
   ): Promise<SyncedInventory> {
-    const doc = await wishInventories.findOneAndUpdate(
-      { _id: discordId },
-      { $setOnInsert: defaultWishInventory(discordId) },
-      { upsert: true, returnDocument: 'after' },
-    )
-    return toSyncedInventory(doc)
+    const [doc, codeMap] = await Promise.all([
+      wishInventories.findOneAndUpdate(
+        { _id: discordId },
+        { $setOnInsert: defaultWishInventory(discordId) },
+        { upsert: true, returnDocument: 'after' },
+      ),
+      getNameCodeToResourceId(),
+    ])
+    return toSyncedInventory(doc, codeMap)
   }
 
   return {
@@ -201,12 +239,15 @@ export function createMongoStore(uri: string, dbName?: string): PlayerStore {
       let inventory: SyncedInventory
       if (delta !== 0) {
         await ensureWishInventory(wishInventories, discordId)
-        const updatedInv = await wishInventories.findOneAndUpdate(
-          { _id: discordId },
-          { $inc: { gems: delta, revision: 1 } },
-          { returnDocument: 'after' },
-        )
-        inventory = toSyncedInventory(updatedInv)
+        const [updatedInv, codeMap] = await Promise.all([
+          wishInventories.findOneAndUpdate(
+            { _id: discordId },
+            { $inc: { gems: delta, revision: 1 } },
+            { returnDocument: 'after' },
+          ),
+          getNameCodeToResourceId(),
+        ])
+        inventory = toSyncedInventory(updatedInv, codeMap)
       } else {
         inventory = await ensureWishInventory(wishInventories, discordId)
       }

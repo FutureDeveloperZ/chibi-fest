@@ -54,9 +54,10 @@ function toggle(arr:string[],v:string){return arr.includes(v)?arr.filter(x=>x!==
 export function Locker({p,patch,emote,inventory}:MenuProps&{inventory?:SyncedInventory|null}){
  const [tab,set]=useState('Character'),[q,search]=useState(''),[sort,order]=useState('Roster')
  const hero=getChar(p.character)
- const pool=inventory?roster.filter(c=>{
+ const ownedRes=inventory?new Set(inventory.resourceIds??Object.keys(inventory.units)):null
+ const pool=ownedRes?roster.filter(c=>{
   const code=rosterUnitCode(c.id)
-  return (code&&(inventory.units[code]??0)>0)||(Object.keys(inventory.units).length===0&&c.id==='c010_00')
+  return (code&&ownedRes.has(code))||(ownedRes.size===0&&c.id==='c010_00')
  }):roster
  const list=pool.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())&&(sort!=='Favorites'||p.stars.includes(c.id)))
  if(sort==='A–Z')list.sort((a,b)=>a.name.localeCompare(b.name))
