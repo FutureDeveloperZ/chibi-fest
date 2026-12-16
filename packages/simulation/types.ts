@@ -194,6 +194,7 @@ export interface Station extends Point {
   linked?: boolean
   kind: 'kino' | 'window' | 'door' | 'bench' | 'lift' | 'return' | Weapon
   name?: string
+  labels?: [string, string]
   normal?: Point
   gate?: number
   destination?: number

@@ -85,7 +85,7 @@ export class Field{
  for(const pt of s.sites){const m=ring(3.2,0xff8f76);m.position.set(pt.x,.06,pt.z);this.scene.add(m)}
  const wallOffset=isAirfield(s)?.56:.7
  for(const [index,q] of s.stations.entries()){
- if(isCoin(s)&&q.kind!=='window')continue
+ if(isCoin(s))continue
  if(isKino(s)&&(q.kind==='kino'||q.kind==='door'||q.kind==='bench'))continue
  if(isAirfield(s)&&(q.kind==='door'||q.kind==='AR'||q.kind==='bench'||q.kind==='lift'||q.kind==='return'))continue
  const detail=station(q,wallOffset)

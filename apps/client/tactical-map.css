@@ -50,3 +50,34 @@
   .zombies .radar kbd{display:none}
 }
 @media(max-height:360px){.tactical .map-info p{display:none}.zombies .radar.view{--size:74px}}
+
+.zombies .casino-plan article{width:min(96vw,151dvh);max-height:92dvh;gap:2.5%;grid-template-columns:1fr 28%}
+.casino-plan .blueprint{background:#0d0b19ef;border-color:#ffd69454}
+.casino-plan .blueprint:after{border-color:#ffd694}
+.casino-plan .room-tag{stroke:#160f21;stroke-width:.65}
+.casino-plan .stair-tag{fill:#ffedd0;letter-spacing:0;text-anchor:middle;stroke:#23111c;stroke-width:.58;paint-order:stroke;font-size:2.34px;font-weight:800}
+.casino-plan .map-info{gap:.86em}
+.casino-plan .map-key{padding:.72em 0;gap:.55em}
+.casino-plan .live-location,.casino-plan .stair-key b{color:#ffcf82}
+.casino-plan .stair-key{display:flex;gap:.52em;align-items:center;white-space:nowrap;color:#f0e3d7}
+.casino-plan .stair-key b+b{margin-left:.5em}
+.casino-floors{display:flex;gap:.34em;width:100%}
+.casino-plan .casino-floors button{display:flex;flex:1;align-items:center;flex-direction:column;gap:.2em;min-width:0;border:1px solid #ffd79754;background:#24192f;color:white;padding:.55em .1em;font-size:.94em;letter-spacing:0}
+.casino-plan .casino-floors button b{font-size:1.26em}
+.casino-plan .casino-floors button[aria-pressed=true],.casino-plan .casino-floors button:hover{background:#ffdb9c;color:#25172b}
+@media(orientation:landscape) and (max-height:580px){
+ .zombies .casino-plan article{grid-template-columns:1fr 35%;width:min(96vw,180dvh)}
+ .casino-plan .map-info{gap:.56em}
+ .casino-plan .map-key{grid-template-columns:repeat(3,1fr);gap:.4em .2em;font-size:.94em}
+ .casino-plan .map-key span{gap:.25em}
+ .casino-plan .casino-floors button{padding:.2em .1em}
+}
+@media(orientation:landscape) and (max-height:435px){
+ .casino-plan .map-info h2{display:none}
+ .casino-plan .map-info p{display:block;font-size:.94em}
+ .casino-plan .map-info{gap:.4em}
+ .casino-plan .map-key{padding:.42em 0}
+}
+@media(orientation:landscape) and (max-height:365px){
+ .casino-plan .map-key{display:none}
+}

@@ -64,7 +64,8 @@ export function advanceLift(s: Match) {
       row = Math.floor(i / 2)
     const x = -19.67 + row * 1.33,
       z = trip.riders.length === 1 ? 0 : col ? 0.77 : -0.77
-    p.deck = pose.height
+    // Riders wait on the landing while the empty cabin answers the call.
+    p.deck = pose.board ? pose.height : trip.from
     if(isCoin(s)){
       const seat=trip.riders.length===1?0:col?.72:-.72
       p.x=mix(r.x,seat,pose.board)

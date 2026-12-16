@@ -3,7 +3,6 @@
 # ///
 """Trace the three Coin Rush route plans into metre-scale floor outlines."""
 import json
-from math import cos, sin, pi
 from pathlib import Path
 from shapely import Polygon, box, union_all, LineString, Point
 from shapely.affinity import scale
@@ -15,17 +14,19 @@ def octagon(x,z,w,d,k=3):
 def mirror(poly):
     return [poly,scale(poly,-1,1,origin=(0,0))]
 
-def arc(rx,rz):
-    return [(rx*cos(i*pi/36),3-rz*sin(i*pi/36)) for i in range(37)]
-
 def link(*points,width=5):
     return LineString(points).buffer(width/2,join_style='round',quad_segs=5)
 
-# Clear landings for both quarter-circle stairways. Service stairs descend north.
+# The balconies share their inner edge with the wall of the sunken cafe.
+# Leave the north T-shaped notch for the half landing and its two returns.
+edge=[(3.5,-8.25),(7.5,-7.45),(11.5,-5.4),(14.5,-2)]
+hall=[(3.5,-17.5),*edge,(14.5,11.8),(6,19)]
+wing=Polygon([*edge,(14.5,3),(27,3),(27,-14.5),(24,-17.5),
+              (8.5,-17.5),(8.5,-11.5),(3.5,-11.5)])
 casino=union_all([
     octagon(0,30.5,20,17,4), box(-2.3,17,2.3,23),
-    Polygon([(-6,19),(-14.5,11.8),(-14.5,-1),(-8,-12),(-7,-17.5),(7,-17.5),(8,-12),(14.5,-1),(14.5,11.8),(6,19)]),
-    box(-3.2,-31,3.2,-17),box(-12,-34,12,-27),box(-3.5,-39,3.5,-32),
+    Polygon(hall+[(-x,z) for x,z in hall[::-1]]),
+    box(-3.2,-31,3.2,-17),box(-12,-34,12,-27),box(-3.5,-40,3.5,-32),
     *mirror(octagon(18,-31,14,13,2.8)),
     *mirror(link((22,-30),(34,-30),(39,-29),(43,-25),(43,-21))),
     *mirror(octagon(40,-18.5,16,19,3.5)),
@@ -34,13 +35,12 @@ casino=union_all([
     *mirror(link((43,14),(43,21),(42,25),(39,29),(36,30))),
     *mirror(octagon(30,29,20,16,4)),
     *mirror(box(9,27,21,32)),
-    *mirror(octagon(18,-7.5,22,19,2)),
-    *mirror(box(28,-4,33,1))
+    *mirror(box(14,-2,33,3))
 ])
 # A separate northbound return corridor beside each basement stair landing.
 vault=union_all([
     Point(0,0).buffer(17,quad_segs=16),box(-3,-23,3,-15),
-    octagon(0,-30,14,18,2),box(-11,-29,11,-23),
+    octagon(0,-30,14,18,0.5),box(-3.5,-40,3.5,-33),box(-11,-29,11,-23),
     octagon(-18,-29,18,15,3),octagon(21,-30,22,17,4),
     box(-21,-23,-15,-15),link((-18,-14),(-11,-9)),
     link((23,-26),(33,-16)),
@@ -51,8 +51,8 @@ vault=union_all([
     octagon(0,29,24,20,5),box(-6,15,-1,21),link((12,10),(24,19))
 ])
 sky=union_all([
-    Polygon(arc(27,17.5)+arc(17,7.5)[::-1]),
-    box(-3.2,-21,3.2,-12),octagon(0,-28,35,20,5),
+    *mirror(wing),*mirror(box(10,-22,15,-17)),
+    octagon(0,-30,35,18,4),box(-3.5,-40,3.5,-32),
     box(-30,-30,30,-24),*mirror(octagon(37,-26,20,20,4)),
     *mirror(box(39,-18,44,-11)),*mirror(octagon(39,-4,16,20,4)),
     *mirror(link((24,0),(34,2))),*mirror(link((25,0),(30,6),(33,12),(35,18))),
@@ -61,7 +61,7 @@ sky=union_all([
 # Full-height voids and the glass edge on the inside of the balcony.
 stairs=[box(x-2,12,x+2,21) for x in (-30,30)]
 vault=vault.difference(union_all(stairs))
-sky=sky.difference(box(-17,2.99,17,9))
+
 def coords(ring):
     return [[round(x,3),round(z,3)] for x,z in list(ring.coords)[:-1]]
 def contours(poly):

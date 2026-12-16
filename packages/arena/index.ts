@@ -1,3 +1,5 @@
+import {coinScene} from './coin'
+import {isCoin} from '../simulation/coin'
 import {kinoScene} from './kino'
 import {isKino} from '../simulation/kino'
 import {airfieldScene} from './airfield'
@@ -18,6 +20,7 @@ import { palette } from './palette'
 
 /** Arena owns its static meshes and streamed textures. Match view owns actors and stations. */
 export function createArena(scene:T.Scene,s:Match,quality=2){
+  if(isCoin(s))return coinScene(scene,s,quality)
   if(isKino(s))return kinoScene(scene,s,quality)
   if(isAirfield(s))return airfieldScene(scene,s,quality)
   const root=new T.Group()

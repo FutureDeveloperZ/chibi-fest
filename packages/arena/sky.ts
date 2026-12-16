@@ -4,12 +4,12 @@ import type {Match} from '../simulation/types'
 /** Camera-centred horizon. The dome draws only where the field left the depth buffer untouched. */
 export function sky(scene:T.Scene,s:Match,group:T.Group){
  const airfield=s.mode==='zombies'&&s.map===0
- const day=s.mode!=='zombies', night=!day&&s.map!==2
- const horizon=airfield?0x345686:day?0xb5c9eb:night?0x8b7b99:0xffad71
- const high=airfield?0x080f2c:day?0x407aba:night?0x101438:0x53578c
+ const day=s.mode!=='zombies',night=!day,casino=night&&s.map===2
+ const horizon=casino?0x884765:airfield?0x345686:day?0xb5c9eb:night?0x8b7b99:0xffad71
+ const high=casino?0x150d39:airfield?0x080f2c:day?0x407aba:night?0x101438:0x53578c
  scene.fog=new T.Fog(horizon,day?46:12,day?215:airfield?58:63)
  const dome=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({
-  defines:airfield?{AIRFIELD:1}:{},
+  defines:casino?{MOONLIT:1,CASINO:1}:airfield?{MOONLIT:1}:{},
   uniforms:{
     wind:{value:0},upper:{value:new T.Color(high)},
     lower:{value:new T.Color(horizon)},
@@ -38,7 +38,7 @@ export function sky(scene:T.Scene,s:Match,group:T.Group){
       vec4 a=vec4(hash(st),hash(st+vec2(1,0)),hash(st+vec2(0,1)),hash(st+vec2(1)));
       return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
     }
-    #ifdef AIRFIELD
+    #ifdef MOONLIT
     // Rotate successive octaves so the cloud banks have no preferred grid axis.
     float bank(vec2 st){
       float sum=0.;
@@ -56,8 +56,12 @@ export function sky(scene:T.Scene,s:Match,group:T.Group){
       float el=clamp(d.y,0.,1.);
       vec3 col=mix(lower,upper,smoothstep(-.02,.7,el));
       vec2 p=d.xz*2./(.16+el)+vec2(wind,0.);
-      #ifdef AIRFIELD
+      #ifdef MOONLIT
+      #ifdef CASINO
+      vec3 moon=normalize(vec3(1.,.435,.315));
+      #else
       vec3 moon=normalize(vec3(1.,.292,.315));
+      #endif
       float sun=clamp(dot(d,moon),0.,1.);
       float radius=length(d-moon);
       float moonlight=.21*pow(sun,13.)+.47*pow(sun,92.)+.32*pow(sun,340.);
@@ -99,6 +103,7 @@ export function sky(scene:T.Scene,s:Match,group:T.Group){
  group.add(dome)
  const fog=scene.fog
  return (t:number,cam:T.Camera)=>{
+  if(casino)dome.visible=cam.position.y>5.4&&cam.position.z>5
   dome.material.uniforms.wind.value=t*.022
   if(day){
     const e=T.MathUtils.smoothstep(cam.position.y,2,55)

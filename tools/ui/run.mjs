@@ -7,7 +7,8 @@ const out=process.env.UI_OUTPUT || 'artifacts/ui'
 mkdirSync(out,{recursive:true})
 const testServer=process.env.GAME_URL?null:await createServer({server:{host:'127.0.0.1',port:5210,hmr:false},logLevel:'error'})
 await testServer?.listen()
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox']})
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:process.argv.includes('--gpu')?['--no-sandbox','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface']:['--enable-unsafe-swiftshader','--no-sandbox']})
+const map=Number(process.env.MAP??1)
 const errors=[]
 try{
  const touch=process.argv.includes('--touch')
@@ -15,7 +16,7 @@ try{
  page.setDefaultTimeout(70000)
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,500))}})
- await page.addInitScript(()=>{localStorage.festival=JSON.stringify({version:2,mode:'zombies',map:1,history:[],quality:2,shadows:false,resolution:.8,adaptive:false,motion:false,music:0})})
+ await page.addInitScript(map=>{localStorage.festival=JSON.stringify({version:2,mode:'zombies',map,history:[],quality:2,shadows:false,resolution:.8,adaptive:false,motion:false,music:0})},map)
  await page.goto(process.env.GAME_URL||testServer.resolvedUrls.local[0])
  if(touch&&await page.locator('.guard-cta').isVisible().catch(()=>false)){
    await page.locator('.guard-cta').click()
@@ -42,6 +43,14 @@ try{
  }else await page.keyboard.press('m')
  await page.waitForSelector('.fieldmap')
  await shot('map')
+ if(map===2){
+   await page.getByRole('button',{name:/Vault Works/}).click()
+   await page.locator('.room-tag',{hasText:'BLACK VAULT'}).waitFor()
+   await shot('map-B1')
+   await page.getByRole('button',{name:/Sky Club/}).click()
+   await page.locator('.room-tag',{hasText:'MOON STAGE'}).waitFor()
+   await shot('map-02')
+ }
  await click('Close map')
  await page.waitForSelector('.fieldmap',{state:'hidden'})
  if(!touch){

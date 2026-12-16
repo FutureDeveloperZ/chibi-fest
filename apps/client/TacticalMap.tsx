@@ -1,15 +1,19 @@
-import {memo, type CSSProperties} from 'react'
+import {memo,useState, type CSSProperties} from 'react'
 import {ArrowLeft, ChevronRight, MapPin, Navigation2} from 'lucide-react'
 import {floorBand,floorName,floorView,isAirfield} from '../../packages/simulation/airfield'
 import {galleryView,isKino,onGallery,powerName,rooms} from '../../packages/simulation/kino'
 import {rules,type Cover,type Match,type Player,type Station} from '../../packages/simulation/types'
 import {hudBindings,type HudLayout} from '../../packages/progression/layout'
+import {B,U,coinFloor,coinBand,coinLocation,isCoin} from '../../packages/simulation/coin'
+import {coinGuide} from '../../packages/simulation/coin-actions'
+import {CoinPlan} from './CoinPlan'
 import './tactical-map.css'
 
 type Pilot={s:Match;me:Player}
 export const bearing=(p:Player)=>(Math.atan2(p.aimX,-p.aimZ)*180/Math.PI+360)%360
 
 export function location(s:Match,p:Player){
+  if(isCoin(s))return coinLocation(p)
   if(isKino(s)){
     const room=rooms.find(r=>Math.abs(p.x-r.x)<=r.w/2&&Math.abs(p.z-r.z)<=r.d/2)
     return room?.name==='Lobby'&&onGallery(p)?'Balcony':(room?.name??'Theater')
@@ -23,6 +27,7 @@ export function location(s:Match,p:Player){
 }
 
 function guidance(s:Match,me:Player){
+  if(isCoin(s))return coinGuide(s)
   if(isKino(s)){
     if(!s.stations.find(q=>q.name===powerName)?.open)return 'Reach the stage by either hall and switch on the power.'
     if(me.boothUntil)return 'Use the upgrade bench before the booth timer ends.'
@@ -39,6 +44,8 @@ function guidance(s:Match,me:Player){
 }
 
 const icons={
+  chip:['#fff4cb','Chip','M0 -7A7 7 0 1 1 0 7A7 7 0 1 1 0 -7M0 -4 -3 0 0 4 3 0Z'],
+  encore:['#ff9ad8','Jackpot','M-7 -4 -3 0 0 -6 3 0 7 -4 5 4H-5ZM-5 5H5V7H-5Z'],
   power:['#ffd467','Power','M0 -8 -6 1 -1 1 -2 8 6 -2 1 -2 3 -8Z'],
   box:['#ffcd54','Mystery box','M-5 -3Q-5 -7 0 -7Q6 -7 6 -3Q6 -1 3 1L1.5 2V3H-1.7V1L2 -2Q4 -5 0 -5Q-2 -5 -2 -3ZM-2 4H1.5V7H-2Z'],
   perk:['#4ef5c5','Perk','M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z'],
@@ -51,6 +58,7 @@ const icons={
 } as const
 type Mark=keyof typeof icons
 function mark(q:Station):Mark{
+  if(q.device==='chip'||q.device==='encore'||q.device==='power')return q.device
   if(q.name===powerName)return 'power'
   if(q.kind==='door')return 'gate'
   if(q.kind==='lift'||q.kind==='return')return 'lift'
@@ -83,45 +91,50 @@ const Ground=memo(function Ground({cover,kino,deck,width,depth,mini}:{cover:Cove
   </>
 })
 
-function Blueprint({s,me,mini=false}:{mini?:boolean}&Pilot){
+function Blueprint({s,me,mini=false,viewFloor}:{mini?:boolean;viewFloor?:number}&Pilot){
+  const coin=isCoin(s)
   const kino=isKino(s)
-  const deck=s.lift?floorBand(me.deck):0
-  const cover=kino?galleryView(s,me.deck).cover:floorView(s,me.deck).cover
-  const labels=kino?kinoLabels:s.lift&&!deck?airLabels:[]
+  const band=coin?coinBand:floorBand
+  const deck=viewFloor??(s.lift?band(me.deck):0)
+  const cover=coin?s.cover:kino?galleryView(s,me.deck).cover:floorView(s,me.deck).cover
+  const labels=coin?[]:kino?kinoLabels:s.lift&&!deck?airLabels:[]
   const heading=mini?bearing(me):0
-  const scale=mini?1.18:deck?.73:s.width/60
+  const scale=mini?1.18:coin?1.43:deck?.73:s.width/60
   const range=mini?13:Infinity
-  const view=mini?'-12 -12 24 24':deck?'-27 -17 35 32':[-s.width/2-1.8,-s.depth/2-1.8,s.width+3.6,s.depth+3.6].join(' ')
+  const view=mini?'-12 -12 24 24':coin?'-51 -42 102 84':deck?'-27 -17 35 32':[-s.width/2-1.8,-s.depth/2-1.8,s.width+3.6,s.depth+3.6].join(' ')
   return <svg className="floor-plan" viewBox={view} aria-label={mini?'Local area':'Field map'} role="img">
     <g transform={mini?'rotate('+-heading+') translate('+-me.x+' '+-me.z+')':undefined}>
-      <Ground cover={cover} kino={kino} deck={deck} width={s.width} depth={s.depth} mini={mini}/>
+      {coin?<CoinPlan deck={deck} mini={mini}/>:<Ground cover={cover} kino={kino} deck={deck} width={s.width} depth={s.depth} mini={mini}/>}
       {!mini&&labels.map(([name,x,z])=><text key={name} className="room-tag" x={x} y={z+.5} fontSize={name.length>11?1.45:1.72}>{name.toUpperCase()}</text>)}
       {s.stations.map((q,i)=>{
-        if(q.open||(!kino&&(q.deck??0)!==deck)||Math.hypot(q.x-me.x,q.z-me.z)>range)return null
+        if(q.open||(!kino&&(coin?coinBand(q.deck):q.deck??0)!==deck)||Math.hypot(q.x-me.x,q.z-me.z)>range)return null
         if(q.kind==='window'){
           if(!q.normal)return null
           return <path key={i} d="M-1.35 0h2.7" transform={'translate('+q.x+' '+q.z+') rotate('+(q.normal.x?90:0)+')'} stroke={q.boards?'#a68868':'#ff8961'} strokeWidth=".38" strokeDasharray=".75 .16"/>
         }
+        // A single full-map icon represents both destination panels.
+        if(coin&&q.kind==='lift'&&!mini&&q.x<0)return null
         const type=mark(q)
+        const x=coin&&q.kind==='lift'&&!mini?0:q.x
         const price=type==='gate'&&!mini
         // Separate two adjacent wall mounts enough for their symbols to stay readable.
         const z=price&&q.name==='ROOFTOP'?-15.7:kino&&q.x===-28&&q.z===3?1.2:kino&&q.x===-23&&q.z===-13?-14.1:q.z
-        return <g key={i} transform={'translate('+q.x+' '+z+') rotate('+heading+') scale('+scale+')'}>
+        return <g key={i} transform={'translate('+x+' '+z+') rotate('+heading+') scale('+scale+')'}>
           {!mini&&<title>{q.name??icons[type][1]}{q.cost?' · '+q.cost:''}</title>}
           {price?<><rect x="-2.13" y="-1.02" width="4.26" height="2.04" rx=".32" fill="#38251b" stroke="#f1b35e" strokeWidth=".14"/>
-            <text className="door-price" y=".51" fontSize="1.6">{q.cost}</text></>:
+            <text className="door-price" y=".51" fontSize="1.6">{q.lock??q.cost}</text></>:
           <g transform="scale(.108)"><SymbolMark type={type}/></g>}
         </g>
       })}
-      {s.players.slice(0,s.humans).filter(p=>p.id!==me.id&&p.hp>0&&(!s.lift||floorBand(p.deck)===deck)).map(p=>
+      {s.players.slice(0,s.humans).filter(p=>p.id!==me.id&&p.hp>0&&(!s.lift||band(p.deck)===deck)).map(p=>
         <g key={p.id} transform={'translate('+p.x+' '+p.z+') rotate('+bearing(p)+') scale('+scale+')'}>
           <path d="M0 -1.3 1 .9 0 .6 -1 .9Z" fill="#55ecff" stroke="#06121f" strokeWidth=".21"/>
         </g>)}
-      <g transform={'translate('+me.x+' '+me.z+') rotate('+bearing(me)+') scale('+scale+')'}>
+      {(!coin||coinBand(me.deck)===deck)&&<g transform={'translate('+me.x+' '+me.z+') rotate('+bearing(me)+') scale('+scale+')'}>
         {mini&&<path d="M0 0 -5 -7 Q0 -10 5 -7Z" fill="#cceeff34"/>}
         <path d="M0 -1.43 1.06 1 -.02 .65 -1.06 1Z" fill="#ffd957" stroke="#090e16" strokeWidth=".46" paintOrder="stroke"/>
         <path d="M0 -1.43 1.06 1 -.02 .65 -1.06 1Z" fill="none" stroke="white" strokeWidth=".15"/>
-      </g>
+      </g>}
     </g>
   </svg>
 }
@@ -135,14 +148,23 @@ export function Radar({s,me,toggle,pad,layout}:{toggle:()=>void;pad:boolean;layo
 }
 
 export function TacticalMap({s,me,close}:Pilot&{close:()=>void}){
+  const coin=isCoin(s)
+  const [floor,setFloor]=useState<number>()
+  const deck=floor??coinBand(me.deck)
   const legend=(Object.keys(icons) as Mark[]).filter(k=>s.stations.some(q=>q.kind!=='window'&&mark(q)===k))
-  return <div className="veil fieldmap tactical" role="dialog" aria-modal="true" aria-label="Tactical map">
+  return <div className={'veil fieldmap tactical'+(coin?' casino-plan':'')} role="dialog" aria-modal="true" aria-label="Tactical map">
     <article>
-      <div className="blueprint"><Blueprint s={s} me={me}/><span className="north-key">N<Navigation2 fill="currentColor"/></span></div>
+      <div className="blueprint"><Blueprint s={s} me={me} viewFloor={coin?deck:undefined}/><span className="north-key">N<Navigation2 fill="currentColor"/></span></div>
       <div className="map-info">
-        <span className="live-location"><MapPin/>{location(s,me)}</span>
+        <span className="live-location"><MapPin/>{coin?coinFloor(coinBand(me.deck)).slice(0,2)+' · ':''}{location(s,me)}</span>
         <h2>{rules.zombies.maps[s.map]}</h2>
+        {coin&&<div className="casino-floors" role="group" aria-label="View floor">
+          {[B,0,U].map(y=><button key={y} onClick={()=>setFloor(y)} aria-pressed={deck===y}>
+            <b>{coinFloor(y).slice(0,2)}</b><span>{coinFloor(y).slice(3)}</span>
+          </button>)}
+        </div>}
         <p>{guidance(s,me)}</p>
+        {coin&&<div className="stair-key"><b>A</b> Bar <b>B</b> Arcade <b>C / D</b> Vault</div>}
         <div className="map-key">
           <span><Navigation2 fill="#ffd957"/>You</span><span><Navigation2 fill="#55ecff"/>Squad</span>
           {legend.map(type=><span key={type}><svg viewBox="-11 -11 22 22"><SymbolMark type={type}/></svg>{icons[type][1]}</span>)}

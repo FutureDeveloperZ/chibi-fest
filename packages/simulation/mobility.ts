@@ -27,7 +27,7 @@ function endurance(
   )
   if (running) {
     if (!predict && !p.sprinting) emit(s, 'dash', p, p.id)
-    p.stamina = Math.max(0, p.stamina - 22 * seconds)
+    p.stamina = Math.max(0, p.stamina - (p.perks?.includes('Stamin-Up') ? 11 : 22) * seconds)
     p.rest = 1.25
     if (!p.stamina) p.exhausted = true
   } else {
@@ -83,6 +83,7 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
     (p.overclock ? 1.18 : 1) *
     (s.chains[p.team].active ? 1.14 : 1)
   if (p.sprinting) speed = s.mode === 'royale' ? 16 : 9.6
+  if (p.perks?.includes('Stamin-Up')) speed *= 1.08
   if (p.ads) speed *= 0.62
   if (p.crouching) speed *= 0.56
   if (p.id >= s.humans) speed *= 0.75 + 0.06 * s.difficulty

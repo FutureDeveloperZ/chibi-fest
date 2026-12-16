@@ -1,5 +1,5 @@
 import {isCoin,coinFloor} from '../../packages/simulation/coin'
-import {coinPrompt} from '../../packages/simulation/coin-actions'
+import {coinPrompt,chips} from '../../packages/simulation/coin-actions'
 import {useEffect, useRef, useState, type CSSProperties} from 'react'
 import {
   BatteryCharging, ChevronsUp, ChevronsRight, HeartPulse, LockKeyhole,
@@ -25,6 +25,7 @@ const emblems:Record<string,[LucideIcon,string]>={
   Juggernog:[ShieldPlus,'#e63324'],
   'Double Tap':[ChevronsRight,'#df7d18'],
   'Speed Cola':[Zap,'#3cb664'],
+  'Stamin-Up':[Footprints,'#e0a42a'],
   'Mule Kick':[Star,'#709038'],
 }
 const playerColors=['#fff5de','#70c5ff','#f6b042','#7fe7a1']
@@ -72,7 +73,7 @@ function Heading({s,me,layout}:Pick<HUDProps,'s'|'me'|'layout'>){
       </div>
       <i/>
     </div>
-    <span className="place-name">{location(s,me)}</span>
+    <span className="place-name">{location(s,me)}{isCoin(s)&&<span className="chip-count" aria-label={chips(s)+' of 3 chips'}>{s.stations.filter(q=>q.device==='chip').map(q=><i key={q.name} className={q.open?'collected':''}/>)}</span>}</span>
     <div className="wave-track" aria-label="Round progress" role="progressbar" aria-valuenow={total-remaining} aria-valuemax={total}>
       <i style={{width:(progress*100)+'%'}}/>
     </div>

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { type DropKind, isDrop } from '../simulation/drops'
+import { isCoin } from '../simulation/coin'
 import { isKino } from '../simulation/kino'
 import type { Match, Point } from '../simulation/types'
 
@@ -178,7 +179,7 @@ export function dropDisplay(scene:T.Scene) {
     for(const pool of pools.values())for(const item of pool)item.group.visible=false
     for(const q of s.pickups){
       if(q.cd||!isDrop(q.kind))continue
-      if(!isKino(s) && Math.abs((q.deck??0)-(me.deck??0))>.65)continue
+      if(!isKino(s) && !isCoin(s) && Math.abs((q.deck??0)-(me.deck??0))>.65)continue
       if(Math.hypot(q.x-me.x,q.z-me.z)>34)continue
       const pool=pools.get(q.kind)??[]
       let item=pool.find(v=>!v.group.visible)

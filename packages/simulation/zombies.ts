@@ -1,5 +1,5 @@
 import { available, horde, type Assignment } from './horde.ts'
-import {coinClear,coinGoal,gateDistance as coinDistance} from './coin-path.ts'
+import {prepareCoinPaths,coinClear,coinGoal,gateDistance as coinDistance} from './coin-path.ts'
 import {coinRush,isCoin} from './coin.ts'
 import {coinUse,coinTick,trapTarget} from './coin-actions.ts'
 import {airfieldLane,theaterLane,coinLane} from './entrance.ts'
@@ -23,7 +23,7 @@ export function bunker(s: Match) {
   for (const p of s.players) Object.assign(p, survivorStart(s, p), { team: 0 })
   s.phase = 'break'
   s.time = 4
-  if (isCoin(s)) return coinRush(s)
+  if (isCoin(s)) {prepareCoinPaths();return coinRush(s)}
   if (isAirfield(s)) return airfield(s)
   if (isKino(s)) return kino(s)
   s.width = 36

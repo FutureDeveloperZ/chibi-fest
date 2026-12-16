@@ -1,14 +1,14 @@
-import {B,U,coinBand,coinDecks,outline,walls,gates,windows,fittings} from './coin.ts'
+import {B,U,coinBand,coinDecks,outline,walls,gates,windows,fittings,devices,footprint} from './coin.ts'
 import {localBreach} from './entrance.ts'
 import type {Match,Point,Player,Station,Bullet} from './types.ts'
 
 // Collision is derived from the same oriented wall segments as the renderer.
 // Bins keep the cost of testing a move independent of the size of the casino.
-type Solid={x:number,z:number,ux:number,uz:number,w:number,d:number,y:number,h:number,gate?:number,sill?:boolean}
+type Solid={x:number,z:number,ux:number,uz:number,w:number,d:number,y:number,h:number,gate?:number,round?:boolean,device?:boolean}
 const bins=new Map<number,Solid[]>()
 const key=(x:number,z:number)=>Math.floor(x/4)+64*Math.floor(z/4)
-function solid(x:number,z:number,ux:number,uz:number,w:number,d:number,y:number,h:number,gate?:number,sill?:boolean){
- const c={x,z,ux,uz,w:w/2,d:d/2,y,h,gate,sill}
+function solid(x:number,z:number,ux:number,uz:number,w:number,d:number,y:number,h:number,gate?:number,round?:boolean,device?:boolean){
+ const c={x,z,ux,uz,w:w/2,d:d/2,y,h,gate,round,device}
  const a=(Math.abs(ux)*w+Math.abs(uz)*d)/2+1,b=(Math.abs(uz)*w+Math.abs(ux)*d)/2+1
  for(let i=Math.floor((x-a)/4);i<=Math.floor((x+a)/4);i++)for(let j=Math.floor((z-b)/4);j<=Math.floor((z+b)/4);j++){
    const k=i+64*j
@@ -20,26 +20,64 @@ for(const {x,z,X,Z,deck,rail} of walls){
  const len=Math.hypot(X-x,Z-z)
  if(len>.001)solid((x+X)/2,(z+Z)/2,(X-x)/len,(Z-z)/len,len+.04,.28,deck,rail?1:6)
 }
-for(const q of windows)solid(q.x,q.z,q.normal!.z,-q.normal!.x,2.6,.29,q.deck!, .44,undefined,true)
+// Solid cheeks below the gallery railings at the split stair.
+for(const a of [-1,1]){
+ solid(3.5*a,-9,0,1,5,.28,0,6)
+ solid(6*a,-11.5,1,0,5,.28,0,6)
+ solid(6*a,-17.5,1,0,5.62,.28,0,12)
+}
+for(const q of windows)solid(q.x,q.z,q.normal!.z,-q.normal!.x,2.6,.29,q.deck!, .44)
 gates.forEach((q,i)=>solid(q.x,q.z,q.normal!.z,-q.normal!.x,q.span!,.39,q.deck!,6,i))
-for(const f of fittings)solid(f.x,f.z,1,0,f.w,f.d,f.deck,f.h!)
+for(const f of fittings)solid(f.x,f.z,Math.cos(f.angle??0),-Math.sin(f.angle??0),f.w,f.d,f.deck,f.h!,undefined,['table','cafe','sun','pillar','coolant','island','terrace'].includes(f.style))
+for(const q of devices){
+ const size=footprint(q)
+ if(size)solid(q.x,q.z,q.normal!.z,-q.normal!.x,size[0],size[1],q.deck!,size[2],undefined,q.device==='chip',true)
+}
 for(const y of coinDecks)solid(0,-37.75,1,0,6.9,2.5,y,4)
 
+// Index only edges crossing the current metre of floor. The same even-odd
+// test works for the inner courtyards, stair voids and outside the building.
+type Edge={low:number,high:number,x:number,z:number,slope:number}
+const edges=new Map<number,Edge[]>()
+for(const deck of coinDecks)for(const ring of outline(deck)){
+ let [x,z]=ring.at(-1)!
+ for(const [X,Z] of ring){
+   const e={x,z,low:Math.min(z,Z),high:Math.max(z,Z),slope:(X-x)/(Z-z)}
+   if(z!==Z)for(let k=Math.floor(e.low);k<e.high;k++){
+     const key=k+deck*100
+     if(!edges.has(key))edges.set(key,[])
+     edges.get(key)!.push(e)
+   }
+   x=X;z=Z
+ }
+}
 function inside(x:number,z:number,deck:number){
  let ok=false
- for(const ring of outline(deck)){
-   let [a,b]=ring[ring.length-1]
-   for(const [c,d] of ring){
-     if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)ok=!ok
-     a=c;b=d
-   }
+ for(const e of edges.get(Math.floor(z)+deck*100)??[]){
+   if(z>=e.low&&z<e.high&&x<e.x+e.slope*(z-e.z))ok=!ok
  }
  return ok
 }
 // Stairs are continuous surfaces. The upper and lower flights have no floor
 // directly beneath them, so a landing cannot capture a player on another deck.
+function grandStair(a:number,z:number){
+ if(z> -6.5||z< -22.5||a>8.5)return
+ if(z< -17.5)return a<=3.2?(z+22.5)*.6:undefined
+ if(z<= -11.5)return 3+Math.max(0,a-3.5)*.6
+ if(a<=3.5)return (-6.5-z)*.6
+}
+// The low stone lip is walkable across its whole perimeter. Its four sets
+// of treads are smoothed over the same distance as one character stride.
+function dais(x:number,z:number){
+ if(Math.abs(x)>5.54||Math.abs(z-3)>5.54)return
+ const r=Math.hypot(x,z-3)
+ if(r<5.54)return Math.min(.45,(5.54-r)*.65)
+}
 function stairs(x:number,z:number){
- const a=Math.abs(x)
+ const a=Math.abs(x),grand=grandStair(a,z)
+ if(grand!==undefined)return grand
+ const stage=dais(x,z)
+ if(stage!==undefined)return stage
  if(a>=28&&a<=32&&z>=12&&z<=21)return B*(21-z)/9
  if(a>=14.5&&z>=3){
    const r=Math.hypot(a-14.5,z-3)
@@ -48,17 +86,40 @@ function stairs(x:number,z:number){
 }
 function flight(x:number,z:number,h:number){
  const a=Math.abs(x),r=Math.hypot(a-14.5,z-3)
+ if(h>=0&&h<1){
+   const stage=dais(x,z)
+   if(stage!==undefined)return stage
+ }
+ // The central half-landing doubles as a passage down to Tetra Hall.
+ // Keep this surface distinct from the Moon Stage directly above its exit.
+ if(h>=0&&(z>=-17.5||h<=3)){
+   const grand=grandStair(a,z)
+   if(grand!==undefined){
+     if(z< -16.94&&a>2.64)return NaN
+     if(z> -12.06&&a>2.94&&z<= -11.5)return NaN
+     if(z> -11.5&&a>2.94)return NaN
+     return grand
+   }
+ }
  if(a>=14.5&&z>=3&&r>4.4&&r<9.4&&h>=0)
    return r>5.54&&r<8.26?stairs(x,z):NaN
  if(a>=28&&a<=32&&z>=12&&z<=21&&h<=0&&(h>B||z<=12.5))
    return a>28.54&&a<31.46?stairs(x,z):NaN
 }
-function obstructed(x:number,z:number,y:number,s?:Match,r=.48,bullet=false){
+function obstructed(x:number,z:number,y:number,s?:Match,r=.48,bullet=false,target?:Point){
  for(const c of bins.get(key(x,z))??[]){
    if(c.gate!==undefined&&(!s||s.stations[c.gate].open))continue
    if(bullet?y<c.y||y>c.y+c.h:Math.abs(y-c.y)>.72)continue
    const dx=x-c.x,dz=z-c.z
-   if(Math.abs(dx*c.ux+dz*c.uz)<c.w+r&&Math.abs(dz*c.ux-dx*c.uz)<c.d+r)return true
+   if(c.device&&target?.x===c.x&&target.z===c.z)continue
+   if(c.round){
+     if(dx*dx+dz*dz<(c.w+r)**2)return true
+     continue
+   }
+   // Sweep a circle against the nearest point, including the rounded ends
+   // of slanted segments. Square expansion leaves spikes in angled doorways.
+   const u=Math.abs(dx*c.ux+dz*c.uz)-c.w,v=Math.abs(dz*c.ux-dx*c.uz)-c.d
+   if(u<r&&v<r&&(u<=0||v<=0||u*u+v*v<r*r))return true
  }
  return false
 }
@@ -67,7 +128,8 @@ export function gateDistance(q:Station,p:Point){
  return Math.hypot(x*n.x+z*n.z,Math.max(0,Math.abs(x*n.z-z*n.x)-q.span!/2))
 }
 function canMove(s:Match,p:Point,x:number,z:number){
- const h=p.deck??0,y=flight(x,z,h)??coinBand(h)
+ const h=p.deck??0,ramp=flight(x,z,h),y=ramp??coinBand(h)
+ if(ramp===undefined&&!inside(x,z,y))return false
  if(!Number.isFinite(y)||Math.abs(h-y)>.48||obstructed(x,z,y,s))return false
  p.x=x;p.z=z;p.deck=y
  return true
@@ -78,10 +140,10 @@ export function coinSlide(s:Match,p:Point,dx:number,dz:number){
  if(dz)canMove(s,p,p.x,p.z+dz)
 }
 export function coinClear(s:Match,a:Point,b:Point,r=0){
- const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.22)
+ const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/(r?.105:.22))
  for(let i=1;i<n;i++){
    const t=i/n,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=(a.deck??0)*(1-t)+(b.deck??0)*t
-   if(obstructed(x,z,y,s,r))return false
+   if(obstructed(x,z,y,s,r,false,b))return false
  }
  return true
 }
@@ -108,7 +170,7 @@ const door=new Int16Array(total).fill(-1)
 const links=new Map<number,number[]>()
 let built=false
 const dirs=[1,-1,W,-W]
-function build(){
+export function prepareCoinPaths(){
  if(built)return
  built=true
  for(let i=0;i<total;i++){
@@ -118,7 +180,11 @@ function build(){
    const y=ramp??deck
    if(!Number.isFinite(y)||obstructed(x,z,y,undefined,.56))continue
    heights[i]=y
-   for(let j=0;j<gates.length;j++)if(Math.abs(gates[j].deck!-y)<.8&&gateDistance(gates[j],{x,z})<.8)door[i]=j
+   for(const c of bins.get(key(x,z))??[]){
+     if(c.gate===undefined||Math.abs(c.y-y)>.8)continue
+     const dx=x-c.x,dz=z-c.z
+     if(Math.abs(dx*c.ux+dz*c.uz)<c.w+.56&&Math.abs(dz*c.ux-dx*c.uz)<c.d+.56)door[i]=c.gate
+   }
  }
  for(let i=0;i<N;i++){
    if(!Number.isFinite(heights[i])||Math.abs(heights[i])<5.35)continue
@@ -134,7 +200,9 @@ function free(s:Match,i:number){return Number.isFinite(heights[i])&&(door[i]<0||
 function nearest(s:Match,p:Point){
  let best=-1,min=Infinity
  for(let l=0;l<3;l++){
+   if(l&&Math.abs(coinDecks[l]-(p.deck??0))>2)continue
    const start=id(p.x,p.z,l)
+   if(free(s,start)&&Math.abs(heights[start]-(p.deck??0))<.35)return start
    for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){
      const i=start+a+b*W
      if(!free(s,i))continue
@@ -148,7 +216,7 @@ type Field={tick:number,goal:number,cover:Match['cover'],cost:Int32Array}
 const fields=new WeakMap<Point,Field>()
 const queue=new Int32Array(total)
 function route(s:Match,goal:Point){
- build()
+ prepareCoinPaths()
  const old=fields.get(goal)
  if(old&&old.cover===s.cover&&s.tick-old.tick<12)return old.cost
  const start=nearest(s,goal),cost=old?.cost??new Int32Array(total)
@@ -184,7 +252,7 @@ export function coinGoal(s:Match,p:Player,goal:Point){
    const j=dirs.map(d=>i+d).concat(links.get(i)??[]).find(j=>cost[j]===cost[i]-1&&Math.abs(heights[j]-heights[i])<.66)
    if(j===undefined)break
    const q={x:px(j),z:pz(j),deck:heights[j]}
-   if(k&&(!coinClear(s,p,q,.475)||Math.abs(q.deck-p.deck)>.45))break
+   if(k&&(!coinClear(s,p,q,.49)||Math.abs(q.deck-p.deck)>.45))break
    next=q;i=j
  }
  return next
