@@ -1,4 +1,4 @@
-import type { Match, Mode, Player, GameEvent } from '../simulation/types'
+import type { Match, Mode, Player, GameEvent, Station } from '../simulation/types'
 
 export interface RequestRoom {
   kind: 'public' | 'create' | 'join'
@@ -15,9 +15,9 @@ export interface Member {
   connected: boolean
   ready: boolean
 }
-import type {People} from './social'
+import type { People } from './social'
 export interface Room {
-  social:People
+  social: People
   code: string
   public: boolean
   mode: Mode
@@ -30,9 +30,12 @@ export interface Room {
 export type Message =
   | { kind: 'room'; room: Room; ticket: string }
   | { kind: 'start' | 'end'; match: Match; slot: number }
-  | { kind: 'frame'; frame: Frame }
+  | { kind: 'frame'; frame: Frame; acks?: Ack[] }
   | { kind: 'cancel' }
   | { kind: 'error'; message: string }
+
+/** Sequence and first simulation tick that consumed that input. */
+export type Ack = [sequence: number, tick: number]
 
 // Send fixed-order tuples so frequently repeated player properties need no keys.
 const keys = [
@@ -59,11 +62,16 @@ const keys = [
   'skill',
   'burst',
   'grenade',
-  'height','deck','breach',
+  'height',
+  'deck',
+  'breach',
   'points',
   'interacting',
   'upgraded',
-  'holster','perks','third','boothUntil',
+  'holster',
+  'perks',
+  'third',
+  'boothUntil',
   'boost',
   'slow',
   'overclock',
@@ -76,10 +84,22 @@ const keys = [
   'exhausted',
   'kit',
   'dashX',
-  'dashZ','pitch','ads','jumpHeight','crouching','walking','damageDealt','assists','streak','bestStreak','multiKill',
+  'dashZ',
+  'pitch',
+  'ads',
+  'jumpHeight',
+  'crouching',
+  'walking',
+  'damageDealt',
+  'assists',
+  'streak',
+  'bestStreak',
+  'multiKill',
 ] as const satisfies readonly (keyof Player)[]
 const fields = [
-  'tick','lift','repairs',
+  'tick',
+  'lift',
+  'repairs',
   'time',
   'scores',
   'cube',
@@ -88,17 +108,21 @@ const fields = [
   'bullets',
   'radius',
   'chains',
-  'stations',
   'double',
   'purge',
   'pending',
-  'nextSpawn','buyTime','roundReason','lossStreaks',
+  'nextSpawn',
+  'buyTime',
+  'roundReason',
+  'lossStreaks',
 ] as const satisfies readonly (keyof Match)[]
 type Row = Player[keyof Player][]
 type Frame = {
   state: Partial<Match>
   actors: Row[]
-  spawned?:Player[]
+  spawned?: Player[]
+  stations?: [number, Station][]
+  jumps?: [number, boolean][]
   events: GameEvent[]
   removed?: number[]
   added?: Match['pickups']
@@ -113,6 +137,8 @@ function quantize(value: Player[keyof Player]) {
 /** One encoder per room. Keyframes and reconnects restore a full baseline. */
 export function encoder() {
   let prior: Row[] = []
+  const stations: Station[] = []
+  const identities: Player[] = []
   let cover: Match['cover'] | undefined
   let pickups: Match['pickups'] = []
   return (match: Match, events: GameEvent[], full: boolean): Frame => {
@@ -132,7 +158,38 @@ export function encoder() {
       if (cursor < match.pickups.length) added = match.pickups.slice(cursor)
     }
     if (match.mode === 'royale') pickups = match.pickups.slice()
-    const spawned=match.mode==='zombies'?match.players.slice(full?match.humans:Math.max(prior.length,match.humans)):undefined
+    // Placements never change. A hundred static casino devices were previously
+    // serialized 30 times a second. Retain copies of mutable gameplay fields.
+    let changes: Frame['stations']
+    if (full || stations.length !== match.stations.length) state.stations = match.stations
+    for (let i = 0; i < match.stations.length; i++) {
+      const q = match.stations[i],
+        old = stations[i]
+      if (
+        !old ||
+        old.open !== q.open ||
+        old.boards !== q.boards ||
+        old.brokenAt !== q.brokenAt ||
+        old.uses !== q.uses ||
+        old.until !== q.until ||
+        old.openedAt !== q.openedAt ||
+        old.linked !== q.linked ||
+        old.cooldownUntil !== q.cooldownUntil ||
+        old.target !== q.target
+      ) {
+        stations[i] = { ...q }
+        if (!state.stations) (changes ??= []).push([i, q])
+      }
+    }
+    let spawned: Player[] | undefined
+    if (match.mode === 'zombies') {
+      for (let i = match.humans; i < match.players.length; i++) {
+        const enemy = match.players[i]
+        // A new wave can reuse a dead actor slot with a different model.
+        if (full || identities[i] !== enemy) (spawned ??= []).push(enemy)
+        identities[i] = enemy
+      }
+    }
     // Gate purchases replace the array. Static airfield geometry needs no per-tick resend.
     if (match.mode === 'zombies' && (full || match.cover !== cover)) {
       state.cover = match.cover
@@ -145,17 +202,31 @@ export function encoder() {
       if (!before || full) return row
       const changed: Row = []
       for (let j = 0; j < row.length; j++)
-        if (row[j] !== before[j] || ((keys[j] === 'holster'||keys[j]==='third') && row[j])) {
+        if (row[j] !== before[j] || ((keys[j] === 'holster' || keys[j] === 'third') && row[j])) {
           changed.push(j, row[j])
         }
       return changed.length >= row.length ? row : changed
     })
-    return { state, actors, events, spawned, removed: removed.length ? removed : undefined, added }
+    // Keep the existing wire tuple stable across cached client builds.
+    const jumps: Frame['jumps'] =
+      match.mode === 'strike'
+        ? match.players.slice(0, match.humans).map((p) => [p.jumpVelocity, p.jumpHeld])
+        : undefined
+    return {
+      state,
+      actors,
+      events,
+      spawned,
+      jumps,
+      stations: changes,
+      removed: removed.length ? removed : undefined,
+      added,
+    }
   }
 }
 export function applyFrame(last: Match, frame: Frame): Match {
-  const base=last.players.slice()
-  for(const actor of frame.spawned??[])base[actor.id]=actor
+  const base = last.players.slice()
+  for (const actor of frame.spawned ?? []) base[actor.id] = actor
   const players = base.map((p, i) => {
     const values = frame.actors[i]
     if (!values.length) return p
@@ -169,6 +240,13 @@ export function applyFrame(last: Match, frame: Frame): Match {
     return copy
   })
   const result = { ...last, ...frame.state, players, events: frame.events }
+  frame.jumps?.forEach(([jumpVelocity, jumpHeld], i) => {
+    players[i] = { ...players[i], jumpVelocity, jumpHeld }
+  })
+  if (frame.stations) {
+    result.stations = last.stations.slice()
+    for (const [i, q] of frame.stations) result.stations[i] = q
+  }
   if (frame.removed || frame.added) {
     result.pickups = last.pickups.slice()
     if (frame.removed)

@@ -4,8 +4,9 @@ const files=['/','/index.html',...readdirSync('dist/assets').map(f=>'/assets/'+f
 const version=createHash('sha256')
 for(const f of files.slice(1))version.update(readFileSync('dist'+f))
 writeFileSync('dist/sw.js',`const name='fest-${version.digest('hex').slice(0,14)}'
-self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(${JSON.stringify(files)})).then(()=>self.skipWaiting()))
-self.onactivate=e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('fest-')&&k!==name)await caches.delete(k);await self.clients.claim()})())
+// Let open matches finish on the asset set that their JS expects.
+self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(${JSON.stringify(files)}.map(path=>new Request(path,{cache:'reload'})))))
+self.onactivate=e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('fest-')&&k!==name)await caches.delete(k)})())
 self.onfetch=e=>{
  const url=new URL(e.request.url)
  if(url.origin!==location.origin||e.request.method!=='GET')return

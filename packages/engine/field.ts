@@ -1,4 +1,5 @@
 import {isCoin} from '../simulation/coin'
+import { massProduced } from '../simulation/zombies'
 import {dropDisplay} from './drops'
 import {isKino} from '../simulation/kino'
 import {theaterLane} from '../simulation/entrance'
@@ -47,6 +48,9 @@ export class Field{
  private subject=-1
  private actors=new Map<number,Character>()
  private pending=new Set<number>()
+ private outfits=new Map<number,string>()
+ private standby=new Map<string,Promise<Character>>()
+ private nextWarm=0
  private marks=new Map<number,T.Group>()
  private disposed=false
  private t=0
@@ -86,11 +90,30 @@ export class Field{
  this.stations.push({index,detail});this.scene.add(detail.group)
  }
  }
+ // Decode the next wave's actors during the approach, one at a time.
+ // The network has several seconds to fetch the first outfit before a breach.
+ private warm(s:Match){
+   if(s.mode!=='zombies'||s.round!==1||this.t<this.nextWarm||this.standby.size>=2)return
+   const first=s.players.length
+   const count=s.phase==='break'?6:s.pending
+   for(let i=0;i<Math.min(count,2);i++){
+     const name=massProduced[(first+i+s.round)%massProduced.length]
+     if(this.standby.has(name))continue
+     this.nextWarm=this.t+.7
+     const task=loadCharacter(name)
+     this.standby.set(name,task)
+     task.catch(()=>this.standby.delete(name))
+     return
+   }
+ }
  async actor(id:number,character:string,infected:boolean){
  if(this.actors.has(id)||this.pending.has(id))return
  this.pending.add(id)
  try{
- const actor=await loadCharacter(character)
+ const ready=infected?this.standby.get(character):undefined
+ if(ready)this.standby.delete(character)
+ const actor=await (ready??loadCharacter(character))
+ this.outfits.set(id,character)
  if(this.disposed){actor.dispose();return}
  actor.root.scale.setScalar(.82)
  this.actors.set(id,infected?corrupted(actor):actor);this.scene.add(actor.root)
@@ -110,6 +133,7 @@ export class Field{
  }
  draw(r:T.WebGLRenderer,s:Match,dt:number){
  this.t+=dt
+ this.warm(s)
  const t=this.t,self=s.players[this.slot],fp=this.controls.rig.fp
  const me=fp?spectatorTarget(s,this.slot,this.subject,this.controls.cycle):self
  this.controls.cycle=0
@@ -132,8 +156,13 @@ export class Field{
  this.fx.position.set(me.x,h,me.z);this.fx.visible=me.hp>0&&!fp
  for(const p of s.players){
  const show=p===me||distance(p,me)<(fp?65:26)&&p.height!==60
- const a=this.actors.get(p.id)
- if(!a){if(show)void this.actor(p.id,p.character,Boolean((s.lift||isKino(s))&&p.team)).catch(()=>{});continue}
+ let a=this.actors.get(p.id)
+ if(a&&this.outfits.get(p.id)!==p.character){
+   a.dispose()
+   this.actors.delete(p.id)
+   a=undefined
+ }
+ if(!a){if(show&&p.hp>0)void this.actor(p.id,p.character,Boolean((s.lift||isKino(s))&&p.team)).catch(()=>{});continue}
  const ally=p.team===me.team
  const color=p.id===this.slot?0xffff7a:ally?0x52f6ff:this.prefs.contrast?0xff922b:0xff4078
  let g=this.marks.get(p.id)
@@ -197,7 +226,10 @@ export class Field{
  r.render(this.scene,this.cam);this.view?.render(r)
  }
  dispose(){
- this.disposed=true;this.restore?.();this.view?.dispose();this.environment.dispose();this.stations.forEach(s=>s.detail.dispose());this.actors.forEach(a=>a.dispose())
+ this.disposed=true
+ this.standby.forEach(task=>void task.then(actor=>actor.dispose(),()=>{}))
+ this.standby.clear()
+ this.restore?.();this.view?.dispose();this.environment.dispose();this.stations.forEach(s=>s.detail.dispose());this.actors.forEach(a=>a.dispose())
  this.scene.traverse(m=>{if(m instanceof T.Sprite){m.material.map?.dispose();m.material.dispose()}})
  disposeTree(this.scene)
  }

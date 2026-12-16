@@ -2,17 +2,18 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { WebSocket } from 'ws'
 import { createMatch, step } from '../../packages/simulation/index'
 import { rules, type Input, type Match, type Mode } from '../../packages/simulation/types'
-import { encoder, type Message, type Member } from '../../packages/networking/protocol'
+import { encoder, type Message, type Member, type Ack } from '../../packages/networking/protocol'
 
-import {Relationships} from './relationships'
-import {actions,phrases} from '../../packages/networking/social'
+import { Relationships } from './relationships'
+import { actions, phrases } from '../../packages/networking/social'
 export interface Seat {
-  social:Relationships
+  social: Relationships
   ticket: string
   member: Member
   socket: WebSocket | null
   input: Input
   received: number
+  ack: Ack
   expiry?: ReturnType<typeof setTimeout>
 }
 export interface Limits {
@@ -30,7 +31,7 @@ export class Party {
   seats: Seat[] = []
   match: Match | null = null
   leader = 0
-  private timer?: ReturnType<typeof setInterval>
+  private timer?: ReturnType<typeof setTimeout>
   private startTime = 0
   private lastTick = 0
   private encode = encoder()
@@ -49,10 +50,11 @@ export class Party {
   }
   attach(socket: WebSocket, name: string, character: string) {
     const seat: Seat = {
-      social:new Relationships(),
+      social: new Relationships(),
       ticket: randomBytes(24).toString('hex'),
       socket,
       received: 0,
+      ack: [0, 0],
       input: neutral(),
       member: { slot: this.seats.length, name, character, ready: false, connected: true },
     }
@@ -69,18 +71,21 @@ export class Party {
     if (this.match) send(socket, { kind: 'start', match: this.match, slot: seat.member.slot })
     this.schedule()
   }
-  social(seat:Seat,msg:Record<string,unknown>){
- if(this.match)return
- if(msg.kind==='chat'){
- const text=phrases.find(t=>t===msg.text)
- if(text&&seat.social.chat(seat,text,this.seats))this.publish()
- }else{
- const action=actions.find(a=>a===msg.action)
- const target=this.seats.find(s=>s.member.slot===msg.slot)
- if(action&&target){seat.social.act(seat,target,action);this.publish()}
- }
- }
- private publish() {
+  social(seat: Seat, msg: Record<string, unknown>) {
+    if (this.match) return
+    if (msg.kind === 'chat') {
+      const text = phrases.find((t) => t === msg.text)
+      if (text && seat.social.chat(seat, text, this.seats)) this.publish()
+    } else {
+      const action = actions.find((a) => a === msg.action)
+      const target = this.seats.find((s) => s.member.slot === msg.slot)
+      if (action && target) {
+        seat.social.act(seat, target, action)
+        this.publish()
+      }
+    }
+  }
+  private publish() {
     const players = this.seats.map((seat) => seat.member)
     if (!this.seats[this.leader]?.socket)
       this.leader = Math.max(
@@ -92,7 +97,7 @@ export class Party {
         kind: 'room',
         ticket: seat.ticket,
         room: {
-          social:seat.social.view(seat,this.seats),
+          social: seat.social.view(seat, this.seats),
           code: this.code,
           public: this.listed,
           mode: this.mode,
@@ -129,7 +134,18 @@ export class Party {
     } else this.publish()
   }
   private schedule() {
-    if (!this.timer && this.match) this.timer = setInterval(() => this.pump(), 16)
+    if (this.timer || !this.match) return
+    // Schedule against the simulation clock. A drifting 16 ms interval used
+    // to deliver a long gap every time it skipped past a 60 Hz boundary.
+    const delay = this.lastTick + 1000 / 60 - performance.now()
+    this.timer = setTimeout(
+      () => {
+        this.timer = undefined
+        this.pump()
+        this.schedule()
+      },
+      Math.max(1, Math.ceil(delay)),
+    )
   }
   private pump() {
     const state = this.match
@@ -137,6 +153,7 @@ export class Party {
     if (!state || now < this.startTime) return
     const interval = 1000 / 60
     this.lastTick = Math.max(now - interval * 6, this.lastTick)
+    const previous = state.tick
     while (now - this.lastTick >= interval) {
       this.lastTick += interval
       step(
@@ -148,31 +165,32 @@ export class Party {
         this.finish(true)
         return
       }
-      if (state.tick % 2 === 0) {
-        const payload = JSON.stringify(
-          {
-            kind: 'frame',
-            frame: this.encode(
-              state,
-              this.events,
-              this.forceFull || state.tick % (state.mode === 'royale' ? 300 : 120) === 0,
-            ),
-          },
-          (_, v) =>
-            typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v,
-        )
-        this.forceFull = false
-        for (const { socket } of this.seats)
-          if (socket?.readyState === WebSocket.OPEN) {
-            if (socket.bufferedAmount < 131072) socket.send(payload)
-            else this.forceFull = true
-          }
-        this.events = []
-      }
+    }
+    // Coalesce catch-up ticks. Intermediate events still travel exactly once.
+    if (Math.floor(state.tick / 2) > Math.floor(previous / 2)) {
+      const payload = JSON.stringify(
+        {
+          kind: 'frame',
+          acks: this.seats.map((seat) => seat.ack),
+          frame: this.encode(
+            state,
+            this.events,
+            this.forceFull || state.tick % (state.mode === 'royale' ? 300 : 120) < state.tick - previous,
+          ),
+        },
+        (_, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v),
+      )
+      this.forceFull = false
+      for (const { socket } of this.seats)
+        if (socket?.readyState === WebSocket.OPEN) {
+          if (socket.bufferedAmount < 131072) socket.send(payload)
+          else this.forceFull = true
+        }
+      this.events = []
     }
   }
   private stop() {
-    clearInterval(this.timer)
+    clearTimeout(this.timer)
     this.timer = undefined
   }
   finish(complete = false) {
@@ -180,6 +198,7 @@ export class Party {
     this.stop()
     for (const s of this.seats) {
       s.member.ready = false
+      s.ack = [0, 0]
       s.input = neutral()
       send(
         s.socket,
@@ -195,6 +214,7 @@ export class Party {
     seat.member.connected = false
     seat.member.ready = false
     seat.socket = null
+    seat.ack = [0, 0]
     seat.input = neutral()
     if (!this.seats.some((s) => s.socket)) this.stop()
     const next = this.seats.find((s) => s.socket)
@@ -209,7 +229,10 @@ export class Party {
     this.finish()
     const leader = this.seats[this.leader]
     this.seats = this.seats.filter((s) => s !== seat)
-    this.seats.forEach((s,i)=>{s.social.forget(seat);s.member.slot=i})
+    this.seats.forEach((s, i) => {
+      s.social.forget(seat)
+      s.member.slot = i
+    })
     this.leader = Math.max(0, this.seats.indexOf(leader))
     if (this.seats.length) this.publish()
     else this.destroy()

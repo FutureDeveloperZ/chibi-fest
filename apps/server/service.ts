@@ -105,6 +105,8 @@ export function serve({
             if (party.match && record(msg.input)) {
               seat.input = control(msg.input)
               seat.received = performance.now()
+              if (typeof msg.seq==='number' && Number.isSafeInteger(msg.seq) && msg.seq>0)
+                seat.ack = [msg.seq,party.match.tick+1]
             }
             break
           case 'outfit':
