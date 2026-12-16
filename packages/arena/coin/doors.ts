@@ -97,8 +97,18 @@ export function entrances(k:Kit,s:Match){
          box(Math.cos(ang)*.82,1.88+Math.sin(ang)*.82,f*.31,.35,.09,.09,gold,metal,0,ang-Math.PI/2)
        }
        box(0,1.88,f*.3,.34,.34,.14,brass,metal,0,Math.PI/4)
-       // Red security laser crossbars across the locked vault door.
-       for(let j=-1;j<=1;j++)box(0,1.88+j*.72,f*.36,w*.9,.045,.045,red,lamp,0,j*.24)
+       // Crisp parallel + symmetric X-crossing security lasers between emitter pods on the locked vault door.
+       const lx=w*.455,lz=f*.37
+       for(const ly of [.58,1.24,1.90,2.56]){
+         for(const s of [-1,1]){
+           box(s*lx,ly,lz,.13,.15,.12,steel,metal)
+           box(s*(lx-.06),ly,lz,.04,.06,.06,red,lamp)
+         }
+         box(0,ly,lz,lx*2-.10,.024,.024,red,lamp)
+       }
+       const diagLen=Math.hypot(lx*2-.10,1.98),diagAng=Math.atan2(1.98,lx*2-.10)
+       box(0,1.57,f*.40,diagLen,.024,.024,red,lamp,0,diagAng)
+       box(0,1.57,f*.40,diagLen,.024,.024,red,lamp,0,-diagAng)
      }
      box(0,3.15,0,2.1,.72,.44,black,11)
      for(const f of [-1,1]){

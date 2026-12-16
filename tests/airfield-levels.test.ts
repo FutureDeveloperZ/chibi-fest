@@ -23,14 +23,14 @@ test('West lanes run outside, queue, lose boards, vault and can be repaired', ()
   ticks(s, 200)
   assert(enemy.x > w.x - 2 && enemy.x < w.x - 0.6)
   assert.equal(w.boards, 4)
-  ticks(s, 135)
+  ticks(s, 95)
   assert.equal(w.boards, 3)
   assert(s.players[3].x < enemy.x - 1)
   const p = s.players[0]
   Object.assign(p, { x: w.x + 1.4, z: w.z })
   for (let i = 0; i < 40; i++) step(s, [use])
   assert.equal(w.boards, 4)
-  assert.equal(p.points, 510)
+  assert.equal(p.points, 505)
   p.x = w.x + 4
   while (w.boards && s.tick < 1100) {
     assert(enemy.x < w.x)

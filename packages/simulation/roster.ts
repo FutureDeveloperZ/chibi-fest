@@ -18,13 +18,39 @@ export const stats = {
   SR: { ammo: 5, reload: 1.6, delay: 0.92, speed: 42, range: 34, damage: 46, move: 0.98 },
   SMG: { ammo: 34, reload: 1.15, delay: 0.105, speed: 24.5, range: 16, damage: 8.5, move: 1.09 },
 }
-export function reloadTime(p: Player) {
-  return stats[p.weapon].reload * (p.perks?.includes('Speed Cola') ? 0.5 : 1) * (p.upgraded ? 0.8 : 1)
+export const maxUpgradeTier = 3
+export const upgradeCosts = [5000, 15000, 30000] as const
+const ammoMultipliers = [1, 1.5, 2, 2.5] as const
+const reloadMultipliers = [1, 0.8, 0.7, 0.6] as const
+const damageMultipliers = [1, 2.2, 3.6, 5.5] as const
+
+export function upgradeLevel(upgraded?: number | boolean) {
+  if (typeof upgraded === 'number') return Math.max(0, Math.min(maxUpgradeTier, Math.floor(upgraded)))
+  return upgraded ? 1 : 0
 }
-export function equip(p: Player, weapon: Weapon, upgraded = false) {
+export function upgradeCost(upgraded?: number | boolean, baseCost: number = upgradeCosts[0]) {
+  const tier = upgradeLevel(upgraded)
+  if (tier >= maxUpgradeTier) return 0
+  return tier === 0 ? baseCost : upgradeCosts[tier]
+}
+export function ammoMultiplier(upgraded?: number | boolean) {
+  return ammoMultipliers[upgradeLevel(upgraded)]
+}
+export function damageMultiplier(upgraded?: number | boolean) {
+  return damageMultipliers[upgradeLevel(upgraded)]
+}
+export function reloadTime(p: Player) {
+  return (
+    stats[p.weapon].reload *
+    (p.perks?.includes('Speed Cola') ? 0.5 : 1) *
+    reloadMultipliers[upgradeLevel(p.upgraded)]
+  )
+}
+export function equip(p: Player, weapon: Weapon, upgraded: number | boolean = 0) {
+  const tier = upgradeLevel(upgraded)
   p.weapon = weapon
-  p.upgraded = upgraded
-  p.maxAmmo = Math.ceil(stats[weapon].ammo * (upgraded ? 1.5 : 1))
+  p.upgraded = tier
+  p.maxAmmo = Math.ceil(stats[weapon].ammo * ammoMultipliers[tier])
   p.ammo = p.maxAmmo
   p.reload = p.spin = 0
 }
@@ -94,7 +120,7 @@ export function player(s: Match, id: number, chosen?: string) {
     overclock: 0,
     intent: { x: 0, z: 0, aimX: 0, aimZ: 0 },
     points: s.mode === 'strike' ? 800 : 500,
-    upgraded: false,
+    upgraded: 0,
     reserve: 0,
     holster: null,
     interacting: 0,

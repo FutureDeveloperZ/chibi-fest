@@ -10,6 +10,7 @@ import {hudBindings,type HudLayout} from '../../packages/progression/layout'
 import {devicePrompt} from '../../packages/simulation/kino-actions'
 import {powerName} from '../../packages/simulation/kino'
 import {nearStation, stationCost, waveSize} from '../../packages/simulation/zombies'
+import {maxUpgradeTier, upgradeLevel} from '../../packages/simulation/roster'
 import {floorName, floorUnlocked, liftAvailable} from '../../packages/simulation/airfield'
 import {riding} from '../../packages/simulation/lift'
 import {reloadTime} from '../../packages/simulation/roster'
@@ -166,7 +167,7 @@ function Loadout({me,reloadKey,swapKey,layout}:Pick<HUDProps,'me'|'reloadKey'|'s
         <b>{me.ammo}</b><span className="divider">/</span><span className="reserve">{me.reserve}</span>
       </div>
       <div className="z-loadout">
-        {me.upgraded&&<ChevronsUp/>}
+        {me.upgraded>0&&<><ChevronsUp/><span>{['','I','II','III'][upgradeLevel(me.upgraded)]}</span></>}
         <span className="z-mag-ticks" aria-hidden="true"><i style={{width:Math.ceil(me.ammo/me.maxAmmo*100)+'%'}}/></span>
         {me.holster&&<span className="z-swap"><kbd>{swapKey}</kbd>{me.holster.weapon}{me.third?' · '+me.third.weapon:''}</span>}
       </div>
@@ -201,12 +202,12 @@ function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
   const cost=stationCost(p,q)
   if(isCoin(s)){
     const hint=coinPrompt(s,q)
-    if(hint&&!(q.kind==='bench'&&p.upgraded))return {...hint,cost:hint.locked?0:cost}
+    if(hint&&q.kind!=='bench')return {...hint,cost:hint.locked?0:cost}
   }
   switch(q.kind){
     case 'window':
       if(q.boards===4)return
-      return {label:`Rebuild barrier · ${q.boards}/4`,hold:true,bonus:s.repairs<6?(s.double?20:10):0}
+      return {label:`Rebuild barrier · ${q.boards}/4`,hold:true,bonus:s.repairs<6?(s.double?10:5):0}
     case 'lift':{
       const wait=Math.ceil((s.lift!.readyAt-s.tick)/60)
       if(!liftAvailable(s))return {label:'Unlock the rooftop or basement first',locked:true}
@@ -220,7 +221,12 @@ function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
       const {label,locked}=devicePrompt(s,p,q)
       return {label,locked,cost:locked?0:cost}
     }
-    case 'bench':return p.upgraded?{label: p.weapon+' already upgraded',locked:true}:{label:'Upgrade '+p.weapon,cost}
+    case 'bench':{
+      const tier=upgradeLevel(p.upgraded)
+      if(tier>=maxUpgradeTier)return {label:p.weapon+' max upgraded (III)',locked:true}
+      const roman=['I','II','III'][tier]
+      return {label:(isCoin(s)?'Pack-a-Punch ':'Upgrade '+p.weapon+' ')+roman,cost}
+    }
     default:{
       const owned=[p.weapon,p.holster?.weapon,p.third?.weapon].includes(q.kind)
       return {label:'Buy '+(q.name??q.kind)+(owned?' ammo':''),cost}

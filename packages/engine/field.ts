@@ -189,7 +189,7 @@ export class Field{
  if(s.mode==='zombies'&&!p.team){
   let eq=this.equipment.get(p.id)
   if(!eq){eq=createEquippedItem(a,this.weaponCache);this.equipment.set(p.id,eq)}
-  eq.sync({weapon:p.maxAmmo>0?p.weapon:null,upgraded:p.upgraded,visible:a.root.visible&&!(fp&&p===me)})
+  eq.sync({weapon:p.maxAmmo>0?p.weapon:null,upgraded:Boolean(p.upgraded),visible:a.root.visible&&!(fp&&p===me)})
  }
  if(!a.root.visible)continue
  g.position.set(p.x,p.deck+p.height+p.jumpHeight+.05,p.z)

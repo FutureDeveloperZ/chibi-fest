@@ -398,6 +398,13 @@ export function cashierDesk(k:Kit,q:Fixture){
  }
  // Outbreak EVACUATE notice taped FLAT on the left lower front panel (never floating over bars!).
  stamp(Ink.Warning,-2.05,.52,d/2+.076,.62,.76,-.09)
+ // Cracked teller glass decals & 'CLOSED' / 'NOW HIRING' plaques at the cage windows!
+ stamp(Ink.Split,-1.92,2.02,.05,1.25,1.15,.14)
+ stamp(Ink.Split,1.92,1.92,.05,1.15,1.05,-.18)
+ box(0,1.25,.24,.64,.24,.04,black,11)
+ text('CLOSED',0,1.25,.268,.56,.18,red,0x2a0f16)
+ box(1.92,1.25,.24,.78,.24,.04,black,11)
+ text('NOW HIRING',1.92,1.25,.268,.70,.18,cream,0x1e1218)
 
  // Believable Cashier counter props seated cleanly on y = 1.10 (behind the grille at z = -.24..-.46).
  // 1) Two slotted mahogany casino chip racks brimming with color-coded chip stacks.
@@ -468,6 +475,8 @@ export function pitOfficeDesk(k:Kit,q:Fixture){
  }
  // Outbreak EVACUATE notice flat on right front desk panel (zero clipping!).
  stamp(Ink.Warning,1.95,.52,d*.44+.062,.58,.72,.08)
+ box(-1.95,.54,d*.44+.06,.86,.30,.03,black,11)
+ text('NOW HIRING',-1.95,.54,d*.44+.082,.78,.22,cream,0x1e1218)
 
  // Executive leather blotter pad in center.
  box(-.35,1.098,.08,1.55,.014,.62,0x1c2824,cloth)
@@ -684,6 +693,13 @@ function jazzClubRoom(k:Kit){
  for(let j=0;j<6;j++){
   stamp(j%2?Ink.Admit:Ink.Ace,-2.8+(rand()-.5)*6.5,.018+j*.0006,2.2+(rand()-.5)*6.5,.24,.15,rand()*tau,true)
  }
+ // Brass velvet stanchion pair framing the piano stage corner + warm torchere lamp near SE bar wing.
+ frame(-40,0,-18)
+ ropeStanchion(k,-2.4,6.4,-4.4,6.8)
+ tube(5.4,.06,-4.4,.18,.08,gold,metal,10)
+ tube(5.4,1.05,-4.4,.032,1.94,brass,metal,8)
+ tube(5.4,2.08,-4.4,.10,.26,cream,lamp,10,.22)
+ halo(5.4,2.14,-4.4,2.2,2.0,'#ffbe6c')
 }
 
 function nightMarketRoom(k:Kit){
@@ -735,37 +751,175 @@ function nightMarketRoom(k:Kit){
  halo(30,3.85,31,4.8,2.8,'#ffaa54')
 }
 
+// ============================================================================
+// 5B. NEW DECK 0 FITTINGS & SHARED LUXURY PROPS — Champagne Cart, Potted Palm,
+//     Office Safe, Velvet Stanchions & Executive / Toppled Office Chairs.
+// ============================================================================
+export function champagneCart(k:Kit){
+ const {box,tube,oval,halo}=k
+ // Rolling 2-tier Art-Deco brass & mahogany champagne / chip service trolley (1.3 x 0.85 x 1.15).
+ for(const a of [-.52,.52])for(const b of [-.32,.32]){
+  tube(a,.07,b,.06,.06,black,11,8)
+  tube(a,.54,b,.024,.88,gold,metal,6)
+ }
+ for(const hy of [.24,.84]){
+  box(0,hy,0,1.14,.05,.72,mahogany,6)
+  box(0,hy+.025,0,1.18,.035,.76,gold,metal)
+ }
+ // Curved brass push-handle at +X end.
+ box(.60,.98,0,.04,.04,.68,gold,metal)
+ // Chilled gold ice bucket + emerald champagne bottle + 4 crystal flutes + chip tray.
+ tube(-.24,.99,-.06,.13,.26,gold,metal,10,.16)
+ tube(-.24,1.14,-.06,.045,.24,0x1f6d46,11,7,.026)
+ tube(-.24,1.26,-.06,.028,.05,gold,metal,7)
+ for(const [gx,gz] of [[.12,-.16],[.30,-.16],[.12,.14],[.30,.14]]){
+  tube(gx,.88,gz,.035,.012,ivory,metal,6)
+  tube(gx,.95,gz,.010,.11,0xdbe8ee,23,6)
+  tube(gx,1.03,gz,.045,.07,0xdbe8ee,23,6,.016)
+ }
+ box(-.12,.32,.04,.46,.08,.36,mahogany,6,.12)
+ for(let c=0;c<4;c++)tube(-.24+c*.09,.41,.04,.036,.10,[wine,teal,gold,ivory][c],11,6)
+ halo(-.12,1.15,0,1.8,1.3,'#ffd188')
+}
+
+export function pottedPalm(k:Kit){
+ const {tube,quad,oval,box}=k
+ // Sculpted Art-Deco fluted ivory & gold pedestal urn + lush arching tropical palm fronds (0.95 x 0.95 x 2.1).
+ tube(0,.10,0,.32,.18,gold,metal,12,.26)
+ tube(0,.52,0,.24,.68,ivory,11,12,.34)
+ tube(0,.88,0,.38,.08,gold,metal,12)
+ tube(0,.84,0,.32,.04,0x2a1c16,6,10)
+ // Central woody palm stems + 12 lush layered arching fronds.
+ for(const [ox,oz,h] of [[0,0,.62],[-.08,.06,.48],[.08,-.05,.52]] as const){
+  tube(ox,.86+h/2,oz,.038,h,0x5a3a26,6,6,.024)
+ }
+ for(let j=0;j<12;j++){
+  const a=tau*j/12+(j%2)*.15,len=.52+(j%3)*.12,y0=1.22+(j%3)*.16
+  const pt=(d:number,v:number,s=0):XYZ=>[Math.cos(a)*d+Math.sin(a)*s,y0+v,Math.sin(a)*d-Math.cos(a)*s]
+  const r0=pt(0,0),m1=pt(len*.48,.34),t2=pt(len,.04)
+  quad(r0,m1,t2,pt(len*.48,.24,.11),0x2f6b3e,6)
+  quad(r0,m1,t2,pt(len*.48,.24,-.11),0x1c462c,6)
+ }
+}
+
+export function officeSafe(k:Kit){
+ const {box}=k
+ // Heavy dark-steel Pit Manager's Combination Safe (1.1 x 0.95 x 1.55) facing West (-X) or South (+Z).
+ box(0,.74,0,1.02,1.46,.86,slate,11)
+ box(0,.74,.44,.88,1.28,.05,0x343f4c,metal)
+ for(const y of [.08,1.46])box(0,y,0,1.08,.07,.92,0x222932,metal)
+ discZ(k,.08,.82,.48,.20,gold,metal,12)
+ discZ(k,.08,.82,.488,.14,0x2a333d,11,12)
+ for(const ang of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(.08,.82,.50,.36,.028,.028,gold,metal,0,ang)
+ discZ(k,-.22,1.08,.475,.075,black,11,10)
+ // Stacked pit ledger binders & brass cash box resting on top.
+ box(-.14,1.58,-.04,.46,.16,.38,wine,cloth,.12)
+ box(.22,1.59,.06,.38,.18,.30,0x2c3c36,metal,-.16)
+}
+
+function ropeStanchion(k:Kit,x0:number,z0:number,x1:number,z1:number){
+ const {tube,oval,box}=k
+ for(const [px,pz] of [[x0,z0],[x1,z1]]){
+  tube(px,.04,pz,.15,.07,gold,metal,10,.11)
+  tube(px,.46,pz,.026,.82,gold,metal,8)
+  oval(px,.90,pz,.052,.052,.052,gold,metal,7,4)
+ }
+ const segs=6
+ for(let i=0;i<segs;i++){
+  const t0=i/segs,t1=(i+1)/segs
+  const ax=x0+(x1-x0)*t0,az=z0+(z1-z0)*t0,ay=.82-.20*4*t0*(1-t0)
+  const bx=x0+(x1-x0)*t1,bz=z0+(z1-z0)*t1,by=.82-.20*4*t1*(1-t1)
+  const dx=bx-ax,dy=by-ay,dz=bz-az,len=Math.hypot(dx,dy,dz)
+  box((ax+bx)/2,(ay+by)/2,(az+bz)/2,len+.015,.044,.044,wine,cloth,-Math.atan2(dz,dx),Math.atan2(dy,Math.hypot(dx,dz)))
+ }
+}
+
+function officeChair(k:Kit,x:number,y:number,z:number,rot:number,tipped=false,col=wine){
+ const {frame,box,tube}=k
+ frame(x,y,z,rot)
+ if(tipped){
+  // Toppled casino/office chair lying on its side (low outbreak clutter, <0.52m tall).
+  box(0,.28,0,.52,.52,.10,col,cloth)
+  box(0,.28,.06,.56,.56,.04,gold,metal)
+  box(.34,.28,-.22,.10,.52,.54,col,cloth)
+  for(const s of [-.20,.20])for(const t of [-.20,.20])box(-.22,.28+s,t,.42,.04,.04,black,11)
+  return
+ }
+ // Upright tufted leather swivel executive chair.
+ for(let j=0;j<5;j++){
+  const a=tau*j/5
+  box(Math.cos(a)*.18,.06,Math.sin(a)*.18,.36,.04,.05,black,11,a)
+ }
+ tube(0,.26,0,.04,.38,brass,metal,8)
+ box(0,.48,0,.56,.10,.54,col,cloth)
+ box(0,.84,-.24,.54,.68,.10,col,cloth)
+ for(const s of [-.28,.28])box(s,.62,-.04,.06,.24,.42,mahogany,6)
+}
+
 function cashierAndPitRooms(k:Kit){
- const {frame,box,tube,text,stamp,halo}=k
+ const {frame,box,tube,text,poster,stamp,halo}=k
  // === CASHIER ROOM (x = -18, z = -31) ===
+ // 0) Plush crimson-and-gold teller carpet runner framing the cage approach (walkable, y = 0.014).
+ frame(-18,0,-30.1)
+ box(0,.014,0,7.6,.014,3.4,0x6e1424,cloth)
+ for(const s of [-1,1]){
+  box(0,.018,s*1.72,7.68,.010,.06,gold,metal)
+  box(s*3.82,.018,0,.06,.010,3.48,gold,metal)
+ }
+ // Flanking red velvet rope & brass teller queue stanchions (leaves 4.4m wide center open!).
+ ropeStanchion(k,-3.7,-.3,-2.3,-.3)
+ ropeStanchion(k,2.3,-.3,3.7,-.3)
+
  // 1) Heavy steel armored drop-safe tucked flush against NW diagonal (-22.2,-37.5)->(-25,-34.7).
  frame(-23.46,0,-35.96,Math.PI/4)
  box(0,.98,.32,1.24,1.94,.62,slate,11)
  box(0,.98,.64,1.06,1.74,.06,0x343f4c,metal)
  for(const y of [.12,1.94])box(0,y,.34,1.32,.08,.68,0x222932,metal)
- // 4-spoke brass vault wheel & combination dial (flat in XY plane on safe door).
  discZ(k,.12,1.06,.69,.24,gold,metal,12)
  discZ(k,.12,1.06,.698,.18,0x2a333d,11,12)
  for(const ang of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])box(.12,1.06,.715,.44,.032,.032,gold,metal,0,ang)
  discZ(k,.12,1.06,.73,.065,brass,metal,8)
  discZ(k,-.26,1.32,.685,.09,black,11,10)
  discZ(k,-.26,1.32,.692,.05,brass,metal,8)
- // Stacked cash lockboxes resting atop the safe.
  box(-.16,2.09,.28,.54,.24,.40,0x2c3c36,metal,.12)
  box(.22,2.08,.34,.42,.22,.34,mahogany,6,-.18)
- // 2) NE diagonal (-11,-34.7)->(-13.8,-37.5): framed Exchange Rate / Chip Redemption plaque.
+ // 2) NE diagonal (-11,-34.7)->(-13.8,-37.5): Exchange Rate plaque + steel 4-drawer filing cabinet underneath.
  frame(-12.54,0,-35.96,-Math.PI/4)
- box(0,2.55,.14,2.15,1.52,.08,mahogany,6)
- box(0,2.55,.19,1.96,1.34,.04,black,11)
- text('Exchange',0,2.98,.22,1.78,.36,cream,0x2a141c)
+ box(0,2.75,.14,2.15,1.42,.08,mahogany,6)
+ box(0,2.75,.19,1.96,1.24,.04,black,11)
+ text('Exchange',0,3.14,.22,1.78,.34,cream,0x2a141c)
  for(let row=0;row<3;row++){
-  box(0,2.48-row*.28,.22,1.64,.08,.02,[gold,0x4ad6c4,0xd6364e][row],metal)
+  box(0,2.68-row*.26,.22,1.64,.08,.02,[gold,0x4ad6c4,0xd6364e][row],metal)
  }
- // Subtle scattered cash bills in front of Cashier cage.
+ for(const cx of [-.42,.42]){
+  box(cx,.76,.28,.76,1.52,.52,slate,11)
+  for(let dr=0;dr<4;dr++){
+   const open=cx<0&&dr===2
+   const dz=open?.64:.55
+   box(cx,.24+dr*.35,dz,.68,.30,open?.24:.04,0x3a4552,metal)
+   box(cx,.24+dr*.35,dz+(open?.13:.035),.22,.03,.03,brass,metal)
+  }
+ }
+ // 3) Framed Blanc & Noir posters on Cashier north bays flanking breach + 777 poster on SE south wall bay.
+ frame(-20.74,0,-37.24,0);poster(0,0,3.22,0,2.6)
+ frame(-15.26,0,-37.24,0);poster(1,0,3.22,0,2.6)
+ frame(-15.90,0,-24.74,Math.PI);poster(5,0,3.38,0,2.35)
+ // 4) Teller swivel chair behind cage, toppled waiting chair, spilled cash/chips & bloodstain.
+ officeChair(k,-18.8,0,-33.3,.25,false,wine)
+ officeChair(k,-21.6,0,-28.5,.75,true,wine)
  frame(-18,0,-30.3)
- for(let j=0;j<6;j++)box(-2.2+j*.88,.014,(j%2?-.28:.24),.24,.008,.12,j%2?0x587654:ivory,1,.4*j)
+ stamp(Ink.Spill,-2.6,.022,1.5,1.4,.95,.3,true)
+ for(let j=0;j<10;j++)box(-2.8+j*.62,.020,(j%3-1)*.52,.24,.008,.12,j%2?0x587654:ivory,1,.4*j)
+ for(let j=0;j<8;j++)tube(-2.2+j*.64,.022,.6+(j%2)*.4,.06,.022,j%2?gold:wine,metal,7)
 
  // === PIT OFFICE ROOM (x = 18, z = -31) ===
+ // 0) Plush burgundy-and-gold executive area rug under and in front of Pit Office console (walkable!).
+ frame(18,0,-31.2)
+ box(0,.014,0,7.8,.014,4.2,0x581424,cloth)
+ for(const s of [-1,1]){
+  box(0,.018,s*2.12,7.88,.010,.06,gold,metal)
+  box(s*3.92,.018,0,.06,.010,4.28,gold,metal)
+ }
  // 1) Big unused South wall (z = -24.5, facing -Z): twin bay-centered CCTV Surveillance Banks & Credenzas
  //    flanking the center marble pilaster at x = 18.0 (zero pilaster clipping!).
  for(const [bx,isWest] of [[15.9,true],[20.1,false]] as const){
@@ -793,7 +947,6 @@ function cashierAndPitRooms(k:Kit){
    const sy=2.64-row*.74
    box(col,sy,.20,1.22,.58,.05,black,11)
    box(col,sy,.232,1.10,.46,.016,0x0c1e26,11)
-   // Crisp procedural CCTV camera-feed / floor-telemetry graphics (no arcade text!).
    box(col-.12,sy+.15,.244,.72,.04,.010,isWest?0x4ee6d6:0x66c8f4,20)
    box(col+.42,sy+.15,.244,.10,.04,.010,row===0&&col<0?red:mint,20)
    for(let b=-2;b<=2;b++){
@@ -804,7 +957,7 @@ function cashierAndPitRooms(k:Kit){
   halo(0,2.52,.52,3.2,2.4,'#64d8f0')
  }
 
- // 2) NW diagonal (11,-34.7)->(13.8,-37.5): Operations Cork Bulletin Board with pinned memos.
+ // 2) NW diagonal (11,-34.7)->(13.8,-37.5): Operations Cork Bulletin Board with pinned memos & 'CLOSED' sign.
  frame(12.54,0,-35.96,Math.PI/4)
  box(0,2.45,.14,2.24,1.46,.08,wood,6)
  box(0,2.45,.19,2.06,1.28,.04,0x8c5e3a,6)
@@ -824,6 +977,20 @@ function cashierAndPitRooms(k:Kit){
    if(open)for(let fl=-1;fl<=1;fl++)box(cx+fl*.14,.32+dr*.35,.64,.16,.22,.16,ivory,1)
   }
  }
+ // 4) Framed Blanc & Noir posters on Pit Office north wall bays flanking breach + potted urn palms in corners.
+ frame(15.26,0,-37.24,0);poster(0,0,3.22,0,2.6)
+ frame(20.74,0,-37.24,0);poster(1,0,3.22,0,2.6)
+ frame(14.3,0,-36.5);pottedPalm(k)
+ frame(21.7,0,-36.5);pottedPalm(k)
+ // 5) Executive leather swivel chair behind console + toppled office chair + tipped brass wastebasket + papers.
+ officeChair(k,17.6,0,-33.3,-.18,false,0x321c22)
+ officeChair(k,14.8,0,-29.2,-.65,true,0x321c22)
+ frame(21.6,0,-30.8,.4)
+ tube(0,.16,0,.16,.30,brass,metal,10,.12)
+ frame(18,0,-29.2)
+ stamp(Ink.Spill,-2.4,.022,.6,1.3,.9,-.25,true)
+ for(let p=0;p<9;p++)box((p-4)*.62,.020,(p%3-1)*.65,.24,.008,.30,p%3===0?0xc89d66:ivory,1,.5*p)
+ for(let j=0;j<6;j++)tube(-1.8+j*.72,.022,-.4+(j%2)*.6,.06,.022,j%2?gold:teal,metal,7)
  // Subtle scattered office papers on floor near the open cabinet.
  frame(22.2,0,-34.6)
  for(let p=0;p<5;p++)box((p-2)*.28,.014,(p%2?-.22:.18),.24,.008,.30,ivory,1,.5*p)
@@ -836,6 +1003,11 @@ function aquariumRoom(k:Kit){
  tube(0,.014,0,2.45,.012,0x143c44,11,28)
  for(const r of [1.15,2.24,2.44])ring(0,.022,0,r,.055,gold,metal,28)
  for(let i=0;i<8;i++)box(0,.021,0,.07,.010,4.35,brass,metal,i*tau/8)
+ // Lush corner Art-Deco potted palms & velvet stanchion flanking the reef showcase (clear of doors & Juggernog).
+ frame(-47.4,0,11.6);pottedPalm(k)
+ frame(-47.4,0,-4.4);pottedPalm(k)
+ frame(-37.4,0,-7.15)
+ ropeStanchion(k,-2.4,1.25,-1.2,1.25)
 }
 
 export function deckZeroVenues(k:Kit){

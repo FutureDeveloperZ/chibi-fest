@@ -1,4 +1,4 @@
-import {B,U} from '../../simulation/coin'
+import {B,U,type Fixture} from '../../simulation/coin'
 import {type Kit,black,brass,cloth,cream,gold,ivory,lamp,metal,mint,red,steel,tau,wine} from './kit'
 import {Ink} from './ink'
 import {cylX,discZ,miniBunny} from './venues'
@@ -104,6 +104,11 @@ function suiteAndCrystalRooms(k:Kit){
    box(s*5.12,.023,0,.035,.010,9.72,brass,metal)
   }
   for(const a of [-1,1])for(const b of [-1,1])box(a*4.65,.024,b*4.35,.46,.010,.46,gold,metal,Math.PI/4)
+  // Central inlaid gold Art-Deco starburst compass medallion (breaks up the large open carpet floor).
+  for(const r of [1.15,2.25,2.48])k.ring(0,.026,0,r,.055,gold,metal,32)
+  for(let i=0;i<8;i++)box(0,.025,0,.06,.008,4.45,brass,metal,i*tau/8)
+  // Flanking brass & red velvet rope stanchions framing the bar approach cleanly off walkways.
+  for(const s of [-1,1])stanchionPair(k,s*4.4,-5.4,s*5.4,-4.4)
   // Subtle scattered cards & tickets on the lounge carpet.
   for(let j=0;j<6;j++){
    stamp(j%2?Ink.Admit:Ink.Queen,(rand()-.5)*7.5,.028+j*.0006,(rand()-.5)*6.5,j%2?.22:.13,j%2?.14:.18,rand()*tau,true)
@@ -227,8 +232,307 @@ export function skyClubSuites(k:Kit){
 }
 
 // ============================================================================
-// DECK B (B1 VAULT WORKS) — Coolant Tanks, Token Mill (Press), Bullion Hall & Sorting.
+// DECK B (B1 VAULT WORKS) — Reusable industrial props, physical fittings &
+//                           Coolant Tanks, Token Mill, Bullion Hall, Sorting & Lift Pit.
 // ============================================================================
+function hangingCageLamp(k:Kit,x:number,y:number,z:number,tint=cream,glow='#ffcb78'){
+ const {tube,oval,halo}=k
+ const drop=5.85-y
+ tube(x,y+drop/2,z,.024,drop,iron,11,6)
+ tube(x,y+.14,z,.24,.16,iron,11,10,.10)
+ tube(x,y+.05,z,.26,.04,brass,metal,10)
+ oval(x,y-.03,z,.11,.13,.11,tint,lamp,7,4)
+ halo(x,y-.06,z,3.0,2.2,glow)
+}
+
+function fireExtinguisher(k:Kit,x:number,y:number,z:number,rot=0){
+ const {frame,box,tube}=k
+ frame(x,y,z,rot)
+ box(0,1.25,.05,.24,.68,.06,iron,11)
+ tube(0,1.22,.16,.095,.54,0xc41e26,metal,10)
+ tube(0,1.52,.16,.06,.08,0xc41e26,metal,8,.03)
+ box(0,1.58,.16,.06,.08,.06,brass,metal)
+ box(.08,1.60,.16,.16,.03,.04,black,11,0,.22)
+ box(-.09,1.38,.20,.03,.32,.03,black,11)
+ box(0,1.34,.255,.11,.14,.012,ivory,1)
+}
+
+function mopBucket(k:Kit,x:number,y:number,z:number,rot=0){
+ const {frame,box,tube}=k
+ frame(x,y,z,rot)
+ // Yellow rolling janitorial mop bucket + wringer + angled wooden mop handle.
+ box(0,.28,0,.44,.42,.38,signal,11)
+ box(0,.49,0,.48,.05,.42,0xc88a1e,11)
+ box(-.10,.56,0,.22,.22,.34,iron,11)
+ for(const a of [-.18,.18])for(const b of [-.15,.15])tube(a,.04,b,.04,.06,black,11,6)
+ box(.06,.92,.02,.04,1.36,.04,0x8c5e3a,6,0,-.18)
+ // Adjacent yellow folding "WET FLOOR" A-frame caution sign.
+ box(.62,.28,.12,.30,.56,.035,signal,11,.25,.18)
+ box(.62,.28,-.04,.30,.56,.035,signal,11,.25,-.18)
+ box(.62,.32,.15,.14,.14,.015,black,11,.25,.785)
+}
+
+function toppledStool(k:Kit,x:number,y:number,z:number,rot=0){
+ const {frame,box,tube}=k
+ frame(x,y,z,rot)
+ // Knocked-over industrial steel workshop stool lying on its side (low clutter, <0.35m high).
+ cylX(k,-.24,.22,0,.21,.07,slate,metal,10)
+ cylX(k,-.28,.22,0,.19,.04,0x3a4450,11,10)
+ for(const a of [-.12,.12])for(const b of [-.12,.12]){
+  box(.08,.22+a,b,.56,.035,.035,iron,11)
+ }
+ box(.16,.22,0,.04,.24,.24,steel,metal)
+}
+
+function drainGrate(k:Kit,x:number,y:number,z:number,w:number,d:number){
+ const {frame,box}=k
+ frame(x,y,z)
+ box(0,.010,0,w,.012,d,0x141b22,11)
+ for(const s of [-1,1]){
+  box(0,.014,s*(d/2-.04),w,.014,.08,steel,metal)
+  box(s*(w/2-.04),.014,0,.08,.014,d,steel,metal)
+ }
+ const bars=Math.max(4,Math.floor(d/.18))
+ for(let i=1;i<bars;i++){
+  box(0,.016,-d/2+i*d/bars,w-.12,.010,.045,iron,metal)
+ }
+}
+
+function handTruck(k:Kit,x:number,y:number,z:number,rot=0,withSack=true){
+ const {box,tube}=k
+ const cr=Math.cos(rot),sr=Math.sin(rot)
+ const pt=(lx:number,ly:number,lz:number):[number,number,number]=>[x+lx*cr+lz*sr,y+ly,z+lz*cr-lx*sr]
+ // Tilted red tubular steel dolly frame + nose plate + twin rubber wheels.
+ for(const s of [-.22,.22]){
+  const p=pt(s,.62,-.10)
+  box(p[0],p[1],p[2],.045,1.22,.045,0xb82428,metal,rot)
+  const w=pt(s*1.28,.14,-.18)
+  box(w[0],w[1],w[2],.08,.24,.24,black,11,rot)
+ }
+ for(const hy of [.26,.68,1.12]){
+  const p=pt(0,hy,-.10)
+  box(p[0],p[1],p[2],.48,.045,.045,0xb82428,metal,rot)
+ }
+ const toe=pt(0,.05,.16)
+ box(toe[0],toe[1],toe[2],.52,.04,.46,iron,metal,rot)
+ if(withSack){
+  const s1=pt(0,.30,.12),s2=pt(0,.66,.08)
+  tube(s1[0],s1[1],s1[2],.23,.44,ivory,cloth,9,.17)
+  tube(s1[0],s1[1]+.20,s1[2],.10,.06,brass,metal,8)
+  tube(s2[0],s2[1],s2[2],.20,.38,0xdcc6a0,cloth,9,.15)
+ }
+}
+
+// Physical Deck B Fittings (matched to coin.ts fit() entries!)
+export function cryoShelf(k:Kit,q:Fixture){
+ const {box,tube}=k
+ // Heavy 3-tier steel industrial shelving (w=1.3, d=3.6, h=2.5) facing East (+X) in Coolant Tanks.
+ for(const sx of [-.56,.56])for(const sz of [-1.68,0,1.68])box(sx,1.24,sz,.09,2.48,.09,0x2a4e6e,metal)
+ for(const sy of [.22,1.12,2.02])box(0,sy,0,1.18,.07,3.44,steel,metal)
+ // Tier 1: heavy wooden cryo valve crates + frosted N2 cylinders.
+ box(0,.56,-1.02,.92,.62,1.12,0x765a3c,6)
+ box(0,.56,-1.02,.96,.09,1.16,iron,11)
+ for(let c=0;c<4;c++){
+  const cz=.25+c*.34
+  tube(.05,.64,cz,.13,.76,c%2?0x2e6486:0x3c7894,metal,9,.10)
+  tube(.05,1.06,cz,.05,.10,brass,metal,6)
+ }
+ // Tier 2: bright yellow mechanic's toolbox + stacked supply boxes & coil spools.
+ box(0,1.34,-.95,.72,.36,.92,signal,metal,.06)
+ box(0,1.54,-.95,.28,.05,.06,black,11,.06)
+ box(0,1.42,.18,.84,.52,.82,0x4c5a68,11,-.05)
+ box(0,1.42,1.12,.82,.52,.86,0x705840,6,.08)
+ // Tier 3: spare pressure gauges & coolant canisters.
+ for(let i=-2;i<=2;i++)tube(0,2.30,i*.62,.16,.48,i%2?0x3a6e88:slate,metal,8)
+}
+
+export function staffLockerBank(k:Kit,q:Fixture){
+ const {box,frame}=k
+ // Steel staff locker bank (oriented along the longer axis, facing into the room).
+ const eastWest=q.w>q.d
+ const len=Math.max(q.w,q.d)
+ const count=Math.max(3,Math.floor(len/.82))
+ const step=len/count
+ // Rotate local frame so lockers always face +Z into the walkable room.
+ if(!eastWest)frame(q.x,B,q.z,q.x<0?-Math.PI/2:Math.PI/2)
+ for(let i=0;i<count;i++){
+  const u=(i-(count-1)/2)*step
+  const ajar=i===1
+  box(u,1.22,-.04,step-.05,2.42,.82,0x3f4e5e,11)
+  if(!ajar){
+   box(u,1.22,.39,step-.12,2.24,.05,0x4f6072,11)
+   for(let v=0;v<3;v++)box(u,2.02+v*.09,.42,step*.55,.03,.02,iron,11)
+   box(u+step*.32,1.26,.43,.05,.22,.05,brass,metal)
+  }else{
+   // Dark interior bay with swung-open door, folded Tetra jacket & bunny plushie peeking out!
+   box(u,1.22,.02,step-.14,2.22,.70,0x1a1e26,11)
+   box(u,1.76,.02,step-.16,.04,.64,steel,metal)
+   box(u-step*.44,1.22,.64,.05,2.24,.66,0x4f6072,11,.55)
+   // Crimson-and-gold Tetra staff jacket hanging inside!
+   box(u+.04,1.28,.04,.38,.78,.22,wine,cloth)
+   box(u+.04,1.44,.16,.12,.42,.04,gold,metal)
+   // Cute Blanc/Noir plushie sitting on the upper locker shelf!
+   miniBunny(k,u,1.78,.14,q.x<0,1.05,.18)
+  }
+ }
+ for(const y of [.08,2.44])box(0,y,-.02,len+.04,.07,.88,steel,metal)
+}
+
+export function cryoCrateCluster(k:Kit,q:Fixture){
+ const {box,tube,stamp}=k
+ // Stacked cryo wooden shipping crates + steel drum + red hand truck (w=2.6, d=1.8).
+ box(-.52,.48,-.12,1.18,.96,1.16,0x745b3e,6,.06)
+ for(const y of [.10,.86])box(-.52,y,-.12,1.22,.09,1.20,iron,11,.06)
+ box(-.56,1.22,-.16,.86,.52,.86,0x644f38,6,-.14)
+ tube(.56,.46,-.36,.30,.92,0x255a7e,11,12)
+ for(const h of [.10,.46,.84])tube(.56,h,-.36,.315,.045,iron,metal,12)
+ handTruck(k,.62,0,.44,-.35,true)
+ stamp(Ink.Warning,-.52,.52,.48,.42,.48,-.06)
+}
+
+export function coinConveyor(k:Kit,q:Fixture){
+ const {box,tube,text,halo}=k
+ // Token Mill centerpiece: waist-high steel roller conveyor + brass coin-counting hopper (1.5 x 5.2 x 1.18).
+ const len=q.d-.24
+ // Heavy steel frame rails & legs.
+ for(const sx of [-.62,.62]){
+  box(sx,.88,0,.10,.16,len,iron,11)
+  box(sx,.97,0,.12,.04,len,signal,metal)
+  for(const sz of [-2.2,-.75,.75,2.2])box(sx,.44,sz,.10,.88,.10,iron,11)
+ }
+ // Conveyor roller bed & alternating brushed-steel rollers.
+ box(0,.84,0,1.16,.08,len-.08,0x1d242c,11)
+ for(let j=-10;j<=10;j++){
+  cylX(k,0,.91,j*.22,.055,1.12,j%2?steel:brass,metal,8)
+ }
+ // North-end automated Coin-Counting Hopper & digital tally bridge (z = -1.75).
+ box(0,1.22,-1.75,1.34,.52,.82,0x25303c,11)
+ box(0,1.50,-1.75,1.40,.06,.88,brass,metal)
+ tube(0,1.66,-1.75,.42,.28,steel,metal,12,.56)
+ tube(0,1.72,-1.75,.36,.08,gold,metal,12)
+ text('COUNT  •  777',0,1.24,-1.325,1.16,.28,mint,0x102228)
+ halo(0,1.45,-1.25,2.2,1.6,'#52e6ff')
+ // Steel coin catch totes riding along the roller belt, brimming with gleaming gold coin stacks!
+ for(const tz of [-.55,.65,1.78]){
+  box(0,1.06,tz,.88,.22,.76,slate,metal)
+  box(0,1.18,tz,.92,.04,.80,brass,metal)
+  for(let c=-2;c<=2;c++)for(let r=-1;r<=1;r++){
+   const ch=.06+Math.abs((c+r*2)%3)*.06
+   tube(c*.14,1.14+ch/2,tz+r*.20,.055,ch,gold,metal,7)
+  }
+ }
+ // Overflow coin catch bin & spilled gold coins on the floor under the south end.
+ box(.06,.24,2.10,.92,.44,.72,iron,11)
+ for(let m=0;m<8;m++)tube(-.42+m*.12,.02,2.52+(m%2)*.14,.055,.02,gold,metal,6)
+}
+
+export function millShelf(k:Kit,q:Fixture){
+ const {box,tube}=k
+ // Heavy 3-tier industrial shelving (w=1.3, d=3.6, h=2.55) facing West (-X) in Token Mill.
+ for(const sx of [-.56,.56])for(const sz of [-1.68,0,1.68])box(sx,1.26,sz,.09,2.52,.09,0x2a4e6e,metal)
+ for(const sy of [.22,1.14,2.06])box(0,sy,0,1.18,.07,3.44,steel,metal)
+ // Tier 1: tied ivory canvas coin sacks & banded coin-blank crate.
+ for(let s=0;s<4;s++){
+  const sz=-1.30+s*.54
+  tube(0,.50,sz,.24,.48,s%2?ivory:0xdcc6a0,cloth,9,.17)
+  tube(0,.74,sz,.10,.06,brass,metal,8)
+ }
+ box(0,.58,1.04,.94,.66,1.08,0x765a3c,6)
+ box(0,.58,1.04,.98,.09,1.12,iron,11)
+ // Tier 2: stacked brass minting dies & yellow coin totes.
+ for(let d=-2;d<=2;d++)tube(0,1.32,d*.58,.22,.28,d%2?gold:brass,metal,10)
+ // Tier 3: shrink-wrapped token boxes.
+ for(let b=-1;b<=1;b++)box(0,2.34,b*1.04,.88,.48,.86,b===0?0x495868:0x785c3e,6)
+}
+
+export function sackCart(k:Kit,q:Fixture){
+ const {box,tube}=k
+ // Wooden shipping pallet piled with tied canvas coin sacks & token crates + red hand truck.
+ const w=q.w-.36,d=q.d-.28
+ box(-.22,.09,0,w*.68,.16,d,0x825f3c,6)
+ // Tied canvas coin sacks stacked 2 tiers high.
+ for(const [sx,sz,sy] of [[-.56,-.32,.40],[-.12,-.36,.40],[-.52,.28,.40],[-.08,.24,.40],[-.34,-.04,.82]] as const){
+  tube(sx,sy,sz,.23,.44,sy>.6?0xe4cfa8:ivory,cloth,9,.16)
+  tube(sx,sy+.21,sz,.09,.06,brass,metal,7)
+ }
+ // Gleaming gold coin box resting beside the sacks.
+ box(-.32,.36,.44,.58,.36,.42,0x70563c,6,.15)
+ for(let c=-1;c<=1;c++)tube(-.32+c*.15,.58,.44,.06,.12,gold,metal,7)
+ // Red steel hand truck parked alongside.
+ handTruck(k,w*.34,0,.08,.45,true)
+}
+
+export function bullionScale(k:Kit,q:Fixture){
+ const {box,tube,text,halo}=k
+ // High-security Gold Assay & Weighing Station (3.6 x 1.5 x 1.45) facing North (-Z) in Bullion Hall!
+ box(0,.46,0,3.44,.92,1.34,iron,11)
+ box(0,.95,0,3.56,.08,1.44,steel,metal)
+ for(const u of [-1.1,0,1.1])box(u,.46,-.69,.96,.72,.04,slate,metal)
+ // Built-in heavy brass weigh-scale platform on the west half + gleaming gold bars being weighed!
+ box(-.76,1.03,0,1.22,.10,.96,0x222a32,11)
+ box(-.76,1.09,0,1.12,.03,.86,brass,metal)
+ for(let g=0;g<3;g++)box(-.96+g*.24,1.18,-.08,.18,.14,.42,gold,metal)
+ box(-.72,1.33,-.08,.42,.14,.18,0xffd65c,metal,.25)
+ // Digital assay readout display post (facing -Z into Bullion Hall).
+ tube(-.16,1.28,.42,.045,.58,steel,metal,8)
+ box(-.16,1.62,.42,1.26,.40,.14,black,11)
+ // South-back face + North-front face (facing into room at local -Z).
+ k.frame(q.x,B,q.z,Math.PI)
+ text('ASSAY  •  999.9',.16,1.62,-.33,1.12,.28,gold,0x141e26)
+ halo(.16,1.62,-.18,2.2,1.4,'#ffcb68')
+ // Open assay ledger, brass calibration weights & articulated work lamp on east half.
+ box(-1.05,1.01,-.10,.58,.03,.40,ivory,1,.14)
+ for(let w=0;w<4;w++)tube(-.42-w*.12,1.05+w*.015,.22,.04+w*.01,.08+w*.03,brass,metal,8)
+ tube(-1.46,1.02,.28,.10,.04,brass,metal,8)
+ box(-1.46,1.26,.24,.035,.46,.035,brass,metal,0,-.22)
+ tube(-1.32,1.46,.14,.11,.12,gold,metal,8,.04)
+ halo(-1.32,1.38,.10,1.8,1.2,'#ffd18a')
+}
+
+export function ingotCart(k:Kit,q:Fixture){
+ const {box,tube}=k
+ // Armored heavy-duty flatbed bullion cart (2.2 x 1.5 x 1.45) loaded high with gold bars!
+ box(0,.26,0,1.98,.14,1.28,iron,11)
+ box(0,.34,0,2.04,.05,1.34,signal,metal)
+ for(const sx of [-.78,.78])for(const sz of [-.48,.48])tube(sx,.10,sz,.10,.16,black,11,10)
+ // Tubular steel push handle at the east end.
+ for(const sz of [-.52,.52])tube(.96,.68,sz,.038,.84,steel,metal,8)
+ box(.96,1.08,0,.05,.05,1.08,steel,metal)
+ // Stacked gleaming gold bullion pyramid + locked gunmetal vault case.
+ for(let r=0;r<4;r++)for(let u=-1;u<=1;u++)for(let v=-1;v<=0;v++){
+  if(r===3&&u!==0)continue
+  box(-.34+u*.32,.45+r*.16,v*.44+.22,.26,.14,.38,r%2?gold:0xf2c24c,metal)
+ }
+ box(.46,.58,0,.64,.44,.86,0x273340,11,.08)
+ box(.46,.58,.44,.22,.12,.04,gold,metal,.08)
+}
+
+export function sortingBench(k:Kit,q:Fixture){
+ const {box,tube,text,halo}=k
+ // Motorized Coin-Counting & Sorting Bench (3.4 x 1.5 x 1.35) in Sorting Hall.
+ box(0,.46,0,3.24,.90,1.28,iron,11)
+ box(0,.94,0,3.36,.08,1.38,steel,metal)
+ // Twin motorized brass coin-sorting hopper drums + counter readouts.
+ for(const sx of [-.88,.52]){
+  box(sx,1.20,-.12,.88,.44,.64,slate,11)
+  tube(sx,1.52,-.16,.28,.24,brass,metal,12,.38)
+  tube(sx,1.58,-.16,.24,.06,gold,metal,12)
+  box(sx,1.22,.22,.54,.16,.04,0x102228,11)
+  box(sx,1.22,.245,.42,.08,.02,mint,20)
+ }
+ // Color-coded casino chip sorting trays on right end.
+ const cols=[0xa82034,0x1d7c74,ivory,gold]
+ box(1.26,1.02,.10,.62,.08,.76,0x48261e,6)
+ for(let c=0;c<4;c++){
+  const h=.08+(c%3)*.06
+  tube(1.26,1.06+h/2,-.18+c*.16,.055,h,cols[c],11,7)
+ }
+ // Tied canvas coin sacks stowed underneath the bench apron.
+ for(const sx of [-1.05,-.45,.15])tube(sx,.24,.32,.22,.42,ivory,cloth,8,.16)
+ text('SORT  •  B1',-.18,.52,.66,1.8,.34,cream,0x182634)
+ halo(0,1.45,.32,2.8,1.6,'#64d8f0')
+}
+
 export function coolantTankExtras(k:Kit){
  const {box,tube,ring}=k
  // Frosted base ring + bolted side cryo manifold with gauge & red shutoff handwheel (inside r <= 1.98).
@@ -335,6 +639,28 @@ function coolantRoomDetails(k:Kit){
  cylX(k,0,.17,0,.16,1.18,0x346e8e,metal,9)
  box(.82,.025,.24,.36,.05,.36,black,11)
  tube(.82,.28,.24,.13,.50,0xe85a20,11,8,.035)
+
+ // 5) Floor hazard perimeter frames around all 4 coolant tanks + recessed floor drain grates.
+ for(const tx of [-40,-30])for(const tz of [-13,1]){
+  frame(tx,B,tz)
+  for(const s of [-1,1]){
+   box(0,.014,s*2.18,4.42,.010,.09,signal,metal)
+   box(s*2.18,.014,0,.09,.010,4.42,signal,metal)
+  }
+ }
+ drainGrate(k,-35,B,-15.4,1.6,.95)
+ drainGrate(k,-35,B,3.8,1.6,.95)
+ // 6) Overhead hanging industrial cage lamps along center cryo aisle.
+ frame(0,B,0)
+ for(const lz of [-13,-6,1])hangingCageLamp(k,-35,4.62,lz,0xb8f6ff,'#58dcff')
+ // 7) Wall-mounted red fire extinguisher (west wall south of breach), janitorial mop bucket & toppled stool.
+ fireExtinguisher(k,-45.82,B,-2.2,Math.PI/2)
+ mopBucket(k,-25.4,B,-2.6,-Math.PI/2)
+ toppledStool(k,-36.4,B,-2.4,.65)
+ // Outbreak bloodstain & scattered casino chips on the cryo floor.
+ frame(-35,B,-6)
+ k.stamp(Ink.Spill,-1.8,.020,2.8,1.6,1.1,.4,true)
+ for(let j=0;j<8;j++)tube(-3.2+j*.92,.020,(j%3-1)*2.4,.065,.020,j%2?gold:wine,metal,7)
 }
 
 function tokenMillRoomDetails(k:Kit){
@@ -387,6 +713,26 @@ function tokenMillRoomDetails(k:Kit){
  box(0,.44,.26,2.8,.88,.50,iron,11)
  box(0,.90,.26,2.88,.06,.54,rust,11)
  for(let d=-1;d<=1;d++)tube(d*.74,1.06,.26,.28,.24,d===0?gold:steel,metal,12)
+
+ // 5) Floor hazard frames around all 4 coin presses + recessed floor drain grates.
+ for(const px of [30,40])for(const pz of [-13,1]){
+  frame(px,B,pz)
+  for(const s of [-1,1]){
+   box(0,.014,s*2.15,4.36,.010,.09,signal,metal)
+   box(s*2.15,.014,0,.09,.010,4.36,signal,metal)
+  }
+ }
+ drainGrate(k,35,B,-15.6,1.6,.95)
+ drainGrate(k,35,B,4.2,1.6,.95)
+ // 6) Overhead hanging industrial cage lamps along center press aisle.
+ frame(0,B,0)
+ for(const lz of [-13,-6,1])hangingCageLamp(k,35,4.42,lz,cream,'#ffbe68')
+ // 7) Fire extinguisher (east wall south of breach), mop bucket & toppled steel shop stool beside conveyor.
+ fireExtinguisher(k,45.82,B,-2.2,-Math.PI/2)
+ mopBucket(k,25.6,B,-14.8,Math.PI/2)
+ toppledStool(k,33.6,B,-2.4,-.55)
+ frame(35,B,-6)
+ k.stamp(Ink.Spill,1.9,.020,4.8,1.5,1.0,-.3,true)
 }
 
 function bullionAndSortingDetails(k:Kit){
@@ -430,26 +776,77 @@ function bullionAndSortingDetails(k:Kit){
   box(cx,5.12,-28.26,.10,.10,.04,red,lamp,cx<20?.35:-.45)
  }
 
- // 3) Bullion Hall Floor Vault Bay Stripes & Spilled Gold Bars tucked east of pallet 3 (22.9, -33.0).
+ // 3) Bullion Hall Floor Vault Bay Stripes, Drain Grate, Hanging Lamps, Extinguisher & Outbreak Clutter.
  frame(17,B,-32)
  for(const s of [-1,1]){
   box(0,.014,s*2.05,11.2,.010,.11,signal,metal)
   box(s*5.58,.014,0,.11,.010,4.2,signal,metal)
  }
+ drainGrate(k,18.5,B,-27.2,2.2,1.1)
+ frame(0,B,0)
+ for(const lx of [14,21,27.5])hangingCageLamp(k,lx,4.68,-27.2,cream,'#ffc66c')
+ fireExtinguisher(k,10.18,B,-33.2,Math.PI/2)
+ mopBucket(k,12.2,B,-23.6,.35)
+ toppledStool(k,23.2,B,-28.2,.7)
  frame(22.95,B,-33.0,.35)
  box(0,.14,0,.58,.26,.38,slate,metal,.22,.35)
  for(let g=0;g<4;g++)box(.36+g*.16,.075,(g%2-.5)*.28,.38,.12,.18,gold,metal,.4*g)
+ frame(19,B,-27)
+ k.stamp(Ink.Spill,-3.4,.020,1.2,1.5,1.0,.4,true)
+ for(let j=0;j<8;j++)tube(-2.5+j*.85,.020,-1.2+(j%3)*.8,.065,.020,gold,metal,7)
 
- // 4) Sorting Hall subtle North-West inspection board & floor bay striping around sorting pallets (-17, -32).
+ // 4) Sorting Hall: overhead cable tray, hanging cage lamps, drain grate, fire extinguisher, mop bucket & clutter.
  frame(-17,B,-32)
  for(const s of [-1,1]){
   box(0,.014,s*2.05,11.2,.010,.10,signal,metal)
   box(s*5.58,.014,0,.10,.010,4.2,signal,metal)
  }
+ drainGrate(k,-17.5,B,-27.4,2.2,1.1)
+ frame(0,B,0)
+ box(-17.5,5.36,-28.5,15.6,.10,.56,iron,11)
+ for(let r=0;r<10;r++)box(-24.5+r*1.55,5.36,-28.5,.08,.12,.60,steel,metal)
+ for(const lx of [-22,-17.5,-13])hangingCageLamp(k,lx,4.68,-27.4,0xb8f4ff,'#5cd8ff')
+ fireExtinguisher(k,-9.18,B,-32.2,-Math.PI/2)
+ mopBucket(k,-25.2,B,-24.6,.45)
+ toppledStool(k,-16.8,B,-25.6,-.6)
+ frame(-17.5,B,-27.4)
+ k.stamp(Ink.Spill,2.4,.020,.8,1.4,.95,-.35,true)
+ for(let j=0;j<8;j++)tube(-3.2+j*.9,.020,(j%3-1)*.9,.065,.020,j%2?gold:steel,metal,7)
+}
+
+function liftPitDetails(k:Kit){
+ const {frame,box,tube,text,halo}=k
+ // 1) Yellow/black lift threshold safety apron & recessed drainage grate ahead of lift doors (walkable!).
+ frame(0,B,-32.2)
+ for(const s of [-1,1])box(s*2.8,.014,0,.10,.010,7.2,signal,metal)
+ box(0,.014,-3.1,5.6,.010,.12,signal,metal)
+ for(let j=-3;j<=3;j++)box(j*.78,.015,-2.94,.36,.010,.18,j%2?black:signal,metal)
+ drainGrate(k,0,B,-31.4,2.4,.95)
+ // 2) East alcove Elevator Service Breaker Cabinet & ceiling conduit pipes (clear of lift buttons!).
+ frame(6.82,B,-33.8,-Math.PI/2)
+ box(0,1.56,.14,2.2,2.48,.28,0x24303c,11)
+ for(const y of [.28,2.82])box(0,y,.16,2.28,.07,.32,steel,metal)
+ text('LIFT POWER  •  B1',0,2.48,.30,1.98,.34,mint,0x14222c)
+ for(const gx of [-.56,0,.56]){
+  dialGauge(k,gx,1.82,.30,.16)
+  box(gx,1.16,.30,.22,.36,.05,gx===0?red:mint,20)
+ }
+ for(const cx of [-.55,.55])tube(cx,4.35,.14,.07,2.95,steel,metal,8)
+ halo(0,1.9,.55,2.6,1.8,'#4cd8ff')
+ // 3) Wall-mounted fire extinguisher on east wall & NE corner maintenance mop bucket + hand truck.
+ fireExtinguisher(k,6.82,B,-31.8,-Math.PI/2)
+ mopBucket(k,5.2,B,-37.6,-Math.PI*.75)
+ frame(0,B,0)
+ handTruck(k,5.8,0,-35.6,-Math.PI*.65,false)
+ // 4) Overhead steel cable tray & hanging cage lamps over Lift Pit floor.
+ box(0,5.38,-28.5,12.8,.10,.56,iron,11)
+ for(let r=0;r<9;r++)box(-5.6+r*1.4,5.38,-28.5,.08,.12,.60,steel,metal)
+ for(const lx of [-3.6,3.6])hangingCageLamp(k,lx,4.82,-29.2,0xb8f4ff,'#5cd8ff')
 }
 
 export function vaultWorksDetails(k:Kit){
  coolantRoomDetails(k)
  tokenMillRoomDetails(k)
  bullionAndSortingDetails(k)
+ liftPitDetails(k)
 }

@@ -76,7 +76,7 @@ export class Viewmodel {
   private size = new T.Vector2()
   private x = 0
   private turn = 0
-  private tinted?: boolean
+  private tinted?: number
   constructor() {
     this.scene.add(this.pivot)
     this.pivot.add(this.flash)
@@ -179,12 +179,13 @@ export class Viewmodel {
     this.flash.rotation.z = this.sparkle * 0.52
     this.flash.scale.setScalar(0.35 + 0.75 * this.sparkle)
     this.flash.material.opacity = this.sparkle
-    this.flash.material.color.setHex(p.upgraded ? 0xff78ed : 0xffb13d)
-    if (this.active && this.tinted !== p.upgraded) {
-      this.tinted = p.upgraded
+    const tier = Math.max(0, Math.min(3, Math.floor(p.upgraded || 0)))
+    this.flash.material.color.setHex([0xffb13d, 0xff78ed, 0x4de0ff, 0xffb833][tier])
+    if (this.active && this.tinted !== tier) {
+      this.tinted = tier
       this.active.traverse((node) => {
         if (node instanceof T.Mesh && node.material instanceof T.MeshBasicMaterial)
-          node.material.color.setHex(p.upgraded ? 0xf698ff : 0xffffff)
+          node.material.color.setHex([0xffffff, 0xf698ff, 0x7ae8ff, 0xffd966][tier])
       })
     }
   }

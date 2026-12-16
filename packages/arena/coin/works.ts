@@ -2,9 +2,48 @@ import {B,fittings} from '../../simulation/coin'
 import {type Kit,black,cream,gold,brass,steel,mint,wine,red,cloth,lamp,metal,tau} from './kit'
 import {Ink} from './ink'
 import {armoredTruck,bullionCart,bullionPallet,deckBasementRooms,forklift,freightScale,hvGenerator,hvSwitchgear,palletJack,palletRack,securityDesk} from './rooms'
-import {bullionPalletExtras,coolantTankExtras,pressExtras,vaultWorksDetails} from './suites'
+import {bullionPalletExtras,bullionScale,coinConveyor,coolantTankExtras,cryoCrateCluster,cryoShelf,ingotCart,millShelf,pressExtras,sackCart,sortingBench,staffLockerBank,vaultWorksDetails} from './suites'
 
 const rust=0x984225,iron=0x28323b,signal=0xeca537
+
+function laserBeam(k:Kit,ax:number,ay:number,az:number,bx:number,by:number,bz:number,r=.022){
+ const dx=bx-ax,dy=by-ay,dz=bz-az
+ const horiz=Math.hypot(dx,dz),len=Math.hypot(horiz,dy)
+ if(len<.01)return
+ k.box((ax+bx)/2,(ay+by)/2,(az+bz)/2,len,r,r,red,lamp,Math.atan2(-dz,dx),Math.atan2(dy,horiz))
+}
+
+function laserCurtain(k:Kit,ax:number,az:number,bx:number,bz:number,heights:number[],r=.021){
+ const {box,halo}=k
+ const dx=bx-ax,dz=bz-az,yaw=Math.atan2(-dz,dx)
+ // Vertical steel emitter posts anchored floor-to-top at both endpoints.
+ const top=heights[heights.length-1]+.36
+ for(const [px,pz] of [[ax,az],[bx,bz]] as const){
+   box(px,top/2,pz,.14,top,.14,iron,11,yaw)
+   box(px,top+.06,pz,.18,.12,.18,brass,metal,yaw)
+   for(const y of heights){
+     box(px,y,pz,.16,.12,.16,steel,metal,yaw)
+     box(px,y,pz,.07,.06,.19,red,lamp,yaw)
+   }
+ }
+ // Parallel wall-to-wall horizontal beams + symmetric crisscrossing diagonals (no single-point fan!).
+ for(let i=0;i<heights.length;i++){
+   laserBeam(k,ax,heights[i],az,bx,heights[i],bz,r)
+   if(i+1<heights.length){
+     const y0=heights[i],y1=heights[i+1]
+     if(i%2===0)laserBeam(k,ax,y0,az,bx,y1,bz,r*.92)
+     else laserBeam(k,ax,y1,az,bx,y0,bz,r*.92)
+   }
+ }
+ // One crisp full-height symmetric X spanning ankle-to-head across the curtain.
+ if(heights.length>=4){
+   const lo=heights[0],hi=heights[heights.length-2]
+   laserBeam(k,ax,lo,az,bx,hi,bz,r*.9)
+   laserBeam(k,ax,hi,az,bx,lo,bz,r*.9)
+ }
+ halo((ax+bx)/2,(heights[0]+heights[heights.length-1])/2,(az+bz)/2,3.0,2.4,'#ff2838')
+}
+
 export function vaultWorks(k:Kit){
  const {frame,box,tube,halo,stamp,text,rand,ring}=k
  for(const q of fittings){
@@ -21,6 +60,16 @@ export function vaultWorks(k:Kit){
      case 'securityCage':securityDesk(k);break
      case 'bullionPallet':bullionPallet(k);break
      case 'switchgear':hvSwitchgear(k,q);break
+     case 'cryoShelf':cryoShelf(k,q);break
+     case 'cryoLocker':
+     case 'vaultLocker':staffLockerBank(k,q);break
+     case 'cryoCrate':cryoCrateCluster(k,q);break
+     case 'coinConveyor':coinConveyor(k,q);break
+     case 'millShelf':millShelf(k,q);break
+     case 'sackCart':sackCart(k,q);break
+     case 'bullionScale':bullionScale(k,q);break
+     case 'ingotCart':ingotCart(k,q);break
+     case 'sortingBench':sortingBench(k,q);break
      case 'coolant':
        tube(0,1.88,0,1.765,3.46,steel,11,26)
        tube(0,3.96,0,1.74,.734,steel,metal,26,.75)
@@ -32,7 +81,8 @@ export function vaultWorks(k:Kit){
          tube(u,1.655,v,.069,1.97,mint,20,6)
          if(j%4===0)halo(u,1.656,v,2.25,4.5,'#409dd5')
        }
-       text('N₂  •  COLD',0,3.12,1.8,2.28,.48,mint,iron)
+       box(0,3.12,1.87,2.38,.56,.06,iron,11)
+       text('N₂  •  COLD',0,3.12,1.92,2.28,.48,mint,iron)
        coolantTankExtras(k)
        break
      case 'press':
@@ -85,12 +135,72 @@ export function vaultWorks(k:Kit){
  // Crimson velvet treasure carpet and ornate gold trim inside Black Vault.
  tube(0,.025,0,7.8,.035,wine,cloth,72)
  for(const r of [1.675,1.881,6.48,6.91,7.8,8.752])ring(0,.048,0,r,.11,gold,metal,64)
- // Red laser security grid across the upper vault entry vestibule (Coin Rush vault signature).
- for(let j=-2;j<=2;j++){
-   box(j*.85,4.15,-7.36,.035,.035,2.87,red,lamp,j*.18)
-   box(0,4.35+j*.22,-7.6,5.2,.035,.035,red,lamp,0,j*.09)
+ // Red laser security hall: flanking floor-to-ceiling curtains inside the Black Vault vestibule,
+ // ceiling-mounted overhead security grid, and Counting Ring approach corridor lasers.
+ const vaultHeights=[.38,.88,1.42,1.98,2.56,3.18,3.76]
+ for(const s of [-1,1]){
+   // Flanking floor-to-ceiling laser curtains along the inner north vault walls (between jamb and display cases).
+   const a0=s*2.86,a1=s*2.58,rPost=9.64
+   const ax=rPost*Math.sin(a0),az=rPost*Math.cos(a0)
+   const bx=rPost*Math.sin(a1),bz=rPost*Math.cos(a1)
+   laserCurtain(k,ax,az,bx,bz,vaultHeights,.020)
+   // Recessed security conduit housing behind each flanking curtain.
+   const am=(a0+a1)/2
+   frame(9.82*Math.sin(am),B,9.82*Math.cos(am),am+Math.PI)
+   box(0,2.05,.04,2.4,3.6,.12,iron,11)
+   for(const y of [.9,2.05,3.2])box(0,y,.11,2.1,.10,.06,steel,metal)
+   box(0,3.45,.12,1.6,.18,.04,0x2a1016,11)
+   box(0,3.45,.14,1.2,.05,.03,red,lamp)
+   frame(0,B,0)
  }
- halo(0,4.25,-7.6,5.5,2.2,'#ff2838')
+ // Overhead Black Vault entry vestibule laser canopy (y = 4.08..4.72, suspended cleanly from ceiling).
+ for(const s of [-1,1]){
+   const ex=s*2.82
+   box(ex,4.42,-7.55,.16,.84,1.96,iron,11)
+   for(const ez of [-8.35,-6.75])box(ex,5.32,ez,.10,1.08,.10,steel,metal)
+   for(const ez of [-8.28,-7.55,-6.82])for(const ey of [4.12,4.42,4.72]){
+     box(ex-s*.07,ey,ez,.08,.09,.09,brass,metal)
+     box(ex-s*.11,ey,ez,.04,.05,.05,red,lamp)
+   }
+ }
+ for(const ez of [-8.28,-7.55,-6.82]){
+   for(const ey of [4.12,4.42,4.72])laserBeam(k,-2.72,ey,ez,2.72,ey,ez,.022)
+ }
+ // Clean symmetric crisscrossing X-diagonals across the overhead vestibule canopy (zero convergence bug!).
+ laserBeam(k,-2.72,4.12,-8.28,2.72,4.72,-6.82,.020)
+ laserBeam(k,-2.72,4.72,-8.28,2.72,4.12,-6.82,.020)
+ laserBeam(k,-2.72,4.12,-6.82,2.72,4.72,-8.28,.020)
+ laserBeam(k,-2.72,4.72,-6.82,2.72,4.12,-8.28,.020)
+ halo(0,4.42,-7.55,4.8,1.8,'#ff2838')
+
+ // Counting Ring North Approach (Lift Pit -> Black Vault): wall-hugging floor-to-ceiling side laser
+ // curtains + overhead wall-to-wall laser canopy across the x = ±2.90 corridor (z = -18.08..-17.16).
+ const hallHeights=[.38,.92,1.48,2.06,2.66,3.26]
+ for(const s of [-1,1]){
+   laserCurtain(k,s*2.84,-18.08,s*2.84,-17.16,hallHeights,.019)
+   // Upper emitter rail mounted at y = 3.55..4.55 on both corridor walls (clear of wall sconce at z=-16.8).
+   box(s*2.88,4.05,-17.62,.14,1.22,1.08,iron,11)
+   for(const ez of [-18.04,-17.62,-17.20])for(const ey of [3.58,3.90,4.22,4.52]){
+     box(s*2.80,ey,ez,.08,.09,.09,brass,metal)
+     box(s*2.76,ey,ez,.04,.05,.05,red,lamp)
+   }
+ }
+ for(const ez of [-18.04,-17.20]){
+   for(const ey of [3.58,4.05,4.52])laserBeam(k,-2.76,ey,ez,2.76,ey,ez,.021)
+ }
+ laserBeam(k,-2.76,3.58,-18.04,2.76,4.52,-17.20,.019)
+ laserBeam(k,-2.76,4.52,-18.04,2.76,3.58,-17.20,.019)
+ laserBeam(k,-2.76,3.58,-17.20,2.76,4.52,-18.04,.019)
+ laserBeam(k,-2.76,4.52,-17.20,2.76,3.58,-18.04,.019)
+ halo(0,4.05,-17.62,4.2,1.6,'#ff2838')
+
+ // Flanking floor-to-ceiling laser security bays along Counting Ring's outer curved north wall
+ // (r = 16.65, flanking the Lift Pit passage so the approach reads as a full NIKKE security hall).
+ const outerHeights=[.40,.96,1.54,2.14,2.74,3.34]
+ for(const s of [-1,1]){
+   const a0=s*2.88,a1=s*2.64,rOut=16.58
+   laserCurtain(k,rOut*Math.sin(a0),rOut*Math.cos(a0),rOut*Math.sin(a1),rOut*Math.cos(a1),outerHeights,.021)
+ }
  // Treasure display cases and gold-trimmed deposit bays wrapping S/E/W (leaving North entry clear!).
  for(let j=0;j<19;j++){
    const a=-2.48+j*(4.96/18)
@@ -136,10 +246,12 @@ export function vaultWorks(k:Kit){
    for(const y of [.12,2.48])box(u,y,0,1.16,.08,.7,steel,metal)
    box(u+.36,1.3,.38,.06,.24,.06,brass,metal)
    if(i===2){
-     // Ajar staff locker with twin bunny ears peeking out.
+     // Ajar staff locker with crimson-and-gold Tetra jacket & twin bunny ears peeking out.
      box(u-.48,1.25,.62,.06,2.28,.62,0x58687a,11,0.45)
-     box(u-.12,1.65,.18,.08,.36,.06,cream,cloth,0,.15)
-     box(u+.08,1.65,.18,.08,.36,.06,cream,cloth,0,-.15)
+     box(u+.02,1.12,.06,.42,.82,.22,wine,cloth)
+     box(u+.02,1.28,.18,.12,.42,.04,gold,metal)
+     box(u-.12,1.76,.18,.08,.36,.06,cream,cloth,0,.15)
+     box(u+.08,1.76,.18,.08,.36,.06,cream,cloth,0,-.15)
    }
  }
 }

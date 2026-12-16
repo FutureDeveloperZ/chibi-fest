@@ -152,7 +152,7 @@ export function strikeWait(s: Match, inputs: Input[]) {
 }
 
 function reserve(p: Player) {
-  return { ammo: p.ammo, weapon: p.weapon, reserve: p.reserve, upgraded: false }
+  return { ammo: p.ammo, weapon: p.weapon, reserve: p.reserve, upgraded: 0 }
 }
 function roundEnd(s: Match, team: number, reason: string, prize = 3250) {
   const loser = 1 - team

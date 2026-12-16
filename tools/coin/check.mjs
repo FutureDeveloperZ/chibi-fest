@@ -215,6 +215,19 @@ try{
  await shot('press',34,6,-.08,.11,true,true,-6)
  await shot('gold',22,-23,0,.15,true,true,-6)
  await shot('lift',0,-30,0,.077,true,true,-6)
+ await shot('roofMonolith',-34.5,34.5,2.35,.10,true,true,6)
+ await shot('roofSW',-34,29,-2.55,.04,true,true,6)
+ await shot('poolSE',34,29,2.55,.04,true,true,6)
+ await shot('vaultEntry',0,-13.5,Math.PI,.12,true,true,-6)
+ await shot('vaultDoor',0,-14.2,Math.PI,.08,false,true,-6)
+ await shot('vaultBack',0,-4.5,0,.14,true,true,-6)
+ await shot('ringApproach',0,-19.5,Math.PI,.08,true,true,-6)
+ await shot('loading',-22,27,-1.55,.08,true,true,-6)
+ await shot('sorting',-12,-26,-1.0,.08,true,true,-6)
+ await shot('bullion',12,-26,1.0,.08,true,true,-6)
+ await shot('cashier',-13.5,-28.5,-.78,.08,true,true,0)
+ await shot('pitOffice',13.5,-28.5,.78,.08,true,true,0)
+ await shot('crystal',-37,-17,0,.11,true,true,6)
  for(const [name,...args] of [
     ['cutaway',0,.8,0,53,39,28.1],['west',-16,-4,-14,52,36,16],['east',16,-4,14,52,36,16],
     ['rotunda',0,1,9,50,39,21],['stairwell',0,-9,-9,40,39,16]

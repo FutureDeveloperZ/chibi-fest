@@ -5,7 +5,8 @@ import {B,U,rooms,traps,windows,coinLocation} from '../packages/simulation/coin'
 import {coinGoal,coinSlide,coinEntrance,pathDistance} from '../packages/simulation/coin-path'
 import {coinTick,coinUse,coinGuide,chips,coinPrompt,spinAngle,goldTrain} from '../packages/simulation/coin-actions'
 import {move} from '../packages/simulation/mobility'
-import {chase,nearStation,interact} from '../packages/simulation/zombies'
+import {chase,nearStation,interact,stationCost,waveSize,zombieSpeed} from '../packages/simulation/zombies'
+import {damage} from '../packages/simulation/combat'
 import {advanceLift} from '../packages/simulation/lift'
 import {player} from '../packages/simulation/roster'
 
@@ -174,7 +175,46 @@ test('the full shared jackpot quest requires all chips, power gates and the next
  p.points=5000
  take('Pack-a-Punch',1.69)
  assert.equal(p.points,0)
- assert.ok(p.upgraded)
+ assert.equal(p.upgraded,1)
+ const pap=named(s,'Pack-a-Punch')
+ assert.equal(stationCost(p,pap),15000)
+ p.points=15000
+ take('Pack-a-Punch',1.69)
+ assert.equal(p.points,0)
+ assert.equal(p.upgraded,2)
+ assert.equal(stationCost(p,pap),30000)
+ p.points=30000
+ take('Pack-a-Punch',1.69)
+ assert.equal(p.points,0)
+ assert.equal(p.upgraded,3)
+ assert.equal(stationCost(p,pap),0)
+})
+
+test('Coin Rush spawns larger waves, zombies accelerate up to a cap, and points/drops are nerfed',()=>{
+ const coin=casino(1),kino=createMatch({mode:'zombies',map:1,humans:1,seed:777})
+ assert.ok(waveSize(coin)>waveSize(kino))
+ assert.ok(zombieSpeed(5)>zombieSpeed(1))
+ assert.ok(zombieSpeed(10)>zombieSpeed(5))
+ assert.equal(zombieSpeed(20),zombieSpeed(30))
+ const p=coin.players[0]
+ p.points=0
+ const z=player(coin,1,'c301_00')
+ z.team=1;z.protection=0;z.hp=50
+ damage(coin,z,10,p)
+ assert.equal(p.points,5)
+ damage(coin,z,50,p)
+ assert.equal(p.points,65)
+ // 5 kills should no longer drop a powerup; 16th kill drops one.
+ for(let k=2;k<=15;k++){
+   const e=player(coin,k,'c301_00')
+   e.team=1;e.protection=0;e.hp=10
+   damage(coin,e,20,p)
+ }
+ assert.equal(coin.pickups.length,0)
+ const sixteenth=player(coin,16,'c301_00')
+ sixteenth.team=1;sixteenth.protection=0;sixteenth.hp=10
+ damage(coin,sixteenth,20,p)
+ assert.equal(coin.pickups.length,1)
 })
 
 test('a lift call from another level keeps riders on the landing until boarding, then drops the group off together',()=>{

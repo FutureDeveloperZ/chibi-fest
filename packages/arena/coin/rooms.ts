@@ -1,6 +1,7 @@
 import {B,fittings,type Fixture} from '../../simulation/coin'
 import {type Kit,type XYZ,black,brass,cloth,cream,gold,ivory,lamp,metal,mint,red,steel,tau,wine} from './kit'
 import {Ink,inkUV} from './ink'
+import {pottedPalm} from './venues'
 
 const oak=0x5e2c22,slate=0x2c343e,iron=0x232c35,rust=0x8e3f24,amber=0xe6a132,emerald=0x16523b,copper=0xb86434,navy=0x243142
 
@@ -403,6 +404,9 @@ function highRollerDecor(k:Kit){
  }
  frame(48,0,-18,-Math.PI/2)
  for(let j=0;j<6;j++)box((j-2.5)*.38,.018,.55+(j%2)*.4,.36,.022,.055,0x8e5c36,6,j*.7)
+ // Potted Art-Deco palms tucked into unused High Roller corners (clear of all doors & breach!).
+ frame(46.8,0,-24.6);pottedPalm(k)
+ frame(46.8,0,-12.2);pottedPalm(k)
 }
 
 // ============================================================================
@@ -541,6 +545,9 @@ function sportsBookDecor(k:Kit){
  }
  frame(48.5,0,5,-Math.PI/2)
  for(let j=0;j<6;j++)box((j-2.5)*.38,.018,.55+(j%2)*.4,.36,.022,.055,0x8e5c36,6,j*.7)
+ // Potted Art-Deco palms in unused NE/SE corners of Sports Book.
+ frame(47.4,0,11.8);pottedPalm(k)
+ frame(47.4,0,-3.6);pottedPalm(k)
 }
 
 // ============================================================================
@@ -665,6 +672,11 @@ function loadingBayDecor(k:Kit){
  cone(k,-8.4,0,-4.6,true)
  frame(-35,B,39,Math.PI)
  for(let j=0;j<6;j++)box((j-2.5)*.4,.018,.6+(j%2)*.4,.38,.024,.06,0x8a6139,6,j*.8)
+ // Wall-mounted red fire extinguisher & mop bucket near NW Loading Bay pier.
+ frame(-38.2,B,15.18,0)
+ box(0,1.25,.05,.24,.68,.06,iron,11)
+ k.tube(0,1.22,.16,.095,.54,0xc41e26,metal,10)
+ box(0,1.58,.16,.06,.08,.06,brass,metal)
 }
 
 // ============================================================================
@@ -825,12 +837,16 @@ function armoredDockDecor(k:Kit){
  text('TETRA SECURITY',0,3.02,.22,2.48,.46,gold,0x18222e)
  halo(0,2.2,.6,3.2,2.0,'#72c6ff')
 
- // Painted armored bay box & chevron apron on the floor around the Armored Truck.
+ // Painted armored bay box, center drive lane guide & chevron apron on the floor around Armored Truck.
  frame(40.2,B,28.2)
  for(const s of [-1,1]){
    box(0,.018,s*2.15,7.4,.010,.14,amber,metal)
    box(s*3.65,.018,0,.14,.010,4.4,amber,metal)
  }
+ frame(31.5,B,27.5)
+ for(const s of [-1,1])box(0,.016,s*2.4,10.2,.010,.11,amber,metal)
+ for(let j=-2;j<=2;j++)box(j*2.1,.018,0,1.0,.010,.22,amber,1)
+ cone(k,-2.2,0,-1.8,false)
  // Outbreak storytelling: dropped bullion case, scuff & splinters near South breach window (35, 39).
  frame(35,B,39,Math.PI)
  stamp(Ink.Spill,1.2,.020,1.8,1.3,.85,-.4,true)

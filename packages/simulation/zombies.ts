@@ -10,7 +10,7 @@ import { floorBand, gateDistance, floorView, airfield, isAirfield, liftAvailable
 import { clear, dist, slide, waypoint } from './arena.ts'
 import { damage } from './combat.ts'
 import { pickups } from './objectives.ts'
-import { equip, player, stats } from './roster.ts'
+import { ammoMultiplier, equip, maxUpgradeTier, player, stats, upgradeCost, upgradeLevel } from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
 
 function survivorStart(s: Match, p: Player) {
@@ -91,8 +91,11 @@ function loadout(p: Player) {
 }
 
 export function stationCost(p: Player, q: Station) {
+  if (q.kind === 'bench') return upgradeCost(p.upgraded, q.cost)
   const owned = p.weapon === q.kind ? p : p.holster?.weapon === q.kind ? p.holster : p.third?.weapon === q.kind ? p.third : null
-  return owned ? (owned.upgraded ? 900 : Math.floor(q.cost / 2)) : q.cost
+  if (!owned) return q.cost
+  const tier = upgradeLevel(owned.upgraded)
+  return tier ? [0, 900, 1800, 3000][tier] : Math.floor(q.cost / 2)
 }
 export function nearStation(s: Match, p: Player) {
   if (riding(s, p.id)) return
@@ -181,7 +184,7 @@ export function interact(s: Match, p: Player, i: Input) {
     p.interacting = 0
     q.boards++
     if (s.repairs < 6) {
-      p.points += s.double ? 20 : 10
+      p.points += s.double ? 10 : 5
       s.repairs++
     }
   } else {
@@ -196,13 +199,14 @@ export function interact(s: Match, p: Player, i: Input) {
         emit(s, 'interact', q, p.id, -1, (q.name ?? 'Floor') + ' open • Freight lift online')
       }
     } else if (q.kind === 'bench') {
-      if (p.upgraded) return
-      equip(p, p.weapon, true)
+      const next = upgradeLevel(p.upgraded) + 1
+      if (next > maxUpgradeTier) return
+      equip(p, p.weapon, next)
       p.reserve = p.maxAmmo * 5
     } else if (q.kind === p.weapon) p.reserve = p.maxAmmo * 5
     else if (q.kind === p.holster?.weapon)
-      p.holster.reserve = Math.ceil((p.holster.upgraded ? 1.5 : 1) * stats[q.kind].ammo) * 5
-    else if(q.kind===p.third?.weapon)p.third.reserve=Math.ceil(stats[q.kind].ammo*(p.third.upgraded?1.5:1))*5
+      p.holster.reserve = Math.ceil(ammoMultiplier(p.holster.upgraded) * stats[q.kind].ammo) * 5
+    else if(q.kind===p.third?.weapon)p.third.reserve=Math.ceil(stats[q.kind].ammo*ammoMultiplier(p.third.upgraded))*5
     else giveWeapon(p,q.kind)
     p.points -= price
   }
@@ -235,6 +239,9 @@ function approach(s: Match, p: Player, {q,target}: Assignment) {
   })
   if (q.normal) (isCoin(s) ? coinLane : isKino(s) ? theaterLane : airfieldLane).place(p,q)
 }
+export function zombieSpeed(round: number) {
+  return Math.min(6.4, 1.85 + (Math.max(1, round) - 1) * 0.38)
+}
 export function zombieHealth(round: number) {
   const r = Math.max(1, round)
   if (r <= 9) return Math.round(30 + (r - 1) * 18)
@@ -260,7 +267,7 @@ function spawnEnemy(s: Match, assignment: Assignment) {
   p.hp = zombieHealth(s.round)
   s.players[slot] = p
   s.pending--
-  s.nextSpawn = s.tick + Math.round(60 * Math.max(0.4, 1.8 - s.round * 0.14))
+  s.nextSpawn = s.tick + Math.round(60 * Math.max(0.32, (isCoin(s) ? 1.4 : 1.8) - s.round * 0.14))
   emit(s, 'spawn', p, p.id)
 }
 // The gallery crosses a playable corridor. Route via either stair landing
@@ -320,7 +327,7 @@ export function chase(s: Match, p: Player) {
         const gap = distance-lane.distance(o,window)
         return gap < 1.14 && (gap > 0 || (gap === 0 && o.id < p.id))
       })
-      const speed = ahead ? 0 : Math.min(3.8, 1.7 + s.round * 0.13)
+      const speed = ahead ? 0 : Math.min(5.2, 2.1 + s.round * 0.25)
       const x=p.x,z=p.z
       lane.place(p,window,Math.max(lane.sill+.63,distance-speed*lane.speedScale*dt))
       p.vx=(p.x-x)/dt
@@ -382,7 +389,7 @@ export function chase(s: Match, p: Player) {
     p.nextThink = s.tick + 9
   }
   const speed =
-    Math.min(2.8, 1.12 + s.round * 0.11) * (0.8 + s.difficulty * 0.1) * (p.slow ? 0.65 : 1)
+    zombieSpeed(s.round) * (0.8 + s.difficulty * 0.1) * (p.slow ? 0.65 : 1)
   p.vx = p.aimX * speed
   p.vz = p.aimZ * speed
   if (d > 1) slide(s, p, p.vx * dt, p.vz * dt)
@@ -392,8 +399,9 @@ export function chase(s: Match, p: Player) {
     victim.protection = Math.max(victim.protection, 0.35)
   }
 }
-export function waveSize(s: Pick<Match,"round"|"humans">) {
-  return Math.ceil((6 + (s.round - 1) * 3) * (1 + (s.humans - 1) * 0.5))
+export function waveSize(s: Pick<Match, 'round' | 'humans'> & Partial<Pick<Match, 'mode' | 'map'>>) {
+  const scale = s.mode === 'zombies' && s.map === 2 ? 1.5 : 1
+  return Math.ceil((6 + (s.round - 1) * 3) * (1 + (s.humans - 1) * 0.5) * scale)
 }
 
 export function waves(s: Match) {
@@ -413,7 +421,8 @@ export function waves(s: Match) {
   }
   let living = 0
   for (const p of s.players) if (p.hp && p.team) living++
-  const spawning = s.pending > 0 && living < 20 && s.tick >= s.nextSpawn
+  const cap = isCoin(s) ? 28 : 20
+  const spawning = s.pending > 0 && living < cap && s.tick >= s.nextSpawn
   const rebalance = living > 0 && s.tick % 12 === 0
   if (spawning || rebalance) {
     const {assign,distant} = horde(s,rebalance)

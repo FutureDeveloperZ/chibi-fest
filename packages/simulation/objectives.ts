@@ -2,7 +2,7 @@ import {isCoin} from './coin.ts'
 import { dropNames, isDrop } from './drops.ts'
 import { isKino } from './kino.ts'
 import { lines } from './voice.ts'
-import { stats } from './roster.ts'
+import { ammoMultiplier, stats } from './roster.ts'
 import { dist } from './arena.ts'
 import { dt, emit, finish, type Match, type Player } from './types.ts'
 
@@ -36,10 +36,10 @@ export function pickups(s: Match) {
           for (const ally of s.players) {
             if (ally.team) continue
             ally.reserve = ally.maxAmmo * 5
-            if(ally.third)ally.third.reserve=Math.ceil(stats[ally.third.weapon].ammo*(ally.third.upgraded?1.5:1))*5
+            if(ally.third)ally.third.reserve=Math.ceil(stats[ally.third.weapon].ammo*ammoMultiplier(ally.third.upgraded))*5
             if (ally.holster)
               ally.holster.reserve =
-                Math.ceil(stats[ally.holster.weapon].ammo * (ally.holster.upgraded ? 1.5 : 1)) * 5
+                Math.ceil(stats[ally.holster.weapon].ammo * ammoMultiplier(ally.holster.upgraded)) * 5
           }
           item.cd = 1
           break

@@ -5,7 +5,7 @@ import { dt, emit, random, type Match, type Player, type Bullet, type Input } fr
 import { floorView } from './airfield.ts'
 import { sceneryContact, actorContact } from './contacts.ts'
 import { clear, dist, slide, clamp } from './arena.ts'
-import { reloadTime, equip, ladder, roles, stats } from './roster.ts'
+import { damageMultiplier, reloadTime, equip, ladder, roles, stats } from './roster.ts'
 
 import { elimination, recordHit } from './scoring.ts'
 function charge(p: Player, amount: number) {
@@ -26,7 +26,7 @@ export function damage(s: Match, victim: Player, amount: number, source?: Player
     if (source.active > 0 && source.role === 3 && source.hp > 0)
       source.hp = Math.min(source.perks?.includes('Juggernog')?250:100, source.hp + amount * 0.25)
     if (s.mode === 'zombies' && !source.team)
-      source.points += (victim.hp > 0 ? 10 : 100) * (s.double ? 2 : 1)
+      source.points += (victim.hp > 0 ? 5 : 60) * (s.double ? 2 : 1)
   }
   emit(s, 'hit', victim, source?.id ?? -1, victim.id, undefined, impactY)
   if (victim.hp > 0) return
@@ -60,11 +60,11 @@ export function damage(s: Match, victim: Player, amount: number, source?: Player
             : 300
     source.points = Math.min(16000, source.points + bounty)
   }
-  if (s.mode === 'zombies' && victim.team && source.kills % 5 === 0) {
+  if (s.mode === 'zombies' && victim.team && source.kills % 16 === 0) {
     const q = s.stations[victim.breach]
     const pos = q?.normal ? { x: q.x + q.normal.x, z: q.z + q.normal.z } : victim
     s.pickups.push({
-      kind: dropKinds[(source.kills / 5 - 1) % dropKinds.length],
+      kind: dropKinds[(source.kills / 16 - 1) % dropKinds.length],
       x: pos.x,
       z: pos.z,
       deck: victim.deck,
@@ -203,7 +203,7 @@ export function attack(s: Match, p: Player, input: Input) {
   if (!input.fire || p.cooldown || !p.ammo) return
   const w = p.weapon
   const instant = s.mode === 'instagib' || s.purge > 0
-  const power = instant ? 1000 : spec.damage * (p.upgraded ? 2.45 : 1) * (p.empowered ? 2 : 1)
+  const power = instant ? 1000 : spec.damage * damageMultiplier(p.upgraded) * (p.empowered ? 2 : 1)
   const spread = w === 'SG' ? 0.28 : w === 'SMG' || w === 'MG' ? 0.055 : 0
   launch(
     s,

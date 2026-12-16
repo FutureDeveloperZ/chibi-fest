@@ -1,6 +1,6 @@
 import {salon} from './lounge'
 import {betDesk,deckZeroRooms,luxuryCar,oddsWall,sportsBooth,sportsTable,valetDesk,vipBooth,vipRoulette} from './rooms'
-import {aquariumTank,barCounterExtras,cashierDesk,deckZeroVenues,jazzPianoStage,marketStall,pitOfficeDesk} from './venues'
+import {aquariumTank,barCounterExtras,cashierDesk,champagneCart,deckZeroVenues,jazzPianoStage,marketStall,officeSafe,pitOfficeDesk,pottedPalm} from './venues'
 import {fittings,type Fixture} from '../../simulation/coin'
 import {type Kit,tau,brass,black,cream,wine,cloth,metal,gold,lamp} from './kit'
 import {Ink} from './ink'
@@ -96,6 +96,9 @@ export function floor(k:Kit){
    if(style==='sportsBooth')sportsBooth(k,q)
    if(style==='sportsTable')sportsTable(k)
    if(style==='stall')marketStall(k,q)
+   if(style==='champagneCart')champagneCart(k)
+   if(style==='pottedPalm')pottedPalm(k)
+   if(style==='officeSafe')officeSafe(k)
  }
  deckZeroRooms(k)
  deckZeroVenues(k)

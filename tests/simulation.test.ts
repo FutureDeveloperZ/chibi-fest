@@ -161,7 +161,7 @@ test('Zombies wave approaches and idle loss on all maps', () => {
     assert.equal(match.players.length, 1)
     step(match)
     assert.equal(match.players.length, 2)
-    assert.equal(match.pending, 5)
+    assert.equal(match.pending, map === 2 ? 8 : 5)
     run(match, 3600)
     assert.ok(match.over)
     assert.equal(match.winner, 1)

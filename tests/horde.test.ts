@@ -83,10 +83,10 @@ test('twenty fresh attackers divide between four separated survivors on three fl
     { x: 0, z: -27, deck: U },
   ]
   for (const p of s.players) Object.assign(p, positions[p.id])
-  s.pending = 28
-  advance(s, 1400)
+  s.pending = 36
+  advance(s, 1800)
   assert.equal(s.pending, 8)
-  assert.equal(s.players.length, 24)
+  assert.equal(s.players.length, 32)
   const counts = [0, 0, 0, 0]
   for (const p of s.players.slice(4)) {
     const target = s.players[p.pursuit!]
@@ -95,7 +95,7 @@ test('twenty fresh attackers divide between four separated survivors on three fl
     assert.equal(entry.deck, target.deck)
     assert.ok(pathDistance(s, entry, target) < 24)
   }
-  assert.deepEqual(counts, [5, 5, 5, 5])
+  assert.deepEqual(counts, [7, 7, 7, 7])
 })
 
 test('returning zombies avoid a busy teammate without stealing the horde still fighting them', () => {

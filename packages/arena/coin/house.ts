@@ -437,25 +437,25 @@ function indoorShell(k:Kit){
    if(len<.02)continue
    const col=deck===B?0x222c38:0x32141a
    frame((x+X)/2,deck,(z+Z)/2,Math.atan2(dz,-dx),false,'shell')
-   quad([-len/2-.06,6.04,0],[len/2+.06,6.04,0],[len/2+.06,-.16,0],[-len/2-.06,-.16,0],col,11)
+   quad([-len/2-.06,5.94,0],[len/2+.06,5.94,0],[len/2+.06,-.06,0],[-len/2-.06,-.06,0],col,11)
  }
  for(const q of windows){
    const n=q.normal!
    frame(q.x,q.deck!,q.z,Math.atan2(n.x,n.z),false,'shell')
    const col=q.deck===B?0x1a222b:0x1b1218
-   // Inset transom above the breach window opening (y = 2.72..6.04) so culled window cells never leak sky.
-   quad([-1.36,6.04,0],[1.36,6.04,0],[1.36,2.72,0],[-1.36,2.72,0],col,11)
-   quad([-1.62,2.86,-6.2],[1.62,2.86,-6.2],[1.62,-.16,-6.2],[-1.62,-.16,-6.2],col,11)
-   for(const a of [-1,1])quad([a*1.62,2.86,-6.2],[a*1.62,2.86,-.15],[a*1.62,-.16,-.15],[a*1.62,-.16,-6.2],col,11)
+   // Inset transom above the breach window opening (y = 2.72..5.94) so culled window cells never leak sky.
+   quad([-1.36,5.94,0],[1.36,5.94,0],[1.36,2.72,0],[-1.36,2.72,0],col,11)
+   quad([-1.62,2.86,-6.2],[1.62,2.86,-6.2],[1.62,-.06,-6.2],[-1.62,-.06,-6.2],col,11)
+   for(const a of [-1,1])quad([a*1.62,2.86,-6.2],[a*1.62,2.86,-.15],[a*1.62,-.06,-.15],[a*1.62,-.06,-6.2],col,11)
    quad([-1.62,2.86,-6.2],[1.62,2.86,-6.2],[1.62,2.86,-.15],[-1.62,2.86,-.15],col,11)
-   quad([-1.62,-.16,-6.2],[1.62,-.16,-6.2],[1.62,-.16,-.15],[-1.62,-.16,-.15],col,11)
+   quad([-1.62,-.06,-6.2],[1.62,-.06,-6.2],[1.62,-.06,-.15],[-1.62,-.06,-.15],col,11)
  }
- // Inset permanent transoms above every doorway gate (y = height..6.04, strictly above the playable opening).
+ // Inset permanent transoms above every doorway gate (y = height..5.94, strictly above the playable opening).
  for(const q of gates){
    const n=q.normal!,hw=q.span!/2+.10,h=q.name==='Black Vault'?3.84:3.21
    const col=q.deck===B?0x222c38:0x32141a
    frame(q.x,q.deck!,q.z,Math.atan2(n.x,n.z),false,'shell')
-   quad([-hw,6.04,0],[hw,6.04,0],[hw,h,0],[-hw,h,0],col,11)
+   quad([-hw,5.94,0],[hw,5.94,0],[hw,h,0],[-hw,h,0],col,11)
  }
  // Atrium high canopy roof, upper south atrium walls, lift shaft cap and deep ground basin.
  frame(0,0,0,0,false,'shell')
@@ -464,6 +464,8 @@ function indoorShell(k:Kit){
  quad([-2.5,12.05,-40.2],[2.5,12.05,-40.2],[2.5,-6.2,-40.2],[-2.5,-6.2,-40.2],0x181c24,11)
  for(const a of [-1,1]){
    quad([a*2.5,12.05,-40.2],[a*2.5,12.05,-36],[a*2.5,-6.2,-36],[a*2.5,-6.2,-40.2],0x181c24,11)
+ }
+ for(const a of [-1,1]){
    frame(10.25*a,0,15.4,-a*(Math.PI-Math.atan2(7.2,8.5)),false,'shell')
    const width=Math.hypot(8.5,7.2)+.3
    quad([-width/2,12.05,0],[width/2,12.05,0],[width/2,5.8,0],[-width/2,5.8,0],0x2e1218,11)

@@ -117,12 +117,12 @@ export interface Player extends Point {
   overclock: number
   intent: Input
   points: number
-  upgraded: boolean
+  upgraded: number
   reserve: number
   perks?: string[]
   third?: Player['holster']
   boothUntil?: number
-  holster: { weapon: Weapon; ammo: number; reserve: number; upgraded: boolean } | null
+  holster: { weapon: Weapon; ammo: number; reserve: number; upgraded: number } | null
   interacting: number
   swapLock: boolean
   kit: boolean
