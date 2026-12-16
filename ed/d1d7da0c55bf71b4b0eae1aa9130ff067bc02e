@@ -1,0 +1,36 @@
+packages/characters/equipment.ts
+  s_d3bcf4b259cad4::t_cd6b872997bc48 8-27,51-52,205,209-210,216,224-547,549,562,572,578,580,588,606,616,621-622,626,648-651,730,733,736,739,741
+  s_d3bcf4b259cad4::t_8c652d266e30a6 45,58-202,597,612,615,642,646,654-727
+  s_d3bcf4b259cad4::t_53ef8b49b2a926 1-7,28-44,46-50,53-57,203-204,206-208,211-215,217-223,548,550-561,563-571,573-577,579,581-587,589-596,598-605,607-611,613-614,617-620,623-625,627-641,643-645,647,652-653,728-729,731-732,734-735,737-738,740
+packages/characters/zombie-shuffle.ts
+  s_d3bcf4b259cad4::t_8c652d266e30a6 363-419
+  s_d3bcf4b259cad4::t_7785d1dcd0f1ed 1-362,420-558
+packages/engine/field.ts
+  s_d3bcf4b259cad4::t_8c652d266e30a6 11,51-52,122,126,156-159,167-169,174,189-190
+  s_d3bcf4b259cad4::t_74676a27097556 191-193,207,247
+tests/character-visuals.test.ts
+  s_d3bcf4b259cad4::t_1d7c9798e304b6 429-440,447-449,451-493,584-589
+  s_d3bcf4b259cad4::t_0427cf942c29d8 1-428,494-583,590-616
+  s_d3bcf4b259cad4::t_35d434e8e5cd91 441-446
+  s_d3bcf4b259cad4::t_82dc176d958155 450
+packages/characters/index.ts
+  s_d3bcf4b259cad4::t_5e8b12243115f7 20-27,31,35-38,52-54,57-66,72-78,88-90,106,108,111-122,157
+packages/engine/corruption.ts
+  s_d3bcf4b259cad4::t_f668d796686117 2-3,6,15,18,25,38,41,43,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "edd1d7da0c55bf71b4b0eae1aa9130ff067bc02e",
+  "prompts": {},
+  "sessions": {
+    "s_d3bcf4b259cad4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c40-386b-7dd0-8ea3-f4a3bb2273d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
