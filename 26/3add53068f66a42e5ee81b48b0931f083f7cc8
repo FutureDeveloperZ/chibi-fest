@@ -1,0 +1,18 @@
+apps/client/cloud.ts
+  h_0d2b7dea709e7c 16
+apps/client/menu.tsx
+  h_0d2b7dea709e7c 57-58,60
+apps/server/db.ts
+  h_0d2b7dea709e7c 37,88-115,118,120-125,139,171-179,242-250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "263add53068f66a42e5ee81b48b0931f083f7cc8",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
