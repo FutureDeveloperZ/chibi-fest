@@ -1,0 +1,22 @@
+apps/client/cloud.ts
+  h_0d2b7dea709e7c 30-41,49-52,67,78,83
+apps/client/discord.ts
+  h_0d2b7dea709e7c 3,42,49
+apps/client/main.tsx
+  h_0d2b7dea709e7c 144
+apps/client/menu.tsx
+  h_0d2b7dea709e7c 4-9,54,57-61
+apps/server/auth.ts
+  h_0d2b7dea709e7c 80,141-143,307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a9cce3411f33e06065736c0c2150d535391754e9",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
