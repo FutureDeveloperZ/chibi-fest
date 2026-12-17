@@ -1,0 +1,56 @@
+apps/client/ZombieHUD.tsx
+  h_0d2b7dea709e7c 13,170,205,210,224-229
+packages/arena/coin/doors.ts
+  h_0d2b7dea709e7c 100-111
+packages/arena/coin/floor.ts
+  h_0d2b7dea709e7c 3,99-101
+packages/arena/coin/house.ts
+  h_0d2b7dea709e7c 440,446-449,451,453,458,467-468
+packages/arena/coin/rooms.ts
+  h_0d2b7dea709e7c 4,407-409,548-550,675-679,840,846-849
+packages/arena/coin/suites.ts
+  h_0d2b7dea709e7c 1,107-111,235-236,238-535,642-663,716-735,779,785-790,794-796,798,804-844,851
+packages/arena/coin/venues.ts
+  h_0d2b7dea709e7c 401-407,478-479,696-702,754-858,860,862-872,886,888-890,892,894-909,911-913,916-922,960,980-993,1006-1010
+packages/arena/coin/works.ts
+  h_0d2b7dea709e7c 5,8-46,63-72,84-85,138-202,249,251-254
+packages/engine/field.ts
+  h_0d2b7dea709e7c 192
+packages/simulation/coin.ts
+  h_0d2b7dea709e7c 193-197,223-234
+packages/simulation/combat.ts
+  h_0d2b7dea709e7c 8,29,63,67,206
+packages/simulation/objectives.ts
+  h_0d2b7dea709e7c 5,39,42
+packages/simulation/roster.ts
+  h_0d2b7dea709e7c 21-41,43-47,49-50,52-53,123
+packages/simulation/strike.ts
+  h_0d2b7dea709e7c 155
+packages/simulation/types.ts
+  h_0d2b7dea709e7c 120,125
+packages/simulation/zombies.ts
+  h_0d2b7dea709e7c 13,94,96-98,187,202-204,208-209,242-244,270,330,392,402-404,424-425
+packages/viewmodel/index.ts
+  h_0d2b7dea709e7c 79,182-185,188
+tests/airfield-levels.test.ts
+  h_0d2b7dea709e7c 26,33
+tests/coin.test.ts
+  h_0d2b7dea709e7c 8-9,178-217
+tests/horde.test.ts
+  h_0d2b7dea709e7c 86-87,89,98
+tests/simulation.test.ts
+  h_0d2b7dea709e7c 164
+tools/coin/check.mjs
+  h_0d2b7dea709e7c 218-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "df57dc573cb5612070cc4a734e21dfa7dcb1a3db",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
