@@ -1,0 +1,40 @@
+.env.example
+  h_0d2b7dea709e7c 1-11
+apps/client/Lobby.tsx
+  h_0d2b7dea709e7c 2-3,10,25-28,31,48-53
+apps/client/cloud.ts
+  h_0d2b7dea709e7c 1-71
+apps/client/discord.ts
+  h_0d2b7dea709e7c 1-57
+apps/client/main.tsx
+  h_0d2b7dea709e7c 1,10,20-21,33-34,57,59,63-112,117-127,139,156-161
+apps/server/auth.ts
+  h_0d2b7dea709e7c 1-399
+apps/server/db.ts
+  h_0d2b7dea709e7c 1-294
+apps/server/index.ts
+  h_0d2b7dea709e7c 4-5,42-57,62-99,101-106,108-118
+apps/server/service.ts
+  h_0d2b7dea709e7c 146-172
+package-lock.json
+  h_0d2b7dea709e7c 9,14,40-55,525-533,848-862,915-926,934-942,1293-1310,1318-1323,1376-1381,1695-1700,1716-1721,1729-1787,1903-1911,1984-1992,2016-2027,2089-2101,2181-2202,2223-2231
+package.json
+  h_0d2b7dea709e7c 1
+packages/networking/protocol.ts
+  h_0d2b7dea709e7c 4
+packages/progression/index.ts
+  h_0d2b7dea709e7c 18-62,67
+tests/cloud-sync.test.ts
+  h_0d2b7dea709e7c 1-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ed24255e03a534de28da1a29a19f5e5580d25da8",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
