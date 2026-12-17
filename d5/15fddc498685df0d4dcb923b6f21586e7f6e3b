@@ -1,0 +1,22 @@
+apps/client/Lobby.tsx
+  h_0d2b7dea709e7c 161-165
+apps/client/main.tsx
+  h_0d2b7dea709e7c 38
+apps/server/room.ts
+  h_0d2b7dea709e7c 43,117-121
+apps/server/service.ts
+  h_0d2b7dea709e7c 115-117
+packages/networking/index.ts
+  h_0d2b7dea709e7c 9,138-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d515fddc498685df0d4dcb923b6f21586e7f6e3b",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
