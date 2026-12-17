@@ -1,0 +1,20 @@
+apps/client/Lobby.tsx
+  h_0d2b7dea709e7c 27,32,52-53
+apps/client/discord.ts
+  h_0d2b7dea709e7c 18
+apps/client/main.tsx
+  h_0d2b7dea709e7c 90-102,133
+tools/cache.mjs
+  h_0d2b7dea709e7c 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a7082f299420c8de37e08eef1700df04e62c4475",
+  "prompts": {},
+  "humans": {
+    "h_0d2b7dea709e7c": {
+      "author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
