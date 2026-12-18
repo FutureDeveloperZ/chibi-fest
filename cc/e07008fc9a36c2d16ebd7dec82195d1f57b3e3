@@ -1,0 +1,32 @@
+PERFORMANCE.md
+  s_a314f6fd67f209::t_13541bc29cf140 4
+HOSTING.md
+  s_a314f6fd67f209::t_13541bc29cf140 8,14
+tools/check.mjs
+  s_a314f6fd67f209::t_13541bc29cf140 26-37
+tools/testing/cache.mjs
+  s_a314f6fd67f209::t_34dd080ba53fb7 3-162,165
+  s_a314f6fd67f209::t_a27510e1a450a5 1-2,163-164,166-172
+TESTING.md
+  s_a314f6fd67f209::t_08d3e380f8cc35 17
+tools/cache.mjs
+  s_a314f6fd67f209::t_3469f92d4cd159 1-81
+tools/test-all.mjs
+  s_a314f6fd67f209::t_119913608bd07f 166-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cce07008fc9a36c2d16ebd7dec82195d1f57b3e3",
+  "prompts": {},
+  "sessions": {
+    "s_a314f6fd67f209": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2860d-2951-7713-a0d9-d627e12a2d2c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
