@@ -1,7 +1,7 @@
 # Measurements
 Intel Core i5-12400F, Node 26.14.0. Chromium WebGL2 via ANGLE Vulkan SwiftShader software rasterization, device scale 1. High preset, default shadows. Production preview on loopback, single page. Pass 3 used 2.6-second requestAnimationFrame samples after startup. 1366×768 lobby 13.25 FPS, 1280×720 Cube Chase 6.34 FPS. The preceding match sample was 10.34 FPS. CPU rendering is highly variable. No native GPU, phone, 60 Hz or 120 Hz certification. Portrait captures use browser emulation.
 A separate isolated plaza render with Rapi measured 14 calls, 63,196 triangles and eight textures. Initial geometry-only arena checks measured 5–6 calls and 10,572–23,260 triangles before scenery and actors. See [simulation](docs/simulation.md) for CPU tick costs and [multiplayer](MULTIPLAYER.md) for traffic.
-Vite lazy-loads field rendering and solo simulation. About 763 MiB on disk is mostly character packs. Only a small subset is precached. Late-bound actors share decoded clips and meshes. Static surfaces use instancing, city LOD and texture atlases. A large main chunk remains. Run dev with ?profile to see current render counters.
+Vite lazy-loads field rendering and solo simulation. About 763 MiB on disk is mostly character packs. Character packs and environment files are cached on demand by content revision. Late-bound actors share decoded clips and meshes. Static surfaces use instancing, city LOD and texture atlases. A large main chunk remains. Run dev with ?profile to see current render counters.
 
 ## Rewrite checks
 The spawn capture at 960 × 540 recorded 134 draw calls and 262,864 triangles

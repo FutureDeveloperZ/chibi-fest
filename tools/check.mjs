@@ -23,7 +23,18 @@ await btn('Lobby')
 await page.setViewportSize({width:390,height:844});await shot('mobile')
 await btn('Locker');await shot('mobile-locker');await btn('Lobby')
 await page.setViewportSize({width:1280,height:720})
-}await context.setOffline(true);await page.reload();await page.waitForTimeout(800)
+}
+// Warm the actual maps and characters before exercising offline replay.
+for(const id of ['1','2']){
+ await page.getByRole('combobox',{name:'Map'}).selectOption(id)
+ await page.locator('.big').click()
+ await btn('Start')
+ await page.locator('.health').waitFor({timeout:90000})
+ await page.keyboard.press('Escape')
+ await btn('Lobby')
+}
+await page.getByRole('combobox',{name:'Map'}).selectOption('1')
+await context.setOffline(true);await page.reload();await page.waitForTimeout(800)
 await page.locator('.big').click()
 await btn('Start');await page.locator('.health').waitFor({timeout:30000});active=true
 await page.keyboard.down('d');await page.mouse.move(900,360);await page.mouse.down();await shot('gameplay');console.log(await metrics());await page.mouse.up();await page.keyboard.up('d')

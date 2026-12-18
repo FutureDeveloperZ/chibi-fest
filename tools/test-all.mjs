@@ -163,6 +163,8 @@ if (full) {
     results.push({ name: 'production-isolation', status, leaks })
     console.log('[' + status + '] production-isolation', leaks)
     await run('cache', ['tools/cache.mjs'])
+    if (results.at(-1).status === 'PASS' && existsSync(process.env.CHROMIUM_PATH || '/usr/bin/chromium'))
+      await run('cache-browser', ['tools/testing/cache.mjs'])
   } else results.push({ name: 'cache', status: 'BLOCKED' })
 }
 if (!results.length) throw Error('Unknown suite ' + scope)
