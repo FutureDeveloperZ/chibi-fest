@@ -1,3 +1,4 @@
+import {paintAmmo} from './chalk'
 import { clear, sight } from '../simulation/arena'
 import { MuzzleLights } from '../rendering/lighting'
 import { Impacts } from '../rendering/impacts'
@@ -114,6 +115,7 @@ export class Field {
     this.sun = fieldLight(this.scene, s.mode, prefs)
     if (s.mode === 'zombies') this.drops = dropDisplay(this.scene)
     if (s.mode === 'zombies') {
+      paintAmmo(this.scene,s)
       this.impacts = new Impacts(prefs.quality < 2 ? 64 : 160)
       this.lights = new MuzzleLights(this.scene, slot, this.impacts, s.map)
       this.scene.add(this.impacts.batch)
@@ -147,7 +149,7 @@ export class Field {
       this.scene.add(m)
     }
     for (const [index, q] of s.stations.entries()) {
-      if (isCoin(s)) continue
+      if (isCoin(s) || q.chalkHeight) continue
       if (isKino(s) && (q.kind === 'kino' || q.kind === 'door' || q.kind === 'bench')) continue
       const detail = station(q, 0.7)
       if (isKino(s) && q.kind === 'window' && q.normal) detail.group.translateZ(-theaterLane.sill)
@@ -460,7 +462,6 @@ export class Field {
     this.view?.dispose()
     this.lights?.dispose()
     this.environment.dispose()
-    this.stations.forEach((s) => s.detail.dispose())
     this.equipment.forEach((e) => e.dispose())
     this.equipment.clear()
     this.weaponCache.dispose()

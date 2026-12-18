@@ -1,3 +1,4 @@
+import {doorViews} from "../testing/door-views.mjs"
 // Render deterministic gameplay views with the same Field and controls used by the game.
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
@@ -50,6 +51,8 @@ try{
    }
    await new Promise(resolve=>setTimeout(resolve,125))
   }
+  const {viewsFor}=await import("/tools/testing/door-views.mjs")
+  window.doorViews=()=>viewsFor(s.stations)
   window.draw=([x,z,yaw,pitch,power=false,clean=true,deck=0])=>{
    s.tick=480
    s.lift.unlocked=power
@@ -112,7 +115,9 @@ try{
   await page.screenshot({path:directory+'/'+name+'.jpg',quality:94})
  }
  if(!requested.length||requested.some(x=>x!=='low')){
+ if(requested.includes("ammo"))await page.setViewportSize({width:660,height:372})
  await page.evaluate(()=>window.loadField(3))
+ if(requested.includes("ammo"))await doorViews(page,directory)
  await shot('doors',0,33.8,Math.PI,-.025)
  await shot('spawn',0,35,0,.095,false,false)
  await shot('marquee',0,30.6,0,.23)

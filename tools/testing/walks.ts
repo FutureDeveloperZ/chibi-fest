@@ -11,7 +11,7 @@ type Cell = { x: number; z: number; deck: number; steps: number }
 const key = (p: Cell) => [Math.round(p.x * 1000), Math.round(p.z * 1000), p.deck.toFixed(3)].join(',')
 const stride = 0.5
 // Every edge must support the reverse movement, including its original floor.
-function walk(s: Match, from: Cell, x: number, z: number) {
+export function walk(s: Match, from: Cell, x: number, z: number) {
   const to = { ...from, steps: from.steps + 1 }
   for (let i = 0; i < 6; i++) slide(s, to, x / 6, z / 6)
   if (Math.hypot(to.x - from.x - x, to.z - from.z - z) > 1e-6) return

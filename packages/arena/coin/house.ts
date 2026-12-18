@@ -1,3 +1,4 @@
+import {casino} from '../../simulation/ammo'
 import {windowApproach} from './exterior'
 import {curvedStairs,grandStair} from './staircase'
 import {goldenSun,planter} from './sun'
@@ -228,6 +229,8 @@ export function architecture(k:Kit){
      }
      const t=u-span/2,px=mid-u*dx/len,pz=back-u*dz/len
      const tx=mid-t*dx/len,tz=back-t*dz/len
+     const chalk=casino.some(([y,x,z])=>deck===y&&Math.hypot(px-x,pz-z)<1.65)||
+       devices.some(q=>q.chalkHeight&&q.deck===deck&&Math.hypot(px-q.x,pz-q.z)<1.65)
      const nearSill=windows.some(q=>q.deck===deck&&Math.hypot(q.x-tx,q.z-tz)<1.88)
      const nearStairMouth=Math.abs(Math.abs(tx)-30)<2.65&&tz>=11.4&&tz<=21.6
      const blockedBay=(deck===0&&((Math.abs(px-32)<.8&&Math.abs(pz+18.6)<2.4)||(Math.abs(px-31.5)<.8&&pz>3.2&&pz<12.2)))||
@@ -251,9 +254,12 @@ export function architecture(k:Kit){
          const premium=deck===U||back< -25
          const id=(premium?4:0)+Math.floor(rand()*4),aspect=premium?.75:.5
          const h=Math.min(3.35,(span-.79)/aspect)
-         if(roomForArt(w,px,pz,h*aspect/2))poster(id,u,3.25,.236,h)
-         else for(const side of [-1,1])box(u,3.24+side*.32,.201,.394,.394,.025,brass,metal,0,.785)
-       }else if(!blockedBay){
+         // Consume the same random draws so other rooms retain their artwork.
+         if(!chalk){
+           if(roomForArt(w,px,pz,h*aspect/2))poster(id,u,3.25,.236,h)
+           else for(const side of [-1,1])box(u,3.24+side*.32,.201,.394,.394,.025,brass,metal,0,.785)
+         }
+       }else if(!blockedBay&&!chalk){
          for(const a of [-1,1])for(const b of [-1,1])box(u+a*.39,3.3+b*.74,.203,.047,1.7,.046,gold,metal,0,a*b*.48)
        }
      }else{
@@ -266,7 +272,8 @@ export function architecture(k:Kit){
      }
      if(!blockedBay&&span>2.35&&rand()<.28){
        const x=u+rand()-.5
-       k.stamp(rand()<.45?Ink.Print:Ink.Split,x,1.75,.19,1.13,1.1,rand()-.5)
+       const mark=rand()<.45?Ink.Print:Ink.Split,rotation=rand()-.5
+       if(!chalk)k.stamp(mark,x,1.75,.19,1.13,1.1,rotation)
        if(rand()<.43)k.stamp(Ink.Warning,u,.72,.194,.55,.69,rand()*.54-.27)
      }
      if(i%2===0){

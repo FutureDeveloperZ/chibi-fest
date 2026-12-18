@@ -209,6 +209,9 @@ export interface Station extends Point {
   openedAt?: number
   brokenAt?: number
   serviceHall?: boolean
+  chalkHeight?: number
+  chalkWidth?: number
+  chalkBack?: number
   boards: number
   open: boolean
 }

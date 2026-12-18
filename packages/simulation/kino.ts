@@ -1,3 +1,4 @@
+import {placeAmmo} from './ammo.ts'
 import plan from './kino.json' with {type:'json'}
 import type { Match, Station, Cover, Point } from './types.ts'
 
@@ -90,6 +91,7 @@ export function kino(s:Match){
  function wall(x:number,z:number,w:number,d:number,h=12){s.cover.push({x,z,w,d,h})}
  function place(kind:Station['kind'],x:number,z:number,cost=0,extra:Partial<Station>={}){
     const q:Station={kind,x,z,cost,deck:kinoFloor(x,z),boards:kind==='window'?4:0,open:false,...extra}
+    if(kind==='AR'||kind==='SG'||kind==='SMG'){q.chalkHeight=1.72;q.chalkBack=.665}
     s.stations.push(q)
     return q
  }
@@ -127,8 +129,8 @@ export function kino(s:Match){
    wall(side*outer,(foot+landing)/2,.22,foot-landing,gallery+1)
    wall(23+2*side,(7+foyerFoot)/2,.22,7-foyerFoot,gallery+1)
    place(side<0?'SG':'AR',12*side,24,500,{normal:{x:0,z:-1}})
-   place('SMG',28*side,11,1000,{normal:{x:-side,z:0}})
-   place(side<0?'AR':'SMG',side<0?-18:28,side<0?-3.8:3,side<0?1200:1000,{normal:{x:-1,z:0}})
+   place('SMG',28*side,11,600,{normal:{x:-side,z:0}})
+   place(side<0?'AR':'SMG',side<0?-18:28,side<0?-3.8:3,side<0?500:1000,{normal:{x:-1,z:0}})
  }
  wall((17+outer)/2,balconyEdge,17-outer,.26,gallery+1)
  // The stationary furniture has simple, independent navigation proxies.
@@ -159,9 +161,10 @@ export function kino(s:Match){
  for(const [x,z] of plan.turrets)place('kino',x,z,1500,{device:'turret',name:z===-17?'Stage turret':'Foyer turret'})
  const first=Math.floor(random(s)*(plan.boxes.length-1))
  plan.boxes.forEach(([x,z],i)=>place('kino',x,z,950,{device:'box',name:'Mystery Box',open:i!==first}))
- place('AR',-7,-24,1200,{normal:{x:0,z:1}})
+ place('AR',-7,-24,500,{normal:{x:0,z:1}})
  place('door',0,-24,0,{name:powerName,normal:{x:0,z:1}})
  wall(0,11,6,.6,3)
  wall(0,-13,14.6,.6,8.7)
+ placeAmmo(s,'theater')
 }
 export function poweredBarrier(c:Cover){return c.x===0&&powerGates.includes(c.z)}

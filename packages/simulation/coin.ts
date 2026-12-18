@@ -1,3 +1,4 @@
+import {placeAmmo} from './ammo.ts'
 import contours from './coin-plan.json' with {type:'json'}
 import type {Match,Station,Point,Cover} from './types.ts'
 
@@ -256,7 +257,8 @@ export const traps:[string,number,number,number,number,number?][]=[
 export const devices:Station[]=[]
 function add(deck:number,x:number,z:number,name:string,device:Station['device'],cost=0,kind:Station['kind']='kino',destination?:number,angle=0){
  const normal={x:Math.sin(angle),z:Math.cos(angle)}
- devices.push({deck,x,z,name,kind,device,cost,destination,open:false,boards:0,normal})
+ const chalkHeight=kind==='AR'||kind==='SMG'?1.78:undefined
+ devices.push({deck,x,z,name,kind,device,cost,destination,open:false,boards:0,normal,chalkHeight})
 }
  for(const [name,y,x,z,,angle] of traps)add(y,x,z,name,'trap',1000,'kino',undefined,angle??0)
  for(const y of coinDecks){
@@ -268,9 +270,9 @@ function add(deck:number,x:number,z:number,name:string,device:Station['device'],
  add(0,34,21.62,'Stamin-Up','perk',2000)
  add(B,39.75,15.62,'Double Tap','perk',2000)
  add(U,-24.12,21.5,'Mule Kick','perk',4000,'kino',undefined,-Math.PI/2)
- add(0,8.25,24.75,'M14',undefined,500,'AR',undefined,-Math.PI/4)
- add(0,-34,21.34,'MP40',undefined,1000,'SMG')
- add(B,-14,-36.16,'MPL',undefined,1000,'SMG')
+ add(0,8.767,25.233,'M14',undefined,500,'AR',undefined,-Math.PI/4)
+ add(0,-34,21.34,'MP40',undefined,600,'SMG')
+ add(B,-15.5325,-36.16,'MPL',undefined,600,'SMG')
  add(U,0,21.3,'Pack-a-Punch',undefined,5000,'bench')
  add(0,-18,-25.67,'Mystery Box','box',950,'kino',undefined,Math.PI)
  add(0,47.9,-1.5,'Mystery Box','box',950,'kino',undefined,-Math.PI/2)
@@ -283,7 +285,7 @@ function add(deck:number,x:number,z:number,name:string,device:Station['device'],
  add(U,0,-31,'Jackpot','encore')
 // Footprints are shared by the renderer, player movement and the horde.
 export function footprint(q:Station){
- if(q.kind==='lift')return
+ if(q.kind==='lift'||q.chalkHeight)return
  if(q.device==='perk')return [1.25,.88,2.25]
  if(q.device==='trap')return [.59,.46,1.26]
  if(q.device==='chip')return [.78,.78,.93]
@@ -297,4 +299,5 @@ export function coinRush(s:Match){
  s.lift={unlocked:false,readyAt:0,parked:0}
  s.stations.push(...[...gates,...windows,...devices].map(q=>({...q})))
  s.cover=fittings.map(({x,z,w,d,h,deck})=>({x,z,w,d,h,deck}))
+ placeAmmo(s,'casino')
 }

@@ -188,14 +188,6 @@ export function machines(k:Kit,s:Match){
        text('MOON STAGE  •  ENCORE',0,2.14,.69,2.38,.36,accent,0x270c1b)
        halo(0,1.65,.85,3.2,2.0,'#ffbe5c')
      }
-   }else{
-     // Blue wall-buy kiosk.
-     box(0,1.026,0,w,1.792,d,black,11)
-     for(const h of [.166,.918,1.922])box(0,h,0,w+.06,.043,d+.046,0x6cd5ff,lamp)
-     text(q.name!,0,1.563,.204,1.456,.45,0x87dbff)
-     text(q.cost+' PTS',0,1.151,.204,.957,.239)
-     art(9,0,.547,.196,.833,.554)
-     halo(0,1.7,.398,3.04,1.25,'#5cb6ff')
    }
  }
  return (match:Match,t:number,eye:T.Vector3)=>{for(const apply of change)apply(match,t,eye)}

@@ -1,3 +1,4 @@
+import {doorViews} from "../testing/door-views.mjs"
 // Render deterministic gameplay views with the same Field and controls used by the game.
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
@@ -51,6 +52,8 @@ try{
    }
    await new Promise(resolve=>setTimeout(resolve,125))
   }
+  const {viewsFor}=await import("/tools/testing/door-views.mjs")
+  window.doorViews=()=>viewsFor(s.stations)
   window.draw=([x,z,yaw,pitch,power=false,clean=true,deck=0])=>{
    for(const q of s.stations)if(q.kind==='door')q.open=power
    Object.assign(s.players[0],{x,z,deck})
@@ -98,7 +101,9 @@ try{
  }
  if(!requested.length||requested.some(x=>x!=='low')){
  if(requested.includes('budget'))await page.setViewportSize({width:256,height:144})
+ if(requested.includes("ammo"))await page.setViewportSize({width:660,height:372})
  await page.evaluate(()=>window.loadField(3))
+ if(requested.includes("ammo"))await doorViews(page,directory)
  if(requested.includes('budget')){
    await page.evaluate(()=>window.beginSweep())
    const rooms=JSON.parse(readFileSync('docs/maps/nino-theater/cameras.json','utf8'))

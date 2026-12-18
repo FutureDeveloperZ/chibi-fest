@@ -1,185 +1,5 @@
 import * as T from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import type { Station, Weapon } from '../simulation/types'
-import { artwork } from '../viewmodel'
-
-const loader = new GLTFLoader()
-
-function isWeapon(kind: Station['kind']): kind is Weapon {
-  return kind in artwork
-}
-
-function drawSilhouette(ctx: CanvasRenderingContext2D, kind: Weapon) {
-  ctx.beginPath()
-  if (kind === 'SMG') {
-    ctx.moveTo(105, 118)
-    ctx.lineTo(155, 102)
-    ctx.lineTo(315, 102)
-    ctx.lineTo(315, 110)
-    ctx.lineTo(395, 110)
-    ctx.lineTo(395, 124)
-    ctx.lineTo(315, 126)
-    ctx.lineTo(315, 142)
-    ctx.lineTo(272, 142)
-    ctx.lineTo(260, 196)
-    ctx.lineTo(234, 196)
-    ctx.lineTo(240, 144)
-    ctx.lineTo(192, 144)
-    ctx.lineTo(176, 190)
-    ctx.lineTo(148, 190)
-    ctx.lineTo(158, 144)
-    ctx.lineTo(105, 150)
-    ctx.closePath()
-  } else if (kind === 'SG') {
-    ctx.moveTo(64, 152)
-    ctx.lineTo(140, 116)
-    ctx.lineTo(215, 108)
-    ctx.lineTo(445, 106)
-    ctx.lineTo(445, 122)
-    ctx.lineTo(385, 124)
-    ctx.lineTo(385, 144)
-    ctx.lineTo(285, 144)
-    ctx.lineTo(285, 134)
-    ctx.lineTo(212, 136)
-    ctx.lineTo(186, 174)
-    ctx.lineTo(154, 172)
-    ctx.lineTo(164, 142)
-    ctx.lineTo(68, 182)
-    ctx.closePath()
-  } else if (kind === 'SR') {
-    ctx.moveTo(54, 140)
-    ctx.lineTo(145, 118)
-    ctx.lineTo(190, 112)
-    ctx.lineTo(200, 82)
-    ctx.lineTo(306, 82)
-    ctx.lineTo(314, 108)
-    ctx.lineTo(458, 110)
-    ctx.lineTo(458, 122)
-    ctx.lineTo(324, 126)
-    ctx.lineTo(288, 140)
-    ctx.lineTo(274, 176)
-    ctx.lineTo(246, 176)
-    ctx.lineTo(250, 140)
-    ctx.lineTo(198, 140)
-    ctx.lineTo(184, 180)
-    ctx.lineTo(156, 178)
-    ctx.lineTo(164, 144)
-    ctx.lineTo(54, 170)
-    ctx.closePath()
-  } else if (kind === 'MG') {
-    ctx.moveTo(64, 136)
-    ctx.lineTo(150, 112)
-    ctx.lineTo(186, 98)
-    ctx.lineTo(348, 98)
-    ctx.lineTo(348, 110)
-    ctx.lineTo(446, 110)
-    ctx.lineTo(446, 128)
-    ctx.lineTo(348, 132)
-    ctx.lineTo(310, 146)
-    ctx.lineTo(304, 198)
-    ctx.lineTo(232, 198)
-    ctx.lineTo(230, 148)
-    ctx.lineTo(186, 148)
-    ctx.lineTo(172, 186)
-    ctx.lineTo(144, 184)
-    ctx.lineTo(154, 148)
-    ctx.lineTo(64, 168)
-    ctx.closePath()
-  } else {
-    ctx.moveTo(70, 142)
-    ctx.lineTo(154, 114)
-    ctx.lineTo(205, 104)
-    ctx.lineTo(328, 104)
-    ctx.lineTo(336, 112)
-    ctx.lineTo(436, 112)
-    ctx.lineTo(436, 126)
-    ctx.lineTo(334, 128)
-    ctx.lineTo(302, 144)
-    ctx.lineTo(286, 198)
-    ctx.lineTo(256, 198)
-    ctx.lineTo(264, 144)
-    ctx.lineTo(206, 144)
-    ctx.lineTo(190, 186)
-    ctx.lineTo(162, 184)
-    ctx.lineTo(172, 144)
-    ctx.lineTo(70, 174)
-    ctx.closePath()
-  }
-}
-
-function wallbuyTexture(kind: Weapon, cost: number) {
-  const c = document.createElement('canvas')
-  c.width = 512
-  c.height = 256
-  const ctx = c.getContext('2d')!
-  // Subtle glowing chalk aura behind the weapon
-  const glow = ctx.createRadialGradient(256, 126, 20, 256, 126, 215)
-  glow.addColorStop(0, 'rgba(66, 240, 255, 0.28)')
-  glow.addColorStop(0.55, 'rgba(42, 196, 255, 0.10)')
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)')
-  ctx.fillStyle = glow
-  ctx.fillRect(0, 0, 512, 256)
-
-  // Sketchy chalk corner brackets
-  ctx.strokeStyle = 'rgba(186, 248, 255, 0.72)'
-  ctx.lineWidth = 3
-  ctx.shadowColor = '#3deeff'
-  ctx.shadowBlur = 10
-  for (const [x, y, dx, dy] of [
-    [18, 18, 28, 24],
-    [494, 18, -28, 24],
-    [18, 238, 28, -24],
-    [494, 238, -28, -24],
-  ]) {
-    ctx.beginPath()
-    ctx.moveTo(x, y + dy)
-    ctx.lineTo(x, y)
-    ctx.lineTo(x + dx, y)
-    ctx.stroke()
-  }
-
-  // Chalk weapon outline (double-stroked for CoD Zombies chalk feel)
-  ctx.save()
-  ctx.translate(46, -26)
-  ctx.scale(0.82, 0.82)
-  ctx.fillStyle = 'rgba(128, 242, 255, 0.08)'
-  drawSilhouette(ctx, kind)
-  ctx.fill()
-  ctx.strokeStyle = 'rgba(102, 238, 255, 0.65)'
-  ctx.lineWidth = 10
-  ctx.lineJoin = 'round'
-  ctx.shadowColor = '#2cebff'
-  ctx.shadowBlur = 18
-  ctx.stroke()
-  ctx.strokeStyle = '#ecfeff'
-  ctx.lineWidth = 3.6
-  ctx.setLineDash([14, 5, 6, 4])
-  ctx.shadowBlur = 6
-  ctx.stroke()
-  ctx.setLineDash([])
-  ctx.restore()
-
-  // Crisp non-overlapping chalk lettering along bottom
-  ctx.shadowColor = '#28e7ff'
-  ctx.shadowBlur = 10
-  ctx.fillStyle = '#ebfeff'
-  ctx.font = '900 32px sans-serif'
-  ctx.textAlign = 'left'
-  ctx.fillText(kind, 38, 228)
-  ctx.textAlign = 'center'
-  ctx.font = '700 20px monospace'
-  ctx.fillStyle = '#9ceeff'
-  ctx.fillText(`AMMO ${Math.floor(cost / 2)}`, 256, 226)
-  ctx.textAlign = 'right'
-  ctx.font = '900 32px sans-serif'
-  ctx.fillStyle = '#ffe57f'
-  ctx.shadowColor = '#ffae2b'
-  ctx.fillText(`${cost} PT`, 474, 228)
-
-  const tex = new T.CanvasTexture(c)
-  tex.colorSpace = T.SRGBColorSpace
-  return tex
-}
+import type { Station } from '../simulation/types'
 
 function windowExteriorTexture() {
   const c = document.createElement('canvas')
@@ -352,7 +172,6 @@ export function station(q: Station, wallOffset = 0.56) {
     g.rotation.y = q.x < 0 ? Math.PI / 2 : -Math.PI / 2
   else if (q.z > 0) g.rotation.y = Math.PI
   const boards: T.Mesh[] = []
-  let active = true
 
   function part(
     x: number,
@@ -376,7 +195,6 @@ export function station(q: Station, wallOffset = 0.56) {
 
   const dark = 0x142236,
     gray = 0x455568,
-    light = 0x7e95a8,
     amber = 0xffbe48
 
   if (q.kind === 'door') {
@@ -497,46 +315,6 @@ export function station(q: Station, wallOffset = 0.56) {
       g.add(m)
       boards.push(m)
     }
-  } else if (isWeapon(q.kind)) {
-    // CoD Zombies-style Wallbuy: flush wall plate + glowing chalk outline + 3D mounted gun
-    const z0 = -wallOffset
-    const boardY = 1.54
-    // Slim dark steel mounting panel (works cleanly on concrete walls & chain-link fences)
-    part(0, boardY, z0 + 0.02, 1.88, 1.04, 0.04, 0x121b28, false, 0.84)
-    for (const sx of [-0.87, 0.87])
-      for (const sy of [-0.45, 0.45]) part(sx, boardY + sy, z0 + 0.048, 0.045, 0.045, 0.03, light)
-    // Glowing chalk outline & price decal
-    const chalk = new T.Mesh(
-      new T.PlaneGeometry(1.8, 0.96),
-      new T.MeshBasicMaterial({
-        map: wallbuyTexture(q.kind, q.cost),
-        transparent: true,
-        depthWrite: false,
-      }),
-    )
-    chalk.position.set(0, boardY, z0 + 0.052)
-    g.add(chalk)
-    // Compact steel mounting pegs for the 3D weapon
-    for (const px of [-0.3, 0.3]) part(px, boardY + 0.06, z0 + 0.085, 0.04, 0.04, 0.1, 0x5c7288)
-    // Actual 3D weapon mounted horizontally inside the glowing chalk outline
-    const mount = new T.Group()
-    mount.position.set(0, boardY + 0.14, z0 + 0.125)
-    g.add(mount)
-    void loader
-      .loadAsync('/viewmodel/' + artwork[q.kind] + '.glb')
-      .then(({ scene }) => {
-        if (!active) return
-        scene.rotation.y = -Math.PI / 2
-        scene.scale.setScalar(q.kind === 'SMG' ? 0.92 : q.kind === 'SR' ? 1.28 : 1.15)
-        scene.traverse((node) => {
-          if (node instanceof T.Mesh) {
-            node.castShadow = false
-            node.receiveShadow = false
-          }
-        })
-        mount.add(scene)
-      })
-      .catch(() => {})
   } else {
     // Pack-a-Punch / Upgrade Bench
     const z0 = -wallOffset + 0.35
@@ -574,9 +352,6 @@ export function station(q: Station, wallOffset = 0.56) {
         m.rotation.z = (i % 2 ? 1 : -1) * (0.05 + t * 1.34)
         m.rotation.x = t * 5
       })
-    },
-    dispose() {
-      active = false
     },
   }
 }

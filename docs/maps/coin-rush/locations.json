@@ -1885,8 +1885,8 @@
     },
     {
       "deck": 0,
-      "x": 8.25,
-      "z": 24.75,
+      "x": 8.767,
+      "z": 25.233,
       "name": "M14",
       "kind": "AR",
       "cost": 500,
@@ -1895,7 +1895,8 @@
       "normal": {
         "x": -0.7071067811865475,
         "z": 0.7071067811865476
-      }
+      },
+      "chalkHeight": 1.78
     },
     {
       "deck": 0,
@@ -1903,27 +1904,29 @@
       "z": 21.34,
       "name": "MP40",
       "kind": "SMG",
-      "cost": 1000,
+      "cost": 600,
       "open": false,
       "boards": 0,
       "normal": {
         "x": 0,
         "z": 1
-      }
+      },
+      "chalkHeight": 1.78
     },
     {
       "deck": -6,
-      "x": -14,
+      "x": -15.5325,
       "z": -36.16,
       "name": "MPL",
       "kind": "SMG",
-      "cost": 1000,
+      "cost": 600,
       "open": false,
       "boards": 0,
       "normal": {
         "x": 0,
         "z": 1
-      }
+      },
+      "chalkHeight": 1.78
     },
     {
       "deck": 6,
@@ -2073,6 +2076,1001 @@
         "x": 0,
         "z": 1
       }
+    },
+    {
+      "deck": -6,
+      "x": -9.921999999999999,
+      "z": -13.376000000000001,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.6,
+        "z": 0.8
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -3.892425,
+      "z": -16.172646,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.2275,
+        "z": 0.9738
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -15,
+      "z": 31.67,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 15,
+      "z": 31.67,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 15.266657,
+      "z": -23.233343,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -15.266657,
+      "z": -23.233343,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -15.33,
+      "z": -16.625,
+      "kind": "SMG",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 15.05118,
+      "z": 7.118958,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.904,
+        "z": -0.4274
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -4.75,
+      "z": -21.33,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -28.886685,
+      "z": 8.625757,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.8945,
+        "z": -0.4471
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 28.886685,
+      "z": 8.625757,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.8945,
+        "z": -0.4471
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -13.5,
+      "z": -21.83,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -8.016657,
+      "z": 20.483343,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.7071,
+        "z": 0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -5.225,
+      "z": -27.33,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -37.75,
+      "z": -9.33,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 46.266657,
+      "z": -11.233343,
+      "kind": "AR",
+      "normal": {
+        "x": -0.7071,
+        "z": -0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -21.233343,
+      "z": 24.233343,
+      "kind": "AR",
+      "normal": {
+        "x": -0.7071,
+        "z": 0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 21.233343,
+      "z": 24.233343,
+      "kind": "AR",
+      "normal": {
+        "x": 0.7071,
+        "z": 0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -17.625,
+      "z": 29.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 17.625,
+      "z": 29.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 22.3033,
+      "z": -21.83,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -7.118958,
+      "z": 15.05118,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.4274,
+        "z": -0.904
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -22.25,
+      "z": -29.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 22.25,
+      "z": -29.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -11.33,
+      "z": -33,
+      "kind": "AR",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -46.766657,
+      "z": 13.766657,
+      "kind": "AR",
+      "normal": {
+        "x": 0.7071,
+        "z": -0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 46.766657,
+      "z": 13.766657,
+      "kind": "AR",
+      "normal": {
+        "x": -0.7071,
+        "z": -0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 11.33,
+      "z": -33,
+      "kind": "AR",
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -4.15,
+      "z": 18.67,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -2.87,
+      "z": -21.91,
+      "kind": "AR",
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.92,
+      "chalkWidth": 1.22
+    },
+    {
+      "deck": -6,
+      "x": 6.67,
+      "z": -30.5833,
+      "kind": "SMG",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 25.599343,
+      "z": -17.132657,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.7071,
+        "z": 0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 10.516657,
+      "z": 22.983343,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.7071,
+        "z": 0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -32.33,
+      "z": 16.5,
+      "kind": "SMG",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 32.33,
+      "z": 16.5,
+      "kind": "SMG",
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -34.451843,
+      "z": 4.985157,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -17.125,
+      "z": 34.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -10.266657,
+      "z": 36.266657,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 10.266657,
+      "z": 36.266657,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 17.125,
+      "z": 34.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 34.451843,
+      "z": 4.985157,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 37,
+      "z": -16.33,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 37,
+      "z": -13.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -37,
+      "z": -13.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -37,
+      "z": -16.33,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -24.67,
+      "z": -33.6,
+      "kind": "AR",
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -44.604867,
+      "z": 23.525975000000003,
+      "kind": "AR",
+      "normal": {
+        "x": 0.9701,
+        "z": -0.2425
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -8.766657,
+      "z": 35.766657,
+      "kind": "AR",
+      "normal": {
+        "x": 0.7071,
+        "z": -0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 44.604867,
+      "z": 23.525975000000003,
+      "kind": "AR",
+      "normal": {
+        "x": -0.9701,
+        "z": -0.2425
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 24.67,
+      "z": -33.6,
+      "kind": "AR",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -12.752566,
+      "z": -3.481672,
+      "kind": "AR",
+      "normal": {
+        "x": 0.7498,
+        "z": 0.6616
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 12.752566,
+      "z": -3.481672,
+      "kind": "AR",
+      "normal": {
+        "x": -0.7498,
+        "z": 0.6616
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -16.629396,
+      "z": -0.8167639999999999,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.9988,
+        "z": 0.0492
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -22.25,
+      "z": 0.33,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 12.733343,
+      "z": -23.233343,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.7071,
+        "z": -0.7071
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 22.25,
+      "z": 0.33,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -45.641657,
+      "z": -6.891657,
+      "kind": "AR",
+      "normal": {
+        "x": 0.7071,
+        "z": 0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 47.391657,
+      "z": -5.141657,
+      "kind": "AR",
+      "normal": {
+        "x": -0.7071,
+        "z": 0.7071
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 9.125,
+      "z": -33.67,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -20.875,
+      "z": 2.67,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": -31.564,
+      "z": -27.83,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 31.564,
+      "z": -27.83,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 0,
+      "x": 20.875,
+      "z": 2.67,
+      "kind": "AR",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 500,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 15.977500000000001,
+      "z": 15.696000000000002,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.6,
+        "z": -0.8
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 29.9325,
+      "z": 15.33,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -35.623022999999996,
+      "z": 13.047161000000001,
+      "kind": "SMG",
+      "normal": {
+        "x": 0.9469,
+        "z": 0.3217
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 7.447690000000001,
+      "z": -5.45297,
+      "kind": "SMG",
+      "normal": {
+        "x": -0.807,
+        "z": 0.591
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": -31.75,
+      "z": 7.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": -6,
+      "x": 31.75,
+      "z": 7.67,
+      "kind": "SMG",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": -10.33,
+      "z": -18.27,
+      "kind": "SMG",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
+    },
+    {
+      "deck": 6,
+      "x": 10.33,
+      "z": -18.27,
+      "kind": "SMG",
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 600,
+      "boards": 0,
+      "open": false,
+      "chalkHeight": 1.78
     }
   ]
 }

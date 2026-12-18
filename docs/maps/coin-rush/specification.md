@@ -9,7 +9,7 @@ The central stair runs from z −6.5 to −11.5 at x 0, rising 3 m before splitt
 
 See [Vault Works](floor--6.svg), [Grand Casino](floor-0.svg),
 [Sky Club](floor-6.svg) and [locations](locations.json). The location rows
-record name, deck, x and z for each zone, plus four spawns and 114 stations
+record name, deck, x and z for each zone, plus four spawns and 185 stations
 including 34 windows. Teal indicates survivors, red indicates windows and
 amber indicates other stations. The contour source remains coin-plan.json.
 
@@ -23,7 +23,7 @@ device budgets, human playtesting and layout approval remain open.
 
 ## Automated route review
 
-All four spawns reached 37 non-door, non-window stations each. The longest
+All four spawns reached 108 non-door, non-window stations each. The longest
 sampled reversible grid route was 152.5 m, about 27.2 seconds at base run
 speed. These walking routes use stairs and exclude lift shortcuts. All 136
 window-to-spawn chases completed within 71.44 seconds with doors open.
@@ -135,3 +135,67 @@ each route in 2.5 cm steps.
 ```sh
 COIN_OUTPUT=.cache/coin/deep node tools/coin/check.mjs streets hallWest hallEast hallTurn hallGate {tetraWest,tetraEast,bunnyBar,arcade}{Spawn,Turn}
 ```
+
+## Doorway ammunition
+
+Use fixed wall surfaces clear of swinging doors. The [wall sweep](ammo.jpg)
+shows the 74 chalk markings in station order. Their coordinates, normals,
+heights and optional widths are in [the placement list](../../../packages/simulation/ammo.ts).
+The host wall supplies collision. An ordinary refill costs 250 points for
+the 500-point AR or 300 for the 600-point SMG. Upgrade pricing is unchanged.
+
+The [door test](../../../tests/maps-ammo.test.ts) starts at each open
+threshold with all other gates closed. Each column follows the half-metre
+movement graph into the named side until the actual purchase prompt is
+available. Distances are to the interaction point. Both directions are
+checked even when the same gate can open from either room.
+
+| Gate | Connected zones | Cost or unlock | First zone | Second zone |
+| --- | --- | --- | --- | --- |
+| 0 | Marquee ↔ Red Carpet | 750 | AR 500 (10 m) | AR 500 (4 m) |
+| 1 | Grand Stair ↔ Tetra Hall | 1250 | AR 500 (1 m) | AR 500 (8 m) |
+| 2 | Substation ↔ Counting Ring | 750 | SMG 600 (4 m) | SMG 600 (3.5 m) |
+| 3 | Counting Ring ↔ Lift Pit | PWR | SMG 600 (3 m) | SMG 600 (5.5 m) |
+| 4 | Sorting ↔ Lift Pit | 750 | SMG 600 (8.5 m) | SMG 600 (4.5 m) |
+| 5 | Lift Pit ↔ Bullion Hall | 1000 | SMG 600 (3.5 m) | SMG 600 (4 m) |
+| 6 | Counting Ring ↔ Sorting | 750 | SMG 600 (3.5 m) | SMG 600 (3 m) |
+| 7 | Counting Ring ↔ Sorting | 1000 | SMG 600 (3 m) | SMG 600 (3.5 m) |
+| 8 | Token Mill ↔ Bullion Hall | 750 | SMG 600 (3 m) | SMG 600 (2.5 m) |
+| 9 | Counting Ring ↔ Armored Dock | 1000 | SMG 600 (3 m) | SMG 600 (2 m) |
+| 10 | C • Valet Garage ↔ Marquee | 750 | AR 500 (3.5 m) | AR 500 (5 m) |
+| 11 | Valet Garage ↔ Marquee | 750 | AR 500 (4 m) | AR 500 (3.5 m) |
+| 12 | Aquarium ↔ Valet Garage | PWR | AR 500 (3.5 m) | AR 500 (4.5 m) |
+| 13 | Jazz Club ↔ Aquarium | 750 | AR 500 (4 m) | AR 500 (1.5 m) |
+| 14 | Jazz Club ↔ Cashier | 1000 | AR 500 (5.5 m) | AR 500 (1.5 m) |
+| 15 | Cashier ↔ Tetra Hall | 750 | AR 500 (0.5 m) | AR 500 (5.5 m) |
+| 16 | Aquarium ↔ Golden Sun | 1250 | AR 500 (5 m) | AR 500 (2.5 m) |
+| 17 | Moon Stage ↔ Bunny Bar | PWR | SMG 600 (3.5 m) | SMG 600 (0.5 m) |
+| 18 | Loading Bay ↔ Substation | 1000 | SMG 600 (4 m) | SMG 600 (8 m) |
+| 19 | Coolant Tanks ↔ Loading Bay | 750 | SMG 600 (5.5 m) | SMG 600 (4 m) |
+| 20 | Coolant Tanks ↔ Counting Ring | 1250 | SMG 600 (2.5 m) | SMG 600 (3.5 m) |
+| 21 | Crystal Bar ↔ Moon Stage | 1000 | SMG 600 (3.5 m) | SMG 600 (3 m) |
+| 22 | Crystal Bar ↔ Mirror Maze | 750 | SMG 600 (3.5 m) | SMG 600 (3.5 m) |
+| 23 | Mirror Maze ↔ Bunny Bar | 1250 | SMG 600 (3 m) | SMG 600 (6 m) |
+| 24 | Mirror Maze ↔ Roof Garden | 1000 | SMG 600 (2.5 m) | SMG 600 (1.5 m) |
+| 25 | Roof Garden ↔ Prize Pavilion | WIN | SMG 600 (4.5 m) | SMG 600 (3 m) |
+| 26 | Marquee ↔ D • Night Market | 750 | AR 500 (3 m) | AR 500 (3.5 m) |
+| 27 | Marquee ↔ Night Market | 750 | AR 500 (3.5 m) | AR 500 (4 m) |
+| 28 | Night Market ↔ Sports Book | PWR | AR 500 (4.5 m) | AR 500 (3.5 m) |
+| 29 | Sports Book ↔ High Roller | 750 | AR 500 (5 m) | AR 500 (3 m) |
+| 30 | Pit Office ↔ High Roller | 1000 | AR 500 (1.5 m) | AR 500 (5.5 m) |
+| 31 | Tetra Hall ↔ Pit Office | 750 | AR 500 (1.5 m) | AR 500 (0.5 m) |
+| 32 | Golden Sun ↔ Sports Book | 1250 | AR 500 (2.5 m) | AR 500 (5 m) |
+| 33 | Arcade ↔ Moon Stage | PWR | SMG 600 (0.5 m) | SMG 600 (3.5 m) |
+| 34 | Substation ↔ Armored Dock | 1000 | SMG 600 (3 m) | SMG 600 (4 m) |
+| 35 | Armored Dock ↔ Token Mill | 750 | SMG 600 (4 m) | SMG 600 (5.5 m) |
+| 36 | Counting Ring ↔ Token Mill | 1250 | SMG 600 (5 m) | SMG 600 (2.5 m) |
+| 37 | Moon Stage ↔ Suite 777 | 1000 | SMG 600 (3 m) | SMG 600 (3.5 m) |
+| 38 | Dressing Room ↔ Suite 777 | 750 | SMG 600 (3.5 m) | SMG 600 (3.5 m) |
+| 39 | Arcade ↔ Dressing Room | 1250 | SMG 600 (6 m) | SMG 600 (3 m) |
+| 40 | Pool Terrace ↔ Dressing Room | 1000 | SMG 600 (4 m) | SMG 600 (2.5 m) |
+| 41 | Prize Pavilion ↔ Pool Terrace | WIN | SMG 600 (3 m) | SMG 600 (4.5 m) |
+| 42 | Black Vault ↔ Counting Ring | PWR | SMG 600 (8.5 m) | SMG 600 (7 m) |
+
+PWR requires Substation power. WIN requires the encore. The first Marquee side gates enter the C and D passages. The next gates enter Valet Garage and Night Market.
+
+The M14, MP40 and MPL use wall chalk. The freestanding blue kiosks and their collision boxes were removed. The M14 and MPL sit between pilasters.
