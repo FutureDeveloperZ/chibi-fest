@@ -1,5 +1,5 @@
 import type { Station } from '../../simulation/types'
-import { coinReveal, coinApproach, coinSide } from '../../simulation/entrance'
+import { coinReveal, hallWalls, hallSlabs, coinSide } from '../../simulation/entrance'
 import type { Kit } from './kit'
 
 // Clip the distant streets to each breach. A full city mesh behind one
@@ -7,18 +7,26 @@ import type { Kit } from './kit'
 export function windowApproach({ quad, box }: Kit, q: Station) {
   const n = q.normal!
   // Constant UVs store the window origin. RGB stores a cardinal axis and deck.
-  const { indoor, left, right, depth: d } = coinApproach(q)
+  const indoor = q.serviceHall, side = coinSide(q)
   // Store the direction toward the hidden turn for hall finishes.
   const axis = indoor ? { x: n.z * coinSide(q), z: -n.x * coinSide(q) } : n
   const frame = ((axis.x + 1) << 16) | ((axis.z + 1) << 8) | (q.deck! + 6)
   const origin: [number, number, number, number] = [q.x, q.z, q.x, q.z]
   const { offset, width, height: h, depth } = coinReveal
-  const finish = indoor ? 44 : 42
+  if (indoor) {
+    for (const [u, a, v, b] of hallWalls)
+      quad([side*u,0,-a], [side*v,0,-b], [side*v,h,-b], [side*u,h,-a], frame, 44, origin)
+    for (const [u, a, v, b] of hallSlabs) for (const y of [0, h])
+      quad([side*u,y,-a], [side*v,y,-a], [side*v,y,-b], [side*u,y,-b], frame, 44, origin)
+    return
+  }
+  const left = side < 0 ? -5.5 : -offset, right = side > 0 ? 5.5 : offset, d = 3.1
+  const finish = 42
   for (const a of [-offset, offset]) box(a, h / 2, -depth / 2, width, h, depth, 0x484354, 11)
   for (const a of [left, right]) quad([a, 0, 0], [a, 0, -d], [a, h, -d], [a, h, 0], frame, finish, origin)
   quad([left, h, -d], [right, h, -d], [right, 0, -d], [left, 0, -d], frame, finish, origin)
   for (const y of [0, h]) {
-    const kind = !indoor && y === 0 ? 43 : finish
+    const kind = y === 0 ? 43 : finish
     quad([left, y, 0], [right, y, 0], [right, y, -d], [left, y, -d], frame, kind, origin)
   }
 }
@@ -34,14 +42,16 @@ vec3 serviceHall(vec3 site,vec2 origin,vec3 encoded,vec3 n){
   vec2 uv=abs(n.y)>.5?p:vec2(back?p.x:p.y,y);
   float wearMask=texture2D(wear,uv*.28).r;
   float grit=texture2D(wear,uv*1.35).g;
-  float pool=exp(-.48*dot(p-vec2(.55,1.74),p-vec2(.55,1.74)));
+  vec2 lamp=p-vec2(0.,1.35);
+  vec2 spill=p-vec2(1.45,4.35);
+  float pool=exp(-.58*dot(lamp,lamp));
   vec3 col=vec3(.56,.49,.45);
   if(abs(n.y)>.5){
     vec2 seam=abs(fract(p*1.33)-.5);
     col=y<1.?vec3(.36,.29,.28):vec3(.26,.22,.23);
     col*=1.-.45*smoothstep(.48,.5,max(seam.x,seam.y));
-    if(y>2. && abs(p.x-.55)<.82 && abs(p.y-1.74)<.18)
-      return abs(p.y-1.74)<.11?vec3(1.,.8,.5):vec3(.1,.075,.06);
+    if(y>2. && abs(lamp.x)<.82 && abs(lamp.y)<.18)
+      return abs(lamp.y)<.11?vec3(1.,.8,.5):vec3(.1,.075,.06);
   }else{
     if(y<1.02)col=vec3(.38,.105,.13);
     if(y<.14||y>2.62)col=vec3(.15,.1,.11);
@@ -53,7 +63,8 @@ vec3 serviceHall(vec3 site,vec2 origin,vec3 encoded,vec3 n){
     col*=.62+.38*smoothstep(0.,.6,y);
   }
   col*=.55+.58*wearMask+.31*grit;
-  return col*(vec3(.38,.35,.41)+vec3(.96,.72,.48)*pool+vec3(.38,.055,.035)*smoothstep(1.,4.,p.x));
+  vec3 ambient=mix(vec3(.52,.47,.49),vec3(.23,.22,.3),smoothstep(1.,5.55,p.y));
+  return col*(ambient+vec3(.96,.72,.48)*pool+vec3(.72,.18,.08)*exp(-.48*dot(spill,spill)));
 }
 float streetHash(vec2 p){
   return fract(sin(dot(p,vec2(83.31,127.17)))*12471.32);

@@ -1,5 +1,5 @@
 import {B,U,coinBand,coinDecks,outline,walls,gates,windows,fittings,devices,footprint} from './coin.ts'
-import {localBreach,coinReveal,coinApproach} from './entrance.ts'
+import {localBreach,coinReveal,coinSide,hallWalls,hallSlabs} from './entrance.ts'
 import type {Match,Point,Player,Station,Bullet} from './types.ts'
 
 // Collision is derived from the same oriented wall segments as the renderer.
@@ -29,18 +29,22 @@ for(const a of [-1,1]){
 for(const q of windows)solid(q.x,q.z,q.normal!.z,-q.normal!.x,2.6,.29,q.deck!, .44)
 for(const q of windows){
  const n=q.normal!, r=coinReveal
- for(const side of [-r.offset,r.offset]){
-   solid(q.x-n.x*r.depth/2+n.z*side,q.z-n.z*r.depth/2-n.x*side,n.z,-n.x,r.width,r.depth,q.deck!,r.height)
+ if(!q.serviceHall){
+   for(const side of [-r.offset,r.offset]){
+     solid(q.x-n.x*r.depth/2+n.z*side,q.z-n.z*r.depth/2-n.x*side,n.z,-n.x,r.width,r.depth,q.deck!,r.height)
+   }
+   continue
  }
- const {indoor,left,right,depth}=coinApproach(q)
- if(indoor){
-   const middle=(left+right)/2
-   const panel=(u:number,d:number,w:number,l:number,y:number,h:number)=>
-     solid(q.x+n.z*u-n.x*d,q.z-n.x*u-n.z*d,n.z,-n.x,w,l,q.deck!+y,h)
-   panel(middle,depth+.12,right-left,.24,0,r.height)
-   for(const u of [left-.12,right+.12])panel(u,depth/2,.24,depth,0,r.height)
-   for(const y of [-.2,r.height])panel(middle,depth/2,right-left,depth,y,.2)
+ const side=coinSide(q)
+ const panel=(u:number,d:number,w:number,l:number,y:number,h:number)=>
+   solid(q.x+n.z*u*side-n.x*d,q.z-n.x*u*side-n.z*d,n.z,-n.x,w,l,q.deck!+y,h)
+ for(const [u,d,v,e] of hallWalls){
+   const half=r.width/2
+   panel((u+v)/2-Math.sign(e-d)*half,(d+e)/2+Math.sign(v-u)*half,
+     Math.abs(v-u)||r.width,Math.abs(e-d)||r.width,0,r.height)
  }
+ for(const [u,d,v,e] of hallSlabs)for(const y of [-.2,r.height])
+   panel((u+v)/2,(d+e)/2,v-u,e-d,y,.2)
 }
 gates.forEach((q,i)=>solid(q.x,q.z,q.normal!.z,-q.normal!.x,q.span!,.39,q.deck!,6,i))
 for(const f of fittings)solid(f.x,f.z,Math.cos(f.angle??0),-Math.sin(f.angle??0),f.w,f.d,f.deck,f.h!,undefined,['table','cafe','sun','pillar','coolant','island','terrace'].includes(f.style))

@@ -197,7 +197,7 @@ function approach(s: Match, p: Player, { q, target }: Assignment) {
     vx: 0,
     vz: 0,
   })
-  if (q.normal) (isCoin(s) ? coinLane : theaterLane).place(p, q)
+  if (q.normal) (isCoin(s) ? coinLane(q) : theaterLane).place(p, q)
 }
 const pace = { walk: 1.85, run: 6.4, runRound: 10, sprint: 7.6, sprintRound: 20, stride: 10 }
 
@@ -289,7 +289,7 @@ export function chase(s: Match, p: Player) {
     const n = windowNormal(window)
     p.aimX = n.x
     p.aimZ = n.z
-    const lane = isCoin(s) ? coinLane : theaterLane
+    const lane = isCoin(s) ? coinLane(window) : theaterLane
     const distance = window.normal
       ? lane.distance(p, window)
       : (window.x - p.x) * n.x + (window.z - p.z) * n.z

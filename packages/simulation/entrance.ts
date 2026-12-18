@@ -58,24 +58,20 @@ export const theaterLane = approach(street)
 // turn away from nearby rooms and the central lift shaft.
 export const coinSide = (q: Station) => Math.sign(q.x) * (q.normal!.z < 0 ? -1 : 1)
 export const coinReveal = { offset: 1.37, depth: 0.84, width: 0.24, height: 2.78 }
-// Paired service halls beside the Marquee, Grand Stair and Moon Stage gates.
-export function coinApproach(q: Station) {
-  const side = coinSide(q)
-  return {
-    indoor:
-      (q.deck === 0 && Math.abs(q.x) === 10 && q.z === 33.6) ||
-      (q.deck === 0 && Math.abs(q.x) === 3.2 && q.z === -25.36) ||
-      (q.deck === 6 && Math.abs(q.x) === 17.4 && q.z === -17.5),
-    left: side < 0 ? -5.5 : -coinReveal.offset,
-    right: side > 0 ? 5.5 : coinReveal.offset,
-    depth: 3.1,
-  }
-}
-export const coinLane = approach(
-  { sill: 0, bend: 2.4, radius: 0.4, run: 4.9, halfWidth: 1.25 },
-  coinSide,
-  0.8,
-)
+const hall = { sill: 0, bend: 4.3, radius: 0.6, run: 4.9, halfWidth: 1.25 }
+const hallLane = approach(hall, coinSide)
+const streetLane = approach({ ...hall, bend: 2.4, radius: 0.4 }, coinSide, 0.8)
+export const coinLane = (q: Station) => q.serviceHall ? hallLane : streetLane
+
+// Local u points into the blind return. Walk the perimeter in order so
+// collision can put its thickness on the outside of each rendered face.
+const { halfWidth: w, bend, run } = hall
+const near = bend - w, far = bend + w, end = run + 0.6
+export const hallWalls = [
+  [-w, 0, -w, far], [-w, far, end, far], [end, far, end, near],
+  [end, near, w, near], [w, near, w, 0],
+] as const
+export const hallSlabs = [[-w, 0, w, near], [-w, near, end, far]] as const
 
 // Rotate among the short, reachable routes. Give empty lanes priority over
 // a queue, but never send extra attackers across the map to find one.

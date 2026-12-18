@@ -1,4 +1,4 @@
-import {coinLane} from '../packages/simulation/entrance'
+import {coinLane,coinSide} from '../packages/simulation/entrance'
 import {inside,coinSight,coinContact} from '../packages/simulation/coin-path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -295,36 +295,43 @@ test('Coin Rush hides every spawn off to one side and feeds the sill continuousl
  for(const q of windows){
    const n=q.normal!
    p.deck=q.deck!
-   coinLane.place(p,q)
+   const lane=coinLane(q)
+   lane.place(p,q)
    assert.ok(Math.abs(p.aimX*n.x+p.aimZ*n.z)<.35)
    assert.ok(Math.abs((p.x-q.x)*n.z-(p.z-q.z)*n.x)>4.8)
-   const hall=[1,6,15,20,31,32].includes(windows.indexOf(q))
-   assert.equal(coinSight(s,q,{x:q.x-n.x*4.5,z:q.z-n.z*4.5,deck:q.deck},1.42),!hall)
-   assert.ok(coinSight(s,q,{x:q.x-n.x*3,z:q.z-n.z*3,deck:q.deck},1.42))
+   const hall=[1,3,4,5,6,10,11,12,13,15,17,18,19,20,22,25,26,27,31,32].includes(windows.indexOf(q))
+   if(hall)assert.ok(Math.abs((q.x-p.x)*n.x+(q.z-p.z)*n.z-4.3)<1e-6)
+   assert.equal(coinSight(s,q,{x:q.x-n.x*6,z:q.z-n.z*6,deck:q.deck},1.42),!hall)
+   assert.ok(coinSight(s,q,{x:q.x-n.x*5,z:q.z-n.z*5,deck:q.deck},1.42))
    for(const back of [0,.62,1.6])for(const u of [-1.25,0,1.25])for(const edge of [-.48,0,.48]){
      const eye={x:q.x+n.z*u+n.x*back,z:q.z-n.x*u+n.z*back,deck:q.deck}
      assert.equal(coinSight(s,eye,{x:p.x+n.z*edge-n.x*.48,z:p.z-n.x*edge-n.z*.48,deck:q.deck},1.42),false)
    }
-   for(let d=coinLane.length;d>0;d-=.025){
+   for(let d=lane.length;d>0;d-=.025){
      const {x,z}=p
-     coinLane.place(p,q,d)
+     lane.place(p,q,d)
      if(d>.5)assert.ok(!inside(p.x,p.z,p.deck),[q.x,q.z,p.x,p.z].join(","))
      assert.ok(Math.hypot(x-p.x,z-p.z)<.026)
-     assert.ok(Math.abs(coinLane.distance(p,q)-d)<1e-6)
+     assert.ok(Math.abs(lane.distance(p,q)-d)<1e-6)
    }
  }
 })
 
-test('Shots hit each of the six service halls at floor, ceiling and wall distances',()=>{
+test('Shots hit the deep service halls at floor, ceiling and wall distances',()=>{
  const s=casino()
- for(const sign of [-1,1]){
-   for(const [x,y,z,dx,dz] of [[12,0,33.6,1,0],[5.2,0,-25.36,1,0],[17.4,6,-19.5,0,-1]]){
-     const shot={x:sign*x,y:y+1.42,z,kind:'pulse' as const,id:1,owner:0,power:1,life:1,splash:0,hits:[],pierce:0}
-     for(const [forward,vy,side,distance] of [[6,0,0,1.1],[0,6,0,1.36],[0,-6,0,1.42],[0,0,-6,1.37],[0,0,6,5.5]]){
-       const vx=sign*(dx*forward-dz*side),vz=dz*forward+dx*side
-       const hit=coinContact(s,{...shot,vx,vy,vz},1)
-       assert.ok(hit!==undefined&&Math.abs(hit*6-distance)<=.101, [shot.x,z,vx,vy,vz,hit].join(','))
-     }
+ for(const q of windows.filter(q=>q.serviceHall)){
+   const n=q.normal!, side=coinSide(q)
+   // From the straight, shoot both jambs and the back. From the bend,
+   // shoot through the open return, then back at the inside corner.
+   for(const [u,d,du,dd,dy,distance] of [
+     [0,2,0,1,0,3.55],[0,2,0,0,1,1.36],[0,2,0,0,-1,1.42],
+     [0,2,-1,0,0,1.25],[0,2,1,0,0,1.25],[0,4.3,1,0,0,5.5],[4.9,4.3,0,-1,0,1.25],
+   ]){
+     const shot={x:q.x+n.z*side*u-n.x*d,y:q.deck!+1.42,z:q.z-n.x*side*u-n.z*d,
+       kind:'pulse' as const,id:1,owner:0,power:1,life:1,splash:0,hits:[],pierce:0,
+       vx:6*(n.z*side*du-n.x*dd),vy:6*dy,vz:6*(-n.x*side*du-n.z*dd)}
+     const hit=coinContact(s,shot,1)
+     assert.ok(hit!==undefined&&Math.abs(hit*6-distance)<=.101,[q.x,q.z,u,d,du,dd,dy,hit].join(','))
    }
  }
 })

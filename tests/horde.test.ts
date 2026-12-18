@@ -171,8 +171,8 @@ test('a recycled attacker can break in and reach a moved solo survivor in real s
 test('Two attackers share a window, tear separate boards and let the queue through', () => {
   for (const map of [1, 2]) {
     const s = game(map)
-    const path = map === 1 ? theaterLane : coinLane
     for (const q of s.stations.filter((q) => q.kind === 'window')) {
+      const path = map === 1 ? theaterLane : coinLane(q)
       s.players.length = 1
       Object.assign(s.players[0], { x: q.x, z: q.z, deck: q.deck, protection: 100 })
       const bots = Array.from({ length: 4 }, () => {

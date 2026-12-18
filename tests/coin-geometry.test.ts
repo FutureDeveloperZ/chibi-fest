@@ -113,7 +113,7 @@ test('Two-way Coin Rush gates display distinct reverse destinations and matching
   assert.equal(gateLabel(gVault,{x:0,z:-12}),'Black Vault')
 })
 
-test('Six Coin Rush approaches have indoor ceilings and walls while the other 28 face outside',()=>{
+test('Twenty Coin Rush approaches have indoor ceilings and walls while the other 14 face outside',()=>{
   const group=new Group()
   const material=new MeshBasicMaterial({side:DoubleSide})
   const k=toolkit(group,material,()=>[0,0,1,1])
@@ -131,7 +131,7 @@ test('Six Coin Rush approaches have indoor ceilings and walls while the other 28
       assert.ok(first?.face)
       const mesh=first.object as import('three').Mesh
       assert.equal(mesh.geometry.getAttribute('paintID').getW(first.face.a),
-        [1,6,15,20,31,32].includes(windows.indexOf(q))?44:42,
+        [1,3,4,5,6,10,11,12,13,15,17,18,19,20,22,25,26,27,31,32].includes(windows.indexOf(q))?44:42,
         'Unexpected window finish at '+[q.x,q.deck,q.z]+' along '+direction.toArray())
     }
   }

@@ -208,6 +208,7 @@ export interface Station extends Point {
   cost: number
   openedAt?: number
   brokenAt?: number
+  serviceHall?: boolean
   boards: number
   open: boolean
 }

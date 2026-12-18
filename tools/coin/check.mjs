@@ -95,7 +95,7 @@ try{
     if(distance===null){s.players[1] && (s.players[1].hp=0);return}
     const p=s.players[1]=player(s,1,'c011_00')
     Object.assign(p,{deck:q.deck,hp:54,protection:0,breach:s.stations.indexOf(q),team:1})
-    coinLane.place(p,q,distance==="spawn"?coinLane.length:distance)
+    coinLane(q).place(p,q,distance==="spawn"?coinLane(q).length:distance)
     p.vx=p.aimX*2;p.vz=p.aimZ*2
     await f.prepare(s)
   }
@@ -249,13 +249,13 @@ try{
  }
  for(const [name,index,x,z,yaw,d] of [
    ['hallWest',1,-8.4,33.6,-Math.PI/2,'spawn'],['hallEast',15,8.4,33.6,Math.PI/2,'spawn'],
-   ['hallTurn',15,8.4,33.6,Math.PI/2,3.5],['hallGate',15,8.7,32.55,2.17,2.4],
+   ['hallTurn',15,8.4,33.6,Math.PI/2,5.1],['hallGate',15,8.7,32.55,2.17,2.4],
  ])if(wants(name)){
    await page.evaluate(args=>window.entry(args),[index,d])
    await shot(name,x,z,yaw,0,false,true,0)
  }
  for(const [name,index] of [['tetraWest',31],['tetraEast',32],['bunnyBar',6],['arcade',20]]){
-   for(const [suffix,d] of [['Spawn','spawn'],['Turn',3.5]]){
+   for(const [suffix,d] of [['Spawn','spawn'],['Turn',5.1]]){
      if(!wants(name+suffix))continue
      const view=await page.evaluate(i=>window.breachViews()[i],index)
      await page.evaluate(args=>window.entry(args),[index,d])

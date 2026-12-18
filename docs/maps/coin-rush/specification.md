@@ -66,9 +66,9 @@ The full room tour and measured floor plan checks passed.
 
 ## Zombie approaches
 
-All 34 windows use the [side entry plan](exterior/plan.svg), mirrored by
+The 14 outdoor windows use the [side entry plan](exterior/plan.svg), mirrored by
 window to avoid nearby rooms. The [Nino alley](../nino-theater/tour/nino-alley.webp)
-informs the cool night palette and warm window lights. The 28 outdoor approaches have an
+informs the cool night palette and warm window lights. These approaches have an
 open centre with no brick wall, door or corridor ceiling. Perspective-projected
 scenery beyond the walkable zombie route shows the wet street, upper skyline
 or sunken service yard according to deck. Players stay inside the existing
@@ -92,63 +92,46 @@ COIN_OUTPUT=docs/maps/coin-rush/exterior node tools/coin/check.mjs street street
 COIN_OUTPUT=.cache/coin/streets node tools/coin/check.mjs streets
 ```
 
-### Indoor Marquee sides
-
-The [Night Market reference](exterior/side-before.png) shows the misplaced
-street beside gate D. Finish the existing approach shells beside gates C and D
-as enclosed service hallways, with worn plaster, burgundy trim and warm light
-matching the Marquee. Keep the [same plan](exterior/plan.svg), including
-the hidden side turn. At (±10, 33.6), the hall extends from |x| 10 to 13.1,
-z 32.23 to 39.1, floor 0 and ceiling 2.78 m. Spawn at (±10.8, 38.5).
-The back and side faces, ceiling and floor stop shots. No new playable
-space or door. Front windows at (±4, 39) keep their street views.
-
-The [Valet Garage side](exterior/hallWest.jpg) and [Night Market side](exterior/hallEast.jpg)
-show the hidden spawns with boards removed. Compare the [turn](exterior/hallTurn.jpg)
-with the [angled gate view](exterior/hallGate.jpg) and the unchanged
-[front west](exterior/street.jpg) and [front east](exterior/streetEast.jpg)
-views. The side views at spawn measured 14 calls each and 55,302 / 59,282
-triangles respectively. No additional meshes, textures or materials are
-allocated for the hall finish. The ceiling strip and wall markings are painted
-onto their surfaces and share their collision.
-
-```sh
-COIN_OUTPUT=docs/maps/coin-rush/exterior node tools/coin/check.mjs hallWest hallEast hallGate hallTurn street streetEast
-```
-
-### Approved Tetra Hall, Bunny Bar and Arcade service halls
-
-Apply the [window review](exterior/review.md) to the four indoor approaches
-in the [previous sweep](exterior/pre-conversion.jpg). Reuse the Marquee
-[local plan](exterior/plan.svg), finish and collision. Keep the same 0.4 m
-bend, timing, boards and door clearances. No playable changes.
-
-- Tetra Hall, floor 0, ceiling 2.78 m. Sills (±3.2, −25.36), footprint
-  |x| 3.2–6.3, z −26.73 to −19.86. Spawn at (±4, −20.46).
-- Bunny Bar and Arcade, floor 6, ceiling 8.78 m. Sills (±17.4, −17.5),
-  footprint |x| 16.03–22.9, z −20.6 to −17.5. Spawn at (±22.3, −18.3).
-
-The [current sweep](exterior/all.jpg) shows six indoor approaches and 28
-outside views. Each pair below shows the zombie at spawn and then 3.5 m
-from the sill. The camera is 1.6 m inside at eye height with boards removed.
-
-| Hall | Spawn | Turn | Draw calls at spawn |
-| --- | --- | --- | --- |
-| Tetra west | [Hidden](exterior/tetraWestSpawn.jpg) | [Left](exterior/tetraWestTurn.jpg) | 44 |
-| Tetra east | [Hidden](exterior/tetraEastSpawn.jpg) | [Right](exterior/tetraEastTurn.jpg) | 47 |
-| Bunny Bar | [Hidden](exterior/bunnyBarSpawn.jpg) | [Left](exterior/bunnyBarTurn.jpg) | 40 |
-| Arcade | [Hidden](exterior/arcadeSpawn.jpg) | [Right](exterior/arcadeTurn.jpg) | 40 |
-
-The shared finish uses the turn direction and deck elevation stored on
-the existing shell. No new meshes or materials. The collision test probes
-five faces per hall, and the sightline test covers all 34 approaches.
-
-```sh
-COIN_OUTPUT=docs/maps/coin-rush/exterior node tools/coin/check.mjs {tetraWest,tetraEast,bunnyBar,arcade}{Spawn,Turn}
-```
-
 ## Mobile texture evidence
 
 The [touch High capture](texture-profile/coin-phone.png) shows Marquee with
 the half-size shared surfaces and smaller bills and printing atlases. The
 PNG marks and patina retain their original sizes. No geometry changes.
+
+## Deep service approaches
+
+Keep every sill, playable boundary, gate and deck. Enclose Aquarium, Sports
+Book, Jazz Club, High Roller, Cashier, Pit Office, Mirror Maze, Roof Garden,
+Pool Terrace, Token Mill, Crystal Bar, Dressing Room and both Moon Stage windows. Deepen both Marquee sides, both Tetra Hall
+windows, Bunny Bar and Arcade too. Keep the other 14 views outside.
+
+On the [hall plan](exterior/hall.svg), in local metres from each sill, d points outward and u toward the hidden
+turn. Floor is the window deck, ceiling 2.78 above it. The entry spans
+u −1.25 to 1.25 at d 0–3.05. The cross hall spans u −1.25 to 5.5 at
+d 3.05–5.55. Spawn at (4.9, 4.3), walk to (0.6, 4.3), round a 0.6 m
+radius to (0, 3.7) and follow the centre to the boards. The inside corner
+blocks the spawn from both jambs. The back wall ends before the next
+playable floor at 6 m behind Bunny Bar and Arcade.
+
+The [34-window sweep](exterior/all.jpg) follows window order from zero,
+left to right, with the zombie at its actual spawn. The following cameras
+are 1.6 m inside the sill at eye height with no boards. The turn frames
+show 5.1 m of travel remaining. See also the [angled view](exterior/hallGate.jpg).
+
+| Hall | Spawn | Turn | Draw calls at spawn |
+| --- | --- | --- | --- |
+| Marquee west | [Hidden](exterior/hallWest.jpg) | | 15 |
+| Marquee east | [Hidden](exterior/hallEast.jpg) | [Right](exterior/hallTurn.jpg) | 15 |
+| Tetra west | [Hidden](exterior/tetraWestSpawn.jpg) | [Left](exterior/tetraWestTurn.jpg) | 43 |
+| Tetra east | [Hidden](exterior/tetraEastSpawn.jpg) | [Right](exterior/tetraEastTurn.jpg) | 46 |
+| Bunny Bar | [Hidden](exterior/bunnyBarSpawn.jpg) | [Left](exterior/bunnyBarTurn.jpg) | 38 |
+| Arcade | [Hidden](exterior/arcadeSpawn.jpg) | [Right](exterior/arcadeTurn.jpg) | 38 |
+
+The renderer and collision share the same five wall segments and two
+floor and ceiling rectangles. The lamp, wear and trim use the existing
+shader. Tests probe seven shot directions in every hall and follow
+each route in 2.5 cm steps.
+
+```sh
+COIN_OUTPUT=.cache/coin/deep node tools/coin/check.mjs streets hallWest hallEast hallTurn hallGate {tetraWest,tetraEast,bunnyBar,arcade}{Spawn,Turn}
+```

@@ -35,32 +35,32 @@ export const walls:Wall[]=[]
 export const gates:Station[]=[]
 export const windows:Station[]=[]
 const wall=(deck:number,x:number,z:number,X:number,Z:number,rail=false)=>walls.push({deck,x,z,X,Z,rail})
-function windowAt(deck:number,x:number,z:number,nx:number,nz:number){
- windows.push({kind:'window',x,z,deck,normal:{x:nx,z:nz},cost:0,boards:4,open:false})
+function windowAt(deck:number,x:number,z:number,nx:number,nz:number,serviceHall=false){
+ windows.push({serviceHall,kind:'window',x,z,deck,normal:{x:nx,z:nz},cost:0,boards:4,open:false})
 }
 // Recessed service corridors face out of the plan. Two flank lanes and two rear
 // lanes keep the entire arrival court under pressure even before the first buy.
 for(const a of [-1,1]){
  windowAt(0,a*4,39,0,-1)
- windowAt(0,a*10,33.6,-a,0)
+ windowAt(0,a*10,33.6,-a,0,true)
  windowAt(0,a*30,37,0,-1)
- windowAt(0,a*48.5,5,-a,0)
- windowAt(0,a*48,-18,-a,0)
- windowAt(0,a*18,-37.5,0,1)
- windowAt(U,a*17.4,-17.5,0,1)
+ windowAt(0,a*48.5,5,-a,0,true)
+ windowAt(0,a*48,-18,-a,0,true)
+ windowAt(0,a*18,-37.5,0,1,true)
+ windowAt(U,a*17.4,-17.5,0,1,true)
  windowAt(B,a*35,39,0,-1)
- windowAt(B,a*46,-7,-a,0)
+ windowAt(B,a*46,-7,-a,0,a>0)
  windowAt(B,a*4.9,39,0,-1)
- windowAt(U,a*32.6,-36,0,1)
- windowAt(U,a*47,-6,-a,0)
- windowAt(U,a*23.5,27,a,0)
- windowAt(U,a*7,-39,0,1)
+ windowAt(U,a*32.6,-36,0,1,a<0)
+ windowAt(U,a*47,-6,-a,0,true)
+ windowAt(U,a*23.5,27,a,0,true)
+ windowAt(U,a*7,-39,0,1,true)
 }
 windowAt(B,-18,-36.5,0,1)
 windowAt(B,21,-38.5,0,1)
 windowAt(B,-5,-39,0,1)
-windowAt(0,-3.2,-25.36,1,0)
-windowAt(0,3.2,-25.36,-1,0)
+windowAt(0,-3.2,-25.36,1,0,true)
+windowAt(0,3.2,-25.36,-1,0,true)
 windowAt(U,4,39.5,0,-1)
 function edge(deck:number,x:number,z:number,X:number,Z:number){
  const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz),u=dx/len,v=dz/len
