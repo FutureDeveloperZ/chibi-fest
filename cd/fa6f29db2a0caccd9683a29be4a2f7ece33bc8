@@ -1,0 +1,461 @@
+packages/progression/layout.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 9,47
+TESTING.md
+  s_a314f6fd67f209::t_4d2049f6e7da1d 36-50,52-54
+  s_a314f6fd67f209::t_fbf3090597ab10 51
+  s_a314f6fd67f209::t_4ae8513ee08f5b 60-65
+  s_a314f6fd67f209::t_3d0a111c809f70 55-59
+  s_a314f6fd67f209::t_e52e2cb0b78104 1-7,9,11-12,14-35
+  s_a314f6fd67f209::t_d1ec90ea2cfdc5 8,10,13
+  s_a314f6fd67f209::t_1d766266b68659 66-83
+packages/audio/zombie-radio.ts
+  s_a314f6fd67f209::t_17afa87b0aa9ec 7,41
+  s_a314f6fd67f209::t_87d7d44191d949 21,28,94
+ARCHITECTURE.md
+  s_a314f6fd67f209::t_02e2a486375a38 67-79
+  s_a314f6fd67f209::t_86428b01622a4b 98-118
+  s_a314f6fd67f209::t_1d766266b68659 49-58
+  s_a314f6fd67f209::t_45eb7d69abe002 59-66
+  s_a314f6fd67f209::t_e52e2cb0b78104 7-18
+  s_a314f6fd67f209::t_3d0a111c809f70 35-48
+  s_a314f6fd67f209::t_4d2049f6e7da1d 19-34
+  s_a314f6fd67f209::t_e05297efab3931 80-97
+packages/content/definition.ts
+  s_a314f6fd67f209::t_f9b89c7a351e6c 1-15,17-34,36-41,43-62,65-76
+  s_a314f6fd67f209::t_4cf68737b2deef 16,35,42,63-64
+docs/maps/coin-rush/floor--6.svg
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-341
+packages/rendering/lighting.ts
+  s_a314f6fd67f209::t_3e80b8febde79f 1,3,5-17,19-20,23-24,29-30,37,48,50-51,57-87,92,94-104,106,108,112-117,132-138,140-141,150-154
+  s_a314f6fd67f209::t_171463fd1574ac 4,54
+  s_a314f6fd67f209::t_13335a46f491d0 2,25-26,36,38-42,44-47,119-131,139,142,148
+  s_a314f6fd67f209::t_5c2817ea87a4e7 33-35,88-89,91
+  s_a314f6fd67f209::t_6fadc9850593ed 18,21-22,27-28,31-32,43,49,52-53,55-56,90,93,105,107,109-111,118,143-147,149
+tools/testing/routes.ts
+  s_a314f6fd67f209::t_37b733c556166f 1,25-26,81-82
+  s_a314f6fd67f209::t_f1431edf81506c 2-24,27-80,83-88
+packages/audio/gunfire.ts
+  s_a314f6fd67f209::t_bd0c019f3b08dd 2-43,51-79
+  s_a314f6fd67f209::t_171463fd1574ac 1,44
+  s_a314f6fd67f209::t_30649e7b9d1d00 45-50,80
+apps/client/FieldMap.tsx
+  s_a314f6fd67f209::t_c8d6808777df40 16
+  s_a314f6fd67f209::t_c186bb59023fe0 9,12
+packages/simulation/weapons.ts
+  s_a314f6fd67f209::t_575d2892dfe1ea 10,28,45,62,79,96,113
+  s_a314f6fd67f209::t_4a33f65dc5c402 1-2
+  s_a314f6fd67f209::t_171463fd1574ac 3-9,11-27,29-35,37-44,46-52,54-61,63-69,71-78,80-86,88-95,97-103,105-112,114-120,122-124
+  s_a314f6fd67f209::t_5fddecf127829d 36,53,70,87,104,121
+packages/audio/index.ts
+  s_a314f6fd67f209::t_846fe699fb46fe 1-2,9-10,32-33,51,58,60-66,100
+  s_a314f6fd67f209::t_bd0c019f3b08dd 31,43,48,81,92,97,105
+  s_a314f6fd67f209::t_767cf07f9e56e7 68,84,86-87,89-91,93-95,98
+  s_a314f6fd67f209::t_15cba6227198af 77-80,82-83,85,88,96,99,101
+packages/simulation/arena.ts
+  s_a314f6fd67f209::t_8425a56335fa06 107-111,124,130-134
+  s_a314f6fd67f209::t_1cc1a6aa384283 2,99,135
+docs/audio/voice-direction.md
+  s_a314f6fd67f209::t_720d2441a5b995 3-14,16-38
+  s_a314f6fd67f209::t_87d7d44191d949 191-213
+  s_a314f6fd67f209::t_cfe7a9d3b10fe9 15
+  s_a314f6fd67f209::t_529890e4510420 1-2,39-190
+AGENTS.md
+  s_a314f6fd67f209::t_d94164e7106a9b 14-19
+  s_a314f6fd67f209::t_a75b402beb1604 1-13
+apps/client/ZombiesMenu.tsx
+  s_a314f6fd67f209::t_4a33f65dc5c402 31,34
+apps/client/touch.css
+  s_a314f6fd67f209::t_4a33f65dc5c402 286-291
+tests/motion.test.ts
+  s_a314f6fd67f209::t_e31ef91fbf3a34 1-18,20-32,34-35,37-42,44,46,48
+  s_a314f6fd67f209::t_9c3a1514a7522f 19,33,36,43,45,47
+packages/engine/input.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 149
+packages/rendering/impacts.ts
+  s_a314f6fd67f209::t_767cf07f9e56e7 5-9,11-16,18-23,25-30,32-37,39,161-173
+  s_a314f6fd67f209::t_5c2817ea87a4e7 57,70,130-140,254
+  s_a314f6fd67f209::t_0acd8544f8d497 98-122,128,151,154,175-246,250
+  s_a314f6fd67f209::t_88859db527c994 1-4,10,17,24,31,38,40-56,58-69,71-97,123-127,129,141-150,152-153,155-160,174,247-249,251-253,255-258
+packages/networking/playback.ts
+  s_a314f6fd67f209::t_896adb764b3a84 65
+apps/client/ZombieHUD.tsx
+  s_a314f6fd67f209::t_c8d6808777df40 210
+  s_a314f6fd67f209::t_a13608791255e3 256
+apps/client/LazyHudEditor.tsx
+  s_a314f6fd67f209::t_ce4d3be4fe0ec4 1-11
+apps/client/TacticalMap.tsx
+  s_a314f6fd67f209::t_c8d6808777df40 54
+  s_a314f6fd67f209::t_f57d9e0ef273ec 71-73,84,86-87,89,91,94
+tests/stress.test.ts
+  s_a314f6fd67f209::t_edab1cb5c3850a 1-11,13-31,34-44,46-47
+  s_a314f6fd67f209::t_321b54b31488da 12,32-33,45
+docs/maps/nino-theater/floor-3.2.svg
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-187
+packages/simulation/coin-path.ts
+  s_a314f6fd67f209::t_0472f2f60eba93 2,31-34
+  s_a314f6fd67f209::t_4823d91ae50400 30,35,41
+  s_a314f6fd67f209::t_ae3ec024a99794 36-40,42-44,69,165-173
+tools/audio/voices.py
+  s_a314f6fd67f209::t_c657a7126a416d 1-2,4-5,10-15,17
+  s_a314f6fd67f209::t_43ff5b357cf778 16
+apps/client/menu.tsx
+  s_a314f6fd67f209::t_3e80b8febde79f 95-96
+  s_a314f6fd67f209::t_c40f683d0415a6 43
+ASSET_INVENTORY.md
+  s_a314f6fd67f209::t_e52e2cb0b78104 16-19
+  s_a314f6fd67f209::t_4ae8513ee08f5b 21-29
+tools/generate.ts
+  s_a314f6fd67f209::t_f9b89c7a351e6c 1-12,14-21,23-27,29-35,38-40,42-44,46-52,54-59
+  s_a314f6fd67f209::t_4ada892e77ae30 13,22,28,36-37,41,45,53
+tools/testing/plans.ts
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-17,19-25,27,29-33,35-36,40,42-44,46-48,50-54,57-58,60-76,78-79,82-89
+  s_a314f6fd67f209::t_b2650d571827f8 18,26,28,34,37-39,41,45,49,55-56,59,77,80-81
+tests/sim-fps.test.ts
+  s_a314f6fd67f209::t_c8d6808777df40 72
+  s_a314f6fd67f209::t_4c9246e06efd54 84
+tests/simulation.test.ts
+  s_a314f6fd67f209::t_4c9246e06efd54 164
+  s_a314f6fd67f209::t_c8d6808777df40 175-182,185,189
+  s_a314f6fd67f209::t_ee0f8b594a54a9 158,183
+PERFORMANCE.md
+  s_a314f6fd67f209::t_e52e2cb0b78104 6-12
+  s_a314f6fd67f209::t_d1ec90ea2cfdc5 13-16
+  s_a314f6fd67f209::t_1d766266b68659 17-24
+REWRITE_PROGRESS.md
+  s_a314f6fd67f209::t_d43f34167cabc3 14-20,24-25,28-33
+  s_a314f6fd67f209::t_d258a5e1641e94 1-2,21,35-36
+  s_a314f6fd67f209::t_d1ec90ea2cfdc5 3-13,22-23,26-27,34
+tools/test-all.mjs
+  s_a314f6fd67f209::t_846fe699fb46fe 10-11,15,104
+  s_a314f6fd67f209::t_fb07d3af6a64ec 2,118-122,124-125,148-166
+  s_a314f6fd67f209::t_f9b89c7a351e6c 7,34
+  s_a314f6fd67f209::t_bd0c019f3b08dd 8,13,20,127
+  s_a314f6fd67f209::t_0393e5197f45fd 68-103
+  s_a314f6fd67f209::t_d1ec90ea2cfdc5 123
+  s_a314f6fd67f209::t_35119d1e2714cf 1,3-6,9,12,14,16-19,21-33,35-47,49-67,105-117,126,128-134,136-147,168-176
+packages/characters/index.ts
+  s_a314f6fd67f209::t_896adb764b3a84 85
+packages/simulation/mobility.ts
+  s_a314f6fd67f209::t_896adb764b3a84 5,77,83,96-97,99-101,103
+  s_a314f6fd67f209::t_39bddc4a964bbd 98,102
+tools/testing/practice.mjs
+  s_a314f6fd67f209::t_fb07d3af6a64ec 8-83
+  s_a314f6fd67f209::t_94f08d5407046e 1,3-6,85-86
+docs/maps/coin-rush/cameras.json
+  s_a314f6fd67f209::t_d5c1c76b279f01 1-35
+tests/rooms.test.ts
+  s_a314f6fd67f209::t_c8d6808777df40 153
+tests/content.test.ts
+  s_a314f6fd67f209::t_f9b89c7a351e6c 1-12,14-24,39
+  s_a314f6fd67f209::t_69e36c6da83515 13,25-38
+tests/maps.test.ts
+  s_a314f6fd67f209::t_9e5a560bfc1e66 19,26-31,34-35,38-41,43-44,46,49-52
+  s_a314f6fd67f209::t_c5c4e08294650e 1-18,20-25,32-33,36-37,42,45,47-48
+tools/testing/views.mjs
+  s_a314f6fd67f209::t_0393e5197f45fd 54,77,86-244
+  s_a314f6fd67f209::t_11d5ad5ccaed26 1-53,55-76,78-85,245-259
+tools/audio/mix.py
+  s_a314f6fd67f209::t_52300313d84bb5 231
+  s_a314f6fd67f209::t_c657a7126a416d 95-105,107-108
+  s_a314f6fd67f209::t_a967ea3bc76f7f 94,106,109
+tests/horde.test.ts
+  s_a314f6fd67f209::t_170dd6a58ff4b4 177,204-207
+  s_a314f6fd67f209::t_1b34c5889d8e10 1,6,39,140,170-174,201,208-209
+  s_a314f6fd67f209::t_d2c3032f40bd26 180
+  s_a314f6fd67f209::t_bab682d2da2225 175-176,178-179,181-200,202-203
+  s_a314f6fd67f209::t_4c9246e06efd54 77,87-89,98
+  s_a314f6fd67f209::t_5cf62dd168ba95 210
+tests/coin.test.ts
+  s_a314f6fd67f209::t_4c9246e06efd54 195,197
+  s_a314f6fd67f209::t_0518aba512233d 299-300
+  s_a314f6fd67f209::t_59450de591d969 304-306,311
+  s_a314f6fd67f209::t_743d2e609979c0 301,318-327
+  s_a314f6fd67f209::t_3e46fb1dc22e72 1,291,293-298,307-310,312-313,315,328-329
+  s_a314f6fd67f209::t_6817c5874b9be4 292,302-303
+  s_a314f6fd67f209::t_c08a61e34ca2c7 2,314,316-317,330
+packages/arena/coin/house.ts
+  s_a314f6fd67f209::t_25ad65cd65130b 113-151,192-200
+  s_a314f6fd67f209::t_01966635de11b0 1,320
+  s_a314f6fd67f209::t_b2a8a018ce3fb8 311
+tests/playback.test.ts
+  s_a314f6fd67f209::t_c8d6808777df40 35
+packages/simulation/entrance.ts
+  s_a314f6fd67f209::t_0518aba512233d 10,13-17,26,28-29,39-41,44-47,74,76-78
+  s_a314f6fd67f209::t_0472f2f60eba93 25,38,57-59
+  s_a314f6fd67f209::t_2dbf257bf18425 27,60-73,75
+packages/simulation/index.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 88
+  s_a314f6fd67f209::t_4b0166673be2f1 1,29-30,33
+package.json
+  s_a314f6fd67f209::t_0393e5197f45fd 32
+  s_a314f6fd67f209::t_f9b89c7a351e6c 40-41
+  s_a314f6fd67f209::t_a1d9c6627d0cec 1-31,33-39,42-67
+tests/coin-geometry.test.ts
+  s_a314f6fd67f209::t_743d2e609979c0 116,134
+  s_a314f6fd67f209::t_fe78ddcddced14 115,117-125,127-132,136-140
+  s_a314f6fd67f209::t_59450de591d969 126
+  s_a314f6fd67f209::t_6817c5874b9be4 133,135
+packages/arena/coin/exterior.ts
+  s_a314f6fd67f209::t_0518aba512233d 15-16,18,22
+  s_a314f6fd67f209::t_0472f2f60eba93 2,12-14,17,19-21,23
+  s_a314f6fd67f209::t_01966635de11b0 1,3-11,24-29,31-35,40-43,45-58,76-102,110-120
+  s_a314f6fd67f209::t_172f637ef30be0 44,103-104,108-109
+  s_a314f6fd67f209::t_b4f66327c4ccad 30,36-39,59,61-75,105-106,121-128,130-146,148-149,151
+packages/arena/coin/kit.ts
+  s_a314f6fd67f209::t_01966635de11b0 1-2,136,138,148-152,155,161,163-178
+  s_a314f6fd67f209::t_5f621f75a83d6a 440
+tools/coin/check.mjs
+  s_a314f6fd67f209::t_25ad65cd65130b 116
+  s_a314f6fd67f209::t_490c167bcd4304 98
+  s_a314f6fd67f209::t_5c412913d80d33 249,259,263,265-274
+  s_a314f6fd67f209::t_681d7796e2924e 102-103,242-248,250-258,260-262,264,275-278
+docs/maps/nino-theater/locations.json
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-803
+.github/workflows/verify.yml
+  s_a314f6fd67f209::t_e52e2cb0b78104 1-29,32
+  s_a314f6fd67f209::t_fb07d3af6a64ec 30-31
+apps/client/practice.ts
+  s_a314f6fd67f209::t_8580bf36057de1 1-16,18-30,32-34,37-47,50-59,61-67,69-70,72-74,76-81,83-94,96-100,102,105-121,123-126,131,133-134
+  s_a314f6fd67f209::t_64ff5872a8ccf9 17,31,35-36,48-49,60,68,71,75,82,95,101,103-104,122,127-130,132
+docs/maps/nino-theater/floor-0.svg
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-711
+docs/maps/coin-rush/specification.md
+  s_a314f6fd67f209::t_6817c5874b9be4 67,94-104
+  s_a314f6fd67f209::t_c0714e13321088 48,50-52,69-70,72-93
+  s_a314f6fd67f209::t_4c9246e06efd54 49,53-59
+  s_a314f6fd67f209::t_e05297efab3931 60-65
+  s_a314f6fd67f209::t_3e46fb1dc22e72 47
+  s_a314f6fd67f209::t_fe78ddcddced14 66,68
+  s_a314f6fd67f209::t_d258a5e1641e94 1-22
+  s_a314f6fd67f209::t_879a447c99032a 130-148
+  s_a314f6fd67f209::t_1d766266b68659 31-46
+  s_a314f6fd67f209::t_83438ff94d37d3 23-30
+  s_a314f6fd67f209::t_743d2e609979c0 71,118-129
+  s_a314f6fd67f209::t_6364b41fb8e35e 105-117
+README.md
+  s_a314f6fd67f209::t_e52e2cb0b78104 1-12
+  s_a314f6fd67f209::t_4d2049f6e7da1d 13-15
+apps/client/main.tsx
+  s_a314f6fd67f209::t_ce4d3be4fe0ec4 18
+docs/maps/coin-rush/return.svg
+  s_a314f6fd67f209::t_107f383d10906f 1-16
+docs/maps/coin-rush/exterior/plan.svg
+  s_a314f6fd67f209::t_c0714e13321088 1-19
+tests/gunfire.test.ts
+  s_a314f6fd67f209::t_bd0c019f3b08dd 3-7,9-25,27-42
+  s_a314f6fd67f209::t_3ae550ef8bbf6f 1-2,8,26,43
+apps/server/service.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 26
+docs/maps/coin-rush/floor-0.svg
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-320
+MULTIPLAYER.md
+  s_a314f6fd67f209::t_e52e2cb0b78104 38-41
+docs/audio/announcer-sheet.csv
+  s_a314f6fd67f209::t_720d2441a5b995 1-17
+packages/simulation/types.ts
+  s_a314f6fd67f209::t_aba92dcf9c2ccc 153
+  s_a314f6fd67f209::t_4a33f65dc5c402 64,113
+  s_a314f6fd67f209::t_171463fd1574ac 70-71
+  s_a314f6fd67f209::t_3e80b8febde79f 164-165
+  s_a314f6fd67f209::t_c8d6808777df40 202
+  s_a314f6fd67f209::t_6a7b5c66098558 1,22
+packages/simulation/combat.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 5-6,52,195-211,214-217,284,296
+  s_a314f6fd67f209::t_3e80b8febde79f 114,136-137,342-344,347,355-361
+  s_a314f6fd67f209::t_171463fd1574ac 249-250,252,254-255
+  s_a314f6fd67f209::t_5d0d1e0c28efff 287-288
+  s_a314f6fd67f209::t_aba92dcf9c2ccc 127,243
+  s_a314f6fd67f209::t_575d2892dfe1ea 15-22,28,31,33-36,244-245,267-283,299,317,325,332-337,339
+  s_a314f6fd67f209::t_d1cb807bebb951 1,42-46,49-51,66,106-113,115-116,118,121,174-175,260-261,285,290-295,297-298,338,345
+apps/client/play.tsx
+  s_a314f6fd67f209::t_767cf07f9e56e7 70,74
+  s_a314f6fd67f209::t_ce4d3be4fe0ec4 16
+  s_a314f6fd67f209::t_8580bf36057de1 59-63,92,97,100
+  s_a314f6fd67f209::t_82cb9f5ea89c27 91,93-96,184
+  s_a314f6fd67f209::t_4a33f65dc5c402 172
+  s_a314f6fd67f209::t_25ad65cd65130b 113
+  s_a314f6fd67f209::t_846fe699fb46fe 102
+tsconfig.json
+  s_a314f6fd67f209::t_7f4545a211ae29 1
+tests/kino.test.ts
+  s_a314f6fd67f209::t_d94164e7106a9b 297,326
+CONTRIBUTING.md
+  s_a314f6fd67f209::t_e52e2cb0b78104 1
+  s_a314f6fd67f209::t_4d2049f6e7da1d 2-40
+packages/networking/index.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 178
+  s_a314f6fd67f209::t_767cf07f9e56e7 48,54,97-99
+packages/rendering/decks.ts
+  s_a314f6fd67f209::t_13335a46f491d0 1-28
+  s_a314f6fd67f209::t_10ff73c253f7ce 29-30
+tools/testing/lobby.mjs
+  s_a314f6fd67f209::t_ce4d3be4fe0ec4 106-110
+  s_a314f6fd67f209::t_e667f5b3236b5e 1-3,5-21,23-85,87-96,98-103,105,112-117,120-121
+tools/testing/tour.mjs
+  s_a314f6fd67f209::t_0393e5197f45fd 7-130
+  s_a314f6fd67f209::t_15fa83a3101842 1-3,131,133
+packages/audio/ambience.ts
+  s_a314f6fd67f209::t_846fe699fb46fe 1-12,14-18,20-25,27-52,54-58,60-61,63-65
+  s_a314f6fd67f209::t_eb1e28dc81c630 13,19,26,53,59,62
+packages/audio/clips/cues.json
+  s_a314f6fd67f209::t_2bd51b4e8fcb0b 9,12-13,16-17,20-21,24-25,28-29,32-33,36-37,40-41,44-45,48-49,52-53,56-57,60-61,64-65
+  s_a314f6fd67f209::t_ab4377e70d0b05 2,5,8
+docs/maps/coin-rush/exterior/review.md
+  s_a314f6fd67f209::t_743d2e609979c0 3,22
+  s_a314f6fd67f209::t_8273043694b7ff 1-2,4-21
+tools/testing/boundaries.mjs
+  s_a314f6fd67f209::t_3e80b8febde79f 10-12,14
+  s_a314f6fd67f209::t_599016d2766cda 3-8
+  s_a314f6fd67f209::t_9a279d65d38fde 1-2,9,13,15-26
+docs/maps/coin-rush/floor-6.svg
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-260
+tools/testing/walks.ts
+  s_a314f6fd67f209::t_37b733c556166f 5-9,11,13-22,26,41-48,51-56,58-63,65-68,99-101,103-104
+  s_a314f6fd67f209::t_e838c4f691236a 1-4,10,12,23-25,27-40,49-50,57,64,69-98,102
+docs/maps/coin-rush/locations.json
+  s_a314f6fd67f209::t_82cb9f5ea89c27 1-2044
+REWRITE_REPORT.md
+  s_a314f6fd67f209::t_fbf3090597ab10 49-53
+  s_a314f6fd67f209::t_d258a5e1641e94 1-26
+  s_a314f6fd67f209::t_7c4e2f187926ab 54-61
+  s_a314f6fd67f209::t_20f4e6b6521cf1 62-77
+  s_a314f6fd67f209::t_83438ff94d37d3 27-48
+packages/engine/field.ts
+  s_a314f6fd67f209::t_846fe699fb46fe 104,119,125,147,155,171,176,188,190,222,243,281,367,395,412,426-438,440-442
+  s_a314f6fd67f209::t_8425a56335fa06 215-220
+  s_a314f6fd67f209::t_5c2817ea87a4e7 7,208-209,211
+  s_a314f6fd67f209::t_13335a46f491d0 117,456
+  s_a314f6fd67f209::t_ba6f0831c69375 1-4,6,8-9,11-25,27-45,47-53,55-103,105-116,118,120-124,126-146,148-154,156-170,172-175,177-187,189,191-207,210,212-214,221,223-242,244-280,282-366,368-394,396-411,413-425,439,443-455,457-470
+packages/simulation/zombies.ts
+  s_a314f6fd67f209::t_c8d6808777df40 129
+  s_a314f6fd67f209::t_aba92dcf9c2ccc 202-208,210-214,217-218,220,314,388
+  s_a314f6fd67f209::t_d94164e7106a9b 298-299,301-306,308-313,318-322,324-325
+  s_a314f6fd67f209::t_896adb764b3a84 278,363-366,392-401,403,406
+  s_a314f6fd67f209::t_45eb7d69abe002 300,307,315-317,323
+  s_a314f6fd67f209::t_fda9f34215e336 344
+  s_a314f6fd67f209::t_4a33f65dc5c402 241,407-409,411-419,423-424,439
+  s_a314f6fd67f209::t_5a3ab3d799f40b 2-17,21-29,33-37,43-45,47,56-63,73-82,86,88,90-92,94,108,120-126,130-131,138,156-158,168-170,182,200,246-247,250-251,253,256-258,265-266,273,275,292-295,326-327,362,367-368,371-375,377-379,443,447,450,454-455,480
+tools/kino/kit.py
+  s_a314f6fd67f209::t_d258a5e1641e94 4
+packages/progression/index.ts
+  s_a314f6fd67f209::t_3e80b8febde79f 12-13,25,38-39
+  s_a314f6fd67f209::t_4a33f65dc5c402 6
+  s_a314f6fd67f209::t_9d5b2d23f7d2a4 1
+packages/engine/rigs.ts
+  s_a314f6fd67f209::t_896adb764b3a84 37-58,60,64-67
+  s_a314f6fd67f209::t_94350423f4493d 2-11,13-26,28-36,59,61-63,68-71,73-74
+docs/maps/nino-theater/specification.md
+  s_a314f6fd67f209::t_d258a5e1641e94 1-22
+  s_a314f6fd67f209::t_83438ff94d37d3 23-31
+  s_a314f6fd67f209::t_1d766266b68659 32-44
+tests/zombie-scaling.test.ts
+  s_a314f6fd67f209::t_096a8fd883503b 35
+  s_a314f6fd67f209::t_1fe4866b1f57ce 2-3,8,20-21,29-30,43
+  s_a314f6fd67f209::t_62645dd37fcd20 44-45,52-53,55-58,66,68-69,83
+  s_a314f6fd67f209::t_25ad65cd65130b 85-93,96-113,133
+  s_a314f6fd67f209::t_575d2892dfe1ea 46-51,54,59-65,67,70-82
+  s_a314f6fd67f209::t_4c9246e06efd54 84,94-95,119,134
+  s_a314f6fd67f209::t_aba92dcf9c2ccc 4-7,9-19,22-28,31-34,36-42,129
+  s_a314f6fd67f209::t_22ccc44df0b7be 1,114-118,120-128,130-132
+apps/client/TouchControls.tsx
+  s_a314f6fd67f209::t_4a33f65dc5c402 15,356-358
+packages/viewmodel/index.ts
+  s_a314f6fd67f209::t_3e80b8febde79f 112,138
+  s_a314f6fd67f209::t_4a33f65dc5c402 1,178-186
+  s_a314f6fd67f209::t_171463fd1574ac 137
+tests/feedback.test.ts
+  s_a314f6fd67f209::t_5c2817ea87a4e7 174-191,208-209,211-214,266-267,272-274,286
+  s_a314f6fd67f209::t_f81c5286bd38f3 107-109,114,128,138-140,172
+  s_a314f6fd67f209::t_fb07d3af6a64ec 5,9,14,28
+  s_a314f6fd67f209::t_9e5a560bfc1e66 192,246-247,263,289,306-307,318-319,322,341,354-372,381-382,407
+  s_a314f6fd67f209::t_0acd8544f8d497 110-113,115-123,125,127,129-137,141-160,162,164-171,216-220,222-223,225,227,231,233,235,275-282,284,287
+  s_a314f6fd67f209::t_60b030a50d5e0c 173,342
+  s_a314f6fd67f209::t_edab1cb5c3850a 1-4,6,10-13,15-21,23-26,29-35,37-40,42-55,57-61,65-72,74-84,86,88,90-96,98-106,221,288,337
+  s_a314f6fd67f209::t_171463fd1574ac 36
+  s_a314f6fd67f209::t_905976640ea33f 7-8,22,27,41,56,62-64,73,85,87,89,97,124,126,161,163,193-207,210,215,224,226,228-230,232,234,236-244,249-262,264-265,268-271,283,285,290-305,308-317,320-321,323-336,339-340,343-353,373-380,383-406
+packages/simulation/contacts.ts
+  s_a314f6fd67f209::t_3e80b8febde79f 10-13,17,22-24,27,31-32,34,42-44,47-57
+  s_a314f6fd67f209::t_4beb29a380cc91 1-4,45-46,64,67,69-73,81,83-84,101,108
+PROGRESS.md
+  s_a314f6fd67f209::t_e52e2cb0b78104 11-12
+tools/audio/check.mjs
+  s_a314f6fd67f209::t_17afa87b0aa9ec 50-51,100,115
+  s_a314f6fd67f209::t_32fc26be01e354 52-53
+docs/maps/nino-theater/cameras.json
+  s_a314f6fd67f209::t_e2ba64d82ab951 10
+  s_a314f6fd67f209::t_d5c1c76b279f01 1,3,5-9,11-12
+  s_a314f6fd67f209::t_a01e0f577c71db 2,4
+packages/simulation/roster.ts
+  s_a314f6fd67f209::t_4a33f65dc5c402 107
+  s_a314f6fd67f209::t_171463fd1574ac 1,14
+docs/audio/recording-sheet.csv
+  s_a314f6fd67f209::t_529890e4510420 1-97
+BASELINE_REPORT.md
+  s_a314f6fd67f209::t_1de5582e57d644 1-11
+FEATURE_PARITY.md
+  s_a314f6fd67f209::t_fe4372c4beccf8 11
+KNOWN_ISSUES.md
+  s_a314f6fd67f209::t_07f77b75127b47 2
+REWRITE_PLAN.md
+  s_a314f6fd67f209::t_653538d0fa2590 1-11
+apps/client/Lobby.tsx
+  s_a314f6fd67f209::t_41386881200788 94
+docs/maps/nino-theater/tour.md
+  s_a314f6fd67f209::t_da8d4d9b0ff871 1-16
+docs/skills/map-making-guide.md
+  s_a314f6fd67f209::t_268c1e299c0f53 1-147
+packages/arena/bunker-wall.ts
+  s_a314f6fd67f209::t_efc258fbd9c13c 12
+packages/arena/coin/index.ts
+  s_a314f6fd67f209::t_b3dbb623c3177f 1,18,37
+packages/arena/index.ts
+  s_a314f6fd67f209::t_f577215bc75de0 1,21-23
+packages/arena/kino-finish.ts
+  s_a314f6fd67f209::t_9f4ba44d2c5734 1,7,9,27,111
+packages/arena/kino.ts
+  s_a314f6fd67f209::t_d7626f70873251 1,24,95
+packages/arena/sky.ts
+  s_a314f6fd67f209::t_384b7812dd7531 7-9,11,15
+packages/audio/last-flight.py
+  s_a314f6fd67f209::t_865626d2995b62 1
+packages/networking/protocol.ts
+  s_a314f6fd67f209::t_6c713a8c59b762 125,194,222-225,248-250
+packages/simulation/horde.ts
+  s_a314f6fd67f209::t_965ad941b49d78 24
+packages/simulation/lift.ts
+  s_a314f6fd67f209::t_6d8ea0284f2934 1,38-40
+packages/simulation/maps.ts
+  s_a314f6fd67f209::t_136d9847a23262 1-11
+public/audio-credits.txt
+  s_a314f6fd67f209::t_f246088eb4ebaa 1-11
+tests/sim-coop.test.ts
+  s_a314f6fd67f209::t_1fe17cacfdde7f 30,62
+tests/zombie-audio.test.ts
+  s_a314f6fd67f209::t_020366e06a7367 12,17,23,26,29,34,44
+tools/kino/workshop.py
+  s_a314f6fd67f209::t_261f4fd434bc46 4
+tools/lighting/bake.py
+  s_a314f6fd67f209::t_1d72f420683747 11,78,91,107-108,148
+tools/ui/fixtures.tsx
+  s_a314f6fd67f209::t_4b5410a0848706 17-18,47
+tools/ui/hud.mjs
+  s_a314f6fd67f209::t_503b948f3244a6 21
+docs/maps/coin-rush/tour.md
+  s_a314f6fd67f209::t_dda87a742e73f8 1,3-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cdfa6f29db2a0caccd9683a29be4a2f7ece33bc8",
+  "prompts": {},
+  "sessions": {
+    "s_a314f6fd67f209": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2860d-2951-7713-a0d9-d627e12a2d2c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
