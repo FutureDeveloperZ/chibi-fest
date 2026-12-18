@@ -1,6 +1,5 @@
 import {memo,useState, type CSSProperties} from 'react'
 import {ArrowLeft, ChevronRight, MapPin, Navigation2} from 'lucide-react'
-import {floorBand,floorName,floorView,isAirfield} from '../../packages/simulation/airfield'
 import {galleryView,isKino,onGallery,powerName,rooms} from '../../packages/simulation/kino'
 import {rules,type Cover,type Match,type Player,type Station} from '../../packages/simulation/types'
 import {hudBindings,type HudLayout} from '../../packages/progression/layout'
@@ -18,11 +17,6 @@ export function location(s:Match,p:Player){
     const room=rooms.find(r=>Math.abs(p.x-r.x)<=r.w/2&&Math.abs(p.z-r.z)<=r.d/2)
     return room?.name==='Lobby'&&onGallery(p)?'Balcony':(room?.name??'Theater')
   }
-  if(isAirfield(s)){
-    if(floorBand(p.deck))return floorName(p.deck)
-    if(p.x< -4)return p.z< -13?'Radar':p.z>13?'Motor Pool':'Hangar'
-    return p.z< -7.5?(p.x<6?'Research':'Forge'):'Flight Line'
-  }
   return rules.zombies.maps[s.map]
 }
 
@@ -35,10 +29,6 @@ function guidance(s:Match,me:Player){
     if((pad.until??0)>s.tick)return 'Teleporter recharging · '+Math.ceil((pad.until!-s.tick)/60)+'s'
     if(pad.linked)return 'Gather on the stage pad to enter the projector booth.'
     return pad.uses?'Link the teleporter at the lobby pad.':'Activate the teleporter on stage.'
-  }
-  if(s.lift){
-    if(floorBand(me.deck))return 'Use the stairs or the lift to change floors.'
-    return s.lift.unlocked?'Use the hangar lift to reach unlocked floors.':'Open the basement or rooftop stairs to start the lift.'
   }
   return 'Open gates to reach supplies and the upgrade bench.'
 }
@@ -61,7 +51,7 @@ function mark(q:Station):Mark{
   if(q.device==='chip'||q.device==='encore'||q.device==='power')return q.device
   if(q.name===powerName)return 'power'
   if(q.kind==='door')return 'gate'
-  if(q.kind==='lift'||q.kind==='return')return 'lift'
+  if(q.kind==='lift')return 'lift'
   if(q.kind==='bench')return 'bench'
   if(q.device==='pad'||q.device==='link'||q.device==='exit')return 'pad'
   if(q.device==='perk'||q.device==='box')return q.device
@@ -75,15 +65,12 @@ function SymbolMark({type}:{type:Mark}){
     <path fill={color} fillRule="evenodd" d={d}/>
   </g>
 }
-const airLabels=[['Radar',-20,-19],['Motor Pool',-16.7,17.7],['Hangar',-10,1],['Flight Line',18,7],['Research',1,-14],['Forge',18,-13]] as const
 const kinoLabels=rooms.map(r=>[r.name,r.x,({Auditorium:-10,Stage:-20,Lobby:18.2,Foyer:-1.1,Alley:0,'Lower Hall':13,'Upper Hall':13} as Record<string,number>)[r.name]??r.z] as const)
 // A single compound path per surface keeps the moving map cheap on mobile.
 const pathOf=(c:Cover)=>'M'+(c.x-c.w/2)+' '+(c.z-c.d/2)+'h'+c.w+'v'+c.d+'h-'+c.w+'Z'
-const Ground=memo(function Ground({cover,kino,deck,width,depth,mini}:{cover:Cover[];kino:boolean;deck:number;width:number;depth:number;mini:boolean}){
-  const area=kino?rooms.map(pathOf).join(''):deck?
-    (deck>0?'M-22 -13H-15V-16H-1.8V-13H6V13H-22Z':'M-22 -13H6V13H-22V8.6H-25.5V-4.6H-22Z'):
-    pathOf({x:0,z:0,w:width,d:depth})
-  const pieces=cover.filter(c=>!(kino&&((c.z===29.5||c.z===-25.5||Math.abs(c.x)===15&&c.z===0||c.z===23||c.z===-30)))&&(!deck||c.h!==15||c.w<.5||c.d<.5))
+const Ground=memo(function Ground({cover,mini}:{cover:Cover[];mini:boolean}){
+  const area=rooms.map(pathOf).join('')
+  const pieces=cover.filter(c=>!(c.z===29.5||c.z===-25.5||Math.abs(c.x)===15&&c.z===0||c.z===23||c.z===-30))
   return <>
     <path d={area} stroke="#99b8c9" strokeWidth=".26" fill={mini?'#b9c9cc42':'#273b4a'}/>
     <path d={pieces.filter(c=>(c.h??0)<3).map(pathOf).join('')} fill={mini?'#a9c3d38c':'#536877'}/>
@@ -94,17 +81,17 @@ const Ground=memo(function Ground({cover,kino,deck,width,depth,mini}:{cover:Cove
 function Blueprint({s,me,mini=false,viewFloor}:{mini?:boolean;viewFloor?:number}&Pilot){
   const coin=isCoin(s)
   const kino=isKino(s)
-  const band=coin?coinBand:floorBand
+  const band=coinBand
   const deck=viewFloor??(s.lift?band(me.deck):0)
-  const cover=coin?s.cover:kino?galleryView(s,me.deck).cover:floorView(s,me.deck).cover
-  const labels=coin?[]:kino?kinoLabels:s.lift&&!deck?airLabels:[]
+  const cover=coin?s.cover:kino?galleryView(s,me.deck).cover:s.cover
+  const labels=coin?[]:kino?kinoLabels:[]
   const heading=mini?bearing(me):0
-  const scale=mini?1.18:coin?1.43:deck?.73:s.width/60
+  const scale=mini?1.18:coin?1.43:s.width/60
   const range=mini?13:Infinity
-  const view=mini?'-12 -12 24 24':coin?'-51 -42 102 84':deck?'-27 -17 35 32':[-s.width/2-1.8,-s.depth/2-1.8,s.width+3.6,s.depth+3.6].join(' ')
+  const view=mini?'-12 -12 24 24':coin?'-51 -42 102 84':[-s.width/2-1.8,-s.depth/2-1.8,s.width+3.6,s.depth+3.6].join(' ')
   return <svg className="floor-plan" viewBox={view} aria-label={mini?'Local area':'Field map'} role="img">
     <g transform={mini?'rotate('+-heading+') translate('+-me.x+' '+-me.z+')':undefined}>
-      {coin?<CoinPlan deck={deck} mini={mini}/>:<Ground cover={cover} kino={kino} deck={deck} width={s.width} depth={s.depth} mini={mini}/>}
+      {coin?<CoinPlan deck={deck} mini={mini}/>:<Ground cover={cover} mini={mini}/>}
       {!mini&&labels.map(([name,x,z])=><text key={name} className="room-tag" x={x} y={z+.5} fontSize={name.length>11?1.45:1.72}>{name.toUpperCase()}</text>)}
       {s.stations.map((q,i)=>{
         if(q.open||(!kino&&(coin?coinBand(q.deck):q.deck??0)!==deck)||Math.hypot(q.x-me.x,q.z-me.z)>range)return null

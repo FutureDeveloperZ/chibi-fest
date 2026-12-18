@@ -1,39 +1,37 @@
-import {coinContact} from './coin-path.ts'
-import {isCoin} from './coin.ts'
-import { approach as theater } from './kino.json' with {type:'json'}
-import { approach as cargo } from './airfield.json' with {type:'json'}
-import {isKino,kinoFloor,beneathGallery} from './kino.ts'
-import { airfieldRoof, isAirfield, scenery } from './airfield.ts'
+import { coinContact } from './coin-path.ts'
+import { isCoin } from './coin.ts'
+import { approach as theater } from './kino.json' with { type: 'json' }
+import { isKino, kinoFloor, beneathGallery } from './kino.ts'
 import { coverHeight } from './arena.ts'
 import { dt, type Bullet, type Match, type Player } from './types.ts'
 
 /** The navigation boundary stops survivors. Only the apertures open onto inbound lanes. */
 function perimeter(s: Match, b: Bullet, dx: number, dy: number, dz: number) {
-  const left = b.deck ? -22 : -s.width / 2,
-    right = b.deck ? 6 : s.width / 2
-  const kino=isKino(s)
-  const side = b.deck ? 13 : kino&&dz>0 ? 25 : s.depth / 2
+  const left = -s.width / 2,
+    right = s.width / 2
+  const kino = isKino(s)
+  const side = kino && dz > 0 ? 25 : s.depth / 2
   const tx = dx ? ((dx < 0 ? left : right) - b.x) / dx : Infinity
   const tz = dz ? ((dz < 0 ? -side : side) - b.z) / dz : Infinity
   const hit = Math.min(tx, tz)
-  if ((!s.lift && !kino) || hit > 1) return hit
+  if (!kino || hit > 1) return hit
   const x = b.x + hit * dx,
     z = b.z + hit * dz,
     y = b.y + hit * dy
   for (const q of s.stations) {
-    if (q.kind !== 'window' || !q.normal || (!kino && (q.deck ?? 0) !== (b.deck ?? 0))) continue
-    const height = y - (kino ? q.deck ?? 0 : 0)
-    if (height < .41 || height > 2.52) continue
+    if (q.kind !== 'window' || !q.normal) continue
+    const height = y - (q.deck ?? 0)
+    if (height < 0.41 || height > 2.52) continue
     const n = q.normal
     const speed = -(dx * n.x + dz * n.z)
-    if (speed <= 0 || Math.abs((x - q.x) * n.x + (z - q.z) * n.z + (kino ? 1 : 0)) > 0.001) continue
+    if (speed <= 0 || Math.abs((x - q.x) * n.x + (z - q.z) * n.z + 1) > 0.001) continue
     const u = (x - q.x) * n.z - (z - q.z) * n.x
     if (Math.abs(u) > 1.21) continue
     const drift = dx * n.z - dz * n.x
-    const approach = kino ? theater : cargo
-    const indoor = !kino || q.z!==24
+    const approach = theater
+    const indoor = q.z !== 24
     const width = indoor ? approach.halfWidth : 2
-    const length = indoor ? approach.bend+approach.halfWidth-(kino?1:0) : 8.7
+    const length = indoor ? approach.bend + approach.halfWidth - 1 : 8.7
     const edge = drift ? (Math.sign(drift) * width - u) / drift : Infinity
     return hit + Math.min(length / speed, edge)
   }
@@ -41,24 +39,38 @@ function perimeter(s: Match, b: Bullet, dx: number, dy: number, dz: number) {
 }
 
 /** Sweep through the deck and expanded scenery, keeping the earliest contact on this tick. */
-export function sceneryContact(s: Match, b: Bullet, duration = dt) {
-  if(isCoin(s))return coinContact(s,b,duration)
+export function sceneryContact(s: Match, b: Bullet, duration = dt): number {
+  if (isCoin(s)) return coinContact(s, b, duration)
+  // Keep the old short sweep resolution on steps, overhangs and gallery edges.
+  if (isKino(s) && Math.hypot(b.vx, b.vy, b.vz) * duration > 0.7) {
+    const steps = Math.ceil((Math.hypot(b.vx, b.vy, b.vz) * duration) / 0.5)
+    const part = duration / steps,
+      probe = { ...b }
+    for (let i = 0; i < steps; i++) {
+      const hit = sceneryContact(s, probe, part)
+      if (Number.isFinite(hit)) return (i + hit) / steps
+      probe.x += b.vx * part
+      probe.y += b.vy * part
+      probe.z += b.vz * part
+    }
+    return Infinity
+  }
   const dx = b.vx * duration,
     dy = b.vy * duration,
     dz = b.vz * duration
   let nearest = Infinity
   if (dy < 0) nearest = -b.y / dy
   if (s.mode === 'zombies' && dy > 0) {
-    const roof = isAirfield(s) ? airfieldRoof(b.x, b.z, b.deck) : isKino(s)?12:4.6
+    const roof = isKino(s) ? 12 : 4.6
     if (b.y <= roof) nearest = (roof - b.y) / dy
   }
-  if(isKino(s)){
+  if (isKino(s)) {
     // Bullets in the theater travel in world coordinates across sloped stairs.
-    const floor=kinoFloor(b.x+dx,b.z+dz)
-    if(b.y+dy<floor)nearest=Math.min(nearest,dy<0?Math.max(0,(floor-b.y)/dy):0)
-    if(beneathGallery(b.x,b.z)){
-      if(dy>0 && b.y<=2.92)nearest=Math.min(nearest,(2.92-b.y)/dy)
-      if(dy<0 && b.y>=3.2)nearest=Math.min(nearest,(3.2-b.y)/dy)
+    const floor = kinoFloor(b.x + dx, b.z + dz)
+    if (b.y + dy < floor) nearest = Math.min(nearest, dy < 0 ? Math.max(0, (floor - b.y) / dy) : 0)
+    if (beneathGallery(b.x, b.z)) {
+      if (dy > 0 && b.y <= 2.92) nearest = Math.min(nearest, (2.92 - b.y) / dy)
+      if (dy < 0 && b.y >= 3.2) nearest = Math.min(nearest, (3.2 - b.y) / dy)
     }
   }
   nearest = Math.min(nearest, perimeter(s, b, dx, dy, dz))
@@ -66,11 +78,10 @@ export function sceneryContact(s: Match, b: Bullet, duration = dt) {
     r = Math.max(b.x, b.x + dx)
   const back = Math.min(b.z, b.z + dz),
     front = Math.max(b.z, b.z + dz)
-  for (const c of scenery(s, b.deck)) {
+  for (const c of s.cover) {
     // Navigation stops at the lobby wall. The perimeter handles its two openings.
-    if(isKino(s) && c.z===29.5 && c.x===0)continue
-    if (l > c.x + c.w / 2 || r < c.x - c.w / 2 || back > c.z + c.d / 2 || front < c.z - c.d / 2)
-      continue
+    if (isKino(s) && c.z === 29.5 && c.x === 0) continue
+    if (l > c.x + c.w / 2 || r < c.x - c.w / 2 || back > c.z + c.d / 2 || front < c.z - c.d / 2) continue
     const h = coverHeight(s, c)
     if (Math.min(b.y, b.y + dy) > h) continue
     const x0 = dx ? (c.x - c.w / 2 - b.x) / dx : -Infinity,
@@ -87,14 +98,14 @@ export function sceneryContact(s: Match, b: Bullet, duration = dt) {
 }
 
 /** Segment versus finite upright cylinder. Clip horizontal and vertical intervals together. */
-export function actorContact(b: Bullet, q: Player, radius: number, duration = dt, elevation=0) {
+export function actorContact(b: Bullet, q: Player, radius: number, duration = dt, elevation = 0) {
   const dx = b.vx * duration,
     dy = b.vy * duration,
     dz = b.vz * duration
   const x = b.x - q.x,
     z = b.z - q.z
   if (Math.abs(x) > radius + Math.abs(dx) || Math.abs(z) > radius + Math.abs(dz)) return Infinity
-  const base = q.jumpHeight+elevation,
+  const base = q.jumpHeight + elevation,
     top = base + (q.crouching ? 1.16 : 1.64)
   if (Math.min(b.y, b.y + dy) > top || Math.max(b.y, b.y + dy) < base) return Infinity
   const a = dx * dx + dz * dz,

@@ -8,8 +8,7 @@ from scipy.ndimage import gaussian_filter
 
 root=Path(__file__).resolve().parents[2]
 name_arg=sys.argv[1]
-if name_arg not in ('kino','airfield'):raise ValueError('Expected kino or airfield')
-airport=name_arg=='airfield'
+if name_arg!='kino':raise ValueError('Expected kino')
 cache=root/'.cache'/name_arg
 out=root/'public/environment'
 fast='--draft' in sys.argv
@@ -29,9 +28,6 @@ finish=palette[faces[:,1],3].astype(int)
 lu,lv=length(u),length(v)
 rect=(across==4)&(np.abs((u*v).sum(1))<.0001)&(length(base+u+v-verts[starts+2])<.001)
 large=rect&(lu*lv>.53)&(np.minimum(lu,lv)>.21)&(finish<16)
-if airport:
-    # The distant city does not need per-texel lighting.
-    large&=~np.isin(area,[i for i,name in enumerate(names) if name.startswith('Exterior_')])
 
 density=8 if fast else 13
 width=2048
@@ -79,7 +75,7 @@ uv[cloth,1]=1-uv[cloth,1]
 pts=np.ascontiguousarray(np.vstack(chunks),np.float32)
 del chunks
 # Moving leaves and gameplay-only objects must not imprint a permanent shadow.
-dynamic=('Gate','Door','Cabin') if airport else ('MainDoors','Gate','Curtain','Mystery','Board')
+dynamic=('MainDoors','Gate','Curtain','Mystery','Board')
 exclude=[i for i,name in enumerate(names) if name.startswith(dynamic)]
 indices=np.ascontiguousarray(tri[~np.isin(area[owner[tri[:,0]]],exclude)],np.uint32)
 light=np.ascontiguousarray(lights,np.float32)
@@ -92,7 +88,7 @@ bake=ctypes.CDLL(str(lib)).bake
 ptr=ctypes.c_void_p
 bake.argtypes=[ptr,ctypes.c_int]*4+[ptr,ctypes.c_int,ctypes.c_int]
 bake.restype=None
-bake(xyz.ctypes.data,len(xyz),indices.ctypes.data,len(indices),light.ctypes.data,len(light),pts.ctypes.data,len(pts),radiance.ctypes.data,1 if fast else 4,int(airport))
+bake(xyz.ctypes.data,len(xyz),indices.ctypes.data,len(indices),light.ctypes.data,len(light),pts.ctypes.data,len(pts),radiance.ctypes.data,1 if fast else 4,0)
 def pack(x):return (np.sqrt(np.clip(x,0,1))*255+.5).astype(np.uint8)
 def unorm(x):return (x*65535+.5).astype('<u2')
 tex=np.zeros((height,width,3),np.uint8)
@@ -108,8 +104,8 @@ color[flat]*=radiance[:len(flat)]/4.
 rgba=np.column_stack([pack(color),finish[owner].astype(np.uint8)])
 # One compact interleaved buffer per assembly. COLOR_0.a selects a finish in
 # the texture array, UV=(0,0) selects prelit vertex colors in the shader.
-doc={'asset':{'version':'2.0','generator':'Blender / '+('Airfield Gate 01' if airport else 'Nino Theater')},'scene':0,'scenes':[{'nodes':[]}],
-     'meshes':[],'nodes':[],'materials':[{'doubleSided':True,'name':'Airfield' if airport else 'Theater'}],
+doc={'asset':{'version':'2.0','generator':'Blender / '+'Nino Theater'},'scene':0,'scenes':[{'nodes':[]}],
+     'meshes':[],'nodes':[],'materials':[{'doubleSided':True,'name':'Theater'}],
      'accessors':[],'bufferViews':[],'buffers':[]}
 payload=bytearray()
 def view(arr,target,stride=0):
@@ -149,5 +145,5 @@ with (out/(name_arg+'.glb')).open('wb') as file:
 props=json.loads((cache/'props.json').read_text())
 rounded=lambda x:[round(float(v),4) for v in x]
 meta={'art':[[a[0],*rounded(a[1:])] for a in props['art']],'lights':[rounded(l) for l in props['lights'] if l[8]>0]}
-if not airport:(out/'kino.json').write_text(json.dumps(meta,separators=(',',':')))
+(out/'kino.json').write_text(json.dumps(meta,separators=(',',':')))
 print('Exported',len(tri),'triangles,',len(names),'assemblies,',len(payload),'bytes')

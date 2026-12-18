@@ -1,5 +1,5 @@
 import {B,U,coinBand,coinDecks,outline,walls,gates,windows,fittings,devices,footprint} from './coin.ts'
-import {localBreach} from './entrance.ts'
+import {localBreach,coinReveal,coinApproach} from './entrance.ts'
 import type {Match,Point,Player,Station,Bullet} from './types.ts'
 
 // Collision is derived from the same oriented wall segments as the renderer.
@@ -27,6 +27,21 @@ for(const a of [-1,1]){
  solid(6*a,-17.5,1,0,5.62,.28,0,12)
 }
 for(const q of windows)solid(q.x,q.z,q.normal!.z,-q.normal!.x,2.6,.29,q.deck!, .44)
+for(const q of windows){
+ const n=q.normal!, r=coinReveal
+ for(const side of [-r.offset,r.offset]){
+   solid(q.x-n.x*r.depth/2+n.z*side,q.z-n.z*r.depth/2-n.x*side,n.z,-n.x,r.width,r.depth,q.deck!,r.height)
+ }
+ const {indoor,left,right,depth}=coinApproach(q)
+ if(indoor){
+   const middle=(left+right)/2
+   const panel=(u:number,d:number,w:number,l:number,y:number,h:number)=>
+     solid(q.x+n.z*u-n.x*d,q.z-n.x*u-n.z*d,n.z,-n.x,w,l,q.deck!+y,h)
+   panel(middle,depth+.12,right-left,.24,0,r.height)
+   for(const u of [left-.12,right+.12])panel(u,depth/2,.24,depth,0,r.height)
+   for(const y of [-.2,r.height])panel(middle,depth/2,right-left,depth,y,.2)
+ }
+}
 gates.forEach((q,i)=>solid(q.x,q.z,q.normal!.z,-q.normal!.x,q.span!,.39,q.deck!,6,i))
 for(const f of fittings)solid(f.x,f.z,Math.cos(f.angle??0),-Math.sin(f.angle??0),f.w,f.d,f.deck,f.h!,undefined,['table','cafe','sun','pillar','coolant','island','terrace'].includes(f.style))
 for(const q of devices){
@@ -51,7 +66,7 @@ for(const deck of coinDecks)for(const ring of outline(deck)){
    x=X;z=Z
  }
 }
-function inside(x:number,z:number,deck:number){
+export function inside(x:number,z:number,deck:number){
  let ok=false
  for(const e of edges.get(Math.floor(z)+deck*100)??[]){
    if(z>=e.low&&z<e.high&&x<e.x+e.slope*(z-e.z))ok=!ok
@@ -144,6 +159,15 @@ export function coinClear(s:Match,a:Point,b:Point,r=0){
  for(let i=1;i<n;i++){
    const t=i/n,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=(a.deck??0)*(1-t)+(b.deck??0)*t
    if(obstructed(x,z,y,s,r,false,b))return false
+ }
+ return true
+}
+/** Straight sight line at eye height above the deck. Low furniture does not block it. */
+export function coinSight(s:Match,a:Point,b:Point,eye:number){
+ const n=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.22)
+ for(let i=1;i<n;i++){
+   const t=i/n,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t,y=(a.deck??0)*(1-t)+(b.deck??0)*t+eye
+   if(obstructed(x,z,y,s,0,true))return false
  }
  return true
 }

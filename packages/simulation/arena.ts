@@ -1,7 +1,6 @@
 import {isCoin} from './coin.ts'
-import {coinSlide,coinClear} from './coin-path.ts'
+import {coinSlide,coinClear,coinSight} from './coin-path.ts'
 import {isKino,kinoFloor,galleryView} from './kino.ts'
-import {floorView} from './airfield.ts'
 import type { Cover, Match, Player, Point } from './types.ts'
 
 /** Mirror hand-authored cover groups to provide equivalent routes for both teams. */
@@ -97,7 +96,7 @@ export function open(s: Match, x: number, z: number, r = 0.48) {
 export function slide(s: Match, p: Point, dx: number, dz: number) {
   if(isCoin(s))return coinSlide(s,p,dx,dz)
   const kino=isKino(s)
-  s = kino?galleryView(s,p.deck):floorView(s,p.deck)
+  s = kino?galleryView(s,p.deck):s
   if (open(s, p.x + dx, p.z)) p.x += dx
   if (open(s, p.x, p.z + dz)) p.z += dz
   if(kino)p.deck=kinoFloor(p.x,p.z,p.deck)
@@ -105,7 +104,11 @@ export function slide(s: Match, p: Point, dx: number, dz: number) {
 
 /** Segment vs expanded box using separating axes, including axis-parallel segments. */
 export function clear(s: Match, a: Point, b: Point, r = 0) {
-  if(isCoin(s))return coinClear(s,a,b,r)
+  if (isCoin(s)) return coinClear(s, a, b, r)
+  return clearCover(s, a, b, r)
+}
+
+function clearCover(s: Match, a: Point, b: Point, r: number, height?: number) {
   const dx = (b.x - a.x) / 2,
     dz = (b.z - a.z) / 2,
     x = a.x + dx,
@@ -118,9 +121,16 @@ export function clear(s: Match, a: Point, b: Point, r = 0) {
       px = c.x - x,
       pz = c.z - z
     if (Math.abs(px) > w + u || Math.abs(pz) > d + v) continue
+    if (height !== undefined && coverHeight(s, c) < height) continue
     if (Math.abs(px * dz - pz * dx) <= w * v + d * u) return false
   }
   return true
+}
+
+// Coin obstacles store local heights, theater obstacles store world-space tops.
+export function sight(s: Match, a: Point, b: Point, eye = 1.42) {
+  if (isCoin(s)) return coinSight(s, a, b, eye)
+  return clearCover(s, a, b, 0, (a.deck ?? 0) + eye)
 }
 
 interface Waypoint extends Point {

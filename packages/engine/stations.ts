@@ -203,7 +203,6 @@ function windowExteriorTexture() {
   ctx.fillStyle = moon
   ctx.fillRect(0, 0, 512, 384)
 
-  // Distant silhouettes (airfield towers & hills)
   ctx.fillStyle = '#071122'
   ctx.beginPath()
   ctx.moveTo(0, 384)
@@ -435,7 +434,6 @@ export function station(q: Station, wallOffset = 0.56) {
       part(0, 2.8, side * 0.465, 1.2, 0.07, 0.04, 0xff5656, true)
     }
   } else if (q.kind === 'window' && q.normal) {
-    // Airfield openings have real approach geometry in the Blender scene.
     for (let i = 0; i < 4; i++) {
       const m = new T.Mesh(
         new T.BoxGeometry(2.65, 0.19, 0.08),

@@ -82,7 +82,7 @@ function instantiate(id: string, source: Source, release: () => void) {
       next.clampWhenFinished = true;
     }
     target = Math.PI + motion.yaw;
-    if (action) next.crossFadeFrom(action, 0.16, false);
+    if (action) next.crossFadeFrom(action, name === "shot" ? 0.055 : name === "death" ? 0.09 : 0.16, false);
     else rig.rotation.y = target;
     action = next.play();
     activeMotion = motion;

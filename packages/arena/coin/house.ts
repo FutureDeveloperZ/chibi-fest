@@ -1,3 +1,4 @@
+import {windowApproach} from './exterior'
 import {curvedStairs,grandStair} from './staircase'
 import {goldenSun,planter} from './sun'
 import {Ink} from './ink'
@@ -109,6 +110,45 @@ function roomForArt(w:Wall,x:number,z:number,r:number){
  return true
 }
 
+// Closed front doors. The structural wall behind them remains the collision plane.
+function marqueeDoors({box,text,halo}:Kit){
+ const wood=0x462226, dark=0x1c1016, pane=0x365263
+ box(0,2.92,.16,5.4,5.84,.045,dark,6)
+ for(const a of [-1,1]){
+   const x=a*1.1
+   box(x,1.96,.20,2.17,3.88,.068,wood,6)
+   // Recessed kick panels and divided, opaque night glass.
+   for(const h of [.79,2.62]){
+     const height=h<1?.99:1.86
+     box(x,h,.242,1.75,height,.028,h<1?dark:pane,h<1?6:11)
+     for(const b of [-1,1]){
+       box(x+b*.887,h,.271,.046,height+.06,.04,brass,metal)
+       box(x,h+b*height/2,.272,1.75,.046,.04,brass,metal)
+     }
+   }
+   for(const d of [-.43,0,.43])box(x+d,2.62,.275,.041,1.83,.052,brass,metal)
+   for(const h of [2.24,3.02])box(x,h,.277,1.72,.045,.055,brass,metal)
+   box(x,.81,.269,1.52,.78,.046,wood,6)
+   box(x,.14,.265,2.09,.22,.038,brass,metal)
+   box(x,1.48,.274,2.04,.073,.052,gold,metal)
+   box(a*.214,1.45,.304,.21,.83,.066,dark,metal)
+   for(const h of [1.17,1.73])box(a*.214,h,.378,.084,.085,.16,brass,metal)
+   box(a*.214,1.45,.454,.089,.64,.087,gold,metal)
+   box(a*2.41,2.66,.225,.36,5.32,.17,wood,6)
+   for(const dx of [-.12,0,.12])box(a*2.41+dx,2.66,.329,.046,5.31,.057,brass,metal)
+   for(const y of [.26,3.95,5.24])box(a*2.41,y,.305,.5,.14,.2,gold,metal)
+ }
+ box(0,4.57,.207,4.43,1.02,.05,pane,11)
+ for(let i=-5;i<=5;i++)box(i*.39,4.57,.26,.048,1,.065,brass,metal)
+ for(const h of [3.97,5.12,5.38])box(0,h,.27,4.52,.11,.16,gold,metal)
+ box(0,4.53,.316,2.98,.67,.128,wood,6)
+ text('COIN RUSH',0,4.53,.39,2.84,.56,cream,0x401521)
+ for(const a of [-1,1])for(let i=0;i<4;i++){
+   box(a*(1.7+i*.29),4.53,.32,.096,.1,.095,cream,lamp)
+ }
+ halo(0,4.53,.43,4.4,1.28,'#ffb761')
+}
+
 export function architecture(k:Kit){
  const {frame,box,text,poster,quad,ring,tube,rand,halo}=k
  for(const y of coinDecks){k.slab(y,false);k.slab(y,true)}
@@ -148,6 +188,15 @@ export function architecture(k:Kit){
      continue
    }else{
      box(0,2.978,0,len+.04,6.018,.29,tone,basement||valetWall?11:8)
+   }
+   if(deck===0&&z===39&&Z===39&&x<0&&X>0){
+     marqueeDoors(k)
+     // Preserve the two old bays' decal draws so other walls keep their seeded dressing.
+     for(let bay=0;bay<2;bay++)if(rand()<.28){
+       rand();rand();rand()
+       if(rand()<.43)rand()
+     }
+     continue
    }
    // The Tetra Hall transom crosses these walls. Trim just the landing
    // and the rising stair here, leaving the bays behind the jambs empty.
@@ -259,7 +308,7 @@ export function architecture(k:Kit){
  frame(0,0,0)
  for(const r of [5,8,10,12])ring(0,11.7,2,r,.14,gold)
  for(let i=0;i<24;i++)box(0,11.73,2,.09,.1,24,brass,metal,i*tau/24)
- // Recesses for the breach boards. A dark return hides spawning actors.
+ // Recesses for the breach boards. The side reveals hide spawning actors.
  for(const q of windows){
    const n=q.normal!
    frame(q.x,q.deck!,q.z,Math.atan2(n.x,n.z))
@@ -267,13 +316,9 @@ export function architecture(k:Kit){
    box(0,4.25,0,2.66,3.36,.39,black,11)
    for(const a of [-1,1]){
      box(a*1.35,1.51,0,.19,2.95,.52,brass,3)
-     box(a*1.48,1.52,-3,.22,3.06,6,0x221f2d,5)
    }
-   box(0,1.55,-6.12,3.3,3.55,.23,0x181420)
-   box(0,-.08,-3,2.95,.15,6.15,0x2e2b39,10)
-   box(0,2.73,-3,3,.22,6,black)
+   windowApproach(k,q)
    box(0,2.56,.22,2.95,.17,.34,gold,metal)
-   box(0,2.39,-1.35,1.38,.085,.16,0xff4432,lamp);halo(0,2.27,-1.35,3.4,1,'#ff3218')
    if(rand()<.4)k.stamp(Ink.Warning,rand()-.5,3.94,.223,.68,.85,rand()*.4-.2)
    if(rand()<.63)k.stamp(Ink.Spill,0,.013,.97,2.6,1.45,rand()-.5,true)
    text('QUARANTINE',0,3.22,.254,2.036,.43,0xfbbb83,0x521524)

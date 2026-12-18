@@ -1,3 +1,4 @@
+import {zombieMapNames} from './maps.ts'
 import type { DropKind } from './drops.ts'
 const arenas = ['Relay Yard 07', 'Lost Sector X', 'Tetra Dome']
 export const rules = {
@@ -18,7 +19,7 @@ export const rules = {
     seconds: 0,
     target: 0,
     players: 4,
-    maps: ['Airfield Gate 01', 'Nino Theater', 'Coin Rush'],
+    maps: zombieMapNames,
   },
   royale: {
     name: 'Wings of Victory',
@@ -60,12 +61,14 @@ export interface Input extends Point {
   dash?: boolean
   skill?: boolean
   reload?: boolean
+  bash?: boolean
   grenade?: boolean
   interact?: boolean
   swap?: boolean
   buy?: Weapon | 'armor' | 'kit'
 }
-export type Weapon = 'AR' | 'SMG' | 'SR' | 'MG' | 'SG' | 'RL'
+import type {Weapon} from './weapons.ts'
+export type {Weapon}
 export interface Player extends Point {
   deck: number
   id: number
@@ -107,6 +110,7 @@ export interface Player extends Point {
   dashTicks: number
   dashX: number
   dashZ: number
+  bash: number
   grenade: number
   burst: number
   skill: number
@@ -146,6 +150,7 @@ export interface Bullet extends Point {
   vx: number
   vz: number
   power: number
+  purgeShot?: boolean
   life: number
   splash: number
   hits: number[]
@@ -156,6 +161,8 @@ export interface Pickup extends Point {
   cd: number
 }
 export interface GameEvent extends Point {
+  weapon?: Weapon
+  direction?: [number, number, number]
   y?: number
   message?: string
   /** Typed feedback survives collection even after the pickup despawns. */
@@ -192,7 +199,7 @@ export interface Station extends Point {
   cooldownUntil?: number
   uses?: number
   linked?: boolean
-  kind: 'kino' | 'window' | 'door' | 'bench' | 'lift' | 'return' | Weapon
+  kind: 'kino' | 'window' | 'door' | 'bench' | 'lift' | Weapon
   name?: string
   labels?: [string, string]
   normal?: Point

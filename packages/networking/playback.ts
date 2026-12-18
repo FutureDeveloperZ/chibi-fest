@@ -62,6 +62,7 @@ export class Playback {
   private local(frame: Match, p: Player, input: Input | undefined, now: number, ms: number) {
     if (!input || !p.hp || p.respawn || p.height || frame.phase === 'supply' || riding(frame, p.id)) {
       this.predicted = undefined
+      this.residual.x = this.residual.z = this.residual.deck = 0
       return p
     }
     const last = this.predicted
@@ -119,7 +120,6 @@ export class Playback {
       const steps = Math.ceil(distance / 0.16)
       for (let i = 0; i < steps; i++) slide(frame, actor, e.x / steps, e.z / steps)
     }
-    if (frame.lift && frame.map === 0) actor.deck += e.deck
     return actor
   }
 

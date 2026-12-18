@@ -1,3 +1,5 @@
+import {streetShader} from './exterior'
+import {MuzzleLights,lightShader} from '../../rendering/lighting'
 import * as T from 'three'
 import {inkUV,type Ink} from './ink'
 import {billUV} from './bills'
@@ -131,9 +133,9 @@ function houseLight(){
  const t=new T.CanvasTexture(ctx.canvas);t.flipY=false
  return t
 }
-export function houseMaterial(prints:T.Texture,textures:T.Texture[]){
+export function houseMaterial(prints:T.Texture,textures:T.Texture[],lights?:MuzzleLights){
  return new T.ShaderMaterial({
-   uniforms:{sheet:{value:prints},illum:{value:houseLight()},tile:{value:textures[0]},wear:{value:textures[1]},paint:{value:textures[2]},marks:{value:textures[3]},time:{value:0},power:{value:0}},
+   uniforms:{...(lights??new MuzzleLights()).uniforms,sheet:{value:prints},illum:{value:houseLight()},tile:{value:textures[0]},wear:{value:textures[1]},paint:{value:textures[2]},marks:{value:textures[3]},time:{value:0},power:{value:0}},
    side:T.DoubleSide,
    vertexShader:`
    attribute vec4 paintID;
@@ -143,16 +145,37 @@ export function houseMaterial(prints:T.Texture,textures:T.Texture[]){
    void main(){
      vec4 world=modelMatrix*vec4(position,1.);
      site=world.xyz;st=uv;base=paintID.rgb/255.;kind=paintID.a;
-     gl_Position=projectionMatrix*viewMatrix*world;
+     vec4 view=viewMatrix*world;
+     // A slab vertex on the eye plane can project across the whole screen on
+     // SwiftShader. Keep it behind the near clip, away from a zero divisor.
+     if(abs(view.z)<.001) view.z=-.001;
+     gl_Position=projectionMatrix*view;
    }`,
    fragmentShader:`
+      ${lightShader}
    uniform sampler2D sheet,illum,tile,wear,paint,marks;
    uniform float time,power;
    varying vec3 site,base;
    varying vec2 st;
    flat varying float kind;
+   ${streetShader}
    void main(){
-     if(kind>=30.){
+     if(kind==44.){
+       vec3 normal=normalize(cross(dFdx(site),dFdy(site)));
+       vec3 hall=serviceHall(site,st,base,normal);
+       gl_FragColor=vec4(illuminate(hall*hall,site,normal,vec3(1.),0.),1.);
+       #include <colorspace_fragment>
+       return;
+     }
+     if(kind==42.||kind==43.){
+       vec3 outdoor=streetView(site,st,base);
+       vec3 rgb=outdoor*outdoor;
+       if(kind==43.)rgb=illuminate(rgb,site,vec3(0.,1.,0.),vec3(1.),0.);
+       gl_FragColor=vec4(rgb,1.);
+       #include <colorspace_fragment>
+       return;
+     }
+     if(kind>=30.&&kind<42.){
        if(kind==41.&&site.y>11.7&&abs(site.x)>23.5&&site.z>15.)discard;
        if(abs(site.x)<2.12&&site.z< -36.26&&site.z> -39.8&&site.y> -5.9&&site.y<11.)discard;
        if(site.y>5.84&&site.y<5.86&&abs(site.x)<24.25&&site.z> -21.&&site.z<19.)discard;
@@ -414,7 +437,7 @@ export function houseMaterial(prints:T.Texture,textures:T.Texture[]){
      // Roll off the highlights on the gold. Preserve detail in the sconces.
      col=max(col,vec3(0.));
      col=min(col,vec3(.79))+.26*(1.-exp(-max(col-.79,vec3(0.))*3.84));
-     gl_FragColor=vec4(col*col,1.);
+     gl_FragColor=vec4(illuminate(col*col,site,n,vec3(.66,.63,.74),float(kind==16.)),1.);
      #include <colorspace_fragment>
    }`
  })

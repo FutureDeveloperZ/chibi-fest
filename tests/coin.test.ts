@@ -1,3 +1,5 @@
+import {coinLane} from '../packages/simulation/entrance'
+import {inside,coinSight,coinContact} from '../packages/simulation/coin-path'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createMatch,step,type Match,type Station} from '../packages/simulation'
@@ -190,9 +192,9 @@ test('the full shared jackpot quest requires all chips, power gates and the next
  assert.equal(stationCost(p,pap),0)
 })
 
-test('Coin Rush spawns larger waves, zombies accelerate up to a cap, and points/drops are nerfed',()=>{
+test('Coin Rush shares wave sizes, zombies accelerate up to a cap, and points/drops are nerfed',()=>{
  const coin=casino(1),kino=createMatch({mode:'zombies',map:1,humans:1,seed:777})
- assert.ok(waveSize(coin)>waveSize(kino))
+ assert.ok(waveSize(coin)===waveSize(kino))
  assert.ok(zombieSpeed(5)>zombieSpeed(1))
  assert.ok(zombieSpeed(10)>zombieSpeed(5))
  assert.equal(zombieSpeed(20),zombieSpeed(30))
@@ -285,4 +287,44 @@ test('a real starting wave can breach the lobby and damage idle survivors',()=>{
  assert.ok(s.players.some(p=>p.team))
  assert.ok(s.stations.some(q=>q.kind==='window'&&q.boards===0))
  assert.ok(s.players.slice(0,2).some(p=>p.hp<100))
+})
+
+test('Coin Rush hides every spawn off to one side and feeds the sill continuously',()=>{
+ const s=createMatch({mode:'zombies',map:2})
+ const p=player(s,1)
+ for(const q of windows){
+   const n=q.normal!
+   p.deck=q.deck!
+   coinLane.place(p,q)
+   assert.ok(Math.abs(p.aimX*n.x+p.aimZ*n.z)<.35)
+   assert.ok(Math.abs((p.x-q.x)*n.z-(p.z-q.z)*n.x)>4.8)
+   const hall=[1,6,15,20,31,32].includes(windows.indexOf(q))
+   assert.equal(coinSight(s,q,{x:q.x-n.x*4.5,z:q.z-n.z*4.5,deck:q.deck},1.42),!hall)
+   assert.ok(coinSight(s,q,{x:q.x-n.x*3,z:q.z-n.z*3,deck:q.deck},1.42))
+   for(const back of [0,.62,1.6])for(const u of [-1.25,0,1.25])for(const edge of [-.48,0,.48]){
+     const eye={x:q.x+n.z*u+n.x*back,z:q.z-n.x*u+n.z*back,deck:q.deck}
+     assert.equal(coinSight(s,eye,{x:p.x+n.z*edge-n.x*.48,z:p.z-n.x*edge-n.z*.48,deck:q.deck},1.42),false)
+   }
+   for(let d=coinLane.length;d>0;d-=.025){
+     const {x,z}=p
+     coinLane.place(p,q,d)
+     if(d>.5)assert.ok(!inside(p.x,p.z,p.deck),[q.x,q.z,p.x,p.z].join(","))
+     assert.ok(Math.hypot(x-p.x,z-p.z)<.026)
+     assert.ok(Math.abs(coinLane.distance(p,q)-d)<1e-6)
+   }
+ }
+})
+
+test('Shots hit each of the six service halls at floor, ceiling and wall distances',()=>{
+ const s=casino()
+ for(const sign of [-1,1]){
+   for(const [x,y,z,dx,dz] of [[12,0,33.6,1,0],[5.2,0,-25.36,1,0],[17.4,6,-19.5,0,-1]]){
+     const shot={x:sign*x,y:y+1.42,z,kind:'pulse' as const,id:1,owner:0,power:1,life:1,splash:0,hits:[],pierce:0}
+     for(const [forward,vy,side,distance] of [[6,0,0,1.1],[0,6,0,1.36],[0,-6,0,1.42],[0,0,-6,1.37],[0,0,6,5.5]]){
+       const vx=sign*(dx*forward-dz*side),vz=dz*forward+dx*side
+       const hit=coinContact(s,{...shot,vx,vy,vz},1)
+       assert.ok(hit!==undefined&&Math.abs(hit*6-distance)<=.101, [shot.x,z,vx,vy,vz,hit].join(','))
+     }
+   }
+ }
 })

@@ -1,0 +1,11 @@
+Chibi Fest Reborn – weapon audio
+
+Gunshot Sounds by Tabasco / Vincent Sevedge
+Copyright (c) 2009 Vincent Sevedge
+https://opengameart.org/content/gunshot-sounds
+Creative Commons Attribution 3.0 Unported, as specified in the source archive
+https://creativecommons.org/licenses/by/3.0/
+
+The CZ-52, SKS, Mosin Nagant and shotgun recordings were excerpted, resampled,
+pitch shifted, filtered and layered with original transients, mechanical sounds,
+low-frequency impacts, rocket exhaust and explosion tails for this game.

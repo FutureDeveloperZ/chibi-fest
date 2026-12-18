@@ -9,7 +9,7 @@ export function partitionFaces(s:Match,p:Palette){
   atlas.width=2048;atlas.height=1024
   const c=atlas.getContext('2d',{alpha:false})!
   const positions:number[]=[],uvs:number[]=[]
-  const plates=['SUMP','FREIGHT','WARD','AIRFIELD']
+  const plates=['SUMP','FREIGHT','WARD']
   let seed=3680
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const gates=s.stations.filter(st=>st.kind==='door')

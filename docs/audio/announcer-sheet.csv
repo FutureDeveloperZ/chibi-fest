@@ -1,0 +1,17 @@
+cue,filename,spoken_text,performance_direction
+first,announcer-first.wav,"Welcome back, little survivors.",Start almost in the player's ear. Smile slowly through survivors.
+wave,announcer-wave.wav,Here they come!,"Float here up high, then drop hard onto come."
+wave2,announcer-wave2.wav,More hungry mouths.,Savor hungry. Let mouths trail off in a satisfied hiss.
+wave3,announcer-wave3.wav,Again!,"A sudden delighted command. Stretch the second syllable, cut it dead."
+alert,announcer-alert.wav,"Oh, this one's going to hurt.",A little laugh on Oh. Lose the smile completely before hurt.
+clear,announcer-clear.wav,Still breathing?,Genuine surprise rising into a teasing question.
+clear2,announcer-clear2.wav,How disappointing.,Start sweet. Sink through the middle syllables with a sigh.
+clear3,announcer-clear3.wav,Enjoy the silence.,"Soft invitation. Hold the first vowel of silence, then vanish."
+ammo,announcer-ammo.wav,Max ammo!,"Bite down on Max. Open up into a big ringing AM, then fall on mo."
+ammo2,announcer-ammo2.wav,Ammo replenished!,"Bright first word. Roll down into a low, decisive finish."
+double,announcer-double.wav,Double points!,"Bounce the two syllables of double, pause a hair, then hammer points."
+double2,announcer-double2.wav,Twice the points!,Let twice hiss with greed. Jump up on points and stop short.
+purge,announcer-purge.wav,One hit kills!,Three beats getting closer together. Growl lightly on kills.
+purge2,announcer-purge2.wav,Purge!,"Low chest attack. Bloom into a fierce sustained vowel, snap the ending shut."
+repair,announcer-repair.wav,Barricades restored!,Grand ceremonial opening. Drop into a sly smile on restored.
+repair2,announcer-repair2.wav,Windows sealed!,Make windows light and quick. Draw sealed down like a closing door.

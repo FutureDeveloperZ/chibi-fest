@@ -14,8 +14,8 @@ import '../../apps/client/play.css'
 
 const root=createRoot(document.getElementById('app')!)
 window.fixture=(type:string,scale=1)=>{
-  const squad=type==='coinmap'||type==='squad'||type==='map'||type==='airfield'
-  const s=createMatch({mode:'zombies',humans:squad?4:1,map:type.startsWith('coin')?2:type==='airfield'?0:1})
+  const squad=type==='coinmap'||type==='squad'||type==='map'
+  const s=createMatch({mode:'zombies',humans:squad?4:1,map:type.startsWith('coin')?2:1})
   const me=s.players[0]
   document.documentElement.style.setProperty('--scale',String(scale))
   s.phase='live'
@@ -44,6 +44,6 @@ window.fixture=(type:string,scale=1)=>{
     <ZombieHUD s={s} me={me} interactKey="E" reloadKey="R" pad={false} pause={()=>{}} toggle={()=>{}} swapKey="Q"/>
     <div className="reticle" style={{width:22}}>{[0,90,180,270].map(r=><i key={r} style={{transform:'rotate('+r+'deg)'}}/>)}</div>
     <TouchControls controls={null} mode="zombies" match={s} me={me} binds={bindings}/>
-    {['map','airfield','coinmap'].includes(type)&&<FieldMap s={s} slot={0} close={()=>{}}/>}
+    {['map','coinmap'].includes(type)&&<FieldMap s={s} slot={0} close={()=>{}}/>}
   </div>)
 }

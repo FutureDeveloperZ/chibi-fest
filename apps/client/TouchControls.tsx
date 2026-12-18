@@ -12,7 +12,7 @@ type Props={
   mode:Mode
   match:Match
   me:Player
-  binds:{dash:string;skill:string;grenade:string;reload:string;interact:string;swap:string;crouch:string}
+  binds:{bash:string;dash:string;skill:string;grenade:string;reload:string;interact:string;swap:string;crouch:string}
   layout?:HudLayout
 }
 
@@ -353,6 +353,9 @@ export function TouchControls({controls,mode,match,me,binds,layout}:Props){
         <CrouchIcon/>
       </button>
 
+      {mode==='zombies'&&<button type="button" aria-label="Gun bash"
+        className={'touch-btn bash'+(pressed.bash?' down':'')+(me.bash?' cooling':'')}
+        {...hudBindings(layout,'bash')} {...holdKey('bash',binds.bash)}>BASH</button>}
       {mode==='strike'?<button
         type="button"
         aria-label="Jump"

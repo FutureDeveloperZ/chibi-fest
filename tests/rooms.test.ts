@@ -150,6 +150,7 @@ test('server declines unknown games and malformed requests without allocating a 
   const { service, url } = await setup()
   t.after(() => service.close())
   for (const data of [
+    { kind: 'create', mode: 'zombies', character: 'c010_00', map: 0, name: 'Guest' },
     { kind: 'create', mode: 'unknown', character: 'c010_00', map: 0, name: 'A' },
     { kind: 'public', mode: 'ffa', character: 'c010_00', map: 31, name: 'B' },
     { kind: 'create', mode: 'strike', character: 'unknown', map: 0, name: 'C' },

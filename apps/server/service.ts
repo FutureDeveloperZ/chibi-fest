@@ -23,7 +23,7 @@ function control(data: Record<string, unknown>): Input {
     aimX: axis(data.aimX),
     aimZ: axis(data.aimZ),
   }
-  for (const key of ['fire', 'dash', 'skill', 'reload', 'grenade', 'interact', 'swap','walk','crouch','ads'] as const)
+  for (const key of ['fire', 'dash', 'skill', 'reload', 'bash', 'grenade', 'interact', 'swap','walk','crouch','ads'] as const)
     input[key] = data[key] === true
   input.pitch=typeof data.pitch==='number'&&Number.isFinite(data.pitch)?Math.max(-1.4,Math.min(1.4,data.pitch)):0
   const buy = data.buy

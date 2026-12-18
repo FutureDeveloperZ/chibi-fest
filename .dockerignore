@@ -4,7 +4,6 @@ dist
 .cache
 artifacts
 docs
-tools/airfield
 *.blend
 *.log
 .env

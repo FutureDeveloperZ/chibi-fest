@@ -1,0 +1,803 @@
+{
+  "rooms": [
+    {
+      "name": "Projector Booth",
+      "x": 0,
+      "z": -30,
+      "w": 12,
+      "d": 8,
+      "color": 2506313
+    },
+    {
+      "name": "Lobby",
+      "x": 0,
+      "z": 18,
+      "w": 34,
+      "d": 14,
+      "color": 3559515
+    },
+    {
+      "name": "Auditorium",
+      "x": 0,
+      "z": -1,
+      "w": 26,
+      "d": 24,
+      "color": 4797246
+    },
+    {
+      "name": "Stage",
+      "x": 0,
+      "z": -19,
+      "w": 26,
+      "d": 12,
+      "color": 6304833
+    },
+    {
+      "name": "Lower Hall",
+      "x": -23,
+      "z": 14,
+      "w": 12,
+      "d": 14,
+      "color": 2704467
+    },
+    {
+      "name": "Alley",
+      "x": -23,
+      "z": -2,
+      "w": 12,
+      "d": 18,
+      "color": 3164994
+    },
+    {
+      "name": "Back Room",
+      "x": -21,
+      "z": -18,
+      "w": 16,
+      "d": 14,
+      "color": 2704467
+    },
+    {
+      "name": "Upper Hall",
+      "x": 23,
+      "z": 14,
+      "w": 12,
+      "d": 14,
+      "color": 2704467
+    },
+    {
+      "name": "Foyer",
+      "x": 23,
+      "z": -2,
+      "w": 12,
+      "d": 18,
+      "color": 2704467
+    },
+    {
+      "name": "Dressing Room",
+      "x": 21,
+      "z": -18,
+      "w": 16,
+      "d": 14,
+      "color": 2704467
+    }
+  ],
+  "spawns": [
+    {
+      "x": 0,
+      "z": 22.32,
+      "deck": 0
+    },
+    {
+      "x": -2,
+      "z": 22.32,
+      "deck": 0
+    },
+    {
+      "x": 2,
+      "z": 22.32,
+      "deck": 0
+    },
+    {
+      "x": 0,
+      "z": 20.6,
+      "deck": 0
+    }
+  ],
+  "stations": [
+    {
+      "kind": "door",
+      "x": -17,
+      "z": 15,
+      "cost": 750,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Lower Hall",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "door",
+      "x": -23,
+      "z": 7,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Alley",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "kind": "door",
+      "x": -23,
+      "z": -11,
+      "cost": 1250,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Back Room",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "kind": "door",
+      "x": -13,
+      "z": -19,
+      "cost": 1250,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Stage",
+      "normal": {
+        "x": -1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "door",
+      "x": 17,
+      "z": 15,
+      "cost": 750,
+      "deck": 3.2,
+      "boards": 0,
+      "open": false,
+      "name": "Upper Hall",
+      "normal": {
+        "x": -1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "door",
+      "x": 23,
+      "z": 7,
+      "cost": 1000,
+      "deck": 3.2,
+      "boards": 0,
+      "open": false,
+      "name": "Foyer",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "kind": "door",
+      "x": 23,
+      "z": -11,
+      "cost": 1250,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Dressing Room",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "kind": "door",
+      "x": 13,
+      "z": -19,
+      "cost": 1250,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Stage",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "window",
+      "x": -6,
+      "z": 24,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
+    },
+    {
+      "kind": "window",
+      "x": 6,
+      "z": 24,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
+    },
+    {
+      "kind": "window",
+      "x": -28,
+      "z": 16,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "gate": 0
+    },
+    {
+      "kind": "window",
+      "x": -28,
+      "z": -3,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "gate": 1
+    },
+    {
+      "kind": "window",
+      "x": -28,
+      "z": -17,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "gate": 2
+    },
+    {
+      "kind": "window",
+      "x": 28,
+      "z": 16,
+      "cost": 0,
+      "deck": 3.2,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "gate": 4
+    },
+    {
+      "kind": "window",
+      "x": 28,
+      "z": -3,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "gate": 5
+    },
+    {
+      "kind": "window",
+      "x": 28,
+      "z": -17,
+      "cost": 0,
+      "deck": 0,
+      "boards": 4,
+      "open": false,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "gate": 6
+    },
+    {
+      "kind": "SG",
+      "x": -12,
+      "z": 24,
+      "cost": 500,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
+    },
+    {
+      "kind": "SMG",
+      "x": -28,
+      "z": 11,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "AR",
+      "x": -18,
+      "z": -3.8,
+      "cost": 1200,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": -1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "AR",
+      "x": 12,
+      "z": 24,
+      "cost": 500,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
+    },
+    {
+      "kind": "SMG",
+      "x": 28,
+      "z": 11,
+      "cost": 1000,
+      "deck": 3.2,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": -1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "SMG",
+      "x": 28,
+      "z": 3,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": -1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "kino",
+      "x": 0,
+      "z": 24,
+      "cost": 1500,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Quick Revive",
+      "device": "perk",
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
+    },
+    {
+      "kind": "kino",
+      "x": -11.9,
+      "z": 8.14,
+      "cost": 2500,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Juggernog",
+      "device": "perk",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "kino",
+      "x": -28,
+      "z": 4.4,
+      "cost": 2000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Double Tap",
+      "device": "perk",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "kino",
+      "x": 18,
+      "z": -4,
+      "cost": 3000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Speed Cola",
+      "device": "perk",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
+    },
+    {
+      "kind": "kino",
+      "x": 23,
+      "z": 20,
+      "cost": 4000,
+      "deck": 3.2,
+      "boards": 0,
+      "open": false,
+      "name": "Mule Kick",
+      "device": "perk",
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
+    },
+    {
+      "kind": "kino",
+      "x": 0,
+      "z": -17,
+      "cost": 0,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Stage teleporter",
+      "device": "pad"
+    },
+    {
+      "kind": "kino",
+      "x": 0,
+      "z": 15,
+      "cost": 0,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Lobby link pad",
+      "device": "link"
+    },
+    {
+      "kind": "kino",
+      "x": 0,
+      "z": -27,
+      "cost": 0,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Return to lobby",
+      "device": "exit"
+    },
+    {
+      "kind": "bench",
+      "x": 0,
+      "z": -33,
+      "cost": 5000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "kind": "kino",
+      "x": -20.4,
+      "z": -10.05,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "trap",
+      "name": "Electric trap",
+      "span": 4,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "alt": {
+        "x": -20.4,
+        "z": -11.95
+      },
+      "zone": {
+        "x": -23,
+        "z": -11,
+        "w": 4.2,
+        "d": 2.2
+      },
+      "gate": 2
+    },
+    {
+      "kind": "kino",
+      "x": 25.6,
+      "z": -10.05,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "trap",
+      "name": "Electric trap",
+      "span": 4,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "alt": {
+        "x": 25.6,
+        "z": -11.95
+      },
+      "zone": {
+        "x": 23,
+        "z": -11,
+        "w": 4.2,
+        "d": 2.2
+      },
+      "gate": 6
+    },
+    {
+      "kind": "kino",
+      "x": 20.4,
+      "z": 7.95,
+      "cost": 1000,
+      "deck": 3.2,
+      "boards": 0,
+      "open": false,
+      "device": "trap",
+      "name": "Electric trap",
+      "span": 4,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "zone": {
+        "x": 23,
+        "z": 7,
+        "w": 4.2,
+        "d": 2.2
+      },
+      "gate": 5
+    },
+    {
+      "kind": "kino",
+      "x": 3.7,
+      "z": 10.05,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "trap",
+      "name": "Electric trap",
+      "span": 6,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "zone": {
+        "x": 0,
+        "z": 11,
+        "w": 6.2,
+        "d": 2.2
+      }
+    },
+    {
+      "kind": "kino",
+      "x": -25.65,
+      "z": 7.95,
+      "cost": 1000,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "trap",
+      "name": "Fire trap",
+      "span": 4,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "alt": {
+        "x": -25.65,
+        "z": 6.05
+      },
+      "zone": {
+        "x": -23,
+        "z": 7,
+        "w": 4.2,
+        "d": 2.2
+      },
+      "gate": 1
+    },
+    {
+      "kind": "kino",
+      "x": 7,
+      "z": -17,
+      "cost": 1500,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "turret",
+      "name": "Stage turret"
+    },
+    {
+      "kind": "kino",
+      "x": 25,
+      "z": -5,
+      "cost": 1500,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "turret",
+      "name": "Foyer turret"
+    },
+    {
+      "kind": "kino",
+      "x": -27,
+      "z": 19,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": -28,
+      "z": -7,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": -16,
+      "z": -15,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": -9,
+      "z": -22,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": 25,
+      "z": -23,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": 18,
+      "z": 3,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": 28,
+      "z": 18,
+      "cost": 950,
+      "deck": 3.2,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": -7,
+      "z": 9,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "kino",
+      "x": -5.7,
+      "z": 12,
+      "cost": 950,
+      "deck": 0,
+      "boards": 0,
+      "open": true,
+      "device": "box",
+      "name": "Mystery Box"
+    },
+    {
+      "kind": "AR",
+      "x": -7,
+      "z": -24,
+      "cost": 1200,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "kind": "door",
+      "x": 0,
+      "z": -24,
+      "cost": 0,
+      "deck": 0,
+      "boards": 0,
+      "open": false,
+      "name": "Stage power",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    }
+  ]
+}

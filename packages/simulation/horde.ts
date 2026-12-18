@@ -1,4 +1,3 @@
-import { activeBreach, floorBand, isAirfield } from './airfield.ts'
 import { isCoin } from './coin.ts'
 import { coinEntrance, pathDistance } from './coin-path.ts'
 import { trapTarget } from './coin-actions.ts'
@@ -14,7 +13,6 @@ export function available(s: Match, p: Player) {
 
 function distance(s: Match, from: Point, target: Player) {
   if (isCoin(s)) return pathDistance(s, from, target)
-  if (isAirfield(s) && floorBand(target.deck) !== (from.deck ?? 0)) return Infinity
   return Math.hypot(from.x - target.x, from.z - target.z, (from.deck ?? 0) - target.deck)
 }
 
@@ -23,7 +21,7 @@ function entrance(s: Match, target: Player, seed: number, maxDistance: number) {
   const choices = s.stations.filter(
     (q) =>
       q.kind === 'window' &&
-      (isAirfield(s) ? activeBreach(s, q) : q.gate === undefined || s.stations[q.gate].open),
+      (q.gate === undefined || s.stations[q.gate].open),
   )
   return localBreach(
     s,

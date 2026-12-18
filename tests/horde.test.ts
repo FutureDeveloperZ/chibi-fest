@@ -1,11 +1,11 @@
+import { theaterLane, coinLane } from '../packages/simulation/entrance'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createMatch, step, type Match, type Player, type Point } from '../packages/simulation'
 import { player } from '../packages/simulation/roster'
-import { waves } from '../packages/simulation/zombies'
+import { chase, waves } from '../packages/simulation/zombies'
 import { B, U } from '../packages/simulation/coin'
 import { pathDistance } from '../packages/simulation/coin-path'
-import { basement, roof } from '../packages/simulation/airfield'
 import { encoder, applyFrame } from '../packages/networking/protocol'
 
 function game(map: number, seats = 1, open = true) {
@@ -36,7 +36,7 @@ function lane(s: Match, p: Player) {
 }
 
 test('a distant straggler re-enters near the survivor with the same damage, slot, wave and rewards on all maps', () => {
-  for (const map of [0, 1, 2]) {
+  for (const map of [1, 2]) {
     const s = game(map)
     const survivor = s.players[0]
     const far = [
@@ -74,7 +74,7 @@ test('a distant straggler re-enters near the survivor with the same damage, slot
   }
 })
 
-test('twenty fresh attackers divide between four separated survivors on three floors', () => {
+test('Thirty-six fresh attackers divide between four separated survivors on three floors', () => {
   const s = game(2, 4)
   const positions = [
     { x: -43, z: 4 },
@@ -84,9 +84,9 @@ test('twenty fresh attackers divide between four separated survivors on three fl
   ]
   for (const p of s.players) Object.assign(p, positions[p.id])
   s.pending = 36
-  advance(s, 1800)
-  assert.equal(s.pending, 8)
-  assert.equal(s.players.length, 32)
+  advance(s, 2100)
+  assert.equal(s.pending, 0)
+  assert.equal(s.players.length, 40)
   const counts = [0, 0, 0, 0]
   for (const p of s.players.slice(4)) {
     const target = s.players[p.pursuit!]
@@ -95,7 +95,7 @@ test('twenty fresh attackers divide between four separated survivors on three fl
     assert.equal(entry.deck, target.deck)
     assert.ok(pathDistance(s, entry, target) < 24)
   }
-  assert.deepEqual(counts, [7, 7, 7, 7])
+  assert.deepEqual(counts, [9, 9, 9, 9])
 })
 
 test('returning zombies avoid a busy teammate without stealing the horde still fighting them', () => {
@@ -137,7 +137,7 @@ test('a nearby squad keeps its horde, and a short excursion or active lure cance
 })
 
 test('no spawning at dead survivors, lift riders or the projector booth, or through locked doors', () => {
-  for (const map of [0, 1, 2]) {
+  for (const map of [1, 2]) {
     const s = game(map, 2, false)
     s.players[0].hp = 0
     if (s.lift) s.lift.trip = { from: 0, to: U, start: 0, riders: [{ id: 1, x: 0, z: 0 }] }
@@ -152,21 +152,10 @@ test('no spawning at dead survivors, lift riders or the projector booth, or thro
     for (const p of s.players.slice(2)) {
       const q = lane(s, p)
       assert.equal(p.pursuit, 1)
-      if (map === 0) assert.ok(q.x < -25)
       if (map === 1) assert.ok(q.z > 22)
       if (map === 2) assert.ok(q.z > 32 && q.deck === 0 && Math.abs(q.x) <= 10)
     }
   }
-})
-
-test('split Airfield squads get attackers on each occupied deck', () => {
-  const s = game(0, 3)
-  s.players[1].deck = basement
-  s.players[2].deck = roof
-  s.pending = 9
-  advance(s, 430)
-  for (const h of s.players.slice(0, 3))
-    assert.equal(s.players.slice(3).filter((p) => lane(s, p).deck === h.deck).length, 3)
 })
 
 test('a recycled attacker can break in and reach a moved solo survivor in real simulation', () => {
@@ -177,4 +166,45 @@ test('a recycled attacker can break in and reach a moved solo survivor in real s
   assert.equal(enemy.hp, 19)
   assert.equal(enemy.breach, -1)
   assert.equal(s.players.length, 2)
+})
+
+test('Two attackers share a window, tear separate boards and let the queue through', () => {
+  for (const map of [1, 2]) {
+    const s = game(map)
+    const path = map === 1 ? theaterLane : coinLane
+    for (const q of s.stations.filter((q) => q.kind === 'window')) {
+      s.players.length = 1
+      Object.assign(s.players[0], { x: q.x, z: q.z, deck: q.deck, protection: 100 })
+      const bots = Array.from({ length: 4 }, () => {
+        const p = attacker(s, { x: q.x, z: q.z })
+        p.deck = q.deck ?? 0
+        p.breach = s.stations.indexOf(q)
+        path.place(p, q)
+        return p
+      })
+      const hitters = new Set<number>()
+      let paired = false
+      for (s.tick = 0; s.tick < 600; s.tick++) {
+        for (const p of bots) {
+          if (p.breach < 0) continue
+          const before = q.boards
+          chase(s, p)
+          if (q.boards < before) hitters.add(p.id)
+          assert.ok(q.boards >= 0)
+        }
+        const active = bots.filter((p) => p.interacting > 0 && p.jumpHeight === 0)
+        assert.ok(active.length <= 2)
+        if (active.length === 2) {
+          paired = true
+          assert.ok(Math.hypot(active[0].x - active[1].x, active[0].z - active[1].z) > 0.85)
+        }
+      }
+      assert.ok(paired)
+      assert.equal(hitters.size, 2)
+      assert.ok(
+        bots.every((p) => p.breach === -1),
+        `map ${map} window ${q.x}, ${q.z}`,
+      )
+    }
+  }
 })

@@ -1,10 +1,8 @@
-import { isCoin } from './coin.ts'
 import { clamp, slide } from './arena.ts'
-import { stepStairs } from './airfield.ts'
-import { riding } from './lift.ts'
 import { stats } from './roster.ts'
 import { dt, emit, type Match, type Player, type Input } from './types.ts'
 
+export const movement = { acceleration: 39, brake: 60, reverse: 72, run: 5.6, sprint: 9.6 }
 const axis = (v: number) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0)
 
 function endurance(
@@ -76,13 +74,13 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
     if (!predict) emit(s, 'dash', p, p.id)
   }
   let speed =
-    5.6 *
+    movement.run *
     stats[p.weapon].move *
     (p.active && p.role === 0 ? 1.22 : 1) *
     (p.slow ? 0.72 : 1) *
     (p.overclock ? 1.18 : 1) *
     (s.chains[p.team].active ? 1.14 : 1)
-  if (p.sprinting) speed = s.mode === 'royale' ? 16 : 9.6
+  if (p.sprinting) speed = s.mode === 'royale' ? 16 : movement.sprint
   if (p.perks?.includes('Stamin-Up')) speed *= 1.08
   if (p.ads) speed *= 0.62
   if (p.crouching) speed *= 0.56
@@ -95,8 +93,14 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
   }
   const beforeX = p.x,
     beforeZ = p.z
-  slide(s, p, x * speed * seconds, z * speed * seconds)
-  if (s.lift && !isCoin(s) && !p.team && !riding(s, p.id)) stepStairs(s, p)
+  if (s.mode === 'zombies') {
+    const rate =
+      len < 0.01 ? movement.brake : p.vx * x + p.vz * z < 0 ? movement.reverse : movement.acceleration
+    const blend = 1 - Math.exp(-rate * seconds)
+    const vx = p.vx + (x * speed - p.vx) * blend
+    const vz = p.vz + (z * speed - p.vz) * blend
+    slide(s, p, Math.abs(vx) < 0.001 ? 0 : vx * seconds, Math.abs(vz) < 0.001 ? 0 : vz * seconds)
+  } else slide(s, p, x * speed * seconds, z * speed * seconds)
   p.vx = (p.x - beforeX) / seconds
   p.vz = (p.z - beforeZ) / seconds
 }

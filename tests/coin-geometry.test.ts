@@ -112,3 +112,29 @@ test('Two-way Coin Rush gates display distinct reverse destinations and matching
   assert.equal(gateLabel(gVault,{x:0,z:-7}),'Counting Ring')
   assert.equal(gateLabel(gVault,{x:0,z:-12}),'Black Vault')
 })
+
+test('Six Coin Rush approaches have indoor ceilings and walls while the other 28 face outside',()=>{
+  const group=new Group()
+  const material=new MeshBasicMaterial({side:DoubleSide})
+  const k=toolkit(group,material,()=>[0,0,1,1])
+  architecture(k)
+  const parts=k.finish().filter(p=>!p.shell)
+  const windows=createMatch({mode:'zombies',map:2}).stations.filter(q=>q.kind==='window')
+  assert.equal(windows.length,34)
+  for(const q of windows){
+    const n=q.normal!
+    const origin=new Vector3(q.x-n.x*2,q.deck!+1.42,q.z-n.z*2)
+    for(const direction of [new Vector3(0,1,0),new Vector3(-n.x,0,-n.z)]){
+      const ray=new Raycaster(origin,direction,0,4.2)
+      const hits=parts.flatMap(({m,bounds})=>bounds.distanceToPoint(origin)<4.2?ray.intersectObject(m,false):[])
+      const first=hits.sort((a,b)=>a.distance-b.distance)[0]
+      assert.ok(first?.face)
+      const mesh=first.object as import('three').Mesh
+      assert.equal(mesh.geometry.getAttribute('paintID').getW(first.face.a),
+        [1,6,15,20,31,32].includes(windows.indexOf(q))?44:42,
+        'Unexpected window finish at '+[q.x,q.deck,q.z]+' along '+direction.toArray())
+    }
+  }
+  for(const child of group.children) if('geometry' in child)(child as import('three').Mesh).geometry.dispose()
+  material.dispose()
+})

@@ -1,3 +1,4 @@
+import {type MuzzleLights} from '../rendering/lighting'
 import {sky} from './sky'
 import {devices,type DeviceHandles} from './kino-devices'
 import {projection,dust} from './kino-atmosphere'
@@ -20,7 +21,7 @@ const SEALED_LAYERS=new Set([
   'Portal0','Portal4','Street','Window0','Window1','Mystery8','MysteryLid8',
 ])
 
-export function kinoScene(scene:T.Scene,s:Match,quality=3){
+export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
   const root=new T.Group(),bg=scene.background,oldFog=scene.fog
   root.name='Nino Theater'
   scene.add(root)
@@ -91,7 +92,7 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3){
     baked.minFilter=T.LinearFilter
     grit.wrapS=grit.wrapT=T.RepeatWrapping
     gallery.colorSpace=portraits.colorSpace=cloth.colorSpace=industry.colorSpace=T.SRGBColorSpace
-    finish=theaterFinish(surface,baked,grit,cloth,industry,tracks,quality)
+    finish=theaterFinish(surface,baked,grit,cloth,industry,tracks,quality,lights)
     for(const part of [...glb.scene.children]){
       if(!(part instanceof T.Mesh))continue
       free(part.material)

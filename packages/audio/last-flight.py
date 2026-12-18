@@ -1,4 +1,4 @@
-"""Last Flight • original Airfield nocturne. Rebuild with Python, NumPy, SciPy and FFmpeg.
+"""Last Flight • original Zombies nocturne. Rebuild with Python, NumPy, SciPy and FFmpeg.
 
 75 BPM, 24 four-beat bars, D minor with a Phrygian second. No samples.
 Events and reverb wrap into the beginning. Keep 400 ms of matching material on

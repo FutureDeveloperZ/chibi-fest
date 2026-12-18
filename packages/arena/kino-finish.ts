@@ -1,11 +1,12 @@
+import {MuzzleLights,lightShader} from '../rendering/lighting'
 import * as T from 'three'
 
 /** One draw per theater assembly. The Blender baker stores linear diffuse
  * irradiance in UV charts for the architecture and in vertex colors for trim.
  * COLOR_0.a encodes the tile index, with 16 reserved for luminous glass. */
-export function theaterFinish(surface:T.Texture,light:T.Texture,grit:T.Texture,cloth:T.Texture,industry:T.Texture,tracks:T.Texture,quality:number){
+export function theaterFinish(surface:T.Texture,light:T.Texture,grit:T.Texture,cloth:T.Texture,industry:T.Texture,tracks:T.Texture,quality:number,lights?:MuzzleLights){
   return new T.ShaderMaterial({
-    uniforms:{surface:{value:surface},bake:{value:light},grit:{value:grit},cloth:{value:cloth},industry:{value:industry},tracks:{value:tracks},time:{value:0},power:{value:0}},
+    uniforms:{...(lights??new MuzzleLights()).uniforms,surface:{value:surface},bake:{value:light},grit:{value:grit},cloth:{value:cloth},industry:{value:industry},tracks:{value:tracks},time:{value:0},power:{value:0}},
     defines:quality>=2?{DETAIL:1}:{},
     vertexColors:true,side:T.DoubleSide,
     vertexShader:`
@@ -23,6 +24,7 @@ export function theaterFinish(surface:T.Texture,light:T.Texture,grit:T.Texture,c
         gl_Position=projectionMatrix*viewMatrix*p;
       }`,
     fragmentShader:`
+      ${lightShader}
       uniform sampler2D surface,bake,grit,cloth,industry,tracks;
       uniform float time;
       uniform float power;
@@ -106,7 +108,7 @@ export function theaterFinish(surface:T.Texture,light:T.Texture,grit:T.Texture,c
         if(finish==16.)c=albedo*(.85+.18*power);
         float fog=1.-exp(-.00069*d*d);
         c=mix(c,vec3(.038,.053,.069),fog);
-        gl_FragColor=vec4(c,1.);
+        gl_FragColor=vec4(illuminate(c,site,n,mix(vec3(.71,.65,.76),vec3(.83,.76,.82),power),float(finish==16.)),1.);
         #include <colorspace_fragment>
       }`
   })

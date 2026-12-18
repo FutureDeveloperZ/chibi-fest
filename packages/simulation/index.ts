@@ -1,3 +1,4 @@
+import {defaultZombieMap,isZombieMap} from './maps.ts'
 import {isCoin} from './coin.ts'
 import { isKino } from './kino.ts'
 import { dt, emit, rules, type Match, type MatchOptions, type Input, type Player } from './types.ts'
@@ -25,9 +26,11 @@ export function createMatch(o: MatchOptions): Match {
     def = rules[mode]
   const int = (v: number | undefined, defaultValue: number, max: number) =>
     Number.isFinite(v) ? clamp(Math.trunc(v ?? 0), 0, max) : defaultValue
+  const map = mode === 'zombies' ? o.map ?? defaultZombieMap : int(o.map, 0, def.maps.length - 1)
+  if (mode === 'zombies' && !isZombieMap(map)) throw new RangeError('Unsupported Zombies map')
   const s: Match = {
     mode,
-    map: int(o.map, 0, def.maps.length - 1),
+    map,
     difficulty: int(o.difficulty, 2, 4),
     humans: int(o.humans, 1, def.players),
     seed: (o.seed ?? 234657) >>> 0,
@@ -82,6 +85,7 @@ const cool = (v: number) => (v <= dt + 1e-9 ? 0 : v - dt)
 function updatePlayer(s: Match, p: Player, inputs: Input[]) {
   if (p.multiKill && s.tick >= p.multiUntil) p.multiKill = 0
   p.dash = cool(p.dash)
+  p.bash = cool(p.bash)
   p.grenade = cool(p.grenade)
   if (p.hp <= 0) {
     if (!p.respawn) return

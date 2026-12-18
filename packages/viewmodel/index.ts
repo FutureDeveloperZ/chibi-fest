@@ -1,3 +1,4 @@
+import {gunBash,weapons} from '../simulation/weapons'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Player, Weapon } from '../simulation/types'
@@ -108,7 +109,7 @@ export class Viewmodel {
       .catch(() => console.warn('Viewmodel artwork unavailable:', key))
       .finally(() => this.pending.delete(key))
   }
-  update(p: Player, dt: number, motion: boolean, bob = true) {
+  update(p: Player, dt: number, motion: boolean, bob = true, reducedFlashes = false) {
     if (this.disposed) return
     this.live = p.hp > 0 && p.maxAmmo > 0 && p.height <= 0
     if (!this.live) {
@@ -133,8 +134,8 @@ export class Viewmodel {
     this.impulse = motion ? this.impulse * Math.exp(-23 * t) : 0
     this.sparkle = Math.max(0, this.sparkle - t * 12)
     if (p.cooldown > this.lastCooldown + 0.001 || p.ammo < this.lastAmmo) {
-      this.impulse = motion ? 1 : 0
-      this.sparkle = motion ? 1 : 0.28
+      this.impulse = motion ? weapons[p.weapon].flash.kick : 0
+      this.sparkle = reducedFlashes ? .09 : motion ? 1 : 0.28
     }
     this.lastCooldown = p.cooldown
     this.lastAmmo = p.ammo
@@ -174,6 +175,15 @@ export class Viewmodel {
       0,
       -0.02 * f + 0.18 * s - 0.47 * this.ease - (motion ? 0.89 : 0) * refresh + sway,
     )
+    if (p.bash > 0) {
+      const progress = 1 - p.bash / gunBash.recovery
+      const strike = Math.sin(Math.PI * Math.sqrt(progress)) ** 2 * (motion ? 1 : 0.22)
+      this.x -= 0.22 * strike
+      this.turn += 0.82 * strike
+      this.pivot.position.z -= 0.19 * strike
+      this.pivot.position.y += 0.085 * strike
+      this.pivot.rotation.z -= 0.54 * strike
+    }
     this.flash.visible = this.sparkle > 0
     this.flash.position.set(0, 0.076, -0.51)
     this.flash.rotation.z = this.sparkle * 0.52

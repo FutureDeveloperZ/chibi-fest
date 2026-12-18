@@ -1,7 +1,7 @@
 """Theater workshop. Coordinates are x, z, elevation in game metres."""
 import sys, json, math, random
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'airfield'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 import bpy
 from kit import box, rod, add, cable, group, palette, material, collection, flush, root
 import kit

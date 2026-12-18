@@ -294,7 +294,7 @@ test('Kino runtime model has separate doors, curtain leaves, stations and galler
   for(let i=4;i<8;i++)assert(art.some((row:unknown[])=>row[4]===i))
 })
 
-test('Every Kino breach starts around a corner, queues on the path, then vaults the actual sill',()=>{
+test('Every Kino breach starts around a corner, shares the boards, then vaults the actual sill',()=>{
   const s=createMatch({mode:'zombies',map:1})
   const enemy=player(s,1), next=player(s,2)
   s.players.push(enemy,next)
@@ -323,7 +323,7 @@ test('Every Kino breach starts around a corner, queues on the path, then vaults 
       if(enemy.jumpHeight>.45)jumped=true
       if(enemy.interacting>0) {
         assert(Math.abs(front-theaterLane.sill-.63)<.002)
-        assert(theaterLane.distance(next,q)-front>1)
+        if(next.interacting>0)assert(Math.hypot(next.x-enemy.x,next.z-enemy.z)>.85)
       }
     }
     assert(turned&&jumped)

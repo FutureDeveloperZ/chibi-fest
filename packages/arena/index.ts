@@ -1,9 +1,8 @@
+import {type MuzzleLights} from '../rendering/lighting'
 import {coinScene} from './coin'
 import {isCoin} from '../simulation/coin'
 import {kinoScene} from './kino'
 import {isKino} from '../simulation/kino'
-import {airfieldScene} from './airfield'
-import {isAirfield} from '../simulation/airfield'
 import {cityCulling} from "./culling"
 import {avenue} from "./avenue"
 import {city} from "./city"
@@ -19,10 +18,9 @@ import { deck } from './deck'
 import { palette } from './palette'
 
 /** Arena owns its static meshes and streamed textures. Match view owns actors and stations. */
-export function createArena(scene:T.Scene,s:Match,quality=2){
-  if(isCoin(s))return coinScene(scene,s,quality)
-  if(isKino(s))return kinoScene(scene,s,quality)
-  if(isAirfield(s))return airfieldScene(scene,s,quality)
+export function createArena(scene:T.Scene,s:Match,quality=2,lights?:MuzzleLights){
+  if(isCoin(s))return coinScene(scene,s,quality,lights)
+  if(isKino(s))return kinoScene(scene,s,quality,lights)
   const root=new T.Group()
   scene.add(root)
   const bg=scene.background,fog=scene.fog

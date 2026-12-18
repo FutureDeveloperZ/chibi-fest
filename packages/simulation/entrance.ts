@@ -1,5 +1,4 @@
 import { approach as street } from './kino.json' with { type: 'json' }
-import { approach as cargo } from './airfield.json' with { type: 'json' }
 import type { Match, Player, Station } from './types.ts'
 
 // Distances start at the interaction point, which can be set back from the
@@ -8,10 +7,14 @@ function side(q: Station) {
   return Math.sign(q.x) * (q.z < 0 ? 1 : -1)
 }
 
-function approach({ bend, radius, run, sill }: typeof street) {
+function approach({ bend, radius, run, sill }: typeof street, direction = side, startDepth = bend) {
   const corner = bend - radius
   const arc = (Math.PI * radius) / 2
-  const length = corner + arc + run - radius
+  // The outdoor leg can angle back towards the facade to keep spawns out of view.
+  const leg = Math.hypot(run - radius, startDepth - bend)
+  const across = (run - radius) / leg
+  const outward = (startDepth - bend) / leg
+  const length = corner + arc + leg
 
   /** Arc length to the window, including the return hidden around the corner. */
   function distance(p: Player, q: Station) {
@@ -19,9 +22,12 @@ function approach({ bend, radius, run, sill }: typeof street) {
     const x = p.x - q.x,
       z = p.z - q.z
     const depth = -x * n.x - z * n.z
+    const u = direction(q) * (x * n.z - z * n.x)
+    // Paired attackers have a lateral offset on the last straight. Select
+    // the diagonal only beyond the paired positions, never for the two board attackers.
+    if (u >= radius && (depth > corner || (outward !== 0 && u > 1)))
+      return corner + arc + (u - radius) / across
     if (depth <= corner) return depth
-    const u = side(q) * (x * n.z - z * n.x)
-    if (u >= radius) return corner + arc + u - radius
     return corner + radius * Math.atan2(depth - corner, radius - u)
   }
 
@@ -29,13 +35,16 @@ function approach({ bend, radius, run, sill }: typeof street) {
   function place(p: Player, q: Station, remaining = length) {
     const n = q.normal!
     const angle = Math.min(Math.PI / 2, Math.max(0, (remaining - corner) / radius))
-    const turn = side(q)
-    const lateral = turn * (radius * (1 - Math.cos(angle)) + Math.max(0, remaining - corner - arc))
-    const depth = Math.min(remaining, corner) + radius * Math.sin(angle)
+    const turn = direction(q)
+    const along = Math.max(0, remaining - corner - arc)
+    const lateral = turn * (radius * (1 - Math.cos(angle)) + along * across)
+    const depth = Math.min(remaining, corner) + radius * Math.sin(angle) + along * outward
     p.x = q.x - n.x * depth + n.z * lateral
     p.z = q.z - n.z * depth - n.x * lateral
-    p.aimX = n.x * Math.cos(angle) - n.z * turn * Math.sin(angle)
-    p.aimZ = n.z * Math.cos(angle) + n.x * turn * Math.sin(angle)
+    const forward = along ? outward : Math.cos(angle)
+    const tangent = along ? across : Math.sin(angle)
+    p.aimX = n.x * forward - n.z * turn * tangent
+    p.aimZ = n.z * forward + n.x * turn * tangent
   }
 
   // Preserve the established time from spawning to reaching the boards.
@@ -44,10 +53,29 @@ function approach({ bend, radius, run, sill }: typeof street) {
 }
 
 export const theaterLane = approach(street)
-export const airfieldLane = approach(cargo)
 
-// Short, straight service recesses fit between the casino's neighbouring rooms.
-export const coinLane = approach({ sill: 0, bend: 5.6, radius: 0.25, run: 0.25, halfWidth: 1.46 })
+// Rear pairs approach from opposite outer edges. The remaining windows
+// turn away from nearby rooms and the central lift shaft.
+export const coinSide = (q: Station) => Math.sign(q.x) * (q.normal!.z < 0 ? -1 : 1)
+export const coinReveal = { offset: 1.37, depth: 0.84, width: 0.24, height: 2.78 }
+// Paired service halls beside the Marquee, Grand Stair and Moon Stage gates.
+export function coinApproach(q: Station) {
+  const side = coinSide(q)
+  return {
+    indoor:
+      (q.deck === 0 && Math.abs(q.x) === 10 && q.z === 33.6) ||
+      (q.deck === 0 && Math.abs(q.x) === 3.2 && q.z === -25.36) ||
+      (q.deck === 6 && Math.abs(q.x) === 17.4 && q.z === -17.5),
+    left: side < 0 ? -5.5 : -coinReveal.offset,
+    right: side > 0 ? 5.5 : coinReveal.offset,
+    depth: 3.1,
+  }
+}
+export const coinLane = approach(
+  { sill: 0, bend: 2.4, radius: 0.4, run: 4.9, halfWidth: 1.25 },
+  coinSide,
+  0.8,
+)
 
 // Rotate among the short, reachable routes. Give empty lanes priority over
 // a queue, but never send extra attackers across the map to find one.

@@ -3,17 +3,16 @@ import type {Match} from '../simulation/types'
 
 /** Camera-centred horizon. The dome draws only where the field left the depth buffer untouched. */
 export function sky(scene:T.Scene,s:Match,group:T.Group){
- const airfield=s.mode==='zombies'&&s.map===0
  const day=s.mode!=='zombies',night=!day,casino=night&&s.map===2
- const horizon=casino?0x884765:airfield?0x345686:day?0xb5c9eb:night?0x8b7b99:0xffad71
- const high=casino?0x150d39:airfield?0x080f2c:day?0x407aba:night?0x101438:0x53578c
- scene.fog=new T.Fog(horizon,day?46:12,day?215:airfield?58:63)
+ const horizon=casino?0x884765:day?0xb5c9eb:night?0x8b7b99:0xffad71
+ const high=casino?0x150d39:day?0x407aba:night?0x101438:0x53578c
+ scene.fog=new T.Fog(horizon,day?46:12,day?215:63)
  const dome=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({
-  defines:casino?{MOONLIT:1,CASINO:1}:airfield?{MOONLIT:1}:{},
+  defines:casino?{MOONLIT:1,CASINO:1}:{},
   uniforms:{
     wind:{value:0},upper:{value:new T.Color(high)},
     lower:{value:new T.Color(horizon)},
-    clouds:{value:new T.Color(airfield?0x5276b7:night?0x978cd2:0xfff4e9)}
+    clouds:{value:new T.Color(night?0x978cd2:0xfff4e9)}
   },
   side:T.BackSide,depthWrite:false,
   vertexShader:`

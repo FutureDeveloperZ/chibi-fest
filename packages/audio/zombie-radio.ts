@@ -2,11 +2,9 @@ import type { GameEvent, Match } from '../simulation/types'
 import type { DropKind } from '../simulation/drops'
 import cues from './clips/cues.json' with { type: 'json' }
 
-const voices = ['lead', 'spark', 'scout', 'support', 'watch', 'relay'] as const
-type Voice = (typeof voices)[number]
 type Bank = keyof typeof cues
 type Effect = keyof typeof cues.effects
-type Line = keyof typeof cues.lead
+type Line = keyof typeof cues.announcer
 const variants = {
   ammo: ['ammo', 'ammo2'],
   double: ['double', 'double2'],
@@ -20,14 +18,14 @@ const variants = {
 
 interface Call {
   effect: Effect
-  voice?: Voice
+  voice?: 'announcer'
   line?: keyof typeof variants
 }
 
 /** Team rewards travel over the radio. Station sounds stay with the user of the station. */
 export function announcement(s: Match, e: GameEvent, slot: number): Call | undefined {
   if (s.mode !== 'zombies') return
-  const voice = voices[s.players[e.type === 'pickup' ? e.id : slot]?.role] ?? voices[0]
+  const voice = 'announcer'
   if (e.type === 'round') {
     const effect = s.round % 5 === 0 ? 'alert' : 'wave'
     return { effect, voice, line: s.round === 1 ? 'first' : effect }
@@ -40,7 +38,7 @@ export function announcement(s: Match, e: GameEvent, slot: number): Call | undef
     return { effect: e.cue }
 }
 
-/** A match owns one stereo effects bank and one mono bank per distinct squad voice.
+/** A match owns one stereo effects bank and one shared announcer bank.
  * Use the Web Audio clock to space calls and discard stale loads on pause or exit. */
 export class ZombieRadio {
   private readonly scope = new AbortController()
@@ -50,7 +48,6 @@ export class ZombieRadio {
   private readonly effects: GainNode
   private readonly speech: GainNode
   private readonly limiter: DynamicsCompressorNode
-  private roles: number[] = []
   private paused = false
   private generation = 0
   private voiceUntil = 0
@@ -87,10 +84,6 @@ export class ZombieRadio {
     return request
   }
 
-  squad(roles:number[]){
-    this.roles = roles
-    if(this.speech.gain.value) for(const role of roles)void this.load(voices[role]??voices[0])
-  }
 
   mix(effects:number,speech:number,paused:boolean){
     this.effects.gain.value=effects
@@ -98,7 +91,7 @@ export class ZombieRadio {
     this.paused=paused
     if(paused || !(speech||effects))this.stop()
     if(effects)void this.load('effects')
-    if(speech)this.squad(this.roles)
+    if(speech)void this.load('announcer')
   }
 
   private async play(bank:Bank,clip:number[],channel:GainNode,when:number){

@@ -47,12 +47,10 @@ try{
    sound.unlock()
    sound.track='zombies'
    const match=(characters,map)=>createMatch({mode:'zombies',map,humans:characters.length,characters})
-   const a=match(['c010_00','c011_00','c012_00','c013_00'],0)
-   const b=match(['c022_00','c020_00'],5)
-   sound.prepareSquad(a)
-   sound.prepareSquad(b)
-   for(let i=0;decoded<8&&i<300;i++)await new Promise(resolve=>setTimeout(resolve,30))
-   if(decoded!==8)throw Error('Expected all seven banks and score, decoded '+decoded)
+   const a=match(['c010_00','c011_00','c012_00','c013_00'],1)
+   const b=match(['c022_00','c020_00'],2)
+   for(let i=0;decoded<10&&i<300;i++)await new Promise(resolve=>setTimeout(resolve,30))
+   if(decoded!==10)throw Error('Expected both banks, gunfire and score, decoded '+decoded)
    function drop(s,who,kinds){
      const p=s.players[who]
      // A teammate beyond the ordinary positional sound range.
@@ -99,7 +97,7 @@ try{
    let bytes=''
    const arr=new Uint8Array(audio.buffer)
    for(let i=0;i<arr.length;i+=16384)bytes+=String.fromCharCode(...arr.subarray(i,i+16384))
-   const expected=[cues.lead.first,cues.spark.ammo,cues.scout.double,cues.support.purge,cues.watch.repair,cues.relay.clear,cues.lead.alert]
+   const expected=[cues.announcer.first,cues.announcer.ammo,cues.announcer.double,cues.announcer.purge,cues.announcer.repair,cues.announcer.clear,cues.announcer.alert]
    const voices=starts.filter(c=>c.voice&&c.when<21)
    const overlap=starts.filter(c=>c.voice).some((c,i,list)=>i>0&&c.when<list[i-1].when+list[i-1].duration&&c.when<21.7)
    return {audio:btoa(bytes),peak,expected,voices,overlap,starts,paused:rms(22,23.9),muted:rms(29.5,30.9),fx:rms(24,24.5),speech:rms(26.6,27.2)}
@@ -114,5 +112,5 @@ try{
  assert(stats.peak<.98&&stats.peak>.14)
  assert(stats.paused<.0001&&stats.muted<.0001&&stats.fx>.01&&stats.speech>.015)
  execFileSync('ffmpeg',['-loglevel','error','-y','-f','s16le','-ac','2','-ar','32000','-i','-','-af','afade=t=in:d=0.16,afade=t=out:st=20.2:d=0.8','-b:a','160k',out+'/zombies-radio.mp3'],{input:Buffer.from(audio,'base64')})
- console.log('All six voices, shared pickups, wave changes, rapid pickups, pause and volume buses passed')
+ console.log('Shared announcer, shared pickups, wave changes, rapid pickups, pause and volume buses passed')
 }finally{await browser.close();await app.close()}

@@ -1,3 +1,4 @@
+import {type MuzzleLights} from '../../rendering/lighting'
 import * as T from 'three'
 import {B,U} from '../../simulation/coin'
 import type {Match} from '../../simulation/types'
@@ -14,7 +15,7 @@ import {machines} from './devices'
 import {entrances} from './doors'
 import {architecture,grandHall} from './house'
 
-export function coinScene(scene:T.Scene,s:Match,quality:number){
+export function coinScene(scene:T.Scene,s:Match,quality:number,lights?:MuzzleLights){
  const root=new T.Group(),bg=scene.background,fog=scene.fog
  root.name='Coin Rush'
  scene.add(root)
@@ -33,7 +34,7 @@ export function coinScene(scene:T.Scene,s:Match,quality:number){
    wear.wrapS=wear.wrapT=T.RepeatWrapping
    surfaces.anisotropy=quality>=3?4:1
    const marks=ink(blanc,noir),cards=bills(art,quality),{tex,sign}=printing(quality)
-   const material=houseMaterial(tex,[surfaces,wear,cards,marks])
+   const material=houseMaterial(tex,[surfaces,wear,cards,marks],lights)
    for(const t of [surfaces,wear,cards,marks,tex,material.uniforms.illum.value])textures.add(t)
    const k=toolkit(root,material,sign)
    architecture(k);grandHall(k);floor(k);vaultWorks(k);skyClub(k)

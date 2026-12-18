@@ -90,21 +90,23 @@ def pack(bank, clips):
 
 
 def voice_mix(y):
-    # Parallel broadcast EQ with a small room return. Keep consonants in the dry path.
     y = resample_poly(y,4,3)
-    voiced = np.flatnonzero(abs(y)>.008*abs(y).max())
-    y = y[max(0,voiced[0]-samples(.03)):voiced[-1]+samples(.058)]
-    y = band(y,110,10500)
-    y = fade(y*.8 + band(y,410,3950)*.43, release=.022)
-    y = np.tanh(.25*y/rms(y))
-    out = np.zeros(len(y)+samples(.195))
-    for offset, level in [(.047,1),(.083,.074),(.153,.034)]:
-        out[samples(offset):samples(offset)+len(y)] += y*level
-    # A light squelch lets the player distinguish incoming radio from the world.
-    for offset,amp in [(0,.05), (len(y)+samples(.074),.027)]:
-        click = hiss(.068,780,5150)*amp + tone(1550,.068,128)*.052
-        out[offset:offset+len(click)] += fade(click,.001,.008)
-    return .80*fade(out,.0007,.04)
+    active = np.flatnonzero(abs(y)>.035*abs(y).max())
+    y = y[max(0,active[0]-samples(.03)):active[-1]+samples(.058)]
+    y = fade(band(y,85,12600), release=.022)
+    # Time-preserving lower double under the natural performance.
+    result = subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(sr),
+        '-ac','1','-i','-', '-af','rubberband=pitch=0.7937', '-f','f32le','-'],
+        input=y.astype('<f4').tobytes(),capture_output=True,check=True)
+    low = np.frombuffer(result.stdout,dtype='<f4')
+    t = clock(.68)
+    hall = band(np.random.default_rng(82).normal(size=len(t)),180,4700)*np.exp(-9*t)
+    wet = fftconvolve(y,hall/np.linalg.norm(hall))
+    out = np.pad(y,(0,samples(.7)))
+    for delay, src, level in [(.025,low,.14),(.02,wet,.15),(.145,y,.075)]:
+        start = samples(delay)
+        out[start:start+len(src)] += level*src
+    return .57*fade(np.tanh(.31*out/rms(y)),release=.16)
 
 
 def radio():
@@ -226,5 +228,5 @@ def effects():
 
 if __name__=='__main__':
     radio()
-    effects()
+    cues["effects"] = json.loads((output/"cues.json").read_text())["effects"]
     (output/'cues.json').write_text(json.dumps(cues,indent=2)+'\n')

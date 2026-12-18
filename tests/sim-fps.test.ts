@@ -69,7 +69,7 @@ test('Zombies four-player squad shares gates, timed boosts and station state acr
   Object.assign(p, { x: door.x - 1.1, z: door.z, points: 1200 })
   step(s, [aim, aim, { ...aim, interact: true }, aim])
   publish()
-  assert.equal(remote.players[2].points, 200)
+  assert.equal(remote.players[2].points, 1200 - door.cost)
   assert.equal(remote.stations[0].open, true)
   assert.equal(remote.cover.length, s.cover.length)
   assert.equal(remote.players[0].points, 500)
@@ -81,7 +81,7 @@ test('Zombies four-player squad shares gates, timed boosts and station state acr
   publish()
   assert.equal(remote.players.length, 5)
   assert.equal(remote.players[4].team, 1)
-  assert.equal(s.pending, 14)
+  assert.equal(s.pending, 7)
 })
 test('Zombies continues after a teammate falls, restores them between waves and ends on a wipe', () => {
   const s = createMatch({ mode: 'zombies', humans: 2 })

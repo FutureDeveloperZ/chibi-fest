@@ -1,15 +1,16 @@
+import {defaultZombieMap,isZombieMap} from '../simulation/maps'
 import {rules,type Mode} from '../simulation/types'
 import {sanitizeHudLayout,type HudLayout} from './layout'
 export * from './layout'
 export const qualities=['Performance','Low','Medium','High','Ultra','Custom']
-export const bindings={left:'KeyA',right:'KeyD',up:'KeyW',down:'KeyS',dash:'Space',skill:'KeyF',reload:'KeyR',grenade:'KeyG',interact:'KeyE',swap:'KeyQ',walk:'ShiftLeft',crouch:'KeyC'}
+export const bindings={left:'KeyA',right:'KeyD',up:'KeyW',down:'KeyS',dash:'Space',skill:'KeyF',reload:'KeyR',bash:'KeyV',grenade:'KeyG',interact:'KeyE',swap:'KeyQ',walk:'ShiftLeft',crouch:'KeyC'}
 export type Result={mode:Mode,win:boolean,score:number,kills:number,seconds:number,at:number,xp:number,online:boolean}
 export const defaults={
  version:2,backdrop:'Operations' as 'Operations'|'Lantern Pier',name:'Commander',character:'c010_00',effect:'None',pet:false,
  loadouts:[] as {character:string,effect:string,pet:boolean}[], stars:[] as string[],
  history:[] as Result[],xp:0,coins:0,owned:['None','Starlight'],claimed:[] as string[],
- adaptive:true,quality:3,resolution:1,shadows:true,motion:true,shake:true,scale:1,volume:65,music:32,ui:65,sfx:65,voice:82,
- bindings,hudLayout:{} as HudLayout,sensitivity:1,fov:74,bob:true,invert:false,mode:'zombies' as Mode,map:0,difficulty:2,contrast:false
+ adaptive:true,quality:3,resolution:1,shadows:true,motion:true,shake:true,reducedFlashes:false,brightness:1,scale:1,volume:65,music:32,ui:65,sfx:65,voice:82,
+ bindings,hudLayout:{} as HudLayout,sensitivity:1,fov:74,bob:true,invert:false,mode:'zombies' as Mode,map:defaultZombieMap,difficulty:2,contrast:false
 }
 export type Profile=typeof defaults
 export function award(p:Profile,r:Result):Profile{
@@ -21,7 +22,7 @@ export function sanitizeProfile(data: unknown): Profile {
  const merged={...defaults,...raw,version:2,bindings:{...bindings,...raw.bindings},hudLayout:sanitizeHudLayout(raw.hudLayout)}
  const mode:Mode='zombies'
  const rawMap=mode==='zombies'&&merged.map===5?1:merged.map
- const map=Number.isInteger(rawMap)&&rawMap>=0&&rawMap<rules[mode].maps.length?rawMap:0
+ const map=isZombieMap(rawMap)?rawMap:defaultZombieMap
  const uniq=(list:unknown)=>Array.isArray(list)?[...new Set(list.filter((v):v is string=>typeof v==='string'))]:[]
  const owned=[...new Set([...defaults.owned,...uniq(raw.owned)])]
  const claimed=uniq(raw.claimed)
@@ -34,7 +35,8 @@ export function sanitizeProfile(data: unknown): Profile {
   :[]
  const xp=typeof raw.xp==='number'&&Number.isFinite(raw.xp)&&raw.xp>=0?Math.floor(raw.xp):0
  const coins=typeof raw.coins==='number'&&Number.isFinite(raw.coins)&&raw.coins>=0?Math.floor(raw.coins):0
- return {...merged,mode,map,owned,claimed,stars,loadouts,history,xp,coins}
+ const brightness=Number.isFinite(raw.brightness)?Math.min(1.6,Math.max(.75,merged.brightness)):1
+ return {...merged,brightness,reducedFlashes:raw.reducedFlashes===true,mode,map,owned,claimed,stars,loadouts,history,xp,coins}
 }
 export function mergeProfiles(local: Profile, remote: Profile): Profile {
  const a=sanitizeProfile(local),b=sanitizeProfile(remote)

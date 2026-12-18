@@ -45,11 +45,13 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
   let command: Input | undefined,
     sent = -Infinity,
     seq = 0
+  let lastFrameTick = -1
   let playback = new Playback()
   function send(packet: unknown) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(packet))
   }
   function reset() {
+    lastFrameTick = -1
     current = null
     events = []
     command = undefined
@@ -92,6 +94,9 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         case 'frame':
           if (current) {
             const now = performance.now()
+            const tick = packet.frame.state.tick
+            if (tick !== undefined && tick <= lastFrameTick) break
+            if (tick !== undefined) lastFrameTick = tick
             current = applyFrame(current, packet.frame)
             playback.receive(current, now, packet.acks?.[slot])
             events.push(...packet.frame.events)
@@ -170,6 +175,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         input.interact !== command?.interact ||
         input.dash !== command?.dash ||
         input.swap !== command?.swap ||
+        input.bash !== command?.bash ||
         input.grenade !== command?.grenade ||
         input.skill !== command?.skill ||
         input.reload !== command?.reload ||

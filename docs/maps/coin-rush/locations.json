@@ -1,0 +1,2044 @@
+{
+  "rooms": [
+    [
+      "Marquee",
+      0,
+      0,
+      31
+    ],
+    [
+      "Valet Garage",
+      0,
+      -30,
+      30
+    ],
+    [
+      "Night Market",
+      0,
+      30,
+      30
+    ],
+    [
+      "Red Carpet",
+      0,
+      0,
+      15
+    ],
+    [
+      "Golden Sun",
+      0,
+      0,
+      3
+    ],
+    [
+      "Grand Stair",
+      0,
+      0,
+      -6.5
+    ],
+    [
+      "Bunny Bar",
+      6,
+      -18,
+      -6
+    ],
+    [
+      "Arcade",
+      6,
+      20,
+      -7
+    ],
+    [
+      "Aquarium",
+      0,
+      -40,
+      4
+    ],
+    [
+      "Sports Book",
+      0,
+      40,
+      4
+    ],
+    [
+      "Jazz Club",
+      0,
+      -40,
+      -18
+    ],
+    [
+      "High Roller",
+      0,
+      40,
+      -18
+    ],
+    [
+      "Cashier",
+      0,
+      -18,
+      -31
+    ],
+    [
+      "Tetra Hall",
+      0,
+      0,
+      -30
+    ],
+    [
+      "Pit Office",
+      0,
+      18,
+      -31
+    ],
+    [
+      "Loading Bay",
+      -6,
+      -33,
+      27
+    ],
+    [
+      "Armored Dock",
+      -6,
+      33,
+      27
+    ],
+    [
+      "Substation",
+      -6,
+      0,
+      29
+    ],
+    [
+      "Coolant Tanks",
+      -6,
+      -35,
+      -6
+    ],
+    [
+      "Token Mill",
+      -6,
+      35,
+      -6
+    ],
+    [
+      "Sorting",
+      -6,
+      -18,
+      -29
+    ],
+    [
+      "Bullion Hall",
+      -6,
+      21,
+      -30
+    ],
+    [
+      "Lift Pit",
+      -6,
+      0,
+      -28
+    ],
+    [
+      "Counting Ring",
+      -6,
+      0,
+      13
+    ],
+    [
+      "Black Vault",
+      -6,
+      0,
+      0
+    ],
+    [
+      "Crystal Bar",
+      6,
+      -37,
+      -26
+    ],
+    [
+      "Suite 777",
+      6,
+      37,
+      -26
+    ],
+    [
+      "Moon Stage",
+      6,
+      0,
+      -26
+    ],
+    [
+      "Mirror Maze",
+      6,
+      -39,
+      -5
+    ],
+    [
+      "Dressing Room",
+      6,
+      39,
+      -5
+    ],
+    [
+      "Roof Garden",
+      6,
+      -35,
+      26
+    ],
+    [
+      "Pool Terrace",
+      6,
+      35,
+      26
+    ],
+    [
+      "Prize Pavilion",
+      6,
+      0,
+      30
+    ]
+  ],
+  "spawns": [
+    {
+      "x": 0,
+      "z": 35,
+      "deck": 0
+    },
+    {
+      "x": -2,
+      "z": 35,
+      "deck": 0
+    },
+    {
+      "x": 2,
+      "z": 35,
+      "deck": 0
+    },
+    {
+      "x": 0,
+      "z": 33,
+      "deck": 0
+    }
+  ],
+  "stations": [
+    {
+      "deck": 0,
+      "name": "Red Carpet",
+      "labels": [
+        "Red Carpet",
+        "Marquee"
+      ],
+      "x": 0,
+      "z": 20.4,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Tetra Hall",
+      "labels": [
+        "Tetra Hall",
+        "Grand Stair"
+      ],
+      "x": 0,
+      "z": -23.05,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": -6,
+      "name": "Counting Ring",
+      "labels": [
+        "Counting Ring",
+        "Substation"
+      ],
+      "x": -3.5,
+      "z": 18,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": -6,
+      "name": "Lift Pit",
+      "labels": [
+        "Lift Pit",
+        "Counting Ring"
+      ],
+      "x": 0,
+      "z": -18.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "PWR"
+    },
+    {
+      "deck": -6,
+      "name": "Sorting",
+      "labels": [
+        "Lift Pit",
+        "Sorting"
+      ],
+      "x": -8,
+      "z": -26,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": -6,
+      "name": "Bullion Hall",
+      "labels": [
+        "Bullion Hall",
+        "Lift Pit"
+      ],
+      "x": 8,
+      "z": -26,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": -6,
+      "name": "Sorting",
+      "labels": [
+        "Sorting",
+        "Counting Ring"
+      ],
+      "x": -18,
+      "z": -21,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": -6,
+      "name": "Counting Ring",
+      "labels": [
+        "Sorting",
+        "Counting Ring"
+      ],
+      "x": -14.5,
+      "z": -11.499500000000001,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0.8000719827231675,
+        "z": 0.5999040110396158
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": -6,
+      "name": "Token Mill",
+      "labels": [
+        "Bullion Hall",
+        "Token Mill"
+      ],
+      "x": 27.433,
+      "z": -21.567,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0.5712144241195647,
+        "z": 0.8208008782145365
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": -6,
+      "name": "Counting Ring",
+      "labels": [
+        "Armored Dock",
+        "Counting Ring"
+      ],
+      "x": 14.45,
+      "z": 11.838000000000001,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -0.784677976368935,
+        "z": -0.6199036000875885
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 0,
+      "name": "C • Valet Garage",
+      "labels": [
+        "Marquee",
+        "C • Valet Garage"
+      ],
+      "x": -10,
+      "z": 29.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Valet Garage",
+      "labels": [
+        "Marquee",
+        "Valet Garage"
+      ],
+      "x": -20,
+      "z": 29.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Aquarium",
+      "labels": [
+        "Valet Garage",
+        "Aquarium"
+      ],
+      "x": -43,
+      "z": 17,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "PWR"
+    },
+    {
+      "deck": 0,
+      "name": "Jazz Club",
+      "labels": [
+        "Aquarium",
+        "Jazz Club"
+      ],
+      "x": -42.5,
+      "z": -8.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Cashier",
+      "labels": [
+        "Cashier",
+        "Jazz Club"
+      ],
+      "x": -25,
+      "z": -30,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 0,
+      "name": "Cashier",
+      "labels": [
+        "Tetra Hall",
+        "Cashier"
+      ],
+      "x": -11,
+      "z": -30.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Aquarium",
+      "labels": [
+        "Golden Sun",
+        "Aquarium"
+      ],
+      "x": -14.5,
+      "z": 0.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": 6,
+      "name": "Moon Stage",
+      "labels": [
+        "Bunny Bar",
+        "Moon Stage"
+      ],
+      "x": -12.5,
+      "z": -19.25,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "PWR"
+    },
+    {
+      "deck": -6,
+      "name": "Substation",
+      "labels": [
+        "Substation",
+        "Loading Bay"
+      ],
+      "x": -13,
+      "z": 27,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": -6,
+      "name": "Coolant Tanks",
+      "labels": [
+        "Loading Bay",
+        "Coolant Tanks"
+      ],
+      "x": -35.5,
+      "z": 12,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": -6,
+      "name": "Counting Ring",
+      "labels": [
+        "Counting Ring",
+        "Coolant Tanks"
+      ],
+      "x": -19,
+      "z": 3,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": 6,
+      "name": "Crystal Bar",
+      "labels": [
+        "Moon Stage",
+        "Crystal Bar"
+      ],
+      "x": -18,
+      "z": -27,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 6,
+      "name": "Crystal Bar",
+      "labels": [
+        "Mirror Maze",
+        "Crystal Bar"
+      ],
+      "x": -41.5,
+      "z": -15,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 6,
+      "name": "Mirror Maze",
+      "labels": [
+        "Bunny Bar",
+        "Mirror Maze"
+      ],
+      "x": -31.3275,
+      "z": 1.465,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -0.9922486611627889,
+        "z": -0.12426823576704164
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": 6,
+      "name": "Roof Garden",
+      "labels": [
+        "Roof Garden",
+        "Mirror Maze"
+      ],
+      "x": -32.4905,
+      "z": 11,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 6,
+      "name": "Prize Pavilion",
+      "labels": [
+        "Prize Pavilion",
+        "Roof Garden"
+      ],
+      "x": -12,
+      "z": 32,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "WIN"
+    },
+    {
+      "deck": 0,
+      "name": "D • Night Market",
+      "labels": [
+        "D • Night Market",
+        "Marquee"
+      ],
+      "x": 10,
+      "z": 29.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Night Market",
+      "labels": [
+        "Night Market",
+        "Marquee"
+      ],
+      "x": 20,
+      "z": 29.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Sports Book",
+      "labels": [
+        "Sports Book",
+        "Night Market"
+      ],
+      "x": 43,
+      "z": 17,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "PWR"
+    },
+    {
+      "deck": 0,
+      "name": "High Roller",
+      "labels": [
+        "High Roller",
+        "Sports Book"
+      ],
+      "x": 42.5,
+      "z": -8.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Pit Office",
+      "labels": [
+        "High Roller",
+        "Pit Office"
+      ],
+      "x": 25,
+      "z": -30,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 0,
+      "name": "Pit Office",
+      "labels": [
+        "Pit Office",
+        "Tetra Hall"
+      ],
+      "x": 11,
+      "z": -30.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 0,
+      "name": "Sports Book",
+      "labels": [
+        "Sports Book",
+        "Golden Sun"
+      ],
+      "x": 14.5,
+      "z": 0.5,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": 6,
+      "name": "Moon Stage",
+      "labels": [
+        "Moon Stage",
+        "Arcade"
+      ],
+      "x": 12.5,
+      "z": -19.25,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "PWR"
+    },
+    {
+      "deck": -6,
+      "name": "Substation",
+      "labels": [
+        "Armored Dock",
+        "Substation"
+      ],
+      "x": 13,
+      "z": 27,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": -6,
+      "name": "Token Mill",
+      "labels": [
+        "Token Mill",
+        "Armored Dock"
+      ],
+      "x": 35.5,
+      "z": 12,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": -6,
+      "name": "Counting Ring",
+      "labels": [
+        "Token Mill",
+        "Counting Ring"
+      ],
+      "x": 19,
+      "z": 3,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": 6,
+      "name": "Suite 777",
+      "labels": [
+        "Suite 777",
+        "Moon Stage"
+      ],
+      "x": 18,
+      "z": -27,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 6,
+      "name": "Suite 777",
+      "labels": [
+        "Suite 777",
+        "Dressing Room"
+      ],
+      "x": 41.5,
+      "z": -15,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 750
+    },
+    {
+      "deck": 6,
+      "name": "Dressing Room",
+      "labels": [
+        "Dressing Room",
+        "Arcade"
+      ],
+      "x": 31.3275,
+      "z": 1.465,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -0.9922486611627889,
+        "z": 0.12426823576704164
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1250
+    },
+    {
+      "deck": 6,
+      "name": "Pool Terrace",
+      "labels": [
+        "Dressing Room",
+        "Pool Terrace"
+      ],
+      "x": 32.4905,
+      "z": 11,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 1000
+    },
+    {
+      "deck": 6,
+      "name": "Prize Pavilion",
+      "labels": [
+        "Pool Terrace",
+        "Prize Pavilion"
+      ],
+      "x": 12,
+      "z": 32,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "WIN"
+    },
+    {
+      "deck": -6,
+      "name": "Black Vault",
+      "labels": [
+        "Counting Ring",
+        "Black Vault"
+      ],
+      "x": 0,
+      "z": -9.754998718605759,
+      "span": 3.8,
+      "kind": "door",
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "boards": 0,
+      "open": false,
+      "cost": 0,
+      "lock": "PWR"
+    },
+    {
+      "kind": "window",
+      "x": -4,
+      "z": 39,
+      "deck": 0,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -10,
+      "z": 33.6,
+      "deck": 0,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -30,
+      "z": 37,
+      "deck": 0,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -48.5,
+      "z": 5,
+      "deck": 0,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -48,
+      "z": -18,
+      "deck": 0,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -18,
+      "z": -37.5,
+      "deck": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -17.4,
+      "z": -17.5,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -35,
+      "z": 39,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -46,
+      "z": -7,
+      "deck": -6,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -4.9,
+      "z": 39,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -32.6,
+      "z": -36,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -47,
+      "z": -6,
+      "deck": 6,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -23.5,
+      "z": 27,
+      "deck": 6,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -7,
+      "z": -39,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 4,
+      "z": 39,
+      "deck": 0,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 10,
+      "z": 33.6,
+      "deck": 0,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 30,
+      "z": 37,
+      "deck": 0,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 48.5,
+      "z": 5,
+      "deck": 0,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 48,
+      "z": -18,
+      "deck": 0,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 18,
+      "z": -37.5,
+      "deck": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 17.4,
+      "z": -17.5,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 35,
+      "z": 39,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 46,
+      "z": -7,
+      "deck": -6,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 4.9,
+      "z": 39,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 32.6,
+      "z": -36,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 47,
+      "z": -6,
+      "deck": 6,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 23.5,
+      "z": 27,
+      "deck": 6,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 7,
+      "z": -39,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -18,
+      "z": -36.5,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 21,
+      "z": -38.5,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -5,
+      "z": -39,
+      "deck": -6,
+      "normal": {
+        "x": 0,
+        "z": 1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": -3.2,
+      "z": -25.36,
+      "deck": 0,
+      "normal": {
+        "x": 1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 3.2,
+      "z": -25.36,
+      "deck": 0,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "kind": "window",
+      "x": 4,
+      "z": 39.5,
+      "deck": 6,
+      "normal": {
+        "x": 0,
+        "z": -1
+      },
+      "cost": 0,
+      "boards": 4,
+      "open": false
+    },
+    {
+      "deck": 0,
+      "x": 0,
+      "z": 8.63,
+      "name": "Solar Spin",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": -17.25,
+      "z": -12.917,
+      "name": "Last Call",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 17.65,
+      "z": -11.36,
+      "name": "Wild Reels",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 0,
+      "x": 40,
+      "z": -14,
+      "name": "All In",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 0,
+      "z": 11,
+      "name": "Coin Stamp",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": -31,
+      "z": -6,
+      "name": "Cold Snap",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 32,
+      "z": -6,
+      "name": "Cash Back",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 25,
+      "z": -26,
+      "name": "Gold Rush",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 0,
+      "z": -22.13,
+      "name": "Curtain Call",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 1.2246467991473532e-16,
+        "z": -1
+      }
+    },
+    {
+      "deck": 6,
+      "x": -37,
+      "z": -27,
+      "name": "Glass Encore",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": -39,
+      "z": 4.9,
+      "name": "Double Bluff",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 1.2246467991473532e-16,
+        "z": -1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 36,
+      "z": 24,
+      "name": "Tidal Wave",
+      "kind": "kino",
+      "device": "trap",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 0,
+      "x": -2.35,
+      "z": -35.7,
+      "name": "B1 Vault Works",
+      "kind": "lift",
+      "cost": 0,
+      "destination": -6,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 0,
+      "x": 2.35,
+      "z": -35.7,
+      "name": "02 Sky Club",
+      "kind": "lift",
+      "cost": 0,
+      "destination": 6,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": -2.35,
+      "z": -35.7,
+      "name": "01 Grand Casino",
+      "kind": "lift",
+      "cost": 0,
+      "destination": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 2.35,
+      "z": -35.7,
+      "name": "02 Sky Club",
+      "kind": "lift",
+      "cost": 0,
+      "destination": 6,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": -2.35,
+      "z": -35.7,
+      "name": "01 Grand Casino",
+      "kind": "lift",
+      "cost": 0,
+      "destination": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 2.35,
+      "z": -35.7,
+      "name": "B1 Vault Works",
+      "kind": "lift",
+      "cost": 0,
+      "destination": -6,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 0,
+      "x": -8.3,
+      "z": 25.18,
+      "name": "Quick Revive",
+      "kind": "kino",
+      "device": "perk",
+      "cost": 500,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0.7071067811865475,
+        "z": 0.7071067811865476
+      }
+    },
+    {
+      "deck": 0,
+      "x": -32.12,
+      "z": 2.9,
+      "name": "Juggernog",
+      "kind": "kino",
+      "device": "perk",
+      "cost": 2500,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": -1,
+        "z": 6.123233995736766e-17
+      }
+    },
+    {
+      "deck": 0,
+      "x": -32.62,
+      "z": -14.5,
+      "name": "Speed Cola",
+      "kind": "kino",
+      "device": "perk",
+      "cost": 3000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": -1,
+        "z": 6.123233995736766e-17
+      }
+    },
+    {
+      "deck": 0,
+      "x": 34,
+      "z": 21.62,
+      "name": "Stamin-Up",
+      "kind": "kino",
+      "device": "perk",
+      "cost": 2000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 39.75,
+      "z": 15.62,
+      "name": "Double Tap",
+      "kind": "kino",
+      "device": "perk",
+      "cost": 2000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": -24.12,
+      "z": 21.5,
+      "name": "Mule Kick",
+      "kind": "kino",
+      "device": "perk",
+      "cost": 4000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": -1,
+        "z": 6.123233995736766e-17
+      }
+    },
+    {
+      "deck": 0,
+      "x": 8.25,
+      "z": 24.75,
+      "name": "M14",
+      "kind": "AR",
+      "cost": 500,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": -0.7071067811865475,
+        "z": 0.7071067811865476
+      }
+    },
+    {
+      "deck": 0,
+      "x": -34,
+      "z": 21.34,
+      "name": "MP40",
+      "kind": "SMG",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": -14,
+      "z": -36.16,
+      "name": "MPL",
+      "kind": "SMG",
+      "cost": 1000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 0,
+      "z": 21.3,
+      "name": "Pack-a-Punch",
+      "kind": "bench",
+      "cost": 5000,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 0,
+      "x": -18,
+      "z": -25.67,
+      "name": "Mystery Box",
+      "kind": "kino",
+      "device": "box",
+      "cost": 950,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 1.2246467991473532e-16,
+        "z": -1
+      }
+    },
+    {
+      "deck": 0,
+      "x": 47.9,
+      "z": -1.5,
+      "name": "Mystery Box",
+      "kind": "kino",
+      "device": "box",
+      "cost": 950,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": -1,
+        "z": 6.123233995736766e-17
+      }
+    },
+    {
+      "deck": -6,
+      "x": -39.8,
+      "z": 15.58,
+      "name": "Mystery Box",
+      "kind": "kino",
+      "device": "box",
+      "cost": 950,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 39,
+      "z": 5.42,
+      "name": "Mystery Box",
+      "kind": "kino",
+      "device": "box",
+      "cost": 950,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 1.2246467991473532e-16,
+        "z": -1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 0,
+      "z": 19.55,
+      "name": "Substation power",
+      "kind": "kino",
+      "device": "power",
+      "cost": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 3,
+      "x": 0,
+      "z": -15.84,
+      "name": "Silver chip",
+      "kind": "kino",
+      "device": "chip",
+      "cost": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": -6,
+      "x": 0,
+      "z": 0,
+      "name": "Black chip",
+      "kind": "kino",
+      "device": "chip",
+      "cost": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 1.2246467991473532e-16,
+        "z": -1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 37,
+      "z": -28,
+      "name": "Red chip",
+      "kind": "kino",
+      "device": "chip",
+      "cost": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    },
+    {
+      "deck": 6,
+      "x": 0,
+      "z": -31,
+      "name": "Jackpot",
+      "kind": "kino",
+      "device": "encore",
+      "cost": 0,
+      "open": false,
+      "boards": 0,
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
+    }
+  ]
+}

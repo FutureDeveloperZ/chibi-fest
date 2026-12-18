@@ -13,7 +13,7 @@ import './play.css'
 import {ZombieHUD} from './ZombieHUD'
 import {ZombiesMenu,keyTitle} from './ZombiesMenu'
 import {TouchControls} from './TouchControls'
-import {HudEditor} from './HudEditor'
+import {HudEditor} from './LazyHudEditor'
 import {enterMobileFullscreen,isFullscreenActive,isFullscreenSupported} from './MobileGuard'
 
 type Props=MenuProps&{initial?:Match,online?:OnlineSession,leader:boolean,slot:number,stage:Stage,sound:Sound,complete:(s:Match,i:number)=>void,exit:()=>void,restart:()=>void}
@@ -53,21 +53,25 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  let s=initial??createMatch({mode,map:p.map,difficulty:p.difficulty,characters:[p.character],seed:Math.floor(Math.random()*4294967296)})
  c.rig.yaw=Math.atan2(s.players[slot].aimX,-s.players[slot].aimZ)
  c.rig.pitch=s.players[slot].pitch
- sound.prepareSquad(s)
  const field=new Field(s,slot,p,c);cleanup=()=>field.dispose()
  await field.prepare(s)
  if(dead)return
+ const debug=import.meta.env.DEV&&!online&&new URLSearchParams(location.search).has('debug')
+   ? await import('./practice') : undefined
+ if(dead)return
+ const panel=debug?.practice(s,field,stage.renderer)
+ cleanup=()=>{panel?.dispose();field.dispose()}
  field.draw(stage.renderer,s,0)
  show(online||run?'Countdown':'Intro');paint({...s});tick(3)
  let remaining=3,acc=0,cool=0,until=0
  const events=()=>{
  const me=s.players[slot]
  for(const e of s.events){
- field.event(e)
+ const feedback=field.event(e,s)
  if(e.type==='hit'&&e.id===slot)mark(performance.now()+190)
  if(e.type==='hit'&&e.target===slot)damage(performance.now()+240)
  if(e.message&&(e.id===slot||e.target===slot||e.type==='score'||(s.mode==='zombies'&&e.type==='pickup'))){say(e.message);until=performance.now()+1800}
- sound.event(s,e,slot)
+ sound.event(s,e,slot,feedback)
  if(e.type==='hit'&&e.target===slot)void navigator.getGamepads?.().find(Boolean)?.vibrationActuator?.playEffect('dual-rumble',{duration:70,strongMagnitude:.26,weakMagnitude:.45}).catch(()=>{})
  }}
  stage.match=(dt)=>{
@@ -84,13 +88,18 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  const frame=online.sample()
  if(frame){s=frame;events();if(s.tick>0&&state.current==='Countdown')show('Play')}
  }else if(state.current==='Play'){
- acc+=dt
- while(acc>=1/60&&!s.over){step(s,[c.read()]);events();acc-=1/60}
- if(s.over){stage.match=undefined;complete(s,slot);return}
+ const god=import.meta.env.DEV&&new URLSearchParams(location.search).has('god')
+ acc+=panel?.advance(dt)??dt
+ while(acc>=1/60&&!s.over){
+  if(god){const me=s.players[slot];me.hp=me.perks?.includes('Juggernog')?250:100;me.protection=1;if(me.points<999999)me.points=999999}
+  step(s,[c.read()]);events();acc-=1/60
+ }
+ if(s.over){stage.match=undefined;if(panel)exit();else complete(s,slot);return}
  }
  field.draw(stage.renderer,s,state.current==='Paused'?0:dt)
+ panel?.render(dt)
  cool-=dt
- if(cool<=0){paint({...s});cool=.065}
+ if(cool<=0){if(state.current==='Play')sound.environment(s,slot);paint({...s});cool=.065}
  }
  }
  void load().catch(e=>{console.error(e);if(!dead)show('Failed')})
@@ -101,7 +110,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  const binds=p.bindings
  const sprint=mode==='zombies'||mode==='royale'
  const fp=firstPerson(mode)
- const actions=(fp?['dash','interact','reload','crouch',...(mode==='royale'?[]:['swap'])]:['dash','skill','grenade','reload']) as (keyof typeof binds)[]
+ const actions=(fp?['dash','interact','reload','crouch',...(mode==='zombies'?['bash']:[]),...(mode==='royale'?[]:['swap'])]:['dash','skill','grenade','reload']) as (keyof typeof binds)[]
  const timer=Math.ceil(match?.time??0)
  const zombies=mode==='zombies'
  const pad=!!controls.current?.pad
@@ -160,7 +169,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  const name=k==='dash'&&fp?sprint?'Sprint':'Jump':k
  const Icon=actionIcons[k as keyof typeof actionIcons]
  return <button key={k} {...held(keyFor(k))}>
- {zombies&&Icon?<Icon/>:<small>{pad?({dash:sprint?'L3':'A',skill:'Y',interact:'B',swap:'RB',grenade:'LB',reload:'X',crouch:'R3'} as Record<string,string>)[k]:k==='dash'&&sprint?'SHIFT':binds[k].replace('Key','')}</small>}
+ {zombies&&Icon?<Icon/>:<small>{pad?({dash:sprint?'L3':'A',skill:'Y',interact:'B',swap:'RB',bash:'↓',grenade:'LB',reload:'X',crouch:'R3'} as Record<string,string>)[k]:k==='dash'&&sprint?'SHIFT':binds[k].replace('Key','')}</small>}
  <span className="action-name">{name}{(k==='skill'||k==='dash'||k==='grenade')&&me[k]>0?' '+Math.ceil(me[k]):''}</span>
  </button>})}</div>
  <TouchControls controls={controls.current} mode={mode} match={match} me={me} binds={binds} layout={p.hudLayout}/>
@@ -172,7 +181,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  <div className="veil"><article>
  <Art mode={mode}><strong>{rule.name}</strong></Art>
  <h2>{phase==='Loading'?'Loading…':phase==='Failed'?'Map or character unavailable':phase==='Paused'?online?'Online • Match continues':'Paused':rule.maps[p.map]}</h2>
- <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {sprint?'SHIFT':binds.dash} to {sprint?'sprint':fp?'jump':'dash'} • {keyTitle(binds.interact)} to interact</p>{fp&&<p>Right-click or hold Aim to focus. M opens the map. Drag on touch to look, or use the right stick and triggers.</p>}{match?.lift&&<p>Flight Line opens the crash site. Behind spawn, choose a lift panel and gather your squad inside the yellow lines.</p>}{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
+ <p>{titles[mode]}</p><p>{binds.up.replace('Key','')} {binds.left.replace('Key','')} {binds.down.replace('Key','')} {binds.right.replace('Key','')} to move • Aim and hold to fire • {sprint?'SHIFT':binds.dash} to {sprint?'sprint':fp?'jump':'dash'} • {keyTitle(binds.interact)} to interact</p>{fp&&<p>Right-click or hold Aim to focus. M opens the map. Drag on touch to look, or use the right stick and triggers.</p>}{mode==='strike'&&<p>Supply phase • Interact for armor, swap to cycle purchases.</p>}
  <div className="row"><button onClick={exit}>Lobby</button>
  {phase==='Paused'&&<button onClick={()=>setEditingHud(true)}>Layout</button>}
  {online&&leader&&phase==='Paused'&&<button onClick={()=>online.cancel()}>Cancel match</button>}

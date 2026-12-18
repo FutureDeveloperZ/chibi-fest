@@ -122,6 +122,7 @@ type Frame = {
   actors: Row[]
   spawned?: Player[]
   stations?: [number, Station][]
+  bashes?: number[]
   jumps?: [number, boolean][]
   events: GameEvent[]
   removed?: number[]
@@ -190,7 +191,7 @@ export function encoder() {
         identities[i] = enemy
       }
     }
-    // Gate purchases replace the array. Static airfield geometry needs no per-tick resend.
+    // Gate purchases replace the array. Static geometry needs no per-tick resend.
     if (match.mode === 'zombies' && (full || match.cover !== cover)) {
       state.cover = match.cover
       cover = match.cover
@@ -218,6 +219,10 @@ export function encoder() {
       events,
       spawned,
       jumps,
+      bashes:
+        match.mode === 'zombies'
+          ? match.players.slice(0, match.humans).map((p) => Math.round(p.bash * 60))
+          : undefined,
       stations: changes,
       removed: removed.length ? removed : undefined,
       added,
@@ -240,6 +245,9 @@ export function applyFrame(last: Match, frame: Frame): Match {
     return copy
   })
   const result = { ...last, ...frame.state, players, events: frame.events }
+  frame.bashes?.forEach((ticks, i) => {
+    if (players[i].bash !== ticks / 60) players[i] = { ...players[i], bash: ticks / 60 }
+  })
   frame.jumps?.forEach(([jumpVelocity, jumpHeld], i) => {
     players[i] = { ...players[i], jumpVelocity, jumpHeld }
   })

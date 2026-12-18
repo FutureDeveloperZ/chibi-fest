@@ -1,0 +1,32 @@
+name: Chibi Fest verification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: |
+          echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          test -x "$(command -v google-chrome)"
+      - run: npm run verify
+        env:
+          TEST_TIMEOUT_MS: 300000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: |
+            .cache/rewrite/reports
+            .cache/rewrite/views
+            .cache/rewrite/lobby
+            .cache/rewrite/practice
+            .cache/rewrite/routes
+          include-hidden-files: true

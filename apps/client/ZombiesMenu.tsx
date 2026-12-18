@@ -28,10 +28,10 @@ function Guide({p,pad}:{p:Profile;pad:boolean}){
   const b=p.bindings
   const bindings=pad?[
     ['LS','Move'],['RS','Look'],['L3','Sprint'],['R3','Crouch'],
-    ['X','Reload'],['RB','Swap'],['B','Interact'],['View','Map']
+    ['D-pad ↓','Gun bash'],['X','Reload'],['RB','Swap'],['B','Interact'],['View','Map']
   ]:[
     [[b.up,b.left,b.down,b.right].map(keyTitle).join(' '),'Move'],['RMB','Focus'],['Shift','Sprint'],[keyTitle(b.crouch),'Crouch'],
-    [keyTitle(b.reload),'Reload'],[keyTitle(b.swap),'Swap'],[keyTitle(b.interact),'Interact'],['M','Map']
+    [keyTitle(b.bash),'Gun bash'],[keyTitle(b.reload),'Reload'],[keyTitle(b.swap),'Swap'],[keyTitle(b.interact),'Interact'],['M','Map']
   ]
   return <>
     <div className="pc-guide">
@@ -52,8 +52,6 @@ function objective(s:Match){
     if(pad?.uses)return 'Link the teleporter at the lobby pad, then return to the stage.'
     return 'Activate the stage pad and link it in the lobby to reach the projector booth.'
   }
-  if(s.lift)return s.lift.unlocked?'The lift is online. Choose a floor and gather inside the yellow lines.':
-    'Open Flight Line to reach the wreck. Unlock the basement or rooftop stairs to power the lift.'
   return 'Open gates to reach new rooms and upgrade your gear. Watch the barriers between rounds.'
 }
 export function ZombiesMenu({phase,s,slot,p,pad,exit,start,restart,online,cancel,customize}:Props){

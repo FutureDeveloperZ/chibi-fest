@@ -95,10 +95,12 @@ try{
     if(distance===null){s.players[1] && (s.players[1].hp=0);return}
     const p=s.players[1]=player(s,1,'c011_00')
     Object.assign(p,{deck:q.deck,hp:54,protection:0,breach:s.stations.indexOf(q),team:1})
-    coinLane.place(p,q,distance)
+    coinLane.place(p,q,distance==="spawn"?coinLane.length:distance)
     p.vx=p.aimX*2;p.vz=p.aimZ*2
     await f.prepare(s)
   }
+  window.breachViews=()=>s.stations.filter(q=>q.kind==='window').map(({x,z,normal:n,deck})=>
+    [x+1.6*n.x,z+1.6*n.z,Math.atan2(-n.x,n.z),0,false,true,deck])
   window.seedDrops=()=>{
     s.pickups=['ammo','double','purge','repair'].map((kind,i)=>({kind,x:(i-1.5)*1.53,z:18.55,cd:0}))
   }
@@ -111,6 +113,7 @@ try{
  }
  if(!requested.length||requested.some(x=>x!=='low')){
  await page.evaluate(()=>window.loadField(3))
+ await shot('doors',0,33.8,Math.PI,-.025)
  await shot('spawn',0,35,0,.095,false,false)
  await shot('marquee',0,30.6,0,.23)
  await shot('night',0,34,0,.118,true)
@@ -235,6 +238,43 @@ try{
    if(!wants(name))continue
    await page.evaluate(args=>window.section(args),args)
    await page.screenshot({path:directory+'/'+name+'.jpg',quality:95})
+ }
+ if(requested.includes('streets')){
+   const views=await page.evaluate(()=>window.breachViews())
+   for(const [index,view] of views.entries()){
+     await page.evaluate(i=>window.entry([i,'spawn']),index)
+     console.log(index,await page.evaluate(args=>window.draw(args),view))
+     await page.screenshot({path:directory+'/street-'+String(index).padStart(2,'0')+'.jpg',quality:90})
+   }
+ }
+ for(const [name,index,x,z,yaw,d] of [
+   ['hallWest',1,-8.4,33.6,-Math.PI/2,'spawn'],['hallEast',15,8.4,33.6,Math.PI/2,'spawn'],
+   ['hallTurn',15,8.4,33.6,Math.PI/2,3.5],['hallGate',15,8.7,32.55,2.17,2.4],
+ ])if(wants(name)){
+   await page.evaluate(args=>window.entry(args),[index,d])
+   await shot(name,x,z,yaw,0,false,true,0)
+ }
+ for(const [name,index] of [['tetraWest',31],['tetraEast',32],['bunnyBar',6],['arcade',20]]){
+   for(const [suffix,d] of [['Spawn','spawn'],['Turn',3.5]]){
+     if(!wants(name+suffix))continue
+     const view=await page.evaluate(i=>window.breachViews()[i],index)
+     await page.evaluate(args=>window.entry(args),[index,d])
+     await shot(name+suffix,...view)
+   }
+ }
+ // Exterior review with all four boards removed, using the actual spawn pose.
+ for(const [name,index,x,z,yaw,deck] of [
+   ['street',0,-4,37.4,Math.PI,0],['streetLeft',0,-5.1,37.9,2.65,0],
+   ['streetRight',0,-2.9,37.9,-2.65,0],['streetEast',14,4,37.4,Math.PI,0],
+   ['streetSide',1,-8.4,33.6,-Math.PI/2,0],['streetUpper',13,-7,-37.4,0,6],
+   ['streetLower',7,-35,37.4,Math.PI,-6],
+ ])if(wants(name)){
+   await page.evaluate(i=>window.entry([i,'spawn']),index)
+   await shot(name,x,z,yaw,0,false,true,deck)
+ }
+ for(const [name,d] of [["hidden","spawn"],["turn",3.5],["approach",2.4]])if(wants(name)){
+   await page.evaluate(d=>window.entry([0,d]),d)
+   await shot(name,-4,37.4,Math.PI,0)
  }
  if(wants('breach')){
    await page.evaluate(()=>window.entry([0,1.9,2]))

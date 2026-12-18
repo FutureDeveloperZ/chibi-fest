@@ -13,7 +13,17 @@ magick 'artifacts/ui/Zombies.psd[1-18]' -background none -layers flatten -resize
 magick 'artifacts/ui/Zombies.psd[19]' +repage -trim +repage -resize 730x -strip -define webp:lossless=true apps/client/art/zombies-title.webp
 ```
 
-## Airfield Gate 01
-[Blender source](artifacts/airfield/Airfield-Gate-01.blend) and [GLB export](public/environment/airfield.glb) are newly modeled for this project. The scene uses the supplied concept for composition. Three.js reuses the existing concrete, asphalt and asphalt normal maps. The editable scene includes the packed DejaVu Sans Condensed Bold typeface. See [rebuild notes](tools/airfield/README.md).
+## Zombies
+Nino Theater uses the kino mesh, baked lighting and texture set. Coin Rush
+generates architecture in the browser. Both use Last Flight and the shared
+surface atlas. Theater Blender helpers live alongside its workshop in tools/kino.
 
-The export includes twelve modeled approach lanes, five independent gates, six landing shutters, the moving lift cabin, Dispatch, Overclock, the helipad and containment floor. [Last Flight](packages/audio/last-flight.mp3) is a locally synthesized 75 BPM stereo score with low strings, distorted percussion and reversed music-box echoes. The 76.8-second loop has 400 ms of padding on each side. Recreate it with [the generator](packages/audio/last-flight.py) using NumPy, SciPy and FFmpeg.
+## Weapon samples
+
+The six firing clips and rocket detonation under packages/audio/clips are
+mono 24 kHz PCM. See [recording credits and license](public/audio-credits.txt).
+AR and MG use separate SKS shots. SMG uses the CZ-52. SG layers a shotgun
+and SKS. SR uses the Mosin Nagant. RL combines a slowed shotgun with a
+filtered motor rush. The blast combines a separate rifle shot with bass,
+noise and delayed debris. The game preloads the clips on audio unlock and
+retains filtered noise for material impacts and sample load failures.

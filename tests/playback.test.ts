@@ -32,10 +32,9 @@ test('co-op playback uses server time through bursts and never interpolates tele
 
 test('replayed local movement honors sprint, firing, stairs, collisions, expiry and authoritative positions', () => {
   const cmd = { x: 0, z: -1, aimX: 0, aimZ: -1, dash: true }
-  for (const map of [0, 1, 2]) {
+  for (const map of [1, 2]) {
     const start = createMatch({ mode: 'zombies', humans: 1, map })
     const local = start.players[0]
-    if (map === 0) Object.assign(local, { x: -15, z: 4 })
     if (map === 1) Object.assign(local, { x: 6.1, z: 21.2 })
     if (map === 2) Object.assign(local, { x: 30, z: 20.75, deck: -1 / 6 })
     const expected = structuredClone(start)

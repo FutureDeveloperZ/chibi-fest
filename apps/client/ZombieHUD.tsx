@@ -11,7 +11,6 @@ import {devicePrompt} from '../../packages/simulation/kino-actions'
 import {powerName} from '../../packages/simulation/kino'
 import {nearStation, stationCost, waveSize} from '../../packages/simulation/zombies'
 import {maxUpgradeTier, upgradeLevel} from '../../packages/simulation/roster'
-import {floorName, floorUnlocked, liftAvailable} from '../../packages/simulation/airfield'
 import {riding} from '../../packages/simulation/lift'
 import {reloadTime} from '../../packages/simulation/roster'
 import {Radar,bearing,location} from './TacticalMap'
@@ -208,14 +207,7 @@ function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
     case 'window':
       if(q.boards===4)return
       return {label:`Rebuild barrier · ${q.boards}/4`,hold:true,bonus:s.repairs<6?(s.double?10:5):0}
-    case 'lift':{
-      const wait=Math.ceil((s.lift!.readyAt-s.tick)/60)
-      if(!liftAvailable(s))return {label:'Unlock the rooftop or basement first',locked:true}
-      if(!floorUnlocked(s,q.destination!))return {label:'Unlock '+floorName(q.destination!)+' first',locked:true}
-      if(wait>0)return {label:'Lift recharging · '+wait+'s',locked:true}
-      return {label:'Ride to '+floorName(q.destination!)}
-    }
-    case 'return':return {label:'Return to hangar'}
+    case 'lift':return
     case 'door':return {label:q.name===powerName?'Turn on stage power':'Open '+(q.name??'gate'),cost}
     case 'kino':{
       const {label,locked}=devicePrompt(s,p,q)
@@ -261,7 +253,7 @@ function Prompt({s,me,interactKey,onInteract,layout}:Pick<HUDProps,'s'|'me'|'int
 export function ZombieHUD(props:HUDProps){
   const {s,me,pad,toggle,pause,layout}=props
   const travel=s.lift?.trip && riding(s,me.id)
-  const objective=me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+(isCoin(s)?coinFloor:floorName)(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
+  const objective=me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+coinFloor(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
   return <>
     <Radar s={s} me={me} pad={pad} toggle={toggle} layout={layout}/>
     <Heading s={s} me={me} layout={layout}/>

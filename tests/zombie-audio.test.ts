@@ -9,29 +9,29 @@ import { powerName } from '../packages/simulation/kino'
 import { applyFrame, encoder } from '../packages/networking/protocol'
 
 test('Every Zombies map announces opening, cleared, ordinary and fifth rounds once',()=>{
- for(const map of rules.zombies.maps.keys()){
+ for(const map of rules.zombies.maps.flatMap((_,i)=>[i])){
    const s=createMatch({mode:'zombies',map,humans:2,characters:['c010_00','c011_00']})
    const radio=()=>s.events.map(e=>announcement(s,e,1)).filter(Boolean)
    s.time=0
    step(s)
-   assert.deepEqual(radio(),[{effect:'wave',line:'first',voice:'spark'}])
+   assert.deepEqual(radio(),[{effect:'wave',line:'first',voice:'announcer'}])
    step(s)
    assert.deepEqual(radio(),[])
    s.pending=0
    s.players.length=2
    step(s)
-   assert.deepEqual(radio(),[{effect:'clear',line:'clear',voice:'spark'}])
+   assert.deepEqual(radio(),[{effect:'clear',line:'clear',voice:'announcer'}])
    s.time=0
    step(s)
-   assert.deepEqual(radio(),[{effect:'wave',line:'wave',voice:'spark'}])
+   assert.deepEqual(radio(),[{effect:'wave',line:'wave',voice:'announcer'}])
    Object.assign(s,{round:5,phase:'break',time:0,events:[]})
    waves(s)
-   assert.deepEqual(radio(),[{effect:'alert',line:'alert',voice:'spark'}])
+   assert.deepEqual(radio(),[{effect:'alert',line:'alert',voice:'announcer'}])
  }
 })
 
 test('The co-op snapshot identifies the collector and reward after the drop has gone',()=>{
- const s=createMatch({mode:'zombies',map:0,humans:2,characters:['c010_00','c012_00']})
+ const s=createMatch({mode:'zombies',map:1,humans:2,characters:['c010_00','c012_00']})
  const before=structuredClone(s)
  const encode=encoder()
  const p=s.players[1]
@@ -41,7 +41,7 @@ test('The co-op snapshot identifies the collector and reward after the drop has 
  assert.equal(s.pickups.length,0)
  const frame=applyFrame(before,JSON.parse(JSON.stringify(encode(s,s.events,true))))
  for(const slot of [0,1])assert.deepEqual(frame.events.map(e=>announcement(frame,e,slot)),
-   dropKinds.map(effect=>({effect,voice:'scout',line:effect})))
+   dropKinds.map(effect=>({effect,voice:'announcer',line:effect})))
  pickups(s)
  assert.equal(s.events.length,4)
 })

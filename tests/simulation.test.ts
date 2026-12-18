@@ -155,13 +155,13 @@ test('Strike bots settle best of thirteen, no actors in solids', () => {
   }
 })
 test('Zombies wave approaches and idle loss on all maps', () => {
-  for (let map = 0; map < rules.zombies.maps.length; map++) {
+  for (const map of rules.zombies.maps.flatMap((_,i)=>[i])) {
     const match = createMatch({ mode: 'zombies', map })
     run(match, 239)
     assert.equal(match.players.length, 1)
     step(match)
     assert.equal(match.players.length, 2)
-    assert.equal(match.pending, map === 2 ? 8 : 5)
+    assert.equal(match.pending, 3)
     run(match, 3600)
     assert.ok(match.over)
     assert.equal(match.winner, 1)
@@ -171,25 +171,22 @@ test('Zombies wave approaches and idle loss on all maps', () => {
 test('Zombies purchases unlock navigation, support two slots and persist upgrades', () => {
   const s = arena('zombies'),
     p = s.players[0]
-  p.points = 11250
   const held = { ...neutral, interact: true }
-  for (const q of s.stations.filter((q) => q.kind === 'door')) {
-    const north = Math.abs(q.z) === 13 || q.z === -4.6
-    Object.assign(p, { x: q.x - (north ? 0 : 1.15), z: q.z - (north ? (q.z < 0 ? 1.15 : -1.15) : 0) })
-    assert.equal(open(s, q.x, q.z), false)
-    step(s, [held])
-    assert.ok(open(s, q.x, q.z))
-    assert.ok(q.open)
-    step(s)
-  }
-  assert.equal(p.points, 5000)
-  Object.assign(p, { x: -10.9, z: -11.3 })
+  const door = s.stations[0]
+  p.points = door.cost + 7200
+  Object.assign(p, { x: door.x - 1.1, z: door.z })
+  assert.equal(open(s, door.x, door.z), false)
+  step(s, [held])
+  assert.ok(door.open && open(s, door.x, door.z))
+  assert.equal(p.points, 7200)
+  step(s)
+  Object.assign(p, { x: 27, z: 3 })
   run(s, 20, held)
-  assert.equal(p.points, 4400)
+  assert.equal(p.points, 6200)
   assert.equal(p.weapon, 'SMG')
   assert.equal(p.holster?.weapon, 'AR')
   step(s)
-  Object.assign(p, { x: 12, z: -19.8 })
+  Object.assign(p, { x: 0, z: -32 })
   step(s, [held])
   assert.ok(p.upgraded)
   assert.equal(p.points, 1200)

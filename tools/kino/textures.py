@@ -92,7 +92,6 @@ tile((.83+.06*fine+.043*rock-.22*grit-.13*dirt-.42*cracks)*(1-.51*seam))
 atlas=np.concatenate([np.concatenate(tiles[i:i+4],axis=1) for i in range(0,16,4)],axis=0)
 Image.fromarray(atlas).save(out/'kino-surfaces.webp',quality=89,method=5)
 # Low frequency water damage, a separate peeling paint mask and oxidized edges.
-# Shared with Airfield so both maps use the same material response to wear.
 stains=fbm(4)*.52+fbm(16)*.19
 lath=fbm(3)*.82+np.abs(noise(24,6))*.19+noise(180)*.069
 grain=sm(.49+.19*rock+.07*fine)

@@ -283,3 +283,9 @@
 }
 .hud-editor-preview [data-hud-scale]{scale:var(--hs)!important;transform-origin:center}
 .hud-editor-preview [data-hud-alpha]{opacity:var(--ho)!important}
+
+.touch-btn.bash{
+  width:var(--btn);height:var(--btn);font-size:11px;font-weight:800;
+  right:calc(var(--right) + var(--fire) + var(--btn) * 2 + var(--gap) * 3);
+  bottom:calc(var(--lift) + 2px);
+}

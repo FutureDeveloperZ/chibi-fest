@@ -1,89 +1,50 @@
 import { available, horde, type Assignment } from './horde.ts'
-import {prepareCoinPaths,coinClear,coinGoal,gateDistance as coinDistance} from './coin-path.ts'
-import {coinRush,isCoin} from './coin.ts'
-import {coinUse,coinTick,trapTarget} from './coin-actions.ts'
-import {airfieldLane,theaterLane,coinLane} from './entrance.ts'
-import {giveWeapon,useDevice,tickKino} from './kino-actions.ts'
-import {isKino,kino,poweredBarrier,powerName,onGallery,inPassage,galleryView,gallery} from './kino.ts'
-import { dispatch, riding } from './lift.ts'
-import { floorBand, gateDistance, floorView, airfield, isAirfield, liftAvailable } from './airfield.ts'
+import { prepareCoinPaths, coinClear, coinGoal, gateDistance as coinDistance } from './coin-path.ts'
+import { coinRush, isCoin } from './coin.ts'
+import { coinUse, coinTick, trapTarget } from './coin-actions.ts'
+import { theaterLane, coinLane } from './entrance.ts'
+import { giveWeapon, useDevice, tickKino } from './kino-actions.ts'
+import {
+  isKino,
+  kino,
+  poweredBarrier,
+  powerName,
+  onGallery,
+  inPassage,
+  galleryView,
+  gallery,
+} from './kino.ts'
+import { riding } from './lift.ts'
 import { clear, dist, slide, waypoint } from './arena.ts'
 import { damage } from './combat.ts'
 import { pickups } from './objectives.ts'
-import { ammoMultiplier, equip, maxUpgradeTier, player, stats, upgradeCost, upgradeLevel } from './roster.ts'
+import {
+  ammoMultiplier,
+  equip,
+  maxUpgradeTier,
+  player,
+  stats,
+  upgradeCost,
+  upgradeLevel,
+} from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
 
 function survivorStart(s: Match, p: Player) {
-  if (isCoin(s)) return {x:[0,-2,2,0][p.id],z:p.id===3?33:35,aimX:0,aimZ:-1,pitch:.095}
-  if (isKino(s)) return {x:[0,-2,2,0][p.id],z:p.id===3?20.6:22.32,aimX:0,aimZ:-1,pitch:.155}
-  if (isAirfield(s)) return { x: -15, z: [0, 1.6, -1.6, 3.2][p.id] }
-  return { x: -12 + (p.id % 2) * 1.7, z: Math.floor(p.id / 2) * 1.7 }
+  if (isCoin(s))
+    return { x: [0, -2, 2, 0][p.id], z: p.id === 3 ? 33 : 35, aimX: 0, aimZ: -1, pitch: 0.095 }
+  if (isKino(s))
+    return { x: [0, -2, 2, 0][p.id], z: p.id === 3 ? 20.6 : 22.32, aimX: 0, aimZ: -1, pitch: 0.155 }
+  throw new RangeError('Unsupported Zombies map')
 }
 export function bunker(s: Match) {
   for (const p of s.players) Object.assign(p, survivorStart(s, p), { team: 0 })
   s.phase = 'break'
   s.time = 4
-  if (isCoin(s)) {prepareCoinPaths();return coinRush(s)}
-  if (isAirfield(s)) return airfield(s)
-  if (isKino(s)) return kino(s)
-  s.width = 36
-  s.depth = 26
-  const gates = [
-    [6, -6],
-    [-8, -4],
-    [0, 7],
-    [-4, 4],
-  ][s.map - 1]
-  function place(kind: Station['kind'], x: number, z: number, cost = 0) {
-    s.stations.push({ kind, x, z, cost, boards: kind === 'window' ? 4 : 0, open: false })
+  if (isCoin(s)) {
+    prepareCoinPaths()
+    return coinRush(s)
   }
-  for (const [i, x] of [-6, 6].entries()) {
-    const z = gates[i]
-    place('door', x, z, 1000)
-    s.cover.push(
-      { x, z: (z - 15) / 2, w: 1, d: z + 11 },
-      { x, z: (z + 15) / 2, w: 1, d: 11 - z },
-      { x, z, w: 1, d: 4 },
-    )
-  }
-  place('window', -17, -7)
-  place('window', -10, 12)
-  place('window', 2, -12)
-  place('window', 17, 5)
-  place('AR', -17, 1, 500)
-  place('SMG', -11, -12, 600)
-  place('SG', -3, 12, 850)
-  place('MG', -3, -12, 1400)
-  place('SR', 12, 12, 1500)
-  place('bench', 12, -12, 3200)
-  const obstacles = [
-    [
-      [-14, 4, 2, 4],
-      [-10, -6, 3, 3],
-      [1, 3, 2, 6],
-      [13, 3, 5, 2],
-    ],
-    [
-      [-13, -6, 1, 6],
-      [-11, 5, 4, 2],
-      [2, 6, 2, 6],
-      [12, -3, 4, 3],
-    ],
-    [
-      [-13, 5, 3, 2],
-      [-12, -5, 3, 2],
-      [0, 5, 5, 1],
-      [0, -5, 5, 1],
-      [12, 0, 4, 1],
-    ],
-    [
-      [-13, -5, 4, 1],
-      [-11, 6, 1, 4],
-      [0, 0, 5, 2],
-      [12, -3, 2, 7],
-    ],
-  ]
-  for (const [x, z, w, d] of obstacles[s.map - 1]) s.cover.push({ x, z, w, d })
+  return kino(s)
 }
 
 function loadout(p: Player) {
@@ -92,7 +53,14 @@ function loadout(p: Player) {
 
 export function stationCost(p: Player, q: Station) {
   if (q.kind === 'bench') return upgradeCost(p.upgraded, q.cost)
-  const owned = p.weapon === q.kind ? p : p.holster?.weapon === q.kind ? p.holster : p.third?.weapon === q.kind ? p.third : null
+  const owned =
+    p.weapon === q.kind
+      ? p
+      : p.holster?.weapon === q.kind
+        ? p.holster
+        : p.third?.weapon === q.kind
+          ? p.third
+          : null
   if (!owned) return q.cost
   const tier = upgradeLevel(owned.upgraded)
   return tier ? [0, 900, 1800, 3000][tier] : Math.floor(q.cost / 2)
@@ -102,32 +70,28 @@ export function nearStation(s: Match, p: Player) {
   let nearest: Station | undefined
   let best = Infinity
   for (const q of s.stations) {
-    if(isCoin(s)){
-      if(q.open||Math.abs(q.deck!-p.deck)>1||q.kind==='window'&&q.boards===4)continue
-      const d=q.kind==='door'?coinDistance(q,p):dist(q,p)
-      if(d<best&&d<=(q.kind==='lift'?2.1:2.65)&&(q.kind==='door'||coinClear(s,p,q)||q.kind==='window')){
-        best=d;nearest=q
+    if (isCoin(s)) {
+      if (q.open || Math.abs(q.deck! - p.deck) > 1 || (q.kind === 'window' && q.boards === 4)) continue
+      const d = q.kind === 'door' ? coinDistance(q, p) : dist(q, p)
+      if (
+        d < best &&
+        d <= (q.kind === 'lift' ? 2.1 : 2.65) &&
+        (q.kind === 'door' || coinClear(s, p, q) || q.kind === 'window')
+      ) {
+        best = d
+        nearest = q
       }
       continue
     }
-    if (q.open || (isKino(s) ? Math.abs((q.deck??0)-p.deck)>1 : (q.deck ?? 0) !== floorBand(p.deck))) continue
-    if (q.kind === 'lift' && (p.x < -16.99 || Math.abs(p.z) > 1.95)) continue
+    if (q.open || Math.abs((q.deck ?? 0) - p.deck) > 1) continue
     const anchor = q.alt && dist(q.alt, p) < dist(q, p) ? q.alt : q
-    const d = s.lift && q.kind === 'door' ? gateDistance(s, q, p) : dist(anchor, p)
+    const d = dist(anchor, p)
     // Keep an out-of-view vendor behind the player from obscuring the lobby.
-    if (isKino(s) && q.device === 'perk' && d > 1.25 && (q.x-p.x)*p.aimX+(q.z-p.z)*p.aimZ < 0) continue
-    if (d > 2.65 || (isKino(s) && q.kind!=='door' && !clear(galleryView(s,p.deck),p,anchor))) continue
-    if (
-      s.lift &&
-      q.kind !== 'door' &&
-      q.kind !== 'lift' &&
-      q.kind !== 'window' &&
-      q.kind !== 'bench' &&
-      q.kind !== 'AR' &&
-      !clear(floorView(s, p.deck), p, q)
-    )
+    if (isKino(s) && q.device === 'perk' && d > 1.25 && (q.x - p.x) * p.aimX + (q.z - p.z) * p.aimZ < 0)
       continue
-    if (d < best && d <= (q.kind === 'lift' ? 1.95 : 2.65)) {
+    if (d > 2.65 || (isKino(s) && q.kind !== 'door' && !clear(galleryView(s, p.deck), p, anchor)))
+      continue
+    if (d < best) {
       best = d
       nearest = q
     }
@@ -141,7 +105,7 @@ export function interact(s: Match, p: Player, i: Input) {
     const prev = loadout(p),
       next = p.holster
     equip(p, next.weapon, next.upgraded)
-    Object.assign(p, next, { holster: p.third??prev, third:p.third?prev:null })
+    Object.assign(p, next, { holster: p.third ?? prev, third: p.third ? prev : null })
     emit(s, 'interact', p, p.id)
   }
   if (!i.interact) {
@@ -153,28 +117,25 @@ export function interact(s: Match, p: Player, i: Input) {
     p.interacting = 0
     return
   }
-  if(isCoin(s)&&(q.kind==='door'||q.kind==='lift'||q.kind==='kino'&&q.device!=='box'&&q.device!=='perk')){
-    if(!locked)coinUse(s,p,q)
+  if (
+    isCoin(s) &&
+    (q.kind === 'door' ||
+      q.kind === 'lift' ||
+      (q.kind === 'kino' && q.device !== 'box' && q.device !== 'perk'))
+  ) {
+    if (!locked) coinUse(s, p, q)
     return
   }
-  if(q.kind==='kino'){if(!locked)useDevice(s,p,q);return}
-  if (q.kind === 'lift') {
-    if (!locked) dispatch(s, p, q)
-    return
-  }
-  if (q.kind === 'return') {
-    if (!locked) {
-      Object.assign(p, { deck: 0, x: -21.5, z: 7, protection: 1, vx: 0, vz: 0 })
-      emit(s, 'interact', p, p.id, -1, 'Back in the hangar')
-    }
+  if (q.kind === 'lift') return
+  if (q.kind === 'kino') {
+    if (!locked) useDevice(s, p, q)
     return
   }
   const price = stationCost(p, q)
   if (q.kind === 'window') {
     if (
       q.boards === 4 ||
-      (q.normal &&
-        s.players.some((o) => o.hp && o.breach === s.stations.indexOf(q) && o.jumpHeight > 0))
+      (q.normal && s.players.some((o) => o.hp && o.breach === s.stations.indexOf(q) && o.jumpHeight > 0))
     ) {
       p.interacting = 0
       return
@@ -192,12 +153,10 @@ export function interact(s: Match, p: Player, i: Input) {
     if (q.kind === 'door') {
       q.open = true
       q.openedAt = s.tick
-      s.cover = s.cover.filter((c) => q.name === powerName ? !poweredBarrier(c) : c.x !== q.x || c.z !== q.z)
+      s.cover = s.cover.filter((c) =>
+        q.name === powerName ? !poweredBarrier(c) : c.x !== q.x || c.z !== q.z,
+      )
       if (q.name !== powerName) emit(s, 'splinter', q, p.id)
-      if (s.lift && !s.lift.unlocked && liftAvailable(s)) {
-        s.lift.unlocked = true
-        emit(s, 'interact', q, p.id, -1, (q.name ?? 'Floor') + ' open • Freight lift online')
-      }
     } else if (q.kind === 'bench') {
       const next = upgradeLevel(p.upgraded) + 1
       if (next > maxUpgradeTier) return
@@ -206,8 +165,9 @@ export function interact(s: Match, p: Player, i: Input) {
     } else if (q.kind === p.weapon) p.reserve = p.maxAmmo * 5
     else if (q.kind === p.holster?.weapon)
       p.holster.reserve = Math.ceil(ammoMultiplier(p.holster.upgraded) * stats[q.kind].ammo) * 5
-    else if(q.kind===p.third?.weapon)p.third.reserve=Math.ceil(stats[q.kind].ammo*ammoMultiplier(p.third.upgraded))*5
-    else giveWeapon(p,q.kind)
+    else if (q.kind === p.third?.weapon)
+      p.third.reserve = Math.ceil(stats[q.kind].ammo * ammoMultiplier(p.third.upgraded)) * 5
+    else giveWeapon(p, q.kind)
     p.points -= price
   }
   const event = emit(s, 'interact', q, p.id)
@@ -219,7 +179,7 @@ export function windowNormal(q: Pick<Station, 'x' | 'z' | 'normal'>) {
   if (Math.abs(q.x) > 16) return { x: q.x < 0 ? 1 : -1, z: 0 }
   return { x: 0, z: q.z < 0 ? 1 : -1 }
 }
-function approach(s: Match, p: Player, {q,target}: Assignment) {
+function approach(s: Match, p: Player, { q, target }: Assignment) {
   const n = windowNormal(q)
   Object.assign(p, {
     x: q.x - n.x * 0.18,
@@ -237,16 +197,27 @@ function approach(s: Match, p: Player, {q,target}: Assignment) {
     vx: 0,
     vz: 0,
   })
-  if (q.normal) (isCoin(s) ? coinLane : isKino(s) ? theaterLane : airfieldLane).place(p,q)
+  if (q.normal) (isCoin(s) ? coinLane : theaterLane).place(p, q)
 }
-export function zombieSpeed(round: number) {
-  return Math.min(6.4, 1.85 + (Math.max(1, round) - 1) * 0.38)
+const pace = { walk: 1.85, run: 6.4, runRound: 10, sprint: 7.6, sprintRound: 20, stride: 10 }
+
+// One-based enemy slots keep the fast subset stable across co-op squad sizes.
+export function zombieSpeed(round: number, slot = 1) {
+  if (round >= pace.sprintRound && slot % pace.stride === 0) return pace.sprint
+  const progress = Math.max(0, round - 1) / (pace.runRound - 1)
+  return progress >= 1 ? pace.run : pace.walk + (pace.run - pace.walk) * progress
 }
+
+function pursuitSpeed(s: Match, p: Player) {
+  return zombieSpeed(s.round, p.id - s.humans + 1) * (0.8 + s.difficulty * 0.1) * (p.slow ? 0.65 : 1)
+}
+
 export function zombieHealth(round: number) {
   const r = Math.max(1, round)
-  if (r <= 9) return Math.round(30 + (r - 1) * 18)
-  return Math.round(174 * 1.12 ** (r - 9))
+  // Round once at spawn, so rounding errors never compound across waves.
+  return r <= 9 ? 50 + 100 * r : Math.round(950 * 1.1 ** (r - 9))
 }
+
 export const massProduced = [
   'c300_00', // Soldier EG
   'c301_00', // Soldier FA
@@ -267,43 +238,44 @@ function spawnEnemy(s: Match, assignment: Assignment) {
   p.hp = zombieHealth(s.round)
   s.players[slot] = p
   s.pending--
-  s.nextSpawn = s.tick + Math.round(60 * Math.max(0.32, (isCoin(s) ? 1.4 : 1.8) - s.round * 0.14))
+  s.nextSpawn = s.tick + spawnTicks(s.round)
   emit(s, 'spawn', p, p.id)
 }
 // The gallery crosses a playable corridor. Route via either stair landing
 // before handing a pursuit back to the ordinary planar visibility graph.
-function theaterRoute(s:Match,p:Player,victim:Player){
-  if(!onGallery(p)&&!onGallery(victim)){
+function theaterRoute(s: Match, p: Player, victim: Player) {
+  if (!onGallery(p) && !onGallery(victim)) {
     // A partly opened east route can require the gallery even if both
     // endpoints are on the main floor. A blocked direct fallback has no leg.
-    const lower=waypoint(s,p,victim)
-    if(lower!==victim || clear(s,p,victim,.48))return lower
+    const lower = waypoint(s, p, victim)
+    if (lower !== victim || clear(s, p, victim, 0.48)) return lower
   }
-  const upper=galleryView(s,gallery)
+  const upper = galleryView(s, gallery)
   // When the targets share x,z but are on different floors, approach the
   // visible end of the flight first. Each layer owns a separate path graph.
-  if(inPassage(p))return waypoint(s,p,{x:p.x<0?-6.15:6.15,z:21.32})
-  if(inPassage(victim))return waypoint(upper,p,{x:victim.x<0?-6.15:6.15,z:21.32})
-  return waypoint(upper,p,victim)
+  if (inPassage(p)) return waypoint(s, p, { x: p.x < 0 ? -6.15 : 6.15, z: 21.32 })
+  if (inPassage(victim)) return waypoint(upper, p, { x: victim.x < 0 ? -6.15 : 6.15, z: 21.32 })
+  return waypoint(upper, p, victim)
 }
 export function chase(s: Match, p: Player) {
   let victim: Player | undefined,
     nearest = Infinity
   for (let n = 0; n < s.humans; n++) {
     const human = s.players[n]
-    if (!available(s,human) || isAirfield(s) && floorBand(human.deck) !== p.deck) continue
-    const distance = isKino(s)||isCoin(s) ? Math.hypot(dist(p,human),human.deck-p.deck) : dist(p,human)
+    if (!available(s, human)) continue
+    const distance = Math.hypot(dist(p, human), human.deck - p.deck)
     if (distance < nearest) {
       nearest = distance
       victim = human
     }
   }
   const assigned = p.pursuit === undefined ? undefined : s.players[p.pursuit]
-  if (assigned && nearest > 8 && available(s,assigned) && (!isAirfield(s) || floorBand(assigned.deck) === p.deck)) {
+  if (assigned && nearest > 8 && available(s, assigned)) {
     victim = assigned
-    nearest = Math.hypot(dist(p,assigned), assigned.deck-p.deck)
+    nearest = Math.hypot(dist(p, assigned), assigned.deck - p.deck)
   }
   if (!victim) {
+    if (p.breach < 0) p.interacting = 0
     // Redirect stranded enemies through a live lane without resetting their HP or wave.
     if (s.lift) {
       const assignment = horde(s).assign(p.id + s.round)
@@ -317,21 +289,42 @@ export function chase(s: Match, p: Player) {
     const n = windowNormal(window)
     p.aimX = n.x
     p.aimZ = n.z
-    const lane = isCoin(s) ? coinLane : isKino(s) ? theaterLane : airfieldLane
-    const distance = window.normal ? lane.distance(p,window) : (window.x-p.x)*n.x+(window.z-p.z)*n.z
+    const lane = isCoin(s) ? coinLane : theaterLane
+    const distance = window.normal
+      ? lane.distance(p, window)
+      : (window.x - p.x) * n.x + (window.z - p.z) * n.z
     const progress = lane.sill - distance
     if (window.normal && progress < -0.631) {
-      // Queue the lane behind the closest attacker. Only the first can tear a board.
-      const ahead = s.players.some((o) => {
-        if (!o.hp || o === p || o.breach !== p.breach) return false
-        const gap = distance-lane.distance(o,window)
-        return gap < 1.14 && (gap > 0 || (gap === 0 && o.id < p.id))
-      })
-      const speed = ahead ? 0 : Math.min(5.2, 2.1 + s.round * 0.25)
-      const x=p.x,z=p.z
-      lane.place(p,window,Math.max(lane.sill+.63,distance-speed*lane.speedScale*dt))
-      p.vx=(p.x-x)/dt
-      p.vz=(p.z-z)/dt
+      // Split only on the final straight. A lateral offset reserves a side
+      // until the attacker dies or clears the sill, even if its partner dies.
+      const lateral = (o: Player) => (o.x - window.x) * n.z - (o.z - window.z) * n.x
+      let side = progress > -2 ? Math.sign(lateral(p)) : 0
+      let occupied = 0
+      let queued = false
+      for (const o of s.players) {
+        if (!o.hp || o === p || o.breach !== p.breach) continue
+        const other = lane.distance(o, window)
+        if (other < lane.sill + 2 && other > lane.sill - 0.5) {
+          occupied |= lateral(o) < 0 ? 1 : 2
+          continue
+        }
+        const gap = distance - other
+        if (gap < 1.14 && (gap > 0 || (gap === 0 && o.id < p.id))) queued = true
+      }
+      const speed = queued ? 0 : pursuitSpeed(s, p)
+      const x = p.x,
+        z = p.z
+      let next = Math.max(lane.sill + 0.63, distance - speed * lane.speedScale * dt)
+      if (next < lane.sill + 2) {
+        if (!side && occupied === 3) next = lane.sill + 2
+        else if (!side) side = occupied & 1 ? 1 : -1
+      }
+      lane.place(p, window, next)
+      const offset = side * 0.48 * Math.min(1, Math.max(0, lane.sill + 2 - next))
+      p.x += n.z * offset
+      p.z -= n.x * offset
+      p.vx = (p.x - x) / dt
+      p.vz = (p.z - z) / dt
       return
     }
     if (window.boards > 0 && (!window.normal || progress < -0.62)) {
@@ -348,6 +341,7 @@ export function chase(s: Match, p: Player) {
       return
     }
     // Vault smoothly through the broken window into the playable floor
+    p.interacting = 0
     if (progress < (window.normal ? 0.93 : 0.68)) {
       const climb = 3.0
       p.vx = n.x * climb
@@ -365,21 +359,24 @@ export function chase(s: Match, p: Player) {
     p.breach = -1
   }
   if (s.tick >= p.nextThink) {
-    const lure=isCoin(s)?trapTarget(s,p):undefined
-    if(lure==='stun'){p.vx=p.vz=0;return}
-    let goal = isCoin(s)?coinGoal(s,p,lure??victim):isKino(s)?theaterRoute(s,p,victim):waypoint(floorView(s, p.deck), p, victim)
-    if(isCoin(s)&&goal===p){
+    const lure = isCoin(s) ? trapTarget(s, p) : undefined
+    if (lure === 'stun') {
+      p.interacting = p.vx = p.vz = 0
+      return
+    }
+    let goal = isCoin(s) ? coinGoal(s, p, lure ?? victim) : theaterRoute(s, p, victim)
+    if (isCoin(s) && goal === p) {
       // A lift trip can split the party before the connecting stairs are
       // bought. Prefer any reachable survivor, then re-enter via a live lane.
-      for(let n=0;n<s.humans;n++){
-        const other=s.players[n]
-        if(!available(s,other))continue
-        goal=coinGoal(s,p,other)
-        if(goal!==p)break
+      for (let n = 0; n < s.humans; n++) {
+        const other = s.players[n]
+        if (!available(s, other)) continue
+        goal = coinGoal(s, p, other)
+        if (goal !== p) break
       }
-      if(goal===p){
-        const assignment=horde(s).assign(p.id+s.round)
-        if(assignment)approach(s,p,assignment)
+      if (goal === p) {
+        const assignment = horde(s).assign(p.id + s.round)
+        if (assignment) approach(s, p, assignment)
         return
       }
     }
@@ -388,25 +385,43 @@ export function chase(s: Match, p: Player) {
     p.aimZ = Math.sin(a)
     p.nextThink = s.tick + 9
   }
-  const speed =
-    zombieSpeed(s.round) * (0.8 + s.difficulty * 0.1) * (p.slow ? 0.65 : 1)
+  const speed = pursuitSpeed(s, p)
   p.vx = p.aimX * speed
   p.vz = p.aimZ * speed
   if (d > 1) slide(s, p, p.vx * dt, p.vz * dt)
-  if (d < 1.55 && !p.cooldown && !victim.protection && clear(isKino(s)?galleryView(s,p.deck):floorView(s, p.deck), p, victim)) {
+  else p.vx = p.vz = 0
+  if (
+    d < 1.55 &&
+    !p.cooldown &&
+    !victim.protection &&
+    clear(isKino(s) ? galleryView(s, p.deck) : s, p, victim)
+  ) {
+    // The same replicated timer drives board attacks and open-floor anticipation.
+    p.interacting += dt
+    if (p.interacting < 12 * dt - 1e-9) return
     damage(s, victim, Math.min(30, 15 + s.round * 2), p)
-    p.cooldown = 1.2
+    p.cooldown = 1
     victim.protection = Math.max(victim.protection, 0.35)
   }
+  p.interacting = 0
 }
-export function waveSize(s: Pick<Match, 'round' | 'humans'> & Partial<Pick<Match, 'mode' | 'map'>>) {
-  const scale = s.mode === 'zombies' && s.map === 2 ? 1.5 : 1
-  return Math.ceil((6 + (s.round - 1) * 3) * (1 + (s.humans - 1) * 0.5) * scale)
+export function activeLimit(humans: number) {
+  return 24 + 6 * (humans - 1)
+}
+
+export function spawnTicks(round: number) {
+  return Math.round(Math.max(0.1, 1.5 * 0.9 ** (round - 1)) / dt)
+}
+
+export function waveSize({ round, humans }: Pick<Match, 'round' | 'humans'>) {
+  const limit = activeLimit(humans)
+  if (round < 5) return Math.floor((limit * round) / 5)
+  return round < 10 ? limit : Math.floor((limit * round * 3) / 20)
 }
 
 export function waves(s: Match) {
-  if(isCoin(s))coinTick(s)
-  if(isKino(s))tickKino(s)
+  if (isCoin(s)) coinTick(s)
+  if (isKino(s)) tickKino(s)
   if (!s.players.some((p) => !p.team && p.hp > 0)) return finish(s, 1)
   s.double = Math.max(0, s.double - dt)
   s.purge = Math.max(0, s.purge - dt)
@@ -421,23 +436,23 @@ export function waves(s: Match) {
   }
   let living = 0
   for (const p of s.players) if (p.hp && p.team) living++
-  const cap = isCoin(s) ? 28 : 20
+  const cap = activeLimit(s.humans)
   const spawning = s.pending > 0 && living < cap && s.tick >= s.nextSpawn
   const rebalance = living > 0 && s.tick % 12 === 0
   if (spawning || rebalance) {
-    const {assign,distant} = horde(s,rebalance)
+    const { assign, distant } = horde(s, rebalance)
     // Re-enter through a genuinely shorter route, at most two every 200 ms.
     // Reusing the wave slot retains damage and never creates a kill or reward.
     let moved = 0
-    for (const {enemy,range} of distant) {
+    for (const { enemy, range } of distant) {
       const assignment = assign(enemy.id + s.round, range - 7)
       if (!assignment) continue
-      approach(s,enemy,assignment)
+      approach(s, enemy, assignment)
       if (++moved === 2) break
     }
     if (spawning) {
-      const assignment = assign(s.round+s.pending)
-      if (assignment) return spawnEnemy(s,assignment)
+      const assignment = assign(s.round + s.pending)
+      if (assignment) return spawnEnemy(s, assignment)
     }
   }
   if (!living && !s.pending) {
@@ -462,7 +477,7 @@ export function waves(s: Match) {
         p.reserve = Math.max(p.reserve, p.maxAmmo)
         emit(s, 'spawn', p, p.id)
       }
-      p.hp = p.perks?.includes('Juggernog')?250:100
+      p.hp = p.perks?.includes('Juggernog') ? 250 : 100
     }
     emit(s, 'score', s.players[0], 0)
   }

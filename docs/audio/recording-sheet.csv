@@ -1,0 +1,97 @@
+bank,character,cue,filename,spoken_text,performance_direction
+lead,c010 · AR,first,lead-first.wav,Stay close. Here we go.,"Quiet check-in, then commit on go."
+lead,c010 · AR,wave,lead-wave.wav,Contact! Hold your ground.,"Snap up on contact, settle low."
+lead,c010 · AR,wave2,lead-wave2.wav,Another wave. Eyes up.,"A breath of fatigue, then sharp focus."
+lead,c010 · AR,wave3,lead-wave3.wav,They're coming through!,"Interrupt yourself, punch through."
+lead,c010 · AR,alert,lead-alert.wav,That's a lot of them. Close ranks!,"Surprise slips out, recover command."
+lead,c010 · AR,clear,lead-clear.wav,Clear. Everybody good?,"Release the breath, genuinely ask."
+lead,c010 · AR,clear2,lead-clear2.wav,We held. Nice work.,"Small disbelief, then pride."
+lead,c010 · AR,clear3,lead-clear3.wav,Last one's down.,Let down stretch and fall.
+lead,c010 · AR,ammo,lead-ammo.wav,Max ammo. Stock up!,"Strong first beat, brisk finish."
+lead,c010 · AR,ammo2,lead-ammo2.wav,"Ammo's full, squad.","Relief, glance around the team."
+lead,c010 · AR,double,lead-double.wav,Double points. Push!,Build to a short decisive push.
+lead,c010 · AR,double2,lead-double2.wav,Twice the points. Go!,"Bright, seize the opportunity."
+lead,c010 · AR,purge,lead-purge.wav,Purge! One shot each!,Punch both key words separately.
+lead,c010 · AR,purge2,lead-purge2.wav,One hit kills. Make it count.,"Measured first half, urgent finish."
+lead,c010 · AR,repair,lead-repair.wav,Barricades are back up.,"Even reassurance, lift on back."
+lead,c010 · AR,repair2,lead-repair2.wav,Windows secured. Good.,"Check the perimeter, soften on good."
+spark,c011 · SG,first,spark-first.wav,Bet I get the first one!,"Tease a teammate, grin on first."
+spark,c011 · SG,wave,spark-wave.wav,"Oh, here they come!","Start delighted, accelerate."
+spark,c011 · SG,wave2,spark-wave2.wav,More already?!,"A startled upward leap, then laugh in the breath."
+spark,c011 · SG,wave3,spark-wave3.wav,Another wave? Let's dance!,"Playful challenge, swagger on dance."
+spark,c011 · SG,alert,spark-alert.wav,Wait... that many?!,The grin vanishes. Let many crack.
+spark,c011 · SG,clear,spark-clear.wav,Ha! We got 'em!,"One real burst of laughter, then words."
+spark,c011 · SG,clear2,spark-clear2.wav,Did you see that?!,"Turn to a friend, seeking a reaction."
+spark,c011 · SG,clear3,spark-clear3.wav,"Okay, that was close.","Breathy relief, slow down on close."
+spark,c011 · SG,ammo,spark-ammo.wav,Max ammo! Yes!,"Pop the call, celebrate after it."
+spark,c011 · SG,ammo2,spark-ammo2.wav,Full ammo. My turn!,"Smug, then eager."
+spark,c011 · SG,double,spark-double.wav,Double points! Race you!,Fast challenge with a smile.
+spark,c011 · SG,double2,spark-double2.wav,"Twice the points?! Oh, I love this!","Tiny double take, then pure joy."
+spark,c011 · SG,purge,spark-purge.wav,Purge! Watch this!,"Call out, then show off."
+spark,c011 · SG,purge2,spark-purge2.wav,One hit! That's all it takes!,Amazed at how easy it is.
+spark,c011 · SG,repair,spark-repair.wav,Boards are back up!,"Upbeat, stress back."
+spark,c011 · SG,repair2,spark-repair2.wav,Windows fixed. Ta-da!,"A tiny flourish, no singing."
+scout,c012 · RL,first,scout-first.wav,So much for a quiet night.,"Almost to yourself, rueful fall."
+scout,c012 · RL,wave,scout-wave.wav,"Oh, good. More.","Fake optimism, flat punchline."
+scout,c012 · RL,wave2,scout-wave2.wav,We've got company.,"Pitch dips on company, alert underneath."
+scout,c012 · RL,wave3,scout-wave3.wav,Hear that? They're back.,"Listen in the gap, then warn."
+scout,c012 · RL,alert,scout-alert.wav,Too many. Way too many.,Real fear breaks through on way.
+scout,c012 · RL,clear,scout-clear.wav,Clear. For now.,"Short relief, suspicious afterthought."
+scout,c012 · RL,clear2,scout-clear2.wav,"Well, we're still here.","Surprised, faint crooked smile."
+scout,c012 · RL,clear3,scout-clear3.wav,That's the last one. I think.,"Confident, then quietly reconsider."
+scout,c012 · RL,ammo,scout-ammo.wav,Max ammo. Finally.,Relief through clenched teeth.
+scout,c012 · RL,ammo2,scout-ammo2.wav,Full ammo. Missed you.,Affectionately address the weapon.
+scout,c012 · RL,double,scout-double.wav,Double points. I'll take it.,"Casual start, pleased finish."
+scout,c012 · RL,double2,scout-double2.wav,Twice the points. Now we're talking.,Smile slowly opens the sound.
+scout,c012 · RL,purge,scout-purge.wav,"Purge. One shot, one kill.","Two crisp, satisfied beats."
+scout,c012 · RL,purge2,scout-purge2.wav,One hit kills? Convenient.,"Eyebrow up, amused drop."
+scout,c012 · RL,repair,scout-repair.wav,Barricades fixed. Again.,Brief sigh before again.
+scout,c012 · RL,repair2,scout-repair2.wav,Windows boarded. For now.,Dry warning with a soft finish.
+support,c013 · MG,first,support-first.wav,"With me, okay? Stay close.","Warm eye contact, gentle insistence."
+support,c013 · MG,wave,support-wave.wav,Here they come. I got you.,"Urgent first half, steady the second."
+support,c013 · MG,wave2,support-wave2.wav,More coming! Stay together!,"Project across the room, lean on together."
+support,c013 · MG,wave3,support-wave3.wav,"Heads up, sweetheart!","Immediate protective reflex, no flirtation."
+support,c013 · MG,alert,support-alert.wav,Get close! There's too many!,"A flash of panic, keep words clear."
+support,c013 · MG,clear,support-clear.wav,All clear. You hurt?,"Exhale, then turn to check someone."
+support,c013 · MG,clear2,support-clear2.wav,We're safe. Take a breath.,"Warm descending pitch, ease the pace."
+support,c013 · MG,clear3,support-clear3.wav,Everybody made it?,Ask with hope and a trace of worry.
+support,c013 · MG,ammo,support-ammo.wav,"Max ammo, everyone!",Share good news across the squad.
+support,c013 · MG,ammo2,support-ammo2.wav,Ammo's full. You're set.,Firm reassurance to one person.
+support,c013 · MG,double,support-double.wav,Double points! Go get 'em!,Cheer from behind cover.
+support,c013 · MG,double2,support-double2.wav,"Twice the points, honey!","Delighted discovery, warm ending."
+support,c013 · MG,purge,support-purge.wav,Purge! One hit'll do it!,"Confident, clearly stress one."
+support,c013 · MG,purge2,support-purge2.wav,One shot each. Save your ammo.,"Calm advice, clip the last phrase."
+support,c013 · MG,repair,support-repair.wav,Barricades fixed. We're good.,Tension drains out mid-line.
+support,c013 · MG,repair2,support-repair2.wav,Windows are boarded up!,Call across the room with relief.
+watch,c020 · SR,first,watch-first.wav,Movement. Stay sharp.,"Quiet observation, crisp command."
+watch,c020 · SR,wave,watch-wave.wav,Contact. Several more.,Count silently in the pause.
+watch,c020 · SR,wave2,watch-wave2.wav,New wave. Same drill.,"Firm rhythm, a hint of confidence."
+watch,c020 · SR,wave3,watch-wave3.wav,They're moving in.,Pick up speed into in.
+watch,c020 · SR,alert,watch-alert.wav,Large group! Brace yourselves!,"Break the usual quiet, sharp alarm."
+watch,c020 · SR,clear,watch-clear.wav,Clear. No movement.,Listen for an instant between phrases.
+watch,c020 · SR,clear2,watch-clear2.wav,Last target down.,"Precise, restrained satisfaction."
+watch,c020 · SR,clear3,watch-clear3.wav,Quiet again.,Surprise yourself with a soft smile.
+watch,c020 · SR,ammo,watch-ammo.wav,Max ammo confirmed.,"Lift ammo, release confirmed."
+watch,c020 · SR,ammo2,watch-ammo2.wav,Full reserves.,"A small pleased breath, firm finish."
+watch,c020 · SR,double,watch-double.wav,Double points. Take the shot.,Cut cleanly between report and order.
+watch,c020 · SR,double2,watch-double2.wav,Twice the points per kill.,"Emphasize twice, finish quietly."
+watch,c020 · SR,purge,watch-purge.wav,Purge active. One hit.,"Compact, decisive, lower the last note."
+watch,c020 · SR,purge2,watch-purge2.wav,One shot will do.,"Cool confidence, tiny smile."
+watch,c020 · SR,repair,watch-repair.wav,Barricades restored.,Relax the jaw on restored.
+watch,c020 · SR,repair2,watch-repair2.wav,Windows secure.,"Two distinct beats, then silence."
+relay,c022 · SMG,first,relay-first.wav,You hear me? Good. Let's move!,"Check the channel, brighten on good."
+relay,c022 · SMG,wave,relay-wave.wav,Got movement! Here they come!,"Rush the discovery, land the warning."
+relay,c022 · SMG,wave2,relay-wave2.wav,"New wave. Oh, here we go!",A quick surprised pitch turn on oh.
+relay,c022 · SMG,wave3,relay-wave3.wav,They're back! Heads up!,Speak before the thought is finished.
+relay,c022 · SMG,alert,relay-alert.wav,Hang on... that's a whole swarm!,"Catch your breath, then urgent and clear."
+relay,c022 · SMG,clear,relay-clear.wav,Wave clear! We did it!,"Relieved first, delighted second."
+relay,c022 · SMG,clear2,relay-clear2.wav,We're clear. Still with me?,Shift from report to personal check-in.
+relay,c022 · SMG,clear3,relay-clear3.wav,Nothing moving. Nice.,"Listen, then allow a tiny grin."
+relay,c022 · SMG,ammo,relay-ammo.wav,Max ammo! Check your gear.,"Bright announcement, brisk practical finish."
+relay,c022 · SMG,ammo2,relay-ammo2.wav,"Full ammo, all of us!",Discover the team benefit mid-sentence.
+relay,c022 · SMG,double,relay-double.wav,Double points! Right now!,"Stress the time window, punch now."
+relay,c022 · SMG,double2,relay-double2.wav,Points just doubled!,"Delighted realization, land doubled."
+relay,c022 · SMG,purge,relay-purge.wav,Purge is up! One hit!,"Fast pickup, separate the last two words."
+relay,c022 · SMG,purge2,relay-purge2.wav,"One hit kills! Go, go!","Clear information, two quick pushes."
+relay,c022 · SMG,repair,relay-repair.wav,Boards are up! It worked!,Surprise turns into pride.
+relay,c022 · SMG,repair2,relay-repair2.wav,Every window's fixed!,"Lift on every, settle on fixed."
