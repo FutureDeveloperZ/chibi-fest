@@ -7,7 +7,7 @@ COPY apps ./apps
 COPY packages ./packages
 COPY public ./public
 COPY tests ./tests
-COPY tools/cache.mjs ./tools/cache.mjs
+COPY tools ./tools
 RUN npm run build
 
 FROM node:22-bookworm-slim
