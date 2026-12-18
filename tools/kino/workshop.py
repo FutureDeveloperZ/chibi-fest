@@ -56,6 +56,10 @@ ice=(.16,.82,1)
 red=(1,.08,.025)
 
 def ring(mat,x,z,y,r,thick,h,n=32):
+    # Small trim rings and repeated teleporter inlays sit well below eye level.
+    if r<.25:n=min(n,8)
+    elif r<.72:n=min(n,16)
+    elif kit.section in ('LobbyPad','StagePad','Return'):n=min(n,32)
     # Hollow extrusion with a true inner wall.
     vs=[];fs=[]
     for j in range(n):
@@ -80,6 +84,10 @@ def lathe(mat,x,z,y,profile,n=16):
     add(mat,vs,fs)
 
 def globe(mat,x,z,y,r,n=10,sy=1):
+    if r<=.085:
+        # A six-sided lamp with two latitude bands keeps the luminous silhouette.
+        lathe(mat,x,z,y,[(r*.32,-r*sy),(r,0),(r*.32,r*sy)],min(n,6))
+        return
     lathe(mat,x,z,y,[(r*cos(a),r*sy*sin(a)) for a in (-1.49,-.9,-.34,.34,.9,1.49)],n)
 
 def arc(mat,cx,z,y,rx,ry,t,depth,start=0,end=pi,n=24):

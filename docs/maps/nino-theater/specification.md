@@ -42,3 +42,28 @@ in the tour. Check the Foyer on a phone before changing exposure globally.
 The gallery mask uses the existing 3.2 m floor footprint. A flash below
 the gallery is blocked across the slab while the open Lobby remains clear.
 The camera list is a set of inspection points. No layout changes were made.
+
+## Geometry budget pass
+
+Keep the floor plans, silhouettes, gate pivots, curtain folds, text and light
+chart resolution. Reduce small rolled edges on repeated seating and trim,
+cable cross sections and lamp tessellation before tracing. Compare the locked
+lobby (0,22.32), powered auditorium (0,7.5) and powered stage (8,-21)
+on deck zero, including one actor and the first-person weapon. The target is
+230,000 submitted triangles per view. The original views are in profile/before.
+
+The [side-by-side comparison](profile/comparison.jpg) pairs the original
+and optimized lobby, auditorium and stage frames. Full-resolution captures
+are in profile/before and profile/after. The [824-view sweep](profile/budget.json)
+records heading index i in eighth-turns, starting toward −Z. The largest
+sample was 212,534 triangles at the stage switch. See the
+[performance report](../../../PERFORMANCE.md#nino-theater-bake-and-visibility)
+for draw calls, bake settings and reproduction commands. No movement, item,
+collision or spawn positions changed.
+
+## Mobile texture evidence
+
+The [High desktop](texture-profile/desktop.png), [High touch](texture-profile/phone.png)
+and [Low desktop](texture-profile/low.png) captures show the same lobby spawn.
+The half set preserves normalized lightmap coordinates and mipmaps remain
+disabled on the baked lightmap. See the [memory measurements](../../../PERFORMANCE.md#mobile-environment-textures).

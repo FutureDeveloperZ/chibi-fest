@@ -9,6 +9,7 @@ Use Node 26, npm ci and a Chromium executable. The runner defaults to
 | npm run test:quick | Profiles, client controls, map IDs and weapon feedback |
 | npm run test:maps | Compare plans, run station walks, breach routes, map and horde tests |
 | npm run test:multiplayer | Loopback rooms, co-op and playback |
+| npm run test:textures | Check full and half environment requests and map texture estimates using desktop and touch Chromium profiles |
 | npm run test:visual | Fixed camera spawn, wall, flash and recovery in Chromium |
 | npm run test:e2e | Lobby, solo practice and the visual suite |
 | npm run test:stress | Deterministic four-player simulations and 5,000 decal contacts |

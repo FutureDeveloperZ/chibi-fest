@@ -2,22 +2,23 @@
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync,readFileSync,writeFileSync } from 'node:fs'
 
+const requested=process.argv.slice(2)
+if(requested.includes('budget'))assert.equal(requested.length,1,'Run the budget sweep separately from screenshots')
 const server = await createServer({server:{host:'127.0.0.1',port:5207,hmr:false},logLevel:'error'})
 await server.listen()
 const browser = await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox']})
 const errors=[]
 const directory=process.env.KINO_OUTPUT || 'artifacts/kino'
 mkdirSync(directory,{recursive:true})
-const requested=process.argv.slice(2)
 const wants=name=>!requested.length||requested.includes(name)
 try{
  const page=await browser.newPage({viewport:{width:1366,height:768}})
  page.on('pageerror',e=>{console.error(e);errors.push(e.message)})
  page.on('console',m=>{if(m.type()==='error'){console.error(m.text().slice(0,1500));errors.push(m.text())}})
- await page.route('**/kino-check',route=>route.fulfill({contentType:'text/html',body:'<body style="margin:0"><link rel="icon" href="data:,"><canvas></canvas></body>'}))
- await page.goto(server.resolvedUrls.local[0]+'kino-check')
+ await page.route('**/kino-check*',route=>route.fulfill({contentType:'text/html',body:'<body style="margin:0"><link rel="icon" href="data:,"><canvas></canvas></body>'}))
+ await page.goto(server.resolvedUrls.local[0]+'kino-check?profile')
  await page.evaluate(async()=>{
   const {Field}=await import('/packages/engine/field.ts')
   const {theaterLane}=await import('/packages/simulation/entrance.ts')
@@ -60,6 +61,21 @@ try{
    if(clean)r.render(f.scene,f.cam)
    return stats
   }
+  window.beginSweep=()=>{
+    // Count real draw submissions without shading 400 offscreen frames.
+    const gl=r.getContext()
+    gl.enable(gl.RASTERIZER_DISCARD)
+    window.countOnly=true
+  }
+  window.profileView=async args=>{
+    const [x,z,yaw,,,,deck=0]=args
+    const first=!s.players[1]
+    const actor=s.players[1]??=player(s,1,'c011_00')
+    Object.assign(actor,{x:x+Math.sin(yaw)*3,z:z-Math.cos(yaw)*3,deck,hp:54,protection:0,team:1})
+    if(first)await f.prepare(s)
+    if(!window.countOnly)window.draw(args)
+    return window.draw(args)
+  }
   window.entry=async([index,distance,boards=0])=>{
     const q=s.stations.filter(q=>q.kind==='window')[index]
     q.boards=boards
@@ -81,7 +97,37 @@ try{
   await page.screenshot({path:directory+'/'+name+'.jpg',quality:94})
  }
  if(!requested.length||requested.some(x=>x!=='low')){
+ if(requested.includes('budget'))await page.setViewportSize({width:256,height:144})
  await page.evaluate(()=>window.loadField(3))
+ if(requested.includes('budget')){
+   await page.evaluate(()=>window.beginSweep())
+   const rooms=JSON.parse(readFileSync('docs/maps/nino-theater/cameras.json','utf8'))
+   const {spawns,stations}=JSON.parse(readFileSync('docs/maps/nino-theater/locations.json','utf8'))
+   const points=entries=>entries.map(({x,z,deck})=>[x,z,deck])
+   rooms.push({name:'Spawns',views:points(spawns)},{name:'Stations',views:points(stations)})
+   const rows=[]
+   for(const {name,views} of rooms){
+     for(const [x,z,deck] of views)for(let i=0;i<8;i++){
+       const yaw=i*Math.PI/4
+       const stats=await page.evaluate(args=>window.profileView(args),[x,z,yaw,0,true,false,deck])
+       rows.push({name,x,z,deck,i,...stats})
+     }
+     console.log(name,Math.max(...rows.filter(r=>r.name===name).map(r=>r.triangles)))
+   }
+   writeFileSync(directory+'/budget.json',JSON.stringify(rows))
+   const peak=rows.reduce((a,b)=>a.triangles>b.triangles?a:b)
+   assert.ok(peak.triangles<=230000,JSON.stringify(peak))
+ }
+ if(requested.includes('profile')){
+   for(const [name,...args] of [
+     ['lobby',0,22.32,0,.155,false,false],
+     ['house',0,7.5,0,.17,true,false],
+     ['stage',8,-21,-1.98,.08,true,false],
+   ]){
+     console.log(name,await page.evaluate(args=>window.profileView(args),args))
+     await page.screenshot({path:directory+'/'+name+'.png'})
+   }
+ }
  await shot('spawn',0,22.32,0,.155,false,false)
  await shot('marquee',.4,19.36,-.04,.335)
  await shot('lobby',0,22.5,0,.21)

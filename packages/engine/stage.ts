@@ -170,7 +170,7 @@ export class Stage{
  this.samples++
  if(ms-this.start>=1000){
  const info=this.renderer.info
- document.querySelector('output')!.textContent=Math.round(this.samples*1000/(ms-this.start))+' FPS • '+info.render.calls+' draws • '+info.render.triangles+' tris • '+info.memory.textures+' textures • '+Math.round(this.renderer.getPixelRatio()*100)+'% DPR'
+ document.querySelector('output')!.textContent=Math.round(this.samples*1000/(ms-this.start))+' FPS • '+info.render.calls+' draws • '+info.render.triangles+' tris • '+info.memory.textures+' textures • '+(this.match&&this.renderer.domElement.dataset.mapTextures?this.renderer.domElement.dataset.mapTextures+' • ':'')+Math.round(this.renderer.getPixelRatio()*100)+'% DPR'
  this.start=ms;this.samples=0
  }
  }

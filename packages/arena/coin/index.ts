@@ -1,3 +1,4 @@
+import {environmentUrl,halfTextures,textureProfile} from '../texture-set'
 import {type MuzzleLights} from '../../rendering/lighting'
 import * as T from 'three'
 import {B,U} from '../../simulation/coin'
@@ -23,17 +24,19 @@ export function coinScene(scene:T.Scene,s:Match,quality:number,lights?:MuzzleLig
  const wind=sky(scene,s,root)
  scene.fog=new T.FogExp2(0x221210,.026)
  const textures=new Set<T.Texture>()
+ const half=halfTextures(quality)
  let disposed=false
  let render:((t:number,cam:T.Camera,match:Match)=>void)|undefined
  async function load(){
    const images=new T.ImageLoader()
-   const [tile,grit,blanc,noir,...art]=await Promise.all(['kino-surfaces.webp','patina.webp','coin-blanc.png','coin-noir.png','coin-sisters.webp','coin-777.png','coin-impresario.webp','coin-mustang.webp'].map(name=>images.loadAsync('/environment/'+name)))
+   const [tile,grit,blanc,noir,...art]=await Promise.all(['kino-surfaces.webp','patina.webp','coin-blanc.png','coin-noir.png','coin-sisters.webp','coin-777.png','coin-impresario.webp','coin-mustang.webp'].map(name=>images.loadAsync(environmentUrl(name,half))))
    if(disposed)return
    const surfaces=new T.Texture(tile),wear=new T.Texture(grit)
    surfaces.flipY=wear.flipY=false;surfaces.needsUpdate=wear.needsUpdate=true
    wear.wrapS=wear.wrapT=T.RepeatWrapping
    surfaces.anisotropy=quality>=3?4:1
-   const marks=ink(blanc,noir),cards=bills(art,quality),{tex,sign}=printing(quality)
+   const atlasQuality=half?1:quality
+   const marks=ink(blanc,noir),cards=bills(art,atlasQuality),{tex,sign}=printing(atlasQuality)
    const material=houseMaterial(tex,[surfaces,wear,cards,marks],lights)
    for(const t of [surfaces,wear,cards,marks,tex,material.uniforms.illum.value])textures.add(t)
    const k=toolkit(root,material,sign)
@@ -67,6 +70,7 @@ export function coinScene(scene:T.Scene,s:Match,quality:number,lights?:MuzzleLig
    }
  }
  return {
+   textureProfile:()=>textureProfile(textures,half),
    ready:typeof document==='undefined'?Promise.resolve():load(),
    update(t:number,cam:T.Camera,match=s){render?.(t,cam,match)},
    dispose(){

@@ -14,7 +14,8 @@ import { kinoFloor, poweredBarrier, gallery, galleryView } from '../packages/sim
 import { readFileSync } from 'node:fs'
 import { encoder, applyFrame } from '../packages/networking/protocol.ts'
 import { kinoScene } from '../packages/arena/kino.ts'
-import { Scene, Camera } from 'three'
+import { Scene, Camera, Box3, Mesh, Vector3 } from 'three'
+import {hiddenByWall} from '../packages/arena/kino-visibility.ts'
 
 for (const side of [-1, 1])
   test('Kino route ' + side + ' costs 4250 and restores central access', () => {
@@ -279,6 +280,9 @@ test('Kino runtime model has separate doors, curtain leaves, stations and galler
   const data=readFileSync(new URL('../public/environment/kino.glb',import.meta.url))
   assert.equal(data.readUInt32LE(8),data.length)
   const gltf=JSON.parse(data.subarray(20,20+data.readUInt32LE(12)).toString())
+  assert.ok(data.length<6_000_000)
+  assert.ok(gltf.extensionsRequired.includes('EXT_meshopt_compression'))
+  assert.ok(gltf.extensionsRequired.includes('KHR_mesh_quantization'))
   const layers=new Set(gltf.nodes.map((n:{name:string})=>n.name))
   for(const name of ['MainDoors','MainDoorL','MainDoorR','Lobby','House','Seats','CurtainL','CurtainR','Stage','Switch','SwitchLever','Bench','StagePad','LobbyPad','Booth','Return','Alley']){
     assert(layers.has(name),name)
@@ -383,4 +387,38 @@ test('Gold zombie drops use distinct pooled meshes and only announce names on co
   assert.deepEqual(s.events.filter(e=>e.type==='pickup').map(e=>e.message),dropKinds.map(k=>dropNames[k]))
   draw(s,p,camera,3)
   assert(!scene.children.some(o=>o.visible))
+})
+
+test('Baked occluders hide only entire boxes behind solid theater walls',()=>{
+  const {walls}=JSON.parse(readFileSync(new URL('../public/environment/kino.json',import.meta.url),'utf8'))
+  const eye=new Vector3(0,1.42,8)
+  const box=(x:number,y:number,z:number)=>new Box3(new Vector3(x-.1,y-.1,z-.1),new Vector3(x+.1,y+.1,z+.1))
+  assert.equal(hiddenByWall(eye,box(8,1.42,14),walls),true)
+  assert.equal(hiddenByWall(eye,box(0,1.42,14),walls),false)
+  assert.equal(hiddenByWall(eye,box(8,1.42,9),walls),false)
+  assert.equal(hiddenByWall(eye,box(0,7,14),walls),true)
+  assert.equal(hiddenByWall(eye,box(3.65,1.42,12),walls),false)
+  assert.equal(hiddenByWall(new Vector3(0,1.42,0),box(18,1.42,0),walls),true)
+})
+
+test('Nino meshopt decode retains UV16 charts, vertex lighting and byte finish IDs',async()=>{
+  const {MeshoptDecoder}=await import('three/examples/jsm/libs/meshopt_decoder.module.js')
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')
+  const model=readFileSync(new URL('../public/environment/kino.glb',import.meta.url))
+  const {scene}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(new Uint8Array(model).buffer,'')
+  let chart=0,prelit=0,triangles=0
+  for(const mesh of scene.children){
+    assert.ok(mesh instanceof Mesh)
+    const {uv,color}=mesh.geometry.attributes
+    assert.ok(uv.normalized&&uv.array instanceof Uint16Array)
+    assert.ok(color.normalized&&color.itemSize===4&&color.array instanceof Uint8Array)
+    triangles+=mesh.geometry.index.count/3
+    for(let i=0;i<uv.count;i++){
+      if(uv.getX(i)>0)chart++
+      else prelit++
+    }
+    mesh.geometry.dispose()
+    mesh.material.dispose()
+  }
+  assert.ok(triangles<360000&&chart>10000&&prelit>100000)
 })

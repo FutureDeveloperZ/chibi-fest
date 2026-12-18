@@ -146,3 +146,9 @@ five faces per hall, and the sightline test covers all 34 approaches.
 ```sh
 COIN_OUTPUT=docs/maps/coin-rush/exterior node tools/coin/check.mjs {tetraWest,tetraEast,bunnyBar,arcade}{Spawn,Turn}
 ```
+
+## Mobile texture evidence
+
+The [touch High capture](texture-profile/coin-phone.png) shows Marquee with
+the half-size shared surfaces and smaller bills and printing atlases. The
+PNG marks and patina retain their original sizes. No geometry changes.

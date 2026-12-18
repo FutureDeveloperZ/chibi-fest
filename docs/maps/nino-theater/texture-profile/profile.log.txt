@@ -1,0 +1,3 @@
+phone 2 FPS • 113 draws • 75485 tris • 44 textures • half map ~41.2 MiB • 65% DPR
+desktop 2 FPS • 114 draws • 75509 tris • 44 textures • full map ~149.9 MiB • 65% DPR
+low 3 FPS • 113 draws • 75485 tris • 44 textures • half map ~41.2 MiB • 65% DPR

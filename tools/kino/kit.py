@@ -50,6 +50,9 @@ def box(mat,x,z,h,w,d,t,bevel=0,rot=None):
     add(mat,[p+Vector((x,z,h)) for p in v],[(0,1,2,3),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],bevel)
 
 def rod(mat,a,b,r,n=8,end=None):
+    # Sub-5cm rails and distant street fittings occupy very few pixels.
+    if max(r,end or r)<=.035:n=min(n,4)
+    elif max(r,end or r)<=.05 or section=='Street':n=min(n,5)
     a,b=Vector(a),Vector(b)
     w=(b-a).normalized()
     u=w.orthogonal().normalized()
@@ -59,13 +62,27 @@ def rod(mat,a,b,r,n=8,end=None):
         [tuple(range(n)),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)])
 
 def cable(mat,a,b,sag,r):
-    last=Vector(a)
-    for i in range(1,17):
-        t=i/16
-        p=Vector(a).lerp(Vector(b),t)
+    # Sweep a continuous tube. Independent capped cylinders duplicated
+    # two hidden end caps at every joint of every backstage wire.
+    a,b=Vector(a),Vector(b)
+    u=(b-a).cross(Vector((0,0,1)))
+    if u.length<1e-6:u=Vector((1,0,0))
+    u.normalize()
+    steps=10 if sag>1 else 6
+    vs=[];fs=[]
+    for i in range(steps+1):
+        t=i/steps
+        p=a.lerp(b,t)
         p.z-=4*t*(1-t)*sag
-        rod(mat,last,p,r,6)
-        last=p
+        tangent=b-a
+        tangent.z-=4*(1-2*t)*sag
+        v=tangent.normalized().cross(u)
+        vs.extend([p+r*d for d in (u,v,-u,-v)])
+        if i:
+            for j in range(4):
+                k=i*4+j;l=i*4+(j+1)%4
+                fs.append((k-4,l-4,l,k))
+    add(mat,vs,fs)
 
 def flush():
     for (name,mat,bevel),(verts,faces) in batches.items():
@@ -79,10 +96,11 @@ def flush():
         mesh.materials.append(palette[mat])
         obj=bpy.data.objects.new(mesh.name,mesh)
         collection(name).objects.link(obj)
-        if bevel:
+        # Thin mouldings and seat hardware retain their original box extents.
+        if bevel and not (bevel<=.018 and name in {'Seats','Lobby','House','Street','Alley','Foyer','Storage','Dressing','Stage','Arch','Upper','Lower'}):
             mod=obj.modifiers.new('Rolled edges','BEVEL')
             mod.width=bevel
-            mod.segments=2 if bevel>.035 else 1
+            mod.segments=2 if bevel>.035 and name!='Seats' else 1
             mod.harden_normals=True
             obj.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     batches.clear()

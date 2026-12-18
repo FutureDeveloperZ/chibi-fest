@@ -12,6 +12,7 @@ import {
   rmSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import sharp from 'sharp'
 import { preview } from 'vite'
 import { chromium } from 'playwright-core'
 
@@ -33,6 +34,22 @@ const coin = [
   .sort()
 let server, browser
 try {
+  // Validate the actual production files, including odd source dimensions.
+  const dir = 'dist/environment'
+  const files = readdirSync(dir)
+  for (const file of files) {
+    if (!/\.(png|webp|jpe?g)$/i.test(file) || file.endsWith('-m.webp')) continue
+    const { width, height } = await sharp(join(dir, file)).metadata()
+    const mobile = file.replace(/\.[^.]+$/, '-m.webp')
+    if (Math.max(width, height) <= 1024) {
+      assert.ok(!files.includes(mobile), file)
+      continue
+    }
+    const reduced = await sharp(join(dir, mobile)).metadata()
+    assert.equal(reduced.format, 'webp')
+    assert.equal(reduced.width, Math.round(width / 2), file)
+    assert.equal(reduced.height, Math.round(height / 2), file)
+  }
   // Hard links keep the fixture small. Unlink before replacing a deployed file.
   for (const entry of readdirSync('dist', { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || entry.name === 'sw.js') continue

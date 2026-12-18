@@ -1,8 +1,11 @@
+import {environmentUrl,halfTextures,textureProfile} from './texture-set'
+import {theaterVisibility,type Walls} from './kino-visibility'
 import {type MuzzleLights} from '../rendering/lighting'
 import {sky} from './sky'
 import {devices,type DeviceHandles} from './kino-devices'
 import {projection,dust} from './kino-atmosphere'
 import * as T from 'three'
+import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import type {Match} from '../simulation/types'
 import {powerName} from '../simulation/kino'
@@ -11,6 +14,7 @@ import {theaterFinish} from './kino-finish'
 import {halos} from './bunker-light'
 
 type SetData={
+  walls:Walls
   art:[string,number,number,number,number,number,number,number][]
   lights:[number,number,number,number,number,number,number,number,number][]
 }
@@ -29,6 +33,8 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
   const wind=sky(scene,s,root)
   scene.fog=new T.FogExp2(0x44505e,.025)
   const textures=new Set<T.Texture>()
+  const half=halfTextures(quality)
+  let visibility:ReturnType<typeof theaterVisibility>|undefined
   const layers=new Map<string,T.Group>()
   const pivots=new Map<string,T.Group>()
   const handles:DeviceHandles={turretHeads:new Map()}
@@ -52,7 +58,8 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
     const p=new T.Group()
     p.position.set(px,py,pz)
     for(const child of [...g.children]){
-      child.position.set(-px,-py,-pz)
+      // Preserve the translation used to decode quantized positions.
+      child.position.sub(p.position)
       p.add(child)
     }
     g.add(p)
@@ -74,7 +81,7 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
     }else if(o instanceof T.Light)o.dispose()
   }
   async function texture(file:string){
-    const tex=await new T.TextureLoader().loadAsync('/environment/'+file+'.webp')
+    const tex=await new T.TextureLoader().loadAsync(environmentUrl(file+'.webp',half))
     tex.flipY=false
     tex.anisotropy=quality>=3?4:1
     if(disposed)tex.dispose()
@@ -83,7 +90,7 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
   }
   async function load(){
     const [glb,surface,baked,grit,gallery,portraits,cloth,industry,tracks,data]=await Promise.all([
-      new GLTFLoader().loadAsync('/environment/kino.glb'),
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/environment/kino.glb'),
       texture('kino-surfaces'),texture('kino-light'),texture('patina'),texture('kino-gallery'),texture('kino-portraits'),texture('missilis'),texture('kino-industry'),texture('kino-wear'),
       new T.FileLoader().setResponseType('json').loadAsync('/environment/kino.json') as unknown as Promise<SetData>
     ])
@@ -93,11 +100,14 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
     grit.wrapS=grit.wrapT=T.RepeatWrapping
     gallery.colorSpace=portraits.colorSpace=cloth.colorSpace=industry.colorSpace=T.SRGBColorSpace
     finish=theaterFinish(surface,baked,grit,cloth,industry,tracks,quality,lights)
+    visibility=theaterVisibility(data.walls)
     for(const part of [...glb.scene.children]){
       if(!(part instanceof T.Mesh))continue
       free(part.material)
       part.material=finish
-      layer(part.name).add(part)
+      const name=part.name.split('__')[0]
+      layer(name).add(part)
+      if(!/^(Gate|MainDoor|SwitchLever|MysteryLid|SentinelHead|Curtain)/.test(name))visibility.add(part)
     }
 
     // Attach world-space pivots for every articulated mechanism.
@@ -141,6 +151,7 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
   const ready=typeof document==='undefined'?Promise.resolve():load()
   return {
     ready,
+    textureProfile:()=>textureProfile(textures,half),
     update(t:number,cam:T.Camera,match=s){
       const grid=match.stations.find(q=>q.name===powerName)
       const power=Boolean(grid?.open)
@@ -151,6 +162,7 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
       machine(match,t,power)
       wind(t,cam)
       motes(t)
+      visibility?.update(cam)
       const {x,z}=cam.position
       const lobby=z>11 && Math.abs(x)<17
       const sealed=lobby&&!power&&!doors.some(i=>match.stations[i].open)
@@ -261,7 +273,7 @@ export function kinoScene(scene:T.Scene,s:Match,quality=3,lights?:MuzzleLights){
       root.removeFromParent()
       root.traverse(release)
       textures.forEach(t=>t.dispose())
-      root.clear();layers.clear();pivots.clear();handles.turretHeads.clear()
+      visibility?.clear();root.clear();layers.clear();pivots.clear();handles.turretHeads.clear()
       scene.background=bg;scene.fog=oldFog
     }
   }

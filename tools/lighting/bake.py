@@ -118,8 +118,24 @@ def view(arr,target,stride=0):
 def acc(view,offset,count,kind,component,**opts):
     doc['accessors'].append(dict(bufferView=view,byteOffset=offset,count=count,type=kind,componentType=component,**opts))
     return len(doc['accessors'])-1
-for i,name in enumerate(names):
-    ids=tri[area[owner[tri[:,0]]]==i]
+# Partition static assemblies on face boundaries, after lighting. Keep the
+# complete corner stream (including chart seams) and all moving pivots intact.
+static={'Lobby','House','Street','Stage','Arch','Storage','Dressing','Alley','Foyer','Seats','Lower','Upper'}
+def batches():
+    layers=area[owner[tri[:,0]]]
+    for i,name in enumerate(names):
+        ids=tri[layers==i]
+        if name not in static:
+            yield name,ids
+            continue
+        x,y,z=center[owner[ids[:,0]]].T
+        size=8 if name in {'Street','Lower','Upper','Foyer','Alley'} else 6
+        cell=np.floor((x+size/2)/size)+100*np.floor((z+1)/size)
+        if name=='Lobby':cell+=10000*(y>3.3)
+        for j,k in enumerate(np.unique(cell)):
+            yield name if not j else f'{name}__{j}',ids[cell==k]
+
+for i,(name,ids) in enumerate(batches()):
     keys,index=np.unique(ids.ravel(),return_inverse=True)
     n=len(keys)
     buf=np.empty((n,20),np.uint8)
@@ -145,5 +161,26 @@ with (out/(name_arg+'.glb')).open('wb') as file:
 props=json.loads((cache/'props.json').read_text())
 rounded=lambda x:[round(float(v),4) for v in x]
 meta={'art':[[a[0],*rounded(a[1:])] for a in props['art']],'lights':[rounded(l) for l in props['lights'] if l[8]>0]}
+# Use the actual opaque rectangular faces as occluders. Never approximate
+# doorways by a room bounding box or include animated leaves and fabric.
+walls=[[],[]]
+fixed=np.isin(area,[i for i,name in enumerate(names) if name in static-{'Street'}])
+for f in np.flatnonzero(rect & fixed & (finish<16) & (np.minimum(lu,lv)>2.9)):
+    points=verts[starts[f]:starts[f]+4]
+    lo,hi=points.min(0),points.max(0)
+    for i,(axis,side) in enumerate([(2,0),(0,2)]):
+        if hi[axis]-lo[axis]>.0001 or hi[1]-lo[1]<3:continue
+        # Reject rotated quads in the wall plane. Inset for quantization.
+        if abs((hi[1]-lo[1])*(hi[side]-lo[side])-lu[f]*lv[f])>.001:continue
+        walls[i].append(rounded([lo[axis],lo[side],hi[side],hi[1],lo[1]]))
+# Join adjacent coplanar sections with identical heights before insetting.
+for i,spans in enumerate(walls):
+    merged=[]
+    for plane,left,right,top,bottom in sorted(spans,key=lambda w:(w[0],w[3],w[4],w[1])):
+        if merged and merged[-1][0]==plane and merged[-1][3:]==[top,bottom] and left<=merged[-1][2]:
+            merged[-1][2]=max(merged[-1][2],right)
+        else:merged.append([plane,left,right,top,bottom])
+    walls[i]=[rounded([p,l+.02,r-.02,t-.02,b+.02]) for p,l,r,t,b in merged]
+meta['walls']=walls
 (out/'kino.json').write_text(json.dumps(meta,separators=(',',':')))
 print('Exported',len(tri),'triangles,',len(names),'assemblies,',len(payload),'bytes')

@@ -31,6 +31,7 @@
     "test:assets": "node tools/test-all.mjs assets",
     "test:tour": "node tools/test-all.mjs tour",
     "test:visual": "node tools/test-all.mjs visual",
+    "test:textures": "node tools/testing/texture-profile.mjs",
     "test:performance": "node tools/test-all.mjs performance",
     "test:stress": "node tools/test-all.mjs stress",
     "test:regression": "node tools/test-all.mjs regression",
@@ -60,6 +61,7 @@
     "@types/ws": "^8.18.2",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"

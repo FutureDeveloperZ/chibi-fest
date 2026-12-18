@@ -61,6 +61,7 @@ export class Field {
   scene = new T.Scene()
   cam = new T.PerspectiveCamera(43, 1, 0.15, 500)
   private sun: T.DirectionalLight
+  private mapTextures = ''
   private readonly environment: ReturnType<typeof createArena>
   private readonly view?: Viewmodel
   private readonly muzzle = new T.Vector3()
@@ -197,6 +198,8 @@ export class Field {
         .map((p) => this.actor(p.id, p.character, s.mode === 'zombies' && p.team > 0)),
     ])
     if (!this.disposed) this.impacts?.bind(this.scene)
+    if (import.meta.env?.DEV && !this.disposed && 'textureProfile' in this.environment)
+      this.mapTextures = this.environment.textureProfile()
   }
   event(e: GameEvent, s?: Match) {
     const listener = s?.players[this.slot]
@@ -437,6 +440,8 @@ export class Field {
     try {
       r.render(this.scene, this.cam)
       if (showWeapon) this.view?.render(r)
+      if (import.meta.env?.DEV && r.domElement.dataset.mapTextures !== this.mapTextures)
+        r.domElement.dataset.mapTextures = this.mapTextures
     } finally {
       r.info.autoReset = reset
     }
