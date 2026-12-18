@@ -1,0 +1,48 @@
+docs/maps/coin-rush/exterior/review.md
+  s_a314f6fd67f209::t_bd97bef06cb8bc 10,14-17,20,25
+  s_a314f6fd67f209::t_a97af6694ff7af 3,18-19
+docs/maps/coin-rush/locations.json
+  s_a314f6fd67f209::t_f51e210f9ec84e 1051,1065,1079,1093,1107,1121,1135,1149,1163,1177,1205,1219,1247,1261,1275,1289,1303,1317,1331,1345,1359,1373,1387,1415,1443,1457,1471,1485,1499,1513
+  s_a314f6fd67f209::t_1991e4a4419438 1191,1233,1401,1429
+docs/maps/coin-rush/specification.md
+  s_a314f6fd67f209::t_aa3f5c97f14331 71,95,97-99,101,103-106,108-114,116-119,123-133,136
+  s_a314f6fd67f209::t_6f1b9b95aeaaa3 69
+docs/maps/coin-rush/exterior/hall.svg
+  s_a314f6fd67f209::t_aa3f5c97f14331 1-17
+packages/arena/coin/exterior.ts
+  s_a314f6fd67f209::t_a839d0a2fe1d41 2,10,16-24,29,45-47,53-54,66-67
+packages/simulation/coin-path.ts
+  s_a314f6fd67f209::t_7bf662b8a61a0b 2,32-36,38-44,46-47
+packages/simulation/coin.ts
+  s_a314f6fd67f209::t_a7104989bcc8f1 38-39,45,47-50,52,54-57,62-63
+packages/simulation/entrance.ts
+  s_a314f6fd67f209::t_bd89a0ae01111b 61-74
+packages/simulation/types.ts
+  s_a314f6fd67f209::t_bba2a17b70d010 211
+packages/simulation/zombies.ts
+  s_a314f6fd67f209::t_8526c4a8d31764 200,292
+tests/coin-geometry.test.ts
+  s_a314f6fd67f209::t_28e586adb82e59 116,134
+tests/coin.test.ts
+  s_a314f6fd67f209::t_05800cd1b141f2 1,298-299,302-305,310,312,315,320,322-334
+tests/horde.test.ts
+  s_a314f6fd67f209::t_7016a48c120fb9 175
+tools/coin/check.mjs
+  s_a314f6fd67f209::t_7acf94f26a7ab9 98,252,258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f006533d152f0b89cb5b4a2d9237fccf3cf8cfa9",
+  "prompts": {},
+  "sessions": {
+    "s_a314f6fd67f209": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2860d-2951-7713-a0d9-d627e12a2d2c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
