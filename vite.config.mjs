@@ -7,7 +7,7 @@ import { defineConfig } from 'vite'
 // Derive both the URL table and the emitted files from the same source dimensions.
 export default defineConfig(async ({ command, isPreview }) => {
   const buildId = command === 'build' ? randomUUID() : ''
-  const danceFolder = '.cache/local-dances'
+  const danceFolder = 'assets/dances'
   const localDances = command === 'serve' && !isPreview
     ? await readFile(join(danceFolder, 'index.json'), 'utf8').then(JSON.parse).catch(error => {
       if (error.code !== 'ENOENT') throw error
@@ -37,7 +37,7 @@ export default defineConfig(async ({ command, isPreview }) => {
   }
   return {
     server: {
-      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.cache/local-dances/**'] },
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/assets/dances/**'] },
     },
     define: { __BUILD_ID__: JSON.stringify(buildId), __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
     plugins: [

@@ -4,7 +4,7 @@ import { sharedJointFor } from '../dance-import.mjs'
 
 const source = process.argv[2]
 if (!source) throw Error('Usage: node tools/unity-dance/import.mjs <bake-output>')
-const output = '.cache/local-dances'
+const output = 'assets/dances'
 const files = (await readdir(source)).filter(file => /^[a-z0-9]+-\d+\.tsv$/.test(file)).sort()
 const parents = { hips: null, spine: 'hips', chest: 'spine', neck: 'chest', head: 'neck' }
 for (const side of ['left', 'right']) {

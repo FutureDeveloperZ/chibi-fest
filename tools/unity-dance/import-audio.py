@@ -91,7 +91,7 @@ def main():
     parser.add_argument("glizzy_zip")
     parser.add_argument("badass_zip")
     args = parser.parse_args()
-    folder = Path(".cache/local-dances")
+    folder = Path("assets/dances")
     index = folder / "index.json"
     entries = json.loads(index.read_text())
     import_pack(entries, args.glizzy_zip, "GlizzyEmotes", ["glizzysound"], GLIZZY_ALIASES, folder)
