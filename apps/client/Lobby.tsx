@@ -1,3 +1,4 @@
+import { versionedAsset } from '../../packages/assets/version'
 import {EmoteWheel} from './EmoteWheel'
 import {portraitStyle} from './portrait'
 import {useEffect,useState} from 'react'
@@ -58,7 +59,7 @@ function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,inActi
         <button onClick={()=>go('Career')}><Trophy/>Edit profile</button>
         <button onClick={()=>go('Social')}><Users/>Party</button></>:pop==='backdrop'?
         (['Operations','Lantern Pier'] as const).map(n=><button key={n} aria-pressed={p.backdrop===n}
-          onClick={()=>{patch({backdrop:n});open('')}}><span className="backdrop-preview" style={{backgroundImage:'url(/plaza/'+(n==='Operations'?'operations':'twilight')+'.webp)'}}/>{n}{p.backdrop===n&&<Check/>}</button>):
+          onClick={()=>{patch({backdrop:n});open('')}}><span className="backdrop-preview" style={{backgroundImage:'url('+versionedAsset('/plaza/'+(n==='Operations'?'operations':'twilight')+'.webp')+')'}}/>{n}{p.backdrop===n&&<Check/>}</button>):
         null}
   </div>
 }
@@ -83,7 +84,7 @@ export function LobbyHeader(props:LobbyProps){
             <span><b>LV. {1+Math.floor(p.xp/500)}</b><span>{p.xp%500} / 500 XP</span></span>
             <progress max={500} value={p.xp%500} aria-label="Level progress"/>
           </span>
-          <span className="account-image"><img style={portraitStyle(hero.id)} src={hero.portrait} alt=""/><i className={room?'online':''}/></span>
+          <span className="account-image"><img style={portraitStyle(hero.id)} src={versionedAsset(hero.portrait)} alt=""/><i className={room?'online':''}/></span>
         </button>
         <button className="icon mobile" title="Menu" aria-expanded={pop==='menu'} onClick={toggle('menu')}><Menu/></button>
       </div>
@@ -112,7 +113,7 @@ function Spotlight({patch,p}:MenuProps){
   },[picked])
   return <aside className="spotlight" aria-label="Featured maps" onMouseEnter={()=>setHover(true)} onMouseLeave={()=>setHover(false)} onFocus={()=>setHover(true)} onBlur={()=>setHover(false)}>
     <button className="feature" title={'Select '+rules.zombies.maps[target.id]} aria-pressed={active} onClick={()=>{patch({mode:'zombies',map:target.id});setPicked(true)}}>
-      <img key={target.image} src={'/plaza/'+target.image+'.webp'} alt=""/>
+      <img key={target.image} src={versionedAsset('/plaza/'+target.image+'.webp')} alt=""/>
       <span className="feature-text"><span>{active&&picked?<><Check/>Selected</>:'Zombies'}</span><b>{rules.zombies.maps[target.id]}</b></span>
     </button>
     <button className="next-feature" aria-label="Next featured map" onClick={()=>{setIndex((index+1)%maps.length);setPicked(false)}}><ChevronRight/></button>
@@ -199,7 +200,7 @@ function Operator({p,patch,open,pop,go,room}:LobbyProps){
     <div className="operator-select">
       {!room&&<button aria-label="Previous outfit" onClick={()=>rotate(-1)}><ChevronLeft/></button>}
       <button className="operator-profile" title="View character" onClick={()=>go('Locker')}>
-        <img style={portraitStyle(hero.id)} src={hero.portrait} alt=""/><span><small>{hero.rarity}</small><b>{hero.name}</b></span>
+        <img style={portraitStyle(hero.id)} src={versionedAsset(hero.portrait)} alt=""/><span><small>{hero.rarity}</small><b>{hero.name}</b></span>
       </button>
       {!room&&<button aria-label="Next outfit" onClick={()=>rotate(1)}><ChevronRight/></button>}
     </div>

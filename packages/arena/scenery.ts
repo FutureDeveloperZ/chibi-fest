@@ -1,3 +1,4 @@
+import { versionedAsset } from '../assets/version'
 import {coverHeight} from "../simulation/arena"
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -88,7 +89,7 @@ export function scenery(scene:T.Group,s:Match){
     images.clear()
  })
  async function load(key:Pack){
-   const response=await fetch('/environment/'+key+'.glb',{signal:abort.signal})
+   const response=await fetch(versionedAsset('/environment/'+key+'.glb'),{signal:abort.signal})
    if(!response.ok)throw new Error(response.statusText)
    const asset=await new GLTFLoader().parseAsync(await response.arrayBuffer(),'')
    asset.scene.updateMatrixWorld()

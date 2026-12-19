@@ -1,3 +1,4 @@
+import { versionedAsset } from '../assets/version'
 import {Ambience} from './ambience'
 import { Gunfire } from './gunfire'
 import type { Profile } from '../progression'
@@ -25,7 +26,7 @@ export class Sound {
       this.danceAudio = undefined
     }
     if (!src) return
-    const audio = new Audio(src)
+    const audio = new Audio(versionedAsset(src))
     this.danceAudio = audio
     audio.volume = Math.min(1, this.profile.volume * this.profile.music / 10000)
     audio.onended = () => {

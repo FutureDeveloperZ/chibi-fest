@@ -9,6 +9,44 @@ Use Node 26.14 and npm. Change directory to the chibi-fest-reborn worktree and r
 - For manual party testing run `npm run server` separately, open two browser contexts and create and join a private room through Social. The default service is loopback only. See [multiplayer](MULTIPLAYER.md).
 
 ## Static host contract
-Use an isolated origin with HTTPS or localhost. Serve dist at the origin root. Return the real files for /assets, /environment, /characters and /plaza. Serve sw.js as JavaScript with revalidation, and allow immutable caching for hashed bundles only. Serve SDP as binary. Retain the filenames and case. Do not use a blanket HTML fallback for asset paths. Rebuild the worker after changing any bundled files.
+The Docker image serves `dist` through the Node server on port 3101. Deploy
+the entire build together at the HTTPS origin root. The server sends
+`no-cache, must-revalidate` for HTML, `version.json`, `sw.js`, and public
+files. Vite's content-hashed files under `/assets/` receive
+`public, max-age=31536000, immutable`. Public assets use `?v=<buildId>`.
+On a static host, configure the same headers and serve missing asset paths as
+404s. Keep SDP files binary and preserve filename case.
 
-The production worker precaches the menu shell, bundles, plaza, mode artwork and viewmodels. Maps, portraits and character packs enter the persistent fest-assets cache when used. Play a map online with the desired roster before playing it offline. Browser storage quotas still apply. Close all game tabs to activate a waiting update. The new worker removes only obsolete asset revisions, then downloads replacements on demand. Site-data deletion clears saves and cache. Preview is for local validation only. No publication is configured or authorized.
+If a CDN sits in front of the app, bypass edge caching for HTML (including
+`/` and navigation routes), `/version.json`, and `/sw.js`. Honor origin
+headers and include the query string in public asset cache keys. Purge any
+previously cached HTML, version, or worker responses when enabling these rules.
+Keep previous hashed bundles available during rolling deployments if the host
+supports this, so open tabs can finish lazy imports.
+
+The worker preloads the menu shell and caches large map and character assets
+as they are used. It prefers the network for navigation and falls back to the
+cached shell offline. A replacement worker activates without reloading open
+tabs, copies warmed assets with unchanged content, and removes older game
+caches. Visit a map online with the intended roster before using it offline.
+
+### Check a deployment
+
+1. Set `origin=https://your-game-host`. Run
+   `curl -fsSI "$origin/"`, `curl -fsSI "$origin/index.html"`,
+   `curl -fsSI "$origin/version.json"` and `curl -fsSI "$origin/sw.js"`.
+   Each should report `Cache-Control: no-cache, must-revalidate`.
+2. Run `curl -fsS "$origin/version.json"` and
+   `curl -fsS "$origin/" | grep -oE '/assets/[^"]+\.(js|css)'`.
+   Run `curl -fsSI "$origin/assets/<filename>"` with a JS or CSS filename
+   from the HTML. Expect `Cache-Control: public, max-age=31536000, immutable`.
+3. On a phone, open build A and change a preference. Start a solo match and
+   background the tab. Deploy build B and confirm its version differs using
+   curl. Bring the tab back. The match should still be open. Return to the
+   lobby, tap **Reload**, and confirm the preference survived and the prompt
+   cleared. Repeat with a backgrounded title screen to check that the prompt
+   appears there on return. Keep browser caching enabled for both checks.
+4. For the first deployment from the legacy cache-first worker, an existing
+   installation can show the old shell on its first navigation while the
+   replacement installs. Reopen the game once the new worker is active.
+   Subsequent online navigations use the latest HTML.

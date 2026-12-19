@@ -1,3 +1,4 @@
+import { versionedAsset } from '../assets/version'
 import {
   AnimationClip,
   Quaternion,
@@ -183,7 +184,7 @@ const cache = new Map<string, Promise<DanceSpec>>();
 export function loadDance(url: string): Promise<DanceSpec> {
   let pending = cache.get(url);
   if (!pending) {
-    pending = fetch(url).then(async (response) => {
+    pending = fetch(versionedAsset(url)).then(async (response) => {
       if (!response.ok) throw Error("Dance unavailable: " + url);
       return parseDance(await response.json());
     });

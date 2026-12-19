@@ -1,8 +1,9 @@
 import { relative } from 'node:path'
 import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 function files(folder) {
+  if (!existsSync('dist/' + folder)) return []
   return readdirSync('dist/' + folder, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => ('/' + relative('dist', entry.parentPath) + '/' + entry.name).replaceAll('\\', '/'))
@@ -14,6 +15,7 @@ function revisions(paths) {
   return Object.fromEntries(paths.map((path) => [encodeURI(path), hash(readFileSync('dist' + path))]))
 }
 
+const { version } = JSON.parse(readFileSync('dist/version.json', 'utf8'))
 const shell = revisions([
   '/index.html',
   ...files('assets'),
@@ -21,11 +23,12 @@ const shell = revisions([
   '/modes.webp',
   ...files('viewmodel'),
 ])
-const assets = revisions([...files('environment'), ...files('characters')])
+const assets = revisions([...files('environment'), ...files('characters'), ...files('dances')])
 writeFileSync(
   'dist/sw.js',
-  `const shellName = 'fest-shell-${hash(JSON.stringify(shell))}'
-const assetName = 'fest-assets'
+  `const version = ${JSON.stringify(version)}
+const shellName = 'fest-shell-' + version
+const assetName = 'fest-assets-' + version
 const shell = ${JSON.stringify(shell)}
 const assets = ${JSON.stringify(assets)}
 
@@ -43,17 +46,24 @@ self.oninstall = event => event.waitUntil((async () => {
     if (!response.ok) throw Error('Shell download failed: ' + path)
     await cache.put(id, response)
   }))
+  await self.skipWaiting()
 })())
 
-// Do not skip waiting. Open matches keep their current worker and asset revisions.
+// Carry forward previously warmed files whose content is unchanged.
 self.onactivate = event => event.waitUntil((async () => {
   const cache = await caches.open(assetName)
-  for (const request of await cache.keys()) {
-    const url = new URL(request.url)
-    if (url.searchParams.get('rev') !== assets[url.pathname]) await cache.delete(request)
-  }
   for (const name of await caches.keys()) {
-    if (name !== shellName && /^fest-(shell-)?[a-f0-9]+$/.test(name)) await caches.delete(name)
+    if (name === shellName || name === assetName || !/^fest-(assets|shell-.*|assets-.*|[a-f0-9]+)$/.test(name)) continue
+    if (name.startsWith('fest-assets')) {
+      const old = await caches.open(name)
+      for (const request of await old.keys()) {
+        const url = new URL(request.url)
+        if (url.searchParams.get('rev') !== assets[url.pathname]) continue
+        const response = await old.match(request, {ignoreVary:true})
+        if (response) await cache.put(request, response).catch(() => {})
+      }
+    }
+    await caches.delete(name)
   }
   await self.clients.claim()
 })())
@@ -62,7 +72,18 @@ self.onfetch = event => {
   const request = event.request
   const url = new URL(request.url)
   if (url.origin !== location.origin || request.method !== 'GET' || url.pathname.startsWith('/api/')) return
-  const path = request.mode === 'navigate' || url.pathname === '/' ? '/index.html' : url.pathname
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, {cache:'no-cache'})
+        if (response.status < 500) return response
+      } catch {}
+      return (await (await caches.open(shellName)).match(key('/index.html', shell['/index.html']))) || Response.error()
+    })())
+    return
+  }
+  const path = url.pathname
+  if (path === '/index.html' || (url.searchParams.has('v') && url.searchParams.get('v') !== version)) return
   const asset = assets[path]
   const revision = asset || shell[path]
   if (!revision) return

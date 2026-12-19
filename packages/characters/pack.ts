@@ -1,3 +1,4 @@
+import { versionedAsset } from '../assets/version'
 import {
   AnimationClip,
   Mesh,
@@ -116,7 +117,7 @@ function releaseSource(root: Object3D) {
 }
 
 export async function readPack(url: string) {
-  const response = await fetch(url);
+  const response = await fetch(versionedAsset(url));
   if (!response.ok) throw Error("Character unavailable: " + url);
   const buffer = await response.arrayBuffer();
   const view = new DataView(buffer);

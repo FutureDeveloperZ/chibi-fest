@@ -1,3 +1,6 @@
+import { DefaultLoadingManager } from 'three'
+import { versionedAsset } from '../../packages/assets/version'
+import { useBuildUpdate } from './useBuildUpdate'
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ChevronLeft,Star} from 'lucide-react'
@@ -19,6 +22,8 @@ import {HudEditor} from './LazyHudEditor'
 import {MobileGuard,enterMobileFullscreen} from './MobileGuard'
 import {discordLoginUrl,fetchCloudSession,logoutCloudSession,pushCloudProfile,type CloudSession} from './cloud'
 import {bootDiscordActivity,isDiscordActivity} from './discord'
+DefaultLoadingManager.setURLModifier(versionedAsset)
+document.documentElement.style.setProperty('--mode-art', `url("${versionedAsset('/modes.webp')}")`)
 const initial=read()
 const sound=new Sound(initial)
 window.addEventListener('pointerdown',sound.unlock,{once:true})
@@ -30,6 +35,7 @@ const pages=new Set(['Play','Discover','Locker','Career','Settings','Social'])
 const invite=new URLSearchParams(location.search).get('room')??''
 let session:OnlineSession|undefined
 function App(){
+ const updateAvailable=useBuildUpdate()
  const [p,set]=useState(initial),[page,show]=useState(invite?'Social':'Play'),[error,warn]=useState(''),[status,statusChange]=useState('Local play'),[code,enter]=useState(invite),[room,update]=useState<Room>(),[game,start]=useState<{match?:Match,slot:number}>(),[result,finish]=useState<Result>(),[pop,open]=useState<Popup>(''),[muted,mute]=useState(false),[editingHud,setEditingHud]=useState(false),[cloud,setCloud]=useState<CloudSession>({configured:false,authenticated:false,user:null,profile:null}),[syncState,setSyncState]=useState<'idle'|'syncing'|'synced'|'error'>('idle'),[dismissedLogin,setDismissedLogin]=useState(()=>sessionStorage.getItem('cf_guest')==='1')
  const cloudReady=useRef(false)
  notify=warn
@@ -154,8 +160,12 @@ function App(){
   <button className="primary" onClick={()=>{location.href=discordLoginUrl()}}>Sign in with Discord</button>
   <button onClick={()=>{sessionStorage.setItem('cf_guest','1');setDismissedLogin(true)}}>Continue as guest</button>
  </div>}
+ {updateAvailable&&!room&&!editingHud&&<div className="build-update" role="status">
+  <span>Update available</span>
+  <button onClick={()=>location.reload()}>Reload</button>
+ </div>}
  <MobileGuard/>
  </div>
 }
 createRoot(document.getElementById('app')!).render(<App/>)
-if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>notify('Offline cache unavailable'))
+if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>notify('Offline cache unavailable'))

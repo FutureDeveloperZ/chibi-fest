@@ -10,6 +10,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import sharp from 'sharp'
@@ -51,7 +52,10 @@ try {
     assert.equal(reduced.height, Math.round(height / 2), file)
   }
   // Hard links keep the fixture small. Unlink before replacing a deployed file.
-  for (const entry of readdirSync('dist', { recursive: true, withFileTypes: true })) {
+  for (const entry of readdirSync('dist', {
+    recursive: true,
+    withFileTypes: true,
+  })) {
     if (!entry.isFile() || entry.name === 'sw.js') continue
     const file = join(entry.parentPath, entry.name)
     const target = join(root, file)
@@ -104,7 +108,7 @@ try {
   })
   const names = stores.caches.map((c) => c.cacheName).sort()
   assert.equal(names.length, 2)
-  assert.equal(names[0], 'fest-assets')
+  assert.match(names[0], /^fest-assets-/)
   assert.match(names[1], /^fest-shell-/)
   const entries = await devtools.send('CacheStorage.requestEntries', {
     cacheId: stores.caches.find((c) => c.cacheName === names[1]).cacheId,
@@ -121,7 +125,13 @@ try {
   await page.locator('.magazine b').waitFor({ timeout: 90000 })
   const cached = () =>
     page.evaluate(async () =>
-      (await (await caches.open('fest-assets')).keys()).map((r) => new URL(r.url).pathname).sort(),
+      (
+        await (
+          await caches.open((await caches.keys()).find((name) => name.startsWith('fest-assets-')))
+        ).keys()
+      )
+        .map((r) => new URL(r.url).pathname)
+        .sort(),
     )
   assert.deepEqual(environment(), coin)
   // The initial menu can fetch the selected avatar before the first worker
@@ -129,9 +139,11 @@ try {
   await page.reload()
   await menu.waitFor()
   await page.waitForFunction(async () =>
-    (await (await caches.open('fest-assets')).keys()).some(
-      (r) => new URL(r.url).pathname === '/characters/c010_00/c010_00.sdp',
-    ),
+    (
+      await (
+        await caches.open((await caches.keys()).find((name) => name.startsWith('fest-assets-')))
+      ).keys()
+    ).some((r) => new URL(r.url).pathname === '/characters/c010_00/c010_00.sdp'),
   )
   const before = await cached()
   assert.deepEqual(
@@ -142,33 +154,40 @@ try {
   console.log('Coin Rush: eight textures, no unrelated environment files')
   rmSync(dist + changed)
   copyFileSync(dist + '/environment/coin-noir.png', dist + changed)
+  const version = 'cache-test-next'
+  rmSync(dist + '/version.json')
+  writeFileSync(dist + '/version.json', JSON.stringify({ version }))
   build()
   requests.length = 0
   await page.evaluate(async () => {
+    const changed = new Promise((resolve) => {
+      navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })
+    })
     await (await navigator.serviceWorker.ready).update()
+    document.dispatchEvent(new Event('visibilitychange'))
+    await changed
   })
-  await page.waitForFunction(
-    async () => (await navigator.serviceWorker.ready).waiting?.state === 'installed',
-  )
-  await page.goto('about:blank')
-  await page.goto(url)
-  await menu.waitFor()
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
-  assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), names)
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
+  const reload = page.getByRole('button', { name: 'Reload', exact: true })
+  await reload.waitFor()
+  assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), [
+    'fest-assets-' + version,
+    'fest-shell-' + version,
+  ])
   assert.deepEqual(
     await cached(),
     before.filter((p) => p !== changed),
   )
   const digest = await page.evaluate(
-    async ({ paths, changed }) => {
+    async ({ paths, changed, version }) => {
       let result
       for (const path of paths) {
-        const data = await (await fetch(path)).arrayBuffer()
+        const data = await (await fetch(path + '?v=' + version)).arrayBuffer()
         if (path === changed) result = await crypto.subtle.digest('SHA-256', data)
       }
       return Array.from(new Uint8Array(result))
     },
-    { paths: before, changed },
+    { paths: before, changed, version },
   )
   assert.deepEqual(
     Buffer.from(digest),
@@ -181,6 +200,10 @@ try {
     [changed],
   )
   assert.deepEqual(await cached(), before)
+  await Promise.all([page.waitForNavigation(), reload.click()])
+  await menu.waitFor()
+  assert.equal(await menu.inputValue(), '2')
+  assert.ok(requests.includes('/'))
   console.log('Cache Storage: only the changed texture was evicted and fetched again')
 } finally {
   await browser?.close()

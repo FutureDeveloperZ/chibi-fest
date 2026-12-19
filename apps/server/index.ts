@@ -16,6 +16,7 @@ const mime: Record<string, string> = {
   '.js': 'application/javascript; charset=utf-8',
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -83,14 +84,12 @@ const server = createServer((req, res) => {
         file = join(staticDir, 'index.html')
       }
       const ext = extname(file).toLowerCase()
-      const noCache = file.endsWith('index.html') || file.endsWith('sw.js')
+      const immutable = /^assets\/.+-[\w-]{8}\.[^/]+$/.test(rel)
       res.writeHead(200, {
         'Content-Type': mime[ext] ?? 'application/octet-stream',
-        'Cache-Control': noCache
-          ? 'no-cache'
-          : rel.startsWith('assets/')
-            ? 'public, max-age=31536000, immutable'
-            : 'public, max-age=86400',
+        'Cache-Control': immutable
+          ? 'public, max-age=31536000, immutable'
+          : 'no-cache, must-revalidate',
       })
       if (req.method === 'HEAD') {
         res.end()
