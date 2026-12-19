@@ -1,0 +1,31 @@
+apps/server/index.ts
+  s_f0fe2d2404cdc6::t_54a2ca26b7d5f4 109
+Dockerfile
+  s_f0fe2d2404cdc6::t_e031fd45662b5c 7
+  s_f0fe2d2404cdc6::t_cdd9c7bfa42700 21
+ARCHITECTURE.md
+  s_f0fe2d2404cdc6::t_78c4582dca8787 169-170,187-188
+tests/emote-wheel.test.ts
+  s_f0fe2d2404cdc6::t_fddeff39857481 2,12-22
+  s_f0fe2d2404cdc6::t_6d1f174d4f4059 23
+vite.config.mjs
+  s_f0fe2d2404cdc6::t_f9856ce65099d6 2,9,12-15
+  s_f0fe2d2404cdc6::t_1c0a1e10ca48a4 21,60,64
+  s_f0fe2d2404cdc6::t_a295e1bd31722c 58-59,61-63,65-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a532209fb95f35b1b2f71ae0d07d1ad4ed55c28e",
+  "prompts": {},
+  "sessions": {
+    "s_f0fe2d2404cdc6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7086b938ffehdObHDBEOodz3X",
+        "model": "deepseek-v4.1-flash-free"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
