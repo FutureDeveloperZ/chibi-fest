@@ -53,6 +53,16 @@ try {
   assert.equal(await select.inputValue(), '1')
   assert.deepEqual(await select.locator('option').allTextContents(), ['Nino Theater', 'Coin Rush'])
   const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Locker').click()
+  await button('Emotes').click()
+  await page.getByRole('group', { name: 'Wheel slots' }).getByRole('button').nth(4).click()
+  await page.getByRole('button', { name: 'Assign Cheer to slot 5' }).click()
+  await button('Play').click()
+  await page.keyboard.press('b')
+  let wheel = page.getByRole('dialog', { name: 'Emote wheel' })
+  await wheel.getByRole('button', { name: '5 Cheer' }).waitFor()
+  await page.keyboard.press('Escape')
+  await wheel.waitFor({ state: 'detached' })
   for (const [id, name] of [
     ['1', 'Nino Theater'],
     ['2', 'Coin Rush'],
@@ -70,6 +80,10 @@ try {
     if (id === '1') {
       await button('Start').click()
       await page.locator('.magazine b').waitFor({ timeout: 90000 })
+      await page.keyboard.press('b')
+      wheel = page.getByRole('dialog', { name: 'Emote wheel' })
+      await wheel.getByRole('button', { name: '5 Cheer' }).click()
+      await wheel.waitFor({ state: 'detached' })
       const ammo = Number(await page.locator('.magazine b').innerText())
       await page.mouse.move(560, 340)
       await page.mouse.down()

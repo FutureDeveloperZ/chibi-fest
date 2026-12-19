@@ -2,8 +2,9 @@ import { randomBytes, randomInt } from 'node:crypto'
 import { WebSocket } from 'ws'
 import { createMatch, step } from '../../packages/simulation/index'
 import { rules, type Input, type Match, type Mode } from '../../packages/simulation/types'
-import { encoder, type Message, type Member, type Ack } from '../../packages/networking/protocol'
+import { encoder, type Message, type Member, type Ack, type MatchEmote } from '../../packages/networking/protocol'
 
+import { canEmote, interruptsEmote } from '../../packages/networking/emotes'
 import { Relationships } from './relationships'
 import { actions, phrases } from '../../packages/networking/social'
 export interface Seat {
@@ -14,6 +15,9 @@ export interface Seat {
   input: Input
   received: number
   ack: Ack
+  emote?: MatchEmote
+  emoteHp?: number
+  emoteAt?: number
   expiry?: ReturnType<typeof setTimeout>
 }
 export interface Limits {
@@ -44,6 +48,7 @@ export class Party {
     readonly listed: boolean,
     private limits: Limits,
     private destroy: () => void,
+    private emoteDurations: ReadonlyMap<string, number>,
   ) {}
   get full() {
     return this.seats.length >= Math.min(this.limits.players, rules[this.mode].players)
@@ -138,6 +143,33 @@ export class Party {
       this.schedule()
     } else this.publish()
   }
+  emote(seat: Seat, id: unknown) {
+    if (id === null) {
+      seat.emote = undefined
+      return
+    }
+    const s = this.match
+    const slot = seat.member.slot
+    const player = s?.players[slot]
+    const duration = typeof id === 'string' ? this.emoteDurations.get(id) : undefined
+    const now = performance.now()
+    if (typeof id !== 'string' || !s || s.tick === 0 || !player || !duration ||
+      !canEmote(player) || interruptsEmote(seat.input) || now - (seat.emoteAt ?? -Infinity) < 450) return
+    seat.emoteAt = now
+    seat.emoteHp = player.hp + player.shield
+    seat.emote = { slot, id, started: s.tick, until: s.tick + Math.ceil(duration * 60) }
+  }
+
+  private updateEmotes(state: Match) {
+    for (const seat of this.seats) {
+      if (!seat.emote) continue
+      const player = state.players[seat.member.slot]
+      if (!player || !canEmote(player) || state.tick >= seat.emote.until ||
+        player.hp + player.shield < (seat.emoteHp ?? 0) || interruptsEmote(seat.input)) seat.emote = undefined
+      else seat.emoteHp = player.hp + player.shield
+    }
+  }
+
   private schedule() {
     if (this.timer || !this.match) return
     // Schedule against the simulation clock. A drifting 16 ms interval used
@@ -165,6 +197,7 @@ export class Party {
         state,
         this.seats.map((s) => (now - s.received > 300 ? neutral() : s.input)),
       )
+      this.updateEmotes(state)
       this.events.push(...state.events)
       if (state.over) {
         this.finish(true)
@@ -173,9 +206,11 @@ export class Party {
     }
     // Coalesce catch-up ticks. Intermediate events still travel exactly once.
     if (Math.floor(state.tick / 2) > Math.floor(previous / 2)) {
+      const emotes = this.seats.flatMap(seat => seat.emote ? [seat.emote] : [])
       const payload = JSON.stringify(
         {
           kind: 'frame',
+          emotes: emotes.length ? emotes : undefined,
           acks: this.seats.map((seat) => seat.ack),
           frame: this.encode(
             state,
@@ -205,6 +240,8 @@ export class Party {
       s.member.ready = false
       s.ack = [0, 0]
       s.input = neutral()
+      s.emote = undefined
+      s.emoteAt = undefined
       send(
         s.socket,
         complete ? { kind: 'end', match: this.match, slot: s.member.slot } : { kind: 'cancel' },
@@ -221,6 +258,7 @@ export class Party {
     seat.socket = null
     seat.ack = [0, 0]
     seat.input = neutral()
+    seat.emote = undefined
     if (!this.seats.some((s) => s.socket)) this.stop()
     const next = this.seats.find((s) => s.socket)
     if (seat.member.slot === this.leader && next) this.leader = next.member.slot

@@ -1,4 +1,4 @@
-import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, resolve } from 'node:path'
 import { createApiHandler, readAuthConfig } from './auth'
@@ -106,7 +106,10 @@ const server = createServer((req, res) => {
       }
     })
 })
-const service = serve({ server, players, maxRooms })
+const localEmoteIndex = '.cache/local-dances/index.json'
+const localEmotes = process.env.CHIBI_SHARE_LOCAL_EMOTES === '1' && existsSync(localEmoteIndex)
+  ? JSON.parse(readFileSync(localEmoteIndex, 'utf8')) : []
+const service = serve({ server, players, maxRooms, localEmotes })
 server.listen(port, host, () =>
   console.info(
     `Chibi Fest listening on http://${host}:${port} (${hasStatic ? 'static + ' : ''}api + ws${store ? ' + mongodb' : ''})`,

@@ -65,7 +65,7 @@ export class Controls{
  this.lock()
  },{signal})
  window.addEventListener('mousedown',e=>{
- if(this.locked){if(e.button===0)this.mouse=true;if(e.button===2)this.ads=true}
+ if(this.active&&!this.map&&this.locked){if(e.button===0)this.mouse=true;if(e.button===2)this.ads=true}
  },{signal})
  window.addEventListener('mouseup',e=>{
  if(e.button===0)this.mouse=false

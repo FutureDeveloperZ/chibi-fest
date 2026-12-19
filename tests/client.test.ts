@@ -1,3 +1,4 @@
+import {emotes} from '../packages/characters/emotes'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {ResolutionBudget} from '../packages/engine/quality'
@@ -109,4 +110,9 @@ test('custom HUD layout sanitizes coordinates, clamps size/opacity and emits CSS
  assert.equal(untouched['data-hud-pos'],undefined)
  assert.equal(untouched.style,undefined)
  assert.ok(Object.keys(hudPresets.claw.layout).length>=5)
+})
+
+test('lobby emotes have unique IDs',()=>{
+ const ids=emotes.map(emote=>emote.id)
+ assert.equal(new Set(ids).size,ids.length)
 })

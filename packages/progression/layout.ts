@@ -7,6 +7,7 @@ export type HudItemId =
   | 'reload'
   | 'crouch'
   | 'bash'
+  | 'emotes'
   | 'swap'
   | 'radar'
   | 'nav'
@@ -45,6 +46,7 @@ export const hudItems: readonly HudItemMeta[] = [
   { id: 'reload', label: 'Reload', group: 'controls' },
   { id: 'crouch', label: 'Crouch', group: 'controls' },
   { id: 'bash', label: 'Gun bash', group: 'controls' },
+  { id: 'emotes', label: 'Emotes', group: 'controls' },
   { id: 'swap', label: 'Swap / Jump', group: 'controls' },
   { id: 'radar', label: 'Minimap', group: 'hud' },
   { id: 'nav', label: 'Compass', group: 'hud' },

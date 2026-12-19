@@ -1,3 +1,4 @@
+import { bindSharedSkeleton } from "../packages/characters/shared-skeleton";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -199,6 +200,7 @@ function makeFakeCharacter(
   let disposed = false;
 
   const actor: Character = {
+    sharedSkeleton: bindSharedSkeleton(rig),
     id,
     root,
     rig,
@@ -209,6 +211,7 @@ function makeFakeCharacter(
       const hideForTalk = name.startsWith("talk") || name === "portrait";
       weaponMesh.visible = !defaultHidden && !hideForTalk;
     },
+    playDance() {},
     currentClip() {
       return current;
     },
@@ -613,4 +616,24 @@ test("zombie shuffle applies outstretched asymmetric arms, hunch, and footfall-d
   assert.ok(z.bones.head!.quaternion.angleTo(idleHeadQuat) < 1e-4);
 
   zombie.dispose();
+});
+
+test("shared joint bindings resolve original rig names and preserve the rest pose", () => {
+  const rig = new T.Group();
+  const arm = new T.Bone();
+  arm.name = "sanitizedArm";
+  arm.userData.name = "Bip001 L UpperArm001";
+  arm.rotation.z = 0.25;
+  const rest = arm.quaternion.clone();
+  const hips = new T.Group();
+  hips.name = "Bip001 Pelvis";
+  rig.add(hips);
+  hips.add(arm);
+
+  const joints = bindSharedSkeleton(rig);
+  assert.equal(joints.leftUpperArm?.node, arm);
+  assert.equal(joints.hips?.node, hips);
+  assert.equal(joints.leftThigh, undefined);
+  arm.rotation.z = 0.5;
+  assert.deepEqual(joints.leftUpperArm?.restRotation.toArray(), rest.toArray());
 });

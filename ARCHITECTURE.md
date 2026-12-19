@@ -118,3 +118,73 @@ The upper hit zone begins at 1.25 m above the actor's feet, or 0.86 m while
 crouched. The simulation subtracts deck and jump elevation. Rocket splash
 uses distance falloff and excludes directly struck targets. Ability charge
 and healing use the original weapon scale, including boosts and upgrades.
+
+## Character skeletons and lobby emotes
+
+Each loaded character binds its own cloned rig nodes to shared humanoid joint
+names. `Character.sharedSkeleton` holds those bindings and their local rest
+rotations from before the mixer starts. Existing skins and animation tracks
+continue to use their pack-specific names. Bindings are partial because some
+rigs lack joints. Future emotes can check for their required joints and select
+a fallback for characters with a partial rig.
+
+The lobby and Locker share the emote registry in
+`packages/characters/emotes.ts`. The lobby stage restores idle at the end
+of playback. Emotes play locally.
+
+## Dance import pipeline
+
+`tools/dance-import.mjs` turns a rigged GLB animation into
+`public/dances/<id>.json`. Run it with
+`npm run dances:import -- dance.glb --id <id> --label "<Label>"`.
+The converter parses the GLB directly, maps node names onto the shared joint
+names (accepting `Bip001`, `B1_`, `mixamorig:` and plain forms), keeps
+animated ancestors so parent chains stay intact, and resamples rotation
+tracks at a fixed fps. Only rotation is imported; lobby emotes play in place.
+The output stores source local rest rotations and per-frame local rotations.
+
+`packages/characters/dance.ts` validates the spec and retargets it once per
+character at load time. Rotation deltas are measured in world space and
+reapplied to the character's own rest rotations, so different rest poses and
+bone-axis conventions survive the transfer. Joints a character lacks are
+skipped. Register an entry in `emotes.ts` with `src: '/dances/<id>.json'` and
+the lobby and Locker pick it up automatically; the stage cancels stale loads
+when the page changes or a newer emote starts.
+
+Unmapped source nodes are reported by the converter and ignored at runtime.
+Add aliases in `tools/dance-import.mjs` when importing a new rig family.
+
+For private Unity dance packs, the optional runtime exporter in
+`tools/unity-dance/Bake.cs` samples humanoid clips at 30 fps with a synthetic
+avatar with Unity's left/right convention. Exported rotations are reflected
+into the character rig's coordinate system. Unity imports calibrate the source
+T-pose to the chibi's arm bind pose, and the retargeter accounts for the fixed
+ancestors above the animated joints. Compile the exporter as a BepInEx 5 plugin
+against a separate copy of the Unity
+player. Put only the animation bundles in `../bundles`, create `../out`, and
+launch that copy in batch mode. The exporter quits after writing the samples.
+Run `node tools/unity-dance/import.mjs /path/to/out` from Chibi Fest to convert
+the samples to the same dance spec. Restart `npm run dev` to load the local
+catalog in the lobby and Locker. The ignored `.cache/local-dances` files are
+served to loopback clients by default and are excluded from production builds.
+
+After importing the local animation catalog, run
+`python tools/unity-dance/import-audio.py <GlizzyEmotes.zip> <BadAssCompany.zip>`
+with UnityPy and FFmpeg installed. The importer pairs audio by normalized clip
+name and known aliases. The dev server streams the resulting Ogg files from
+the same private catalog. Dance audio follows music and master volume, and
+stops when the emote ends, is replaced, or the stage changes.
+
+The lobby and match share an eight-slot emote wheel configured in the Locker.
+Slots are saved as emote IDs in the existing profile. The in-match button is
+a configurable touch HUD item. Desktop uses B. The wheel clears gameplay
+inputs while open. Match emotes are cosmetic server state outside simulation.
+The server validates the sender and emote ID, expires it by match tick, and
+cancels it on movement, combat input, damage, or disconnect. Clients render
+the active animation and attenuate peer music with distance.
+
+For private LAN development, set `CHIBI_SHARE_LOCAL_EMOTES=1` in both the API
+and Vite processes and bind them to the intended LAN interface. This enables
+the ignored catalog for the match server and lets Vite serve its dance files
+to those clients. Built-in emotes sync without this setting. Production
+builds still exclude the private catalog.

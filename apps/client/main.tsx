@@ -24,7 +24,7 @@ const sound=new Sound(initial)
 window.addEventListener('pointerdown',sound.unlock,{once:true})
 window.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))sound.click()})
 let notify=(s:string)=>console.warn(s)
-const stage=new Stage(initial,s=>notify(s))
+const stage=new Stage(initial,s=>notify(s),sound.dance)
 // The store and live events are paused. Keep previous unlocks and balances intact.
 const pages=new Set(['Play','Discover','Locker','Career','Settings','Social'])
 const invite=new URLSearchParams(location.search).get('room')??''
@@ -125,7 +125,7 @@ function App(){
  function key(e:KeyboardEvent){
  if(game||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
  if(e.code==='Escape'){if(pop)open('');else go('Play')}
- if(e.code==='KeyB'&&page==='Play')open(pop==='emotes'?'':'emotes')
+ if(e.code==='KeyB'&&!e.repeat&&(page==='Play'||page==='Social'))open(pop==='emotes'?'':'emotes')
  }
  addEventListener('keydown',key);return()=>removeEventListener('keydown',key)
  },[game,pop,page])

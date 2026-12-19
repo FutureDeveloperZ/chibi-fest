@@ -5,10 +5,12 @@ export * from './layout'
 export const qualities=['Performance','Low','Medium','High','Ultra','Custom']
 export const bindings={left:'KeyA',right:'KeyD',up:'KeyW',down:'KeyS',dash:'Space',skill:'KeyF',reload:'KeyR',bash:'KeyV',grenade:'KeyG',interact:'KeyE',swap:'KeyQ',walk:'ShiftLeft',crouch:'KeyC'}
 export type Result={mode:Mode,win:boolean,score:number,kills:number,seconds:number,at:number,xp:number,online:boolean}
+export const emoteSlotCount=8
+const defaultEmoteSlots:(string|null)[]=['talk_1','talk_2','run','idle',null,null,null,null]
 export const defaults={
  version:2,backdrop:'Operations' as 'Operations'|'Lantern Pier',name:'Commander',character:'c010_00',effect:'None',pet:false,
  loadouts:[] as {character:string,effect:string,pet:boolean}[], stars:[] as string[],
- history:[] as Result[],xp:0,coins:0,owned:['None','Starlight'],claimed:[] as string[],
+ emoteSlots:defaultEmoteSlots,history:[] as Result[],xp:0,coins:0,owned:['None','Starlight'],claimed:[] as string[],
  adaptive:true,quality:3,resolution:1,shadows:true,motion:true,shake:true,reducedFlashes:false,brightness:1,scale:1,volume:65,music:32,ui:65,sfx:65,voice:82,
  bindings,hudLayout:{} as HudLayout,sensitivity:1,fov:74,bob:true,invert:false,mode:'zombies' as Mode,map:defaultZombieMap,difficulty:2,contrast:false
 }
@@ -20,6 +22,12 @@ export function sanitizeProfile(data: unknown): Profile {
  if(!data||typeof data!=='object')return defaults
  const raw=data as Partial<Profile>
  const merged={...defaults,...raw,version:2,bindings:{...bindings,...raw.bindings},hudLayout:sanitizeHudLayout(raw.hudLayout)}
+ const emoteSlots=Array.isArray(raw.emoteSlots)
+  ?Array.from({length:emoteSlotCount},(_,i)=>{
+   const id=raw.emoteSlots?.[i]
+   return typeof id==='string'&&/^[a-z0-9_-]{1,100}$/i.test(id)?id:null
+  })
+  :defaultEmoteSlots.slice()
  const mode:Mode='zombies'
  const rawMap=mode==='zombies'&&merged.map===5?1:merged.map
  const map=isZombieMap(rawMap)?rawMap:defaultZombieMap
@@ -36,7 +44,7 @@ export function sanitizeProfile(data: unknown): Profile {
  const xp=typeof raw.xp==='number'&&Number.isFinite(raw.xp)&&raw.xp>=0?Math.floor(raw.xp):0
  const coins=typeof raw.coins==='number'&&Number.isFinite(raw.coins)&&raw.coins>=0?Math.floor(raw.coins):0
  const brightness=Number.isFinite(raw.brightness)?Math.min(1.6,Math.max(.75,merged.brightness)):1
- return {...merged,brightness,reducedFlashes:raw.reducedFlashes===true,mode,map,owned,claimed,stars,loadouts,history,xp,coins}
+ return {...merged,emoteSlots,brightness,reducedFlashes:raw.reducedFlashes===true,mode,map,owned,claimed,stars,loadouts,history,xp,coins}
 }
 export function mergeProfiles(local: Profile, remote: Profile): Profile {
  const a=sanitizeProfile(local),b=sanitizeProfile(remote)
@@ -59,6 +67,7 @@ export function mergeProfiles(local: Profile, remote: Profile): Profile {
   owned,claimed,stars,loadouts,history,
   xp:Math.max(a.xp,b.xp),
   coins:Math.max(a.coins,b.coins),
+  emoteSlots: Array.isArray(remote.emoteSlots)?b.emoteSlots:a.emoteSlots,
   hudLayout:Object.keys(b.hudLayout).length?b.hudLayout:a.hudLayout,
  }
 }

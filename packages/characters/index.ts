@@ -7,7 +7,9 @@ import {
   Mesh,
 } from "three";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+import { bindSharedSkeleton, type SharedSkeleton } from "./shared-skeleton";
 import { readPack, releaseSkeleton } from "./pack";
+import type { AnimationClip } from "three";
 export { default as roster } from "./roster.json";
 import roster from "./roster.json";
 
@@ -32,6 +34,7 @@ function instantiate(id: string, source: Source, release: () => void) {
   const root = new Group();
   const rig = clone(source.scene);
   root.add(rig);
+  const sharedSkeleton = bindSharedSkeleton(rig);
   const ownMeshes: Mesh[] = [];
   rig.traverse((node) => {
     if (node instanceof Mesh) ownMeshes.push(node);
@@ -56,7 +59,7 @@ function instantiate(id: string, source: Source, release: () => void) {
   let disposed = false;
   function applyVisibility() {
     const hidePropForClip =
-      activeName.startsWith("talk") || activeName === "portrait";
+      activeName.startsWith("talk") || activeName === "portrait" || activeName === "dance";
     for (const node of ownMeshes) {
       const hiddenByMotion = activeMotion.hidden.has(node.userData.role);
       const hideProp =
@@ -106,6 +109,7 @@ function instantiate(id: string, source: Source, release: () => void) {
     id,
     root,
     rig,
+    sharedSkeleton,
     play,
     clips: source.clips,
     currentClip() {
@@ -126,6 +130,19 @@ function instantiate(id: string, source: Source, release: () => void) {
       rig.rotation.y +=
         Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-22 * dt));
       mixer.update(dt);
+    },
+    playDance(clip: AnimationClip, elapsed = 0) {
+      if (disposed) return;
+      const next = mixer.clipAction(clip).reset();
+      next.setLoop(LoopOnce, 1);
+      next.time = Math.min(elapsed, clip.duration);
+      next.clampWhenFinished = true;
+      if (action) next.crossFadeFrom(action, 0.16, false);
+      action = next.play();
+      activeMotion = { clip, yaw: 0, hidden: new Set() };
+      target = Math.PI;
+      activeName = "dance";
+      applyVisibility();
     },
     dispose() {
       if (disposed) return;

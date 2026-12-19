@@ -11,6 +11,10 @@ import { corrupted } from './corruption'
 import * as T from 'three'
 import { createArena } from '../arena'
 import { loadCharacter, type Character } from '../characters'
+import type { MatchEmote } from '../networking/protocol'
+import { canEmote } from '../networking/emotes'
+import { findEmote } from '../characters/emotes'
+import { loadDance, retargetDance } from '../characters/dance'
 import {
   createEquippedItem,
   WeaponPropCache,
@@ -248,12 +252,115 @@ export class Field {
     }
     return { occluded, cutoff: impact?.cutoff }
   }
+  private emoteToken = 0
+  private emote?: { actor: Character; until: number; stopAudio: () => void }
+
+  private sharedEmotes = new Map<number, {
+    event: MatchEmote
+    actor: Character
+    until: number
+    playing: boolean
+    audio?: HTMLAudioElement
+  }>()
+
+  private clearSharedEmote(slot: number) {
+    const audio = this.sharedEmotes.get(slot)?.audio
+    if (audio) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+    this.sharedEmotes.delete(slot)
+  }
+
+  private sharedPlaying(slot: number) {
+    const emote = this.sharedEmotes.get(slot)
+    return Boolean(emote?.playing && emote.until > this.t && emote.actor === this.actors.get(slot))
+  }
+
+  get emoting() { return Boolean(this.emote) || this.sharedPlaying(this.slot) }
+
+  syncEmotes(s: Match, events: readonly MatchEmote[], musicVolume: number) {
+    const listener = s.players[this.subject] ?? s.players[this.slot]
+    for (const [slot, current] of this.sharedEmotes) {
+      const matching = events.some(event => event.slot === slot && event.started === current.event.started &&
+        event.id === current.event.id && event.until > s.tick)
+      if (!matching || this.actors.get(slot) !== current.actor) this.clearSharedEmote(slot)
+    }
+    for (const event of events) {
+      const player = s.players[event.slot]
+      const actor = this.actors.get(event.slot)
+      if (!player || !actor || !canEmote(player) || event.until <= s.tick) continue
+      const gain = () => event.slot === this.slot ? musicVolume :
+        musicVolume * T.MathUtils.clamp(1 - Math.hypot(player.x - listener.x, player.z - listener.z,
+          (player.deck - listener.deck) * 2) / 18, 0, 1)
+      const existing = this.sharedEmotes.get(event.slot)
+      if (existing) {
+        if (existing.audio) {
+          existing.audio.volume = existing.until > this.t ? gain() : 0
+          if (existing.until <= this.t) existing.audio.pause()
+        }
+        continue
+      }
+      const entry = findEmote(event.id)
+      if (!entry) continue
+      const until = this.t + (event.until - s.tick) / 60
+      const record = { event, actor, until, playing: false, audio: undefined as HTMLAudioElement | undefined }
+      this.sharedEmotes.set(event.slot, record)
+      const clip = entry.src ? loadDance(entry.src) : Promise.resolve(undefined)
+      void clip.then(dance => {
+        if (this.sharedEmotes.get(event.slot) !== record || this.t >= until || this.disposed) return
+        const elapsed = Math.max(0, (event.until - event.started) / 60 - (until - this.t))
+        if (dance) actor.playDance(retargetDance(dance, actor.sharedSkeleton), elapsed)
+        else actor.play(entry.clip)
+        record.playing = true
+        if (!entry.audio) return
+        const audio = new Audio(entry.audio)
+        record.audio = audio
+        audio.volume = gain()
+        audio.addEventListener('loadedmetadata', () => {
+          if (elapsed < audio.duration) audio.currentTime = elapsed
+          else audio.pause()
+        }, { once: true })
+        void audio.play().catch(() => {})
+      }).catch(() => {})
+    }
+  }
+
+  stopEmote() {
+    this.emoteToken++
+    this.emote?.stopAudio()
+    this.emote = undefined
+  }
+
+  async playEmote(id: string, startAudio: (src?: string) => void) {
+    this.stopEmote()
+    const token = this.emoteToken
+    const entry = findEmote(id)
+    const actor = this.actors.get(this.slot)
+    if (!entry || !actor || this.disposed) return
+    try {
+      const dance = entry.src ? await loadDance(entry.src) : undefined
+      if (this.disposed || token !== this.emoteToken || actor !== this.actors.get(this.slot)) return
+      if (dance) actor.playDance(retargetDance(dance, actor.sharedSkeleton))
+      else actor.play(entry.clip)
+      this.emote = { actor, until: this.t + (dance?.duration ?? entry.duration), stopAudio: () => startAudio() }
+      startAudio(entry.audio)
+    } catch {
+      if (token === this.emoteToken) this.stopEmote()
+    }
+  }
+
   draw(r: T.WebGLRenderer, s: Match, dt: number, showWeapon = true) {
     this.t += dt
     this.warm(s)
     const t = this.t,
       self = s.players[this.slot],
-      fp = this.controls.rig.fp
+      firstPerson = this.controls.rig.fp
+    if (this.emote && (!canEmote(self) || this.t >= this.emote.until || this.actors.get(self.id) !== this.emote.actor))
+      this.stopEmote()
+    const posing = this.emoting
+    const fp = firstPerson && !posing
     const me = fp ? spectatorTarget(s, this.slot, this.subject, this.controls.cycle) : self
     this.controls.cycle = 0
     this.subject = me.id
@@ -262,6 +369,27 @@ export class Field {
     this.shock *= Math.exp(-16 * dt)
     this.cam.aspect = innerWidth / innerHeight
     this.controls.rig.place(this.cam, me, dt, shake, me !== self)
+    if (posing && firstPerson) {
+      const bounds = isKino(s) ? galleryView(s, me.deck) : s
+      // Pick an open direction at eye height to avoid putting the camera through cover.
+      let best = 0
+      let cameraX = me.aimX, cameraZ = me.aimZ
+      for (const angle of [0, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+        const x = me.aimX * Math.cos(angle) - me.aimZ * Math.sin(angle)
+        const z = me.aimX * Math.sin(angle) + me.aimZ * Math.cos(angle)
+        for (const distance of [2.65, 1.8, 1]) {
+          if (distance <= best) break
+          if (!sight(bounds, me, { x: me.x + x * distance, z: me.z + z * distance, deck: me.deck }, 1.25)) continue
+          best = distance
+          cameraX = x
+          cameraZ = z
+          break
+        }
+        if (best === 2.65) break
+      }
+      this.cam.position.set(me.x + cameraX * Math.max(0.65, best), me.deck + 1.25, me.z + cameraZ * Math.max(0.65, best))
+      this.cam.lookAt(me.x, me.deck + 0.88, me.z)
+    }
     this.cam.updateProjectionMatrix()
     this.lights?.update(
       dt,
@@ -273,12 +401,12 @@ export class Field {
     this.environment.update(this.prefs.motion ? t : 0, this.cam, s)
     this.railway?.(this.prefs.motion ? t : 0, this.cam)
     this.supplies?.(s, me)
-    if (fp && this.hidden !== me.id) {
+    if ((!fp && this.hidden !== -1) || (fp && this.hidden !== me.id)) {
       this.restore?.()
       this.restore = undefined
       this.hidden = -1
       const actor = this.actors.get(me.id)
-      if (actor) {
+      if (fp && actor) {
         this.equipment.get(me.id)?.sync({ weapon: null, visible: false })
         this.restore = shadowOnly(actor.root, this.cam)
         this.hidden = me.id
@@ -327,6 +455,7 @@ export class Field {
       g.children[0].visible = p.breach < 0
       g.children[1].visible = (!s.lift && !isKino(s)) || p.breach < 0
       a.root.visible = show && (p.hp > 0 || p.respawn > 3)
+      const actorEmoting = (p === self && posing) || this.sharedPlaying(p.id)
       if (s.mode === 'zombies' && !p.team) {
         let eq = this.equipment.get(p.id)
         if (!eq) {
@@ -336,7 +465,7 @@ export class Field {
         eq.sync({
           weapon: p.maxAmmo > 0 ? p.weapon : null,
           upgraded: Boolean(p.upgraded),
-          visible: a.root.visible && !(fp && p === me),
+          visible: a.root.visible && !actorEmoting && !(fp && p === me),
         })
       }
       if (!a.root.visible) continue
@@ -358,7 +487,7 @@ export class Field {
       const attacking = infected ? p.interacting > 0 || p.cooldown > 0.82 : p.cooldown > 0.04
       const pace = Math.hypot(p.vx, p.vz)
       const walking = inbound || p.crouching || p.walking || pace < 2.6
-      a.play(
+      if (!actorEmoting) a.play(
         p.hp <= 0 ? 'death' : attacking ? 'shot' : pace > 0.15 ? (walking ? 'walk' : 'run') : 'idle',
       )
       if (!infected)
@@ -441,7 +570,7 @@ export class Field {
     }
     try {
       r.render(this.scene, this.cam)
-      if (showWeapon) this.view?.render(r)
+      if (showWeapon && !posing) this.view?.render(r)
       if (import.meta.env?.DEV && r.domElement.dataset.mapTextures !== this.mapTextures)
         r.domElement.dataset.mapTextures = this.mapTextures
     } finally {
@@ -449,6 +578,8 @@ export class Field {
     }
   }
   dispose() {
+    this.stopEmote()
+    for (const slot of this.sharedEmotes.keys()) this.clearSharedEmote(slot)
     this.disposed = true
     this.standby.forEach(
       (task) =>

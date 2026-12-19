@@ -15,6 +15,26 @@ export class Sound {
   private isPaused = false
   private score?: ZombieScore
   private radio?: ZombieRadio
+  private danceAudio?: HTMLAudioElement
+
+  dance = (src?: string) => {
+    if (this.danceAudio) {
+      this.danceAudio.pause()
+      this.danceAudio.removeAttribute('src')
+      this.danceAudio.load()
+      this.danceAudio = undefined
+    }
+    if (!src) return
+    const audio = new Audio(src)
+    this.danceAudio = audio
+    audio.volume = Math.min(1, this.profile.volume * this.profile.music / 10000)
+    audio.onended = () => {
+      if (this.danceAudio === audio) this.dance()
+    }
+    void audio.play().catch(() => {
+      if (this.danceAudio === audio) this.dance()
+    })
+  }
   constructor(private profile: Profile) {}
   get prefs() {
     return this.profile
@@ -45,6 +65,8 @@ export class Sound {
     this.mix()
   }
   private mix() {
+    if (this.danceAudio)
+      this.danceAudio.volume = Math.min(1, this.profile.volume * this.profile.music / 10000)
     if (!this.profile.volume || !this.profile.sfx) this.gunfire?.stop()
     if (this.current !== 'zombies' || !this.ctx) return
     const { volume, music, voice, sfx } = this.profile
@@ -133,7 +155,7 @@ export class Sound {
     o.stop(t + duration + 0.01)
   }
   private music() {
-    if (this.track === 'zombies') return
+    if (this.track === 'zombies' || this.danceAudio) return
     const n = this.beat++,
       base = this.track === 'Play' ? 220 : 146.83 + this.track.length * 4
     const root = base * [1, 0.75, 0.84, 0.667][(n >> 4) % 4]

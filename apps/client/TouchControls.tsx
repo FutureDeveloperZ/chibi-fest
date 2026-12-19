@@ -1,3 +1,4 @@
+import { Smile } from 'lucide-react'
 import {useEffect,useRef,useState,type CSSProperties,type PointerEvent} from 'react'
 import type {Controls} from '../../packages/engine/input'
 import type {Mode,Match,Player} from '../../packages/simulation/types'
@@ -14,6 +15,7 @@ type Props={
   me:Player
   binds:{bash:string;dash:string;skill:string;grenade:string;reload:string;interact:string;swap:string;crouch:string}
   layout?:HudLayout
+  openEmotes?:()=>void
 }
 
 function vibrate(ms=8){
@@ -184,7 +186,7 @@ function VirtualStick({controls,aim,sprintable,autoSprint,onSprintChange,layout}
   </div>
 }
 
-export function TouchControls({controls,mode,match,me,binds,layout}:Props){
+export function TouchControls({controls,mode,match,me,binds,layout,openEmotes}:Props){
   const fp=firstPerson(mode)
   const sprint=mode==='zombies'||mode==='royale'
   const [adsOn,setAdsOn]=useState(false)
@@ -248,6 +250,8 @@ export function TouchControls({controls,mode,match,me,binds,layout}:Props){
   return <div className={'touch-layer'+(fp?' fp':' topdown')+(mode==='zombies'?' is-zombies':'')}>
     <VirtualStick controls={controls} aim={false} sprintable={sprint} autoSprint={autoSprint} onSprintChange={setAutoSprint} layout={layout}/>
 
+    {alive&&<button type="button" aria-label="Emotes" className="touch-btn touch-emotes"
+      {...hudBindings(layout,'emotes')} onClick={openEmotes}><Smile/></button>}
     {fp&&alive&&<>
       <button
         type="button"

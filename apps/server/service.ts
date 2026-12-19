@@ -3,6 +3,7 @@ import type { Server } from 'node:http'
 import { WebSocketServer } from 'ws'
 import roster from '../../packages/characters/roster.json'
 import { rules, type Input, type Mode } from '../../packages/simulation/types'
+import { emotes } from '../../packages/characters/emotes'
 import { Party, send, type Limits, type Seat } from './room'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -46,6 +47,7 @@ interface Options extends Partial<Limits> {
   host?: string
   server?: Server
   maxRooms?: number
+  localEmotes?: readonly { id: string; duration: number }[]
 }
 export function serve({
   port,
@@ -55,10 +57,17 @@ export function serve({
   grace = 15000,
   countdown = 3000,
   maxRooms = 64,
+  localEmotes = [],
 }: Options) {
   const wss = server
     ? new WebSocketServer({ server, maxPayload: 2048 })
     : new WebSocketServer({ port: port ?? 8787, host, maxPayload: 2048 })
+  const durations = new Map(emotes.map(entry => [entry.id, entry.duration]))
+  for (const entry of localEmotes) {
+    if (entry && /^local-[a-z0-9-]{1,90}$/.test(entry.id) &&
+      Number.isFinite(entry.duration) && entry.duration > 0 && entry.duration <= 300)
+      durations.set(entry.id, entry.duration)
+  }
   const rooms = new Map<string, Party>()
   let stopping = false
   wss.on('connection', (socket) => {
@@ -101,6 +110,9 @@ export function serve({
       if (seat && party) {
         switch (msg.kind) {
           case 'social':case 'chat':party.social(seat,msg);break
+          case 'emote':
+            party.emote(seat, msg.id)
+            break
           case 'input':
             if (party.match && record(msg.input)) {
               seat.input = control(msg.input)
@@ -168,6 +180,7 @@ export function serve({
             false,
             { players, grace, countdown },
             () => rooms.delete(instanceKey),
+            durations,
           )
           rooms.set(instanceKey, party)
         } else {
@@ -205,6 +218,7 @@ export function serve({
             msg.kind === 'public',
             { players, grace, countdown },
             () => rooms.delete(id),
+            durations,
           )
           rooms.set(id, party)
         }

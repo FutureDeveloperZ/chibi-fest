@@ -3,6 +3,7 @@ import {Pause,ArrowUp,Zap,Shield,Footprints,Hand,RefreshCw,ArrowDownToLine,Arrow
 import type {Stage} from '../../packages/engine/stage'
 import {firstPerson} from '../../packages/engine/perspective'
 import {Controls} from '../../packages/engine/input'
+import {interruptsEmote} from '../../packages/networking/emotes'
 import type {OnlineSession} from '../../packages/networking'
 import type {Sound} from '../../packages/audio'
 import {rules,type Match} from '../../packages/simulation/types'
@@ -10,6 +11,8 @@ import {titles,Art,type MenuProps} from './menu'
 import {FieldMap} from './FieldMap'
 import {canBuy,prices} from '../../packages/simulation/strike'
 import './play.css'
+import {EmoteWheel} from './EmoteWheel'
+import type {Field} from '../../packages/engine/field'
 import {ZombieHUD} from './ZombieHUD'
 import {ZombiesMenu,keyTitle} from './ZombiesMenu'
 import {TouchControls} from './TouchControls'
@@ -22,12 +25,38 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  const [flash,mark]=useState(0),[callout,say]=useState(''),[hurt,damage]=useState(0)
  const [phase,set]=useState<Phase>('Loading'),[count,tick]=useState(3),[match,paint]=useState<Match>(),[run,retry]=useState(0),[editingHud,setEditingHud]=useState(false)
  const mode=initial?.mode??p.mode,rule=rules[mode],controls=useRef<Controls|null>(null),state=useRef<Phase>('Loading')
+ const [wheel,setWheel]=useState(false)
+ const wheelOpen=useRef(false),fieldRef=useRef<Field|null>(null)
+ function openWheel(){
+  const c=controls.current
+  if(!c||state.current!=='Play'||wheelOpen.current||c.map)return
+  wheelOpen.current=true
+  c.active=false
+  c.clear()
+  setWheel(true)
+ }
+ function closeWheel(){
+  if(!wheelOpen.current)return
+  wheelOpen.current=false
+  setWheel(false)
+  const c=controls.current
+  if(c&&state.current==='Play'){
+   c.clear()
+   c.active=true
+   c.lock()
+  }
+ }
  function show(next:Phase){
  sound.paused=next==='Paused'
  state.current=next;set(next)
  const c=controls.current
  if(!c)return
  c.active=next==='Play'
+ if(next!=='Play'){
+  closeWheel()
+  fieldRef.current?.stopEmote()
+  online?.emote(null)
+ }
  c.map=false
  if(next!=='Play')c.clear()
  else c.lock()
@@ -37,6 +66,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  let dead=false,cleanup=()=>{}
  const c=new Controls({...p,mode},stage.renderer.domElement,pause)
  controls.current=c
+ stage.stopEmote()
  show('Loading');say('');mark(0);damage(0)
  sound.track=mode
  const hide=()=>{if(!online&&document.hidden&&state.current==='Play')pause()}
@@ -44,6 +74,10 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
   if(online||state.current!=='Play'||!matchMedia('(pointer: coarse)').matches)return
   if(window.innerHeight>window.innerWidth||(isFullscreenSupported()&&!isFullscreenActive()))pause()
  }
+ const key=(event:KeyboardEvent)=>{
+  if(event.code==='KeyB'&&!event.repeat&&!wheelOpen.current&&!event.defaultPrevented)openWheel()
+ }
+ window.addEventListener('keydown',key)
  document.addEventListener('visibilitychange',hide)
  window.addEventListener('resize',mobileCheck)
  document.addEventListener('fullscreenchange',mobileCheck)
@@ -53,7 +87,12 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  let s=initial??createMatch({mode,map:p.map,difficulty:p.difficulty,characters:[p.character],seed:Math.floor(Math.random()*4294967296)})
  c.rig.yaw=Math.atan2(s.players[slot].aimX,-s.players[slot].aimZ)
  c.rig.pitch=s.players[slot].pitch
- const field=new Field(s,slot,p,c);cleanup=()=>field.dispose()
+ const field=new Field(s,slot,p,c);fieldRef.current=field;cleanup=()=>field.dispose()
+ const input=()=>{
+  const command=c.read()
+  if(!online&&interruptsEmote(command))field.stopEmote()
+  return command
+ }
  await field.prepare(s)
  if(dead)return
  const debug=import.meta.env.DEV&&!online&&new URLSearchParams(location.search).has('debug')
@@ -69,7 +108,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  for(const e of s.events){
  const feedback=field.event(e,s)
  if(e.type==='hit'&&e.id===slot)mark(performance.now()+190)
- if(e.type==='hit'&&e.target===slot)damage(performance.now()+240)
+ if(e.type==='hit'&&e.target===slot){damage(performance.now()+240);field.stopEmote()}
  if(e.message&&(e.id===slot||e.target===slot||e.type==='score'||(s.mode==='zombies'&&e.type==='pickup'))){say(e.message);until=performance.now()+1800}
  sound.event(s,e,slot,feedback)
  if(e.type==='hit'&&e.target===slot)void navigator.getGamepads?.().find(Boolean)?.vibrationActuator?.playEffect('dual-rumble',{duration:70,strongMagnitude:.26,weakMagnitude:.45}).catch(()=>{})
@@ -84,15 +123,20 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  if(remaining<=0)show('Play')
  }
  if(online){
- online.input(state.current==='Play'?c.read():{x:0,z:0,aimX:0,aimZ:0})
+ online.input(state.current==='Play'?input():{x:0,z:0,aimX:0,aimZ:0})
  const frame=online.sample()
- if(frame){s=frame;events();if(s.tick>0&&state.current==='Countdown')show('Play')}
+ if(frame){
+  s=frame;events()
+  if(s.tick>0&&state.current==='Countdown')show('Play')
+  const volume=state.current==='Play'?Math.min(1,sound.prefs.volume*sound.prefs.music/10000):0
+  field.syncEmotes(s,online.emotes(),volume)
+ }
  }else if(state.current==='Play'){
  const god=import.meta.env.DEV&&new URLSearchParams(location.search).has('god')
  acc+=panel?.advance(dt)??dt
  while(acc>=1/60&&!s.over){
   if(god){const me=s.players[slot];me.hp=me.perks?.includes('Juggernog')?250:100;me.protection=1;if(me.points<999999)me.points=999999}
-  step(s,[c.read()]);events();acc-=1/60
+  step(s,[input()]);events();acc-=1/60
  }
  if(s.over){stage.match=undefined;if(panel)exit();else complete(s,slot);return}
  }
@@ -104,7 +148,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  }
  void load().catch(e=>{console.error(e);if(!dead)show('Failed')})
  // Changing tracks disposes the score and clears pause. Unpausing first restarts it on exit.
- return()=>{dead=true;document.removeEventListener('visibilitychange',hide);window.removeEventListener('resize',mobileCheck);document.removeEventListener('fullscreenchange',mobileCheck);stage.match=undefined;cleanup();c.dispose();sound.track='Play'}
+ return()=>{dead=true;fieldRef.current=null;window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide);window.removeEventListener('resize',mobileCheck);document.removeEventListener('fullscreenchange',mobileCheck);stage.match=undefined;cleanup();c.dispose();sound.track='Play'}
  },[run])
  const me=match?.players[slot]
  const binds=p.bindings
@@ -130,12 +174,17 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  const hpTone=hpPct<=25?'low':hpPct<=50?'mid':'ok'
  return <>
  {phase==='Play'&&match&&me&&<div className={'hud'+(zombies?' zombies':'')+(p.motion?'':' no-motion')}>
+ {wheel&&<EmoteWheel slots={p.emoteSlots} close={closeWheel} play={id=>{
+  if(!me.hp||me.height||me.jumpHeight)return
+  if(online)online.emote(id)
+  else void fieldRef.current?.playEmote(id,sound.dance)
+ }}/>}
  {zombies?<ZombieHUD s={match} me={me} interactKey={interactKey} reloadKey={pad?'X':keyTitle(binds.reload)}
  swapKey={pad?'RB':keyTitle(binds.swap)} pad={pad} toggle={()=>controls.current?.toggleMap()} pause={pause} layout={p.hudLayout}
  onInteract={(on)=>{if(on)controls.current?.keys.add(binds.interact);else controls.current?.keys.delete(binds.interact)}}/>:
  <button className="view" onClick={()=>controls.current?.toggleMap()}>M • Map</button>}
  {controls.current?.map&&<FieldMap s={match} slot={slot} close={()=>controls.current?.toggleMap()}/>}
- {fp&&me.hp>0&&!me.height&&<>
+ {fp&&!fieldRef.current?.emoting&&me.hp>0&&!me.height&&<>
  <div className={'reticle '+(me.ads?'aiming ':'')+(flash>performance.now()?'hit':'')} data-ads={me.ads} data-hits={me.damageDealt} style={{width:2*(me.ads?4:8)+(me.cooldown>0?9:0)+Math.min(10,Math.hypot(me.vx,me.vz))+ (me.weapon==='SG'?14:0)}}>
  {[0,90,180,270].map(n=><i key={n} style={{transform:'rotate('+n+'deg)'}}/>)}</div>
  {hurt>performance.now()&&<div className="hurt"/>}
@@ -172,7 +221,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  {zombies&&Icon?<Icon/>:<small>{pad?({dash:sprint?'L3':'A',skill:'Y',interact:'B',swap:'RB',bash:'↓',grenade:'LB',reload:'X',crouch:'R3'} as Record<string,string>)[k]:k==='dash'&&sprint?'SHIFT':binds[k].replace('Key','')}</small>}
  <span className="action-name">{name}{(k==='skill'||k==='dash'||k==='grenade')&&me[k]>0?' '+Math.ceil(me[k]):''}</span>
  </button>})}</div>
- <TouchControls controls={controls.current} mode={mode} match={match} me={me} binds={binds} layout={p.hudLayout}/>
+ <TouchControls controls={controls.current} mode={mode} match={match} me={me} binds={binds} layout={p.hudLayout} openEmotes={openWheel}/>
  </div>}
  {phase==='Countdown'?<h1 className={'count'+(zombies?' z-launch':'')+(p.motion?'':' no-motion')} key={count}>{count}</h1>:phase!=='Play'&&(editingHud?<HudEditor p={p} match={match} slot={slot} onSave={hudLayout=>patch({hudLayout})} onClose={()=>setEditingHud(false)}/>:zombies?
  <ZombiesMenu phase={phase} s={match} slot={slot} p={p} pad={pad} exit={exit} online={!!online} cancel={online&&leader?()=>online.cancel():undefined}

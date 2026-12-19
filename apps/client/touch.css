@@ -289,3 +289,9 @@
   right:calc(var(--right) + var(--fire) + var(--btn) * 2 + var(--gap) * 3);
   bottom:calc(var(--lift) + 2px);
 }
+
+.touch-layer .touch-btn.touch-emotes{
+  width:var(--btn);height:var(--btn);
+  top:calc(var(--top) + clamp(105px,18dvh,144px) + var(--gap));
+  left:var(--left);
+}

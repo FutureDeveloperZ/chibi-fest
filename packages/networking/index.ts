@@ -1,6 +1,6 @@
 import type { Input, Match } from '../simulation/types'
 import { Playback } from './playback'
-import { applyFrame, type Message, type RequestRoom, type Room } from './protocol'
+import { applyFrame, type Message, type MatchEmote, type RequestRoom, type Room } from './protocol'
 export type { Room, RequestRoom } from './protocol'
 
 import type { Action, Phrase } from './social'
@@ -12,6 +12,8 @@ export interface OnlineSession {
   ready(value: boolean): void
   cancel(): void
   leave(): void
+  emote(id: string | null): void
+  emotes(): readonly MatchEmote[]
   input(input: Input): void
   /** Sample once each render frame. Events are consumed by this call. */
   sample(): Match | null
@@ -42,6 +44,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     attempt = 0
   let current: Match | null = null
   let events: Match['events'] = []
+  let matchEmotes: MatchEmote[] = []
   let command: Input | undefined,
     sent = -Infinity,
     seq = 0
@@ -54,6 +57,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     lastFrameTick = -1
     current = null
     events = []
+    matchEmotes = []
     command = undefined
     playback = new Playback()
     sent = -Infinity
@@ -97,6 +101,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
             const tick = packet.frame.state.tick
             if (tick !== undefined && tick <= lastFrameTick) break
             if (tick !== undefined) lastFrameTick = tick
+            matchEmotes = packet.emotes ?? []
             current = applyFrame(current, packet.frame)
             playback.receive(current, now, packet.acks?.[slot])
             events.push(...packet.frame.events)
@@ -162,6 +167,8 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       socket?.close()
       reset()
     },
+    emote(id) { send({ kind: 'emote', id }) },
+    emotes() { return matchEmotes },
     input(input) {
       const moving = Math.hypot(input.x, input.z) > 0.01
       const wasMoving = command ? Math.hypot(command.x, command.z) > 0.01 : false

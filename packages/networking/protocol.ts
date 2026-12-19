@@ -27,10 +27,11 @@ export interface Room {
   players: Member[]
   playing: boolean
 }
+export type MatchEmote = { slot: number; id: string; started: number; until: number }
 export type Message =
   | { kind: 'room'; room: Room; ticket: string }
   | { kind: 'start' | 'end'; match: Match; slot: number }
-  | { kind: 'frame'; frame: Frame; acks?: Ack[] }
+  | { kind: 'frame'; frame: Frame; acks?: Ack[]; emotes?: MatchEmote[] }
   | { kind: 'cancel' }
   | { kind: 'error'; message: string }
 

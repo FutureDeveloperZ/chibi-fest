@@ -1,3 +1,5 @@
+import {findEmote} from '../characters/emotes'
+import {loadDance,retargetDance} from '../characters/dance'
 import * as T from 'three'
 import {loadCharacter,type Character} from '../characters'
 import {lineup} from '../plaza/layout'
@@ -97,6 +99,7 @@ export class Stage{
  private zoom=1
  private last=0
  private until=0
+ private emoteToken=0
  private page=''
  private elapsed=0
  private dragging=false
@@ -104,7 +107,7 @@ export class Stage{
  private samples=0
  private start=0
  match?:(dt:number)=>void
- constructor(p:Profile,private report:(s:string)=>void){
+ constructor(p:Profile,private report:(s:string)=>void,private danceAudio:(src?:string)=>void=()=>{}){
  this.prefs=p
  this.renderer.shadowMap.type=T.PCFShadowMap
  const canvas=this.renderer.domElement
@@ -124,7 +127,7 @@ export class Stage{
  set(p:Profile,page:string){
  const prev=this.prefs
  this.prefs=p
- if(page!==this.page||prev.backdrop!==p.backdrop){this.zoom=1;this.yaw=0;this.page=page;this.hero?.play('talk_idle');this.arrange()}
+ if(page!==this.page||prev.backdrop!==p.backdrop){this.zoom=1;this.yaw=0;this.page=page;this.stopEmote();this.arrange()}
  if(prev.resolution!==p.resolution||prev.adaptive!==p.adaptive){this.budget.reset();this.resize()}
  this.renderer.shadowMap.enabled=p.shadows
  if(prev.effect!==p.effect||prev.pet!==p.pet||!this.decor.parent){
@@ -134,12 +137,33 @@ export class Stage{
  this.desired=p.character
  loadCharacter(p.character).then(c=>{
  if(this.desired!==p.character){c.dispose();return}
- this.hero?.dispose();this.hero=c;c.play('talk_idle');this.scene.add(c.root)
+ this.danceAudio();this.hero?.dispose();this.until=0;this.hero=c;c.play('talk_idle');this.scene.add(c.root)
  this.report('')
  }).catch(()=>{if(this.desired===p.character){this.desired='';this.report('Character unavailable. Connect to download this outfit.')}})
  }
  }
- emote=(name='talk_1')=>{this.hero?.play(name);this.until=this.elapsed+3}
+ stopEmote(){
+ this.until=0;this.emoteToken++;this.danceAudio();this.hero?.play('talk_idle')
+ }
+ emote=(name='talk_1')=>{
+ const entry=findEmote(name)
+ if(!entry)return
+ this.danceAudio()
+ const token=++this.emoteToken
+ const hero=this.hero
+ if(!hero)return
+ if(entry.src){
+ loadDance(entry.src).then(spec=>{
+ if(token!==this.emoteToken||this.hero!==hero)return
+ hero.playDance(retargetDance(spec,hero.sharedSkeleton))
+ this.danceAudio(entry.audio)
+ this.until=this.elapsed+spec.duration
+ }).catch(()=>{if(token===this.emoteToken&&this.hero===hero)hero.play('talk_idle')})
+ return
+ }
+ hero.play(entry.clip)
+ this.until=this.elapsed+(entry.duration??3)
+ }
  private frame=(ms:number)=>{
  const seconds=(ms-this.last)/1000,dt=Math.min(.2,seconds);this.last=ms
  if(document.hidden)return
@@ -159,7 +183,7 @@ export class Stage{
  this.camera.position.lerp(new T.Vector3(x+Math.sin(t*.4)*.033,Math.max(1.22,height+.36),distance),this.prefs.motion&&this.camera.position.z?ease:1)
  this.camera.lookAt(this.camera.position.x,height,0)
  if(this.hero){
- if(this.until&&this.elapsed>this.until){this.until=0;this.hero.play('talk_idle')}
+ if(this.until&&this.elapsed>=this.until){this.until=0;this.danceAudio();this.hero.play('talk_idle')}
  this.hero.root.rotation.y=this.yaw+Math.sin(t*.6)*.035
  this.hero.update(dt)
  }

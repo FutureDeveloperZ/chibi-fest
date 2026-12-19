@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "characters:update": "python3 tools/characters-import.py --update",
+    "dances:import": "node tools/dance-import.mjs",
     "build": "tsc --noEmit && vite build && node tools/cache.mjs",
     "preview": "vite preview",
     "server": "tsx apps/server/index.ts",

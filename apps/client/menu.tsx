@@ -1,3 +1,4 @@
+import {EmoteSlots} from './EmoteWheel'
 import {portraitStyle} from './portrait'
 import {useState,type ReactNode} from 'react'
 import {Check,Heart,Search,Shuffle,Star,Trophy,Users,Clock,ChevronRight,Save} from 'lucide-react'
@@ -69,7 +70,7 @@ export function Locker({p,patch,emote,inventory}:MenuProps&{inventory?:SyncedInv
  {tab==='Character'?<>
  <div className="row"><input type="search" placeholder="Search outfits" value={q} onChange={e=>search(e.target.value)}/><select aria-label="Sort" value={sort} onChange={e=>order(e.target.value)}>{['Roster','A–Z','Favorites'].map(s=><option key={s}>{s}</option>)}</select><button title="Random outfit" disabled={!list.length} onClick={()=>patch({character:list[Math.floor(Math.random()*list.length)].id})}><Shuffle/></button></div>
  {!list.length&&<p>{sort==='Favorites'?'No matching favorites. Use the heart to save an outfit.':'No outfits found.'}</p>}<div className="grid">{list.map(c=><button aria-label={c.name} title={c.name} key={c.id} className={hero===c?'equipped':''} onClick={()=>patch({character:c.id})}><img loading="lazy" style={portraitStyle(c.id)} src={c.portrait} alt=""/>{hero===c&&<Check/>}</button>)}</div>
- </>:tab==='Style'?<><h2>Aura</h2>{p.owned.filter(n=>n!=='Mochi').map(n=><button key={n} onClick={()=>patch({effect:n})}>{n} {n===p.effect&&<Check/>}</button>)}{p.owned.includes('Mochi')&&<><h2>Companion</h2><button onClick={()=>patch({pet:!p.pet})}>Mochi {p.pet&&<Check/>}</button></>}</>:tab==='Emotes'?<div className="wheel">{['talk_1','talk_2','run','idle'].map((s,i)=><button key={s} onClick={()=>emote(s)}>{['Hello','Cheer','Sprint','Rest'][i]}</button>)}</div>:<>
+ </>:tab==='Style'?<><h2>Aura</h2>{p.owned.filter(n=>n!=='Mochi').map(n=><button key={n} onClick={()=>patch({effect:n})}>{n} {n===p.effect&&<Check/>}</button>)}{p.owned.includes('Mochi')&&<><h2>Companion</h2><button onClick={()=>patch({pet:!p.pet})}>Mochi {p.pet&&<Check/>}</button></>}</>:tab==='Emotes'?<EmoteSlots slots={p.emoteSlots} assign={emoteSlots=>patch({emoteSlots})} preview={emote}/>:<>
  <button onClick={()=>patch({loadouts:[outfit,...p.loadouts].slice(0,10)})}><Save/> Save current look</button>
  {p.loadouts.map((s,i)=><div key={i} className="line"><button onClick={()=>patch(s)}>{getChar(s.character).name} • {s.effect}</button><button onClick={()=>patch({loadouts:p.loadouts.filter((_,j)=>j!==i)})}>Remove</button></div>)}</>}
  </main><aside className="identity"><small>{hero.rarity} • Outfit</small><h2>{hero.name}</h2><button onClick={()=>patch({stars:toggle(p.stars,hero.id)})}><Heart fill={p.stars.includes(hero.id)?'#ff5799':'none'}/> Favorite</button> <button onClick={()=>{patch({loadouts:[outfit,...p.loadouts].slice(0,10)});set('Presets')}}><Save/> Save look</button></aside></>

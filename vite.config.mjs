@@ -1,10 +1,21 @@
-import { readdir } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { defineConfig } from 'vite'
 
 // Derive both the URL table and the emitted files from the same source dimensions.
-export default defineConfig(async () => {
+export default defineConfig(async ({ command, isPreview }) => {
+  const danceFolder = '.cache/local-dances'
+  const localDances = command === 'serve' && !isPreview
+    ? await readFile(join(danceFolder, 'index.json'), 'utf8').then(JSON.parse).catch(error => {
+      if (error.code !== 'ENOENT') throw error
+      return []
+    })
+    : []
+  const danceUrls = new Map(localDances.flatMap(emote => [
+    [emote.src, join(danceFolder, emote.id + '.json')],
+    ...(emote.audio ? [[emote.audio, join(danceFolder, emote.id + '.ogg')]] : []),
+  ]))
   const folder = 'public/environment'
   const variants = {}
   const generators = new Map()
@@ -23,8 +34,32 @@ export default defineConfig(async () => {
     )
   }
   return {
-    define: { __MOBILE_TEXTURES__: JSON.stringify(variants) },
+    server: {
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.cache/local-dances/**'] },
+    },
+    define: { __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
     plugins: [
+      {
+        name: 'local-dances',
+        configureServer(server) {
+          server.middlewares.use(async (req, res, next) => {
+            const file = danceUrls.get(req.url.split('?')[0])
+            if (!file) return next()
+            if (process.env.CHIBI_SHARE_LOCAL_EMOTES !== '1' && !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
+              res.statusCode = 404
+              return res.end()
+            }
+            try {
+              const data = await readFile(file)
+              res.setHeader('Content-Type', file.endsWith('.ogg') ? 'audio/ogg' : 'application/json')
+              res.setHeader('Cache-Control', 'no-store')
+              res.end(data)
+            } catch (error) {
+              next(error)
+            }
+          })
+        },
+      },
       {
         name: 'environment-textures',
         async generateBundle() {

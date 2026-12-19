@@ -1,3 +1,4 @@
+import {EmoteWheel} from './EmoteWheel'
 import {portraitStyle} from './portrait'
 import {useEffect,useState} from 'react'
 import {Check,ChevronDown,ChevronLeft,ChevronRight,ChevronsRight,Cloud,Compass,Crown,
@@ -32,13 +33,14 @@ export type LobbyProps=MenuProps&{
 
 function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,inActivity,loginDiscord,logoutDiscord}:LobbyProps){
   useEffect(()=>{
-    if(!pop)return
+    if(!pop||pop==='emotes')return
     const outside=(e:PointerEvent)=>{
       if(e.target instanceof Element&&!e.target.closest('.popup,[aria-expanded]'))open('')
     }
     document.addEventListener('pointerdown',outside)
     return ()=>document.removeEventListener('pointerdown',outside)
   },[pop,open])
+  if(pop==='emotes')return <EmoteWheel slots={p.emoteSlots} close={()=>open('')} play={emote}/>
   if(!pop)return null
   return <div className={'popup pop-'+pop} role="dialog" aria-label={pop}>
     <div className="pop-title">{pop==='backdrop'?'Lobby scene':pop==='account'?(p.name||'Commander'):pop}
@@ -57,8 +59,7 @@ function PopupMenu({pop,page,open,p,patch,go,status,emote,cloud,syncState,inActi
         <button onClick={()=>go('Social')}><Users/>Party</button></>:pop==='backdrop'?
         (['Operations','Lantern Pier'] as const).map(n=><button key={n} aria-pressed={p.backdrop===n}
           onClick={()=>{patch({backdrop:n});open('')}}><span className="backdrop-preview" style={{backgroundImage:'url(/plaza/'+(n==='Operations'?'operations':'twilight')+'.webp)'}}/>{n}{p.backdrop===n&&<Check/>}</button>):
-        ['Hello','Cheer','Sprint','Rest'].map((n,i)=><button key={n} onClick={()=>{emote(['talk_1','talk_2','run','idle'][i]);open('')}}>
-          <Smile/>{n}</button>)}
+        null}
   </div>
 }
 
