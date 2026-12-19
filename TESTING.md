@@ -15,7 +15,7 @@ Use Node 26, npm ci and a Chromium executable. The runner defaults to
 | npm run test:stress | Deterministic four-player simulations and 5,000 decal contacts |
 | npm run test:coverage | Node test coverage in the suite log |
 | npm run lint | Simulation import policy, required assets and formatting of migrated modules |
-| node tools/testing/cache.mjs | After a build, test a fresh Fast 4G menu, Coin Rush and a foreground update prompt, reload and one-texture cache migration in an isolated copy of dist |
+| node tools/testing/cache.mjs | After a build, test a fresh Fast 4G menu, Coin Rush and graphics warnings, a foreground refresh dialog and one-texture cache migration in an isolated copy of dist |
 | npm run test:all or npm run verify | Full Node, plan, format, boundary, type, browser and production build checks |
 
 Run `npm run` to list focused commands. Filters in tools/test-all.mjs select

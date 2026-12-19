@@ -30,8 +30,10 @@ export function useBuildUpdate() {
     void check()
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('pageshow', onVisible)
+    const interval = window.setInterval(onVisible, 60_000)
     return () => {
       request?.abort()
+      window.clearInterval(interval)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('pageshow', onVisible)
     }

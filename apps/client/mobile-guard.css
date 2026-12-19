@@ -41,3 +41,35 @@
 }
 .guard-cta:hover:not(:disabled){background:linear-gradient(135deg,#78f0ff,#32bbf0);color:#041526;transform:none}
 .guard-cta svg{width:18px;height:18px}
+
+.site-warning {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+.site-warning:not([open]) { display: none }
+.site-warning .mobile-guard-card { max-height: 100%; overflow: auto; box-sizing: border-box }
+.graphics-advisory {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 41;
+  width: min(250px, 70vw);
+  box-sizing: border-box;
+  padding: 12px;
+  gap: 6px;
+  color: #f2f9ff;
+  text-align: center;
+}
+.graphics-advisory h2 { margin: 0; font-size: 1rem }
+.graphics-advisory p { margin: 0; font-size: .85rem }
+.site-warning .guard-cta:focus-visible {
+  background: linear-gradient(135deg,#78f0ff,#32bbf0);
+  color: #041526;
+  transform: none;
+}

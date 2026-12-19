@@ -1,6 +1,8 @@
 import { DefaultLoadingManager } from 'three'
 import { versionedAsset } from '../../packages/assets/version'
 import { useBuildUpdate } from './useBuildUpdate'
+import {GraphicsAdvisory,GraphicsUnavailable,UpdateWarning} from './SiteWarning'
+import {startGraphics} from './graphics'
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {ChevronLeft,Star} from 'lucide-react'
@@ -26,15 +28,13 @@ DefaultLoadingManager.setURLModifier(versionedAsset)
 document.documentElement.style.setProperty('--mode-art', `url("${versionedAsset('/modes.webp')}")`)
 const initial=read()
 const sound=new Sound(initial)
-window.addEventListener('pointerdown',sound.unlock,{once:true})
-window.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))sound.click()})
 let notify=(s:string)=>console.warn(s)
-const stage=new Stage(initial,s=>notify(s),sound.dance)
 // The store and live events are paused. Keep previous unlocks and balances intact.
 const pages=new Set(['Play','Discover','Locker','Career','Settings','Social'])
 const invite=new URLSearchParams(location.search).get('room')??''
 let session:OnlineSession|undefined
-function App(){
+function App({stage,limitedGraphics}:{stage:Stage,limitedGraphics:boolean}){
+ const [showGraphicsWarning,setShowGraphicsWarning]=useState(limitedGraphics)
  const updateAvailable=useBuildUpdate()
  const [p,set]=useState(initial),[page,show]=useState(invite?'Social':'Play'),[error,warn]=useState(''),[status,statusChange]=useState('Local play'),[code,enter]=useState(invite),[room,update]=useState<Room>(),[game,start]=useState<{match?:Match,slot:number}>(),[result,finish]=useState<Result>(),[pop,open]=useState<Popup>(''),[muted,mute]=useState(false),[editingHud,setEditingHud]=useState(false),[cloud,setCloud]=useState<CloudSession>({configured:false,authenticated:false,user:null,profile:null}),[syncState,setSyncState]=useState<'idle'|'syncing'|'synced'|'error'>('idle'),[dismissedLogin,setDismissedLogin]=useState(()=>sessionStorage.getItem('cf_guest')==='1')
  const cloudReady=useRef(false)
@@ -129,7 +129,7 @@ function App(){
 
  useEffect(()=>{
  function key(e:KeyboardEvent){
- if(game||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
+ if(game||(e.target instanceof Element&&e.target.closest('dialog'))||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement)return
  if(e.code==='Escape'){if(pop)open('');else go('Play')}
  if(e.code==='KeyB'&&!e.repeat&&(page==='Play'||page==='Social'))open(pop==='emotes'?'':'emotes')
  }
@@ -160,12 +160,19 @@ function App(){
   <button className="primary" onClick={()=>{location.href=discordLoginUrl()}}>Sign in with Discord</button>
   <button onClick={()=>{sessionStorage.setItem('cf_guest','1');setDismissedLogin(true)}}>Continue as guest</button>
  </div>}
- {updateAvailable&&!room&&!editingHud&&<div className="build-update" role="status">
-  <span>Update available</span>
-  <button onClick={()=>location.reload()}>Reload</button>
- </div>}
+ {showGraphicsWarning&&<GraphicsAdvisory dismiss={()=>setShowGraphicsWarning(false)}/>}
+ {updateAvailable&&!room&&!editingHud&&!session&&<UpdateWarning/>}
  <MobileGuard/>
  </div>
 }
-createRoot(document.getElementById('app')!).render(<App/>)
+const root=createRoot(document.getElementById('app')!)
+const graphics=startGraphics(document.querySelector<HTMLCanvasElement>('#world')!)
+if(graphics){
+ window.addEventListener('pointerdown',sound.unlock,{once:true})
+ window.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))sound.click()})
+ const stage=new Stage(initial,graphics.renderer,s=>notify(s),sound.dance)
+ root.render(<App stage={stage} limitedGraphics={graphics.limited}/>)
+}else{
+ root.render(<GraphicsUnavailable/>)
+}
 if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>notify('Offline cache unavailable'))

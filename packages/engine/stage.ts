@@ -87,7 +87,6 @@ export class Stage{
  }
  }
 
- renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas')!,antialias:true,alpha:true,powerPreference:'high-performance'})
  scene=new T.Scene()
  camera=new T.PerspectiveCamera(33,1,.05,200)
  hero?:Character
@@ -107,7 +106,7 @@ export class Stage{
  private samples=0
  private start=0
  match?:(dt:number)=>void
- constructor(p:Profile,private report:(s:string)=>void,private danceAudio:(src?:string)=>void=()=>{}){
+ constructor(p:Profile,readonly renderer:T.WebGLRenderer,private report:(s:string)=>void,private danceAudio:(src?:string)=>void=()=>{}){
  this.prefs=p
  this.renderer.shadowMap.type=T.PCFShadowMap
  const canvas=this.renderer.domElement

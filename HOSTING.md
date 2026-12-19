@@ -43,7 +43,7 @@ caches. Visit a map online with the intended roster before using it offline.
 3. On a phone, open build A and change a preference. Start a solo match and
    background the tab. Deploy build B and confirm its version differs using
    curl. Bring the tab back. The match should still be open. Return to the
-   lobby, tap **Reload**, and confirm the preference survived and the prompt
+   lobby, tap **Refresh site**, and confirm the preference survived and the prompt
    cleared. Repeat with a backgrounded title screen to check that the prompt
    appears there on return. Keep browser caching enabled for both checks.
 4. For the first deployment from the legacy cache-first worker, an existing

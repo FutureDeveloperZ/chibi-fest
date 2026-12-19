@@ -45,7 +45,7 @@ matches the released build and differs from the previous live version. Expect
 Smoke-test on a phone or mobile browser profile with caching enabled. Keep a
 tab on the previous build, change a preference, start a solo match, and
 background the tab before deploying. After deploy, foreground the tab and
-confirm the match continues. Return to the lobby, tap **Reload**, and verify
+confirm the match continues. Return to the lobby, tap **Refresh site**, and verify
 that the prompt clears and the preference survives. Report the actual header
 and mobile results before marking the release verified. See the
 [deployment guide](HOSTING.md#check-a-deployment) for CDN rules and legacy

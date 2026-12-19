@@ -21,6 +21,8 @@ const root = mkdtempSync(resolve('.cache-test-'))
 const dist = join(root, 'dist')
 const requests = []
 const changed = '/environment/coin-blanc.png'
+const warningCaptures = '.cache/rewrite/warnings'
+mkdirSync(warningCaptures, { recursive: true })
 const coin = [
   'kino-surfaces.webp',
   'patina.webp',
@@ -84,7 +86,33 @@ try {
     executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
     args: ['--enable-unsafe-swiftshader'],
   })
+  const blocked = await browser.newPage({ viewport: { width: 390, height: 640 } })
+  try {
+    await blocked.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        return type === 'webgl2' ? null : getContext.call(this, type, ...args)
+      }
+    })
+    await blocked.goto(url)
+    const warning = blocked.getByRole('dialog', { name: 'WebGL 2 unavailable' })
+    await warning.getByText(/graphics acceleration/).waitFor()
+    await blocked.screenshot({ path: join(warningCaptures, 'graphics-unavailable.png') })
+    const retry = warning.getByRole('button', { name: 'Reload site' })
+    await Promise.all([blocked.waitForNavigation(), retry.click()])
+    await warning.waitFor()
+  } finally {
+    await blocked.context().close()
+    requests.length = 0
+  }
   const context = await browser.newContext()
+  await context.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      if (type === 'webgl2' && options?.failIfMajorPerformanceCaveat) return null
+      return getContext.call(this, type, options)
+    }
+  })
   const page = await context.newPage()
   page.setDefaultTimeout(60000)
   const devtools = await context.newCDPSession(page)
@@ -99,6 +127,9 @@ try {
   await page.goto(url)
   const menu = page.getByRole('combobox', { name: 'Map' })
   await menu.waitFor()
+  const advisory = page.getByRole('complementary', { name: 'Limited graphics acceleration' })
+  await advisory.getByRole('button', { name: 'Continue' }).click()
+  await advisory.waitFor({ state: 'detached' })
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
   const environment = () => requests.filter((p) => p.startsWith('/environment/')).sort()
   assert.deepEqual(environment(), [])
@@ -168,8 +199,11 @@ try {
     await changed
   })
   await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
-  const reload = page.getByRole('button', { name: 'Reload', exact: true })
-  await reload.waitFor()
+  const update = page.getByRole('dialog', { name: 'Update available' })
+  await update.getByText('Refresh the site to update.').waitFor()
+  const reload = update.getByRole('button', { name: 'Refresh site', exact: true })
+  assert.equal(await reload.evaluate((button) => document.activeElement === button), true)
+  await page.screenshot({ path: join(warningCaptures, 'update-available.png') })
   assert.deepEqual((await page.evaluate(() => caches.keys())).sort(), [
     'fest-assets-' + version,
     'fest-shell-' + version,
