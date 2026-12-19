@@ -71,7 +71,7 @@ disabled on the baked lightmap. See the [memory measurements](../../../PERFORMAN
 ## Doorway ammunition
 
 Use fixed wall surfaces clear of swinging doors. The [wall sweep](ammo.jpg)
-shows the 18 chalk markings in station order. Their coordinates, normals,
+shows the original 18 chalk markings in station order. Their coordinates, normals,
 heights and optional widths are in [the placement list](../../../packages/simulation/ammo.ts).
 The host wall supplies collision. An ordinary refill costs 250 points for
 the 500-point AR or 300 for the 600-point SMG. Upgrade pricing is unchanged.
@@ -89,10 +89,10 @@ checked even when the same gate can open from either room.
 | 2 | Alley ↔ Back Room | 1250 | AR 500 (8.5 m) | AR 500 (5 m) |
 | 3 | Back Room ↔ Stage | 1250 | AR 500 (2 m) | AR 500 (7.5 m) |
 | 4 | Lobby gallery ↔ Upper Hall | 750 | SMG 600 (3 m) | SMG 600 (6.5 m) |
-| 5 | Upper Hall ↔ Foyer | 1000 | SMG 600 (5.5 m) | SMG 600 (0.5 m) |
+| 5 | Upper Hall ↔ Foyer | 1000 | SMG 600 (5.5 m) | Stair-side exception |
 | 6 | Foyer ↔ Dressing Room | 1250 | AR 500 (6 m) | AR 500 (10 m) |
 | 7 | Dressing Room ↔ Stage | 1250 | AR 500 (2 m) | AR 500 (6.5 m) |
 
 The stage power switch is a one-sided interaction. Its nearest stage AR is 8 m away.
 
-The former mounted guns use the same wall chalk, including the starting shotgun. The original foyer SMG still costs 1,000. A 600-point SMG covers the upper entry and the ground-floor AR covers the other end.
+The former mounted guns use the same wall chalk, including the starting shotgun. The original foyer SMG still costs 1,000. The ground-floor AR covers the lower entry. Remove wall-056 at x 24.35, z 5.8, deck 3.2 because it floats above the stairs. Keep the Upper Hall refill and exempt only the descending side of gate 5 from same-floor coverage. This leaves 17 markings.

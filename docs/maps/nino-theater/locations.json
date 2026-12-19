@@ -913,20 +913,6 @@
       "chalkHeight": 1.78
     },
     {
-      "deck": 3.2,
-      "x": 24.35,
-      "z": 5.8,
-      "kind": "SMG",
-      "normal": {
-        "x": -1,
-        "z": 0
-      },
-      "cost": 600,
-      "boards": 0,
-      "open": false,
-      "chalkHeight": 1.78
-    },
-    {
       "deck": 0,
       "x": 17.65,
       "z": -7,

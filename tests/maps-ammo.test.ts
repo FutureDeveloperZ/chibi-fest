@@ -51,7 +51,7 @@ function nearestBuy(s: Match, door: Station, side: number) {
 }
 
 for (const { id, name } of zombieMaps)
-  test(name + ' has an affordable wall-buy on both sides of every opened gate', () => {
+  test(name + ' has affordable wall-buys at required gate approaches', () => {
     const fresh = () => createMatch({ mode: 'zombies', map: id, humans: 1, seed: 777 })
     const failures: string[] = []
     for (const [i, door] of fresh().stations.entries()) {
@@ -64,6 +64,8 @@ for (const { id, name } of zombieMaps)
         s.cover = s.cover.filter((c) => (power ? !poweredBarrier(c) : c.x !== q.x || c.z !== q.z))
       // The stage power switch faces the room and has no walkable reverse.
       for (const side of power ? [1] : [-1, 1]) {
+        // The foyer descends immediately. Keep the Upper Hall side covered.
+        if (isKino(s) && q.name === 'Foyer' && q.x === 23 && q.z === 7 && side === -1) continue
         const buy = nearestBuy(s, q, side)
         if (!buy || buy.q.cost > 600 || buy.metres > limit) {
           failures.push([i, q.name, side, buy?.q.cost ?? 'unreachable'].join(' '))
@@ -96,4 +98,10 @@ test('All Zombies wall weapons use chalk and leave the floor clear', () => {
       if (id === 2) assert.equal(footprint(q), undefined)
     }
   }
+})
+
+test('Nino foyer stairs have no floating buy and retain the downstairs SMG', () => {
+  const { stations } = createMatch({ mode: 'zombies', map: 1 })
+  assert.ok(!stations.some((q) => q.x === 24.35 && q.z === 5.8))
+  assert.ok(stations.some((q) => q.kind === 'SMG' && q.x === 28 && q.z === 3 && q.deck === 0))
 })
