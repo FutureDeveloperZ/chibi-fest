@@ -1,0 +1,153 @@
+apps/client/play.tsx
+  s_90988f583fcc68::t_6b12a08068504d 6,58,93,128-133,178-180,224
+  s_90988f583fcc68::t_06876fbddf8877 14-15,28-48,55-57,59,69,77-80,90-92,94-95,111,126,139,151,177,181
+  s_90988f583fcc68::t_3c0a59e857c3e6 187
+apps/client/menu.tsx
+  s_90988f583fcc68::t_89d34f44b88b57 1,73
+tests/character-visuals.test.ts
+  s_1deb86c1ef7fdc::t_373ff33f112e83 203,628-631,634-635
+  s_3627a850aac6f7::t_af07f977521b9c 214
+  s_1deb86c1ef7fdc::t_f3a1c976be1c7f 1,620-627,632-633,636-638
+  s_1deb86c1ef7fdc::t_d4f9d2253327d4 639
+packages/characters/dance.ts
+  s_3627a850aac6f7::t_e67fd3dee8e980 1-4,6-23,25-71,73-113,115-116,118-125,137-155,157,160-163,165-172,174-176,178-195
+  s_90988f583fcc68::t_5e21eb9f15d88f 129-133
+  s_90988f583fcc68::t_6926fa36553e9d 5,24,72,114,117,126-128,134-136,156,158-159
+  s_90988f583fcc68::t_ffcbe5dda7ff2e 164,177
+  s_90988f583fcc68::t_3bb90a7154d838 173
+tests/dance.test.ts
+  s_3627a850aac6f7::t_465ef06971d80d 1-159,162-188
+  s_90988f583fcc68::t_8d2a3a14aafc04 189-208
+  s_90988f583fcc68::t_c42b00ea54674b 209-228
+  s_90988f583fcc68::t_5e21eb9f15d88f 229-248
+  s_3627a850aac6f7::t_c2fc7a9b7e359a 160-161
+tests/rooms.test.ts
+  s_90988f583fcc68::t_6b361901d7d6c6 222-239
+apps/client/EmoteWheel.tsx
+  s_90988f583fcc68::t_89d34f44b88b57 1-34,36-93
+  s_90988f583fcc68::t_318a829815d634 35
+packages/engine/field.ts
+  s_90988f583fcc68::t_6b12a08068504d 14-15,258-329,360,362,458,468,490,582
+  s_90988f583fcc68::t_06876fbddf8877 16-17,255-257,330-353,359,361,363,372-392,404,409,573,581
+package.json
+  s_3627a850aac6f7::t_3f484e4e4cd1f9 8
+packages/progression/index.ts
+  s_90988f583fcc68::t_89d34f44b88b57 8-9,13,25-30,47,70
+apps/client/touch.css
+  s_90988f583fcc68::t_c7eeacaedec032 295-296
+  s_90988f583fcc68::t_6b12a08068504d 292-294,297
+tools/dance-import.mjs
+  s_3627a850aac6f7::t_7fd22f90b27327 1-34,36-38,40-222,234-308
+  s_3627a850aac6f7::t_8877504780eed7 223-233
+  s_90988f583fcc68::t_40a2961a2df3c9 35,39
+packages/engine/input.ts
+  s_90988f583fcc68::t_06876fbddf8877 68
+packages/engine/stage.ts
+  s_3627a850aac6f7::t_1376d565858320 150,152-158,160-165
+  s_3627a850aac6f7::t_b5f6f6aa591c7a 2
+  s_3627a850aac6f7::t_f92becca8033c0 102
+  s_1deb86c1ef7fdc::t_8889b994ff9ce4 1,147-149,166
+  s_90988f583fcc68::t_8a6715d22202a9 110,140,151,159,186
+  s_90988f583fcc68::t_51453ccc9e1d1a 130,145-146
+ARCHITECTURE.md
+  s_1deb86c1ef7fdc::t_373ff33f112e83 122,124-133
+  s_90988f583fcc68::t_cfc9821cf3f66a 159-163
+  s_1deb86c1ef7fdc::t_8889b994ff9ce4 121,123
+  s_3627a850aac6f7::t_a94f47a9c5395a 134-155
+  s_90988f583fcc68::t_d3d910514a6ac1 156-158,164-190
+packages/characters/index.ts
+  s_3627a850aac6f7::t_f5b4197ce9003a 135-137,139-142,144-146
+  s_90988f583fcc68::t_0017de9ab581b4 62,143
+  s_3627a850aac6f7::t_536df02f3eed56 10,12
+  s_1deb86c1ef7fdc::t_4cce23220492e9 37,112
+  s_90988f583fcc68::t_6b12a08068504d 134,138
+packages/audio/index.ts
+  s_90988f583fcc68::t_8a6715d22202a9 18-37,68-69,158
+apps/client/TouchControls.tsx
+  s_90988f583fcc68::t_6b12a08068504d 1,18,189,253-254
+apps/client/Lobby.tsx
+  s_90988f583fcc68::t_89d34f44b88b57 1,36,43,62
+packages/characters/emotes.ts
+  s_90988f583fcc68::t_8a6715d22202a9 8
+  s_90988f583fcc68::t_c75f2f98a5234b 18-21
+  s_1deb86c1ef7fdc::t_8889b994ff9ce4 2-5,9-17,22-26
+  s_3627a850aac6f7::t_832edc17a6b786 1,6-7
+tests/emote-wheel.test.ts
+  s_90988f583fcc68::t_89d34f44b88b57 1-10
+apps/client/emote-wheel.css
+  s_90988f583fcc68::t_89d34f44b88b57 1-20
+packages/progression/layout.ts
+  s_90988f583fcc68::t_6b12a08068504d 10,49
+tools/dance-import.d.mts
+  s_3627a850aac6f7::t_13014f5bfd9b22 1-28
+packages/characters/shared-skeleton.ts
+  s_1deb86c1ef7fdc::t_373ff33f112e83 2-27,29-42,56-58
+  s_90988f583fcc68::t_6926fa36553e9d 1,28,43-55
+vite.config.mjs
+  s_90988f583fcc68::t_8a6715d22202a9 15-18,37-40,42-54
+  s_90988f583fcc68::t_7da63428ce5581 1,7-14,55-62
+tools/unity-dance/Bake.cs
+  s_90988f583fcc68::t_41ccb066b76719 1-32,34-98
+  s_90988f583fcc68::t_5e21eb9f15d88f 33
+apps/client/main.tsx
+  s_90988f583fcc68::t_89d34f44b88b57 128
+  s_90988f583fcc68::t_8a6715d22202a9 27
+tools/unity-dance/import.mjs
+  s_90988f583fcc68::t_0017de9ab581b4 22-26,66-68
+  s_90988f583fcc68::t_41ccb066b76719 1-21,27-64,69-73
+  s_90988f583fcc68::t_6926fa36553e9d 65
+tests/client.test.ts
+  s_1deb86c1ef7fdc::t_0e0247a063f3bf 114,116-117
+  s_1deb86c1ef7fdc::t_4cce23220492e9 1,115
+  s_1deb86c1ef7fdc::t_23f27043096d2a 118
+apps/client/lobby.css
+  s_90988f583fcc68::t_ec40fc253727fe 49
+apps/server/index.ts
+  s_90988f583fcc68::t_1ba98c7b5739e2 1,109-112
+apps/server/room.ts
+  s_90988f583fcc68::t_54ea9e1bd7a510 5,7,18-20,51,146-172,200,209,213,243-244,261
+apps/server/service.ts
+  s_90988f583fcc68::t_caa58112d54230 6,50,60,65-70,113-115,183,221
+packages/networking/emotes.ts
+  s_90988f583fcc68::t_c5041932b692ef 1-13
+packages/networking/index.ts
+  s_90988f583fcc68::t_6ece980413f255 3,15-16,47,60,104,170-171
+packages/networking/protocol.ts
+  s_90988f583fcc68::t_0f248901a21c38 30,34
+tools/testing/lobby.mjs
+  s_90988f583fcc68::t_e0dd1893af21f3 56-65,83-86
+tools/unity-dance/import-audio.py
+  s_90988f583fcc68::t_68de672cacc464 1-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "880e8ad429ad1bf3cd7985829eb3219ae66e8fc1",
+  "prompts": {},
+  "sessions": {
+    "s_1deb86c1ef7fdc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28c43-93b0-7f12-afe9-8db80efd2c98",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_3627a850aac6f7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d739c6154ffe3ap6M14Khjmh91",
+        "model": "deepseek-v4.1-flash-free"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_90988f583fcc68": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28c6a-c076-7202-89ff-e3bb689a5f7c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
