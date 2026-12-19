@@ -1,0 +1,135 @@
+packages/simulation/types.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 79-81
+apps/client/main.tsx
+  s_cc6881094b7eb9::t_ff8c3c5042cfc5 34-35,175-184
+tests/sim-fps.test.ts
+  s_cc6881094b7eb9::t_fbeda23be5af65 86,92-93,95,105
+PERFORMANCE.md
+  s_cc6881094b7eb9::t_aee58a67a3dd9b 114-208
+vite.config.mjs
+  s_cc6881094b7eb9::t_5c051e6f7ae45e 12
+  s_cc6881094b7eb9::t_e744b04091859f 1,13-16,48
+packages/viewmodel/index.ts
+  s_cc6881094b7eb9::t_ae1e5078bd83d3 62,96-102,115-116
+apps/client/benchmark-scenarios.ts
+  s_cc6881094b7eb9::t_aa44b95846367e 3-4,49-69
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 9,14-16,28-35,45-46
+  s_cc6881094b7eb9::t_7b50e6ac3cd92b 1-2,5-8,10-13,17-27,36-44,47-48,70
+tools/check.mjs
+  s_cc6881094b7eb9::t_d533cfaa105bf0 3-10,58
+packages/networking/playback.ts
+  s_cc6881094b7eb9::t_d0674ad691b354 63
+packages/engine/stage.ts
+  s_cc6881094b7eb9::t_e744b04091859f 7,109,171,195
+  s_cc6881094b7eb9::t_2ab247100771f0 110,173
+apps/client/ZombieHUD.tsx
+  s_cc6881094b7eb9::t_58a631daf3d1e5 255
+  s_cc6881094b7eb9::t_505dc91ac69dcb 16,100-101,114,116,233-238,259-266,273-274,289-291
+  s_cc6881094b7eb9::t_630e84214be7d6 256-258
+apps/client/zombies.css
+  s_cc6881094b7eb9::t_fbeda23be5af65 261
+  s_cc6881094b7eb9::t_505dc91ac69dcb 246-260
+tools/cache.mjs
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 19-20,23,28
+apps/client/TouchControls.tsx
+  s_cc6881094b7eb9::t_505dc91ac69dcb 6,244-248,254,322-323
+packages/simulation/objectives.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 16
+tests/performance.test.ts
+  s_cc6881094b7eb9::t_d533cfaa105bf0 1-8,17-21,23-24,26-29,43-48
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 9-16,22,25,30-42
+packages/simulation/horde.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 11
+apps/client/play.tsx
+  s_cc6881094b7eb9::t_2ab247100771f0 1-2,24,26,66,74,76,80,89-90,95,102,106-112,115,118,126-135,144,147,155,164-166,182-191,194
+  s_cc6881094b7eb9::t_380edf8451087c 156,163,167-172,174-178
+  s_cc6881094b7eb9::t_ae1e5078bd83d3 56,64,100,114
+  s_cc6881094b7eb9::t_5c051e6f7ae45e 173
+packages/simulation/combat.ts
+  s_cc6881094b7eb9::t_58a631daf3d1e5 178,191
+  s_cc6881094b7eb9::t_7730cdbfd46af5 1,24,33,43-44,55-69,119,231,235-236
+packages/engine/perf.ts
+  s_cc6881094b7eb9::t_5c051e6f7ae45e 155-157,160,230,237-239,282
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 7,18,20,25-28,88-89,181-184,196-208,211-213,249,256-259,264-267,272-273,288-293,328-330
+  s_cc6881094b7eb9::t_ae1e5078bd83d3 54
+  s_cc6881094b7eb9::t_abab0cbf616360 73,77-79,268-271,274
+  s_cc6881094b7eb9::t_e744b04091859f 1-6,8-17,19,21-24,29-53,55-61,68,75,81,85-87,90-154,158-159,161-180,185-195,209-210,214-229,231-236,240-248,250-255,260-263,275-281,283-287,294-327,331
+  s_cc6881094b7eb9::t_91b9fe87ee3fe7 62-67,69-72,74,76,80,82-84
+packages/engine/field.ts
+  s_cc6881094b7eb9::t_ae1e5078bd83d3 201,204
+  s_cc6881094b7eb9::t_2ab247100771f0 357-358,377-382
+  s_cc6881094b7eb9::t_5c051e6f7ae45e 1,359,596,602
+  s_cc6881094b7eb9::t_619f956d234284 436-437
+  s_cc6881094b7eb9::t_d0674ad691b354 85,432-435,438-444,478,500,632
+apps/client/benchmark.tsx
+  s_cc6881094b7eb9::t_ae1e5078bd83d3 129,162,167-168
+  s_cc6881094b7eb9::t_aa44b95846367e 9-16,29,43-44,57,59-60
+  s_cc6881094b7eb9::t_aee58a67a3dd9b 100,107
+  s_cc6881094b7eb9::t_7b50e6ac3cd92b 7-8
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 22,35-40,47-49,61-63,81-83,95-96,104-106,108-109,113-115,119-127,153-161,169-188
+  s_cc6881094b7eb9::t_ff8c3c5042cfc5 1-6,17-21,23-28,30-34,41-42,45-46,50-56,58,64-80,84-93,97,99,101-103,110-112,116-118,128,130-133,135-137,139-152,163-166,189
+  s_cc6881094b7eb9::t_e8503eeeb260b4 94,98,134,138
+packages/simulation/zombies.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 426,465
+packages/engine/rigs.ts
+  s_cc6881094b7eb9::t_d0674ad691b354 2,68
+packages/networking/emotes.ts
+  s_cc6881094b7eb9::t_d0674ad691b354 11
+packages/networking/protocol.ts
+  s_cc6881094b7eb9::t_d0674ad691b354 127,224-227,257-261
+  s_cc6881094b7eb9::t_95287f8725d7b2 262
+packages/simulation/mobility.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 1,18,51,86-87
+  s_cc6881094b7eb9::t_7eddcd0c09edec 88
+packages/simulation/revive.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 1-48
+  s_cc6881094b7eb9::t_3e617f789493c5 49-55
+tests/playback.test.ts
+  s_cc6881094b7eb9::t_58a631daf3d1e5 94-116
+packages/simulation/index.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 1,9,125-137
+  s_cc6881094b7eb9::t_58a631daf3d1e5 183-190
+tests/revive.test.ts
+  s_cc6881094b7eb9::t_58a631daf3d1e5 122-140
+  s_cc6881094b7eb9::t_0b50577be79fc0 1-121
+packages/simulation/roster.ts
+  s_cc6881094b7eb9::t_7730cdbfd46af5 71-73
+apps/client/TacticalMap.tsx
+  s_cc6881094b7eb9::t_505dc91ac69dcb 47,118-120,159
+tools/testing/render-budget.ts
+  s_cc6881094b7eb9::t_d533cfaa105bf0 1-26,34-39,45-52,55-64,68-70,91-99,101-107
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 27-33,40-44,53-54,65-67,71-90,100
+tools/testing/render-budget.mjs
+  s_cc6881094b7eb9::t_d533cfaa105bf0 1-4,10-16,38-45,47-51
+  s_cc6881094b7eb9::t_4a7a53e2e1fdb0 5-9,17-25,27-30,32-34
+  s_cc6881094b7eb9::t_aa44b95846367e 26
+  s_cc6881094b7eb9::t_65a5e5b0609893 31,35-37,46
+ARCHITECTURE.md
+  s_cc6881094b7eb9::t_d57a2b3f94948f 189-205
+Dockerfile
+  s_cc6881094b7eb9::t_5d7fcbc52abbd6 12
+HOSTING.md
+  s_cc6881094b7eb9::t_3ab95425ba76bb 13-15
+TESTING.md
+  s_cc6881094b7eb9::t_87fe043b91c729 11-12,16
+tools/party-check.ts
+  s_cc6881094b7eb9::t_a31926d2f6907d 1-133
+tools/test-all.mjs
+  s_cc6881094b7eb9::t_94e28f26fc0cfa 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f502621f1ed0ddd1bfe6fd593523a17cce05505e",
+  "prompts": {},
+  "sessions": {
+    "s_cc6881094b7eb9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28f94-5186-7071-b1c8-30518e47273b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
