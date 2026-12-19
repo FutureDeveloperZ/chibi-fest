@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY tsconfig.json index.html vite.config.mjs ./
 COPY apps ./apps
+COPY assets ./assets
 COPY packages ./packages
 COPY public ./public
 COPY tests ./tests
@@ -17,6 +18,7 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/apps/server ./apps/server
+COPY --from=build /app/assets ./assets
 COPY --from=build /app/packages ./packages
 USER node
 EXPOSE 3101

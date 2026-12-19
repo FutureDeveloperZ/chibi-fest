@@ -106,7 +106,7 @@ const server = createServer((req, res) => {
     })
 })
 const localEmoteIndex = 'assets/dances/index.json'
-const localEmotes = process.env.CHIBI_SHARE_LOCAL_EMOTES === '1' && existsSync(localEmoteIndex)
+const localEmotes = existsSync(localEmoteIndex)
   ? JSON.parse(readFileSync(localEmoteIndex, 'utf8')) : []
 const service = serve({ server, players, maxRooms, localEmotes })
 server.listen(port, host, () =>

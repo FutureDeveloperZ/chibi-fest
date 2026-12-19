@@ -166,7 +166,8 @@ launch that copy in batch mode. The exporter quits after writing the samples.
 Run `node tools/unity-dance/import.mjs /path/to/out` from Chibi Fest to convert
 the samples to the same dance spec. Restart `npm run dev` to load the local
 catalog in the lobby and Locker. The checked-in `assets/dances` catalog is
-served to loopback clients by default and is excluded from production builds.
+served by the dev server and copied to `dist/local-dances` in production
+builds.
 
 After importing the local animation catalog, run
 `python tools/unity-dance/import-audio.py <GlizzyEmotes.zip> <BadAssCompany.zip>`
@@ -183,8 +184,5 @@ The server validates the sender and emote ID, expires it by match tick, and
 cancels it on movement, combat input, damage, or disconnect. Clients render
 the active animation and attenuate peer music with distance.
 
-For private LAN development, set `CHIBI_SHARE_LOCAL_EMOTES=1` in both the API
-and Vite processes and bind them to the intended LAN interface. This enables
-the local catalog for the match server and lets Vite serve its dance files
-to those clients. Built-in emotes sync without this setting. Production
-builds still exclude the private catalog.
+Both the API and the production server load emote durations from the
+checked-in catalog so match emote sync works without extra configuration.
