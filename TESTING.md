@@ -83,3 +83,21 @@ the Sports Book diagonal camera and the visible contribution of a settled
 bullet mark. It renders the identical frame with marks enabled and disabled
 and counts pixels in a 160 × 160 centre crop whose absolute RGB differences
 sum to more than 15. At least eight must change on each map.
+
+## Character updates
+
+Run `npm run characters:update -- --check` to list new IDs directly from
+NKAS, or omit `--check` to download missing packs, convert portraits to WebP
+and update the roster. The source is `https://nkas.einkk.moe/chibi/`, which
+reads NKAS's manifest, names, packs and full-art portraits. Python 3 with
+Pillow is required. To use a trusted HTTPS root serving the older catalog
+layout instead, run `npm run characters:update -- https://example.org/my-packs --check`
+and remove `--check` to download.
+
+The older catalog root must serve `battle-royale/data/catalog.json` as an
+array of entries with id, name, rarity and portraitUrl (such as
+/portraits/10.webp). Each entry needs `assets/nkas-chibi/<id>/<id>.sdp` in
+SDP1 format and `battle-royale/public/portraits/<filename>.webp`. Existing
+roster IDs are skipped even if their files have changed. Run
+`node --test tests/character-update.test.mjs` to exercise isolated catalog and
+NKAS imports against a local test server.

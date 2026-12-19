@@ -1,18 +1,100 @@
 """Copy supplied SDP1 packs, deduplicate portraits, validate channels and audit rigs."""
 import hashlib
+import io
 import json
 import struct
-import sys
+import argparse
+import re
+from urllib.parse import urlparse
+from urllib.request import urlopen, Request
 from collections import Counter
 from pathlib import Path
+from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
-source = Path(sys.argv[1]) if len(sys.argv)>1 else root.parent / 'Nikke Shooter'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('source', nargs='?', default='https://nkas.einkk.moe/chibi/')
+parser.add_argument('--update', action='store_true')
+parser.add_argument('--check', action='store_true')
+parser.add_argument('--nkas', action='store_true',
+                    help='read the NKAS manifest, characters.json, packs and portraits')
+args = parser.parse_args()
+remote = args.source.startswith('https://') or args.source.startswith('http://')
+parsed = urlparse(args.source)
+nkas = args.nkas or parsed.hostname == 'nkas.einkk.moe' or parsed.path.rstrip('/').endswith('/chibi')
+if remote and not (args.update or args.check):
+    parser.error('Remote sources require --update or --check')
+if not remote and nkas and not args.nkas:
+    nkas = False
+
+def fetch(url, limit):
+    request = Request(url, headers={'User-Agent': 'ChibiFestUpdater/1.0'})
+    with urlopen(request, timeout=60) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError('Download too large: ' + url)
+    return data
+
+def read(path, limit=16_000_000, base=None):
+    if remote:
+        return fetch((base or args.source).rstrip('/') + '/' + path, limit)
+    return (Path(base or args.source) / path).read_bytes()
+
+if nkas:
+    if parsed.hostname == 'nkas.einkk.moe':
+        api_base = 'https://nkas-l2d.pages.dev'
+        pack_base = 'https://nkas-chibis.pages.dev'
+        art_base = 'https://nkas.einkk.moe/characters'
+    else:
+        api_base = pack_base = args.source.rstrip('/')
+        art_base = api_base + '/characters'
+    manifest = json.loads(read('manifest.json', 8_000_000, pack_base))
+    names = json.loads(read('characters.json', 1_000_000, api_base))
+    catalog = []
+    for code, variant in manifest['variants'].items():
+        if not re.fullmatch(r'c[0-9]+_[0-9]+', code):
+            continue
+        pack = variant.get('pack')
+        if not isinstance(pack, str) or not re.fullmatch(r'packs/' + re.escape(code) + r'[.]sdp', pack):
+            raise ValueError('Invalid pack path for ' + code)
+        catalog.append(dict(id=code, name=names.get(code, code), rarity=None,
+                            portraitUrl=None, pack=pack))
+else:
+    catalog = json.loads(read('battle-royale/data/catalog.json'))
+
+def nkas_portrait(code):
+    data = read(f'{code}.png', 8_000_000, art_base)
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError('Invalid PNG portrait: ' + code)
+    image = Image.open(io.BytesIO(data)).convert('RGBA')
+    width, height = image.size
+    if not width or not height:
+        raise ValueError('Empty portrait: ' + code)
+    image = image.resize((256, round(height * 256 / width)), Image.LANCZOS)
+    output = io.BytesIO()
+    image.save(output, 'WEBP', quality=90, method=6)
+    return output.getvalue()
+
 dest = root / 'public/characters'
-catalog = json.loads((source / 'battle-royale/data/catalog.json').read_text())
+roster_path = root / 'packages/characters/roster.json'
+audit_path = root / 'docs/characters.json'
 roster, audit, portraits = [], {}, {}
 clips = Counter()
-(dest/'portraits').mkdir(exist_ok=True,parents=True)
+if args.update or args.check:
+    roster = json.loads(roster_path.read_text())
+    audit = json.loads(audit_path.read_text())
+    installed = {row['id'] for row in roster}
+    catalog = [row for row in catalog if row['id'] not in installed]
+if any(not re.fullmatch(r'c[0-9]+_[0-9]+', row['id']) for row in catalog):
+    raise ValueError('Invalid character ID')
+if len({row['id'] for row in catalog}) != len(catalog):
+    raise ValueError('Duplicate character ID')
+print(len(catalog), 'candidate packs')
+for row in catalog:
+    print(row['id'], row['name'])
+if args.check or not catalog:
+    raise SystemExit(0)
+
 
 def inspect(data):
     sig, size = struct.unpack_from('<4sI', data)
@@ -47,23 +129,40 @@ def inspect(data):
                 meshes=len(gltf['meshes']),textures=len(gltf['images']),missingBones=missing,
                 warnings=header.get('warnings',[]), skipped=header.get('skippedParts',[]),clips=motions)
 
+# Validate the complete batch before publishing any new files.
+pending = {}
+if args.update:
+    for image in (dest / 'portraits').glob('*.webp'):
+        portraits[hashlib.sha256(image.read_bytes()).hexdigest()] = image.name
 for row in catalog:
     code = row['id']
-    data = (source / f'assets/nkas-chibi/{code}/{code}.sdp').read_bytes()
+    if nkas:
+        data = read(row['pack'], 16_000_000, pack_base)
+    else:
+        data = read(f'assets/nkas-chibi/{code}/{code}.sdp')
     audit[code] = inspect(data)
-    folder = dest / code
-    folder.mkdir(exist_ok=True)
-    (folder / (code+'.sdp')).write_bytes(data)
-    image = source / 'battle-royale/public' / row['portraitUrl'].lstrip('/')
-    pixels = image.read_bytes()
+    pending[dest / code / (code+'.sdp')] = data
+    if nkas:
+        pixels = nkas_portrait(code)
+        path = 'portraits/' + code + '.png'
+    else:
+        path = row['portraitUrl'].lstrip('/')
+        if not re.fullmatch(r'portraits/[A-Za-z0-9_-]+[.]webp', path):
+            raise ValueError('Invalid portrait path: ' + path)
+        pixels = read('battle-royale/public/' + path, 2_000_000)
+        if pixels[:4] != b'RIFF' or pixels[8:12] != b'WEBP':
+            raise ValueError('Invalid WebP: ' + path)
     digest = hashlib.sha256(pixels).hexdigest()
     if digest not in portraits:
-        portraits[digest] = image.name
-        (dest / 'portraits' / image.name).write_bytes(pixels)
-    roster.append(dict(id=code,name=row['name'],rarity=row['rarity'] or 'Standard',
+        name = digest + '.webp' if (args.update or nkas) else Path(path).name
+        portraits[digest] = name
+        pending[dest / 'portraits' / name] = pixels
+    roster.append(dict(id=code,name=row['name'],rarity=row.get('rarity') or 'Standard',
                        portrait='/characters/portraits/'+portraits[digest]))
+for path, data in pending.items():
+    path.parent.mkdir(exist_ok=True, parents=True)
+    path.write_bytes(data)
 roster.sort(key=lambda r: r['id']!='c010_00')
-(root/'packages/characters/roster.json').write_text(json.dumps(roster,ensure_ascii=False,indent=2)+'\n')
-(root/'docs/characters.json').write_text(json.dumps(audit,ensure_ascii=False,separators=(',',':'))+'\n')
-print(len(roster),'packs,',len(portraits),'portraits,',sum(clips.values()),'clips,',sum(len(x['missingBones']) for x in audit.values()),'unmatched bones')
-print(clips.most_common(20))
+audit_path.write_text(json.dumps(audit,ensure_ascii=False,separators=(',',':'))+'\n')
+roster_path.write_text(json.dumps(roster,ensure_ascii=False,indent=2)+'\n')
+print(len(roster), 'total characters')

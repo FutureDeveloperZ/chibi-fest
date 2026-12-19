@@ -1,3 +1,4 @@
+import {portraitStyle} from './portrait'
 import {isCoin,coinFloor} from '../../packages/simulation/coin'
 import {coinPrompt,chips} from '../../packages/simulation/coin-actions'
 import {useEffect, useRef, useState, type CSSProperties} from 'react'
@@ -98,7 +99,7 @@ function SquadMember({player,local}:{player:Player;local:boolean}){
   const status=!ratio?'down':ratio<=.26?'critical':ratio<=.5?'injured':''
   return <div className={'z-member '+status+(local?' local':' teammate')} style={{'--player':playerColors[player.id]} as CSSProperties}>
     <span className="z-portrait">
-      <img src={character.portrait} alt={name} onError={e=>{e.currentTarget.hidden=true}}/>
+      <img style={portraitStyle(character.id)} src={character.portrait} alt={name} onError={e=>{e.currentTarget.hidden=true}}/>
     </span>
     <div className="z-readout">
       <div className="z-score">

@@ -73,10 +73,12 @@ rounded once to the nearest integer at spawn. Squad size does not affect HP.
 Purge marks gun shots at launch so direct and splash damage can kill even
 after the pickup expires. Traps already use remaining health and shield.
 
-The reference leaves speed constants open. At normal difficulty, base pursuit
-rises linearly from 1.85 m/s to 6.4 m/s at round 10. From round 20, each
-tenth enemy slot runs at 7.6 m/s. The slot index excludes humans. Difficulty
-and slow effects modify both tiers. Entry routes retain their length-based
+Each zombie walks in round one. Later spawns score round × (6 + difficulty)
+plus a seeded integer from 0 through 35. Scores through 35 walk at 1.4 m/s,
+36–70 run at 3 m/s and higher scores sprint at 4.6 m/s. Normal difficulty
+uses ×8, so all zombies sprint from round nine. Squad size has no effect.
+The server keeps the tier for that life. Slows reduce pace by 35%.
+Entry routes retain their length-based
 speed adjustment and vault animations retain their own timing. Scoring remains unchanged.
 
 ## Wave pacing and gun bash

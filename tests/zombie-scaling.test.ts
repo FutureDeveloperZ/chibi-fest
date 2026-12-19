@@ -19,13 +19,32 @@ test('Classic HP scales per round and stays independent of squad size', () => {
   }
 })
 
-test('Standard speed peaks at ten and only designated late slots sprint faster', () => {
-  assert.equal(zombieSpeed(1), 1.85)
-  assert.equal(zombieSpeed(10), 6.4)
-  assert.equal(zombieSpeed(100), 6.4)
-  assert.equal(zombieSpeed(19, 10), 6.4)
-  assert.equal(zombieSpeed(20, 10), 7.6)
-  assert.equal(zombieSpeed(20, 11), 6.4)
+test('Classic rolls use inclusive thresholds and cap at sprint', () => {
+  assert.equal(zombieSpeed(1, 35), 1.4)
+  assert.equal(zombieSpeed(4, 3), 1.4)
+  assert.equal(zombieSpeed(4, 4), 3)
+  assert.equal(zombieSpeed(5, 30), 3)
+  assert.equal(zombieSpeed(5, 31), 4.6)
+  assert.equal(zombieSpeed(9, 0), 4.6)
+  assert.equal(zombieSpeed(100, 35), 4.6)
+  assert.equal(zombieSpeed(4, 4, 0), 1.4)
+  assert.equal(zombieSpeed(4, 4, 4), 3)
+})
+
+test('Spawned zombies keep a seeded pace across ticks in solo and co-op', () => {
+  function sample(humans: number) {
+    const s = createMatch({ mode: 'zombies', map: 2, humans, seed: 123 })
+    Object.assign(s, { round: 5, phase: 'live', pending: 2, nextSpawn: 0 })
+    waves(s)
+    const enemy = s.players[humans]
+    const speed = enemy.zombiePace
+    assert.ok(speed === 3 || speed === 4.6)
+    s.tick++
+    waves(s)
+    assert.equal(enemy.zombiePace, speed)
+    return speed
+  }
+  for (const humans of [1, 4]) assert.equal(sample(humans), sample(humans))
 })
 
 test('Purge rounds remain lethal after pickup expiry even at round 100', () => {

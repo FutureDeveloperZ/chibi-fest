@@ -1,3 +1,4 @@
+import {portraitStyle} from './portrait'
 import {useEffect,useState} from 'react'
 import {Check,ChevronDown,ChevronLeft,ChevronRight,ChevronsRight,Cloud,Compass,Crown,
   Gamepad2,Gauge,Images,LogIn,LogOut,MapPin,Menu,Plus,Settings,Shirt,Smile,Star,
@@ -81,7 +82,7 @@ export function LobbyHeader(props:LobbyProps){
             <span><b>LV. {1+Math.floor(p.xp/500)}</b><span>{p.xp%500} / 500 XP</span></span>
             <progress max={500} value={p.xp%500} aria-label="Level progress"/>
           </span>
-          <span className="account-image"><img src={hero.portrait} alt=""/><i className={room?'online':''}/></span>
+          <span className="account-image"><img style={portraitStyle(hero.id)} src={hero.portrait} alt=""/><i className={room?'online':''}/></span>
         </button>
         <button className="icon mobile" title="Menu" aria-expanded={pop==='menu'} onClick={toggle('menu')}><Menu/></button>
       </div>
@@ -197,7 +198,7 @@ function Operator({p,patch,open,pop,go,room}:LobbyProps){
     <div className="operator-select">
       {!room&&<button aria-label="Previous outfit" onClick={()=>rotate(-1)}><ChevronLeft/></button>}
       <button className="operator-profile" title="View character" onClick={()=>go('Locker')}>
-        <img src={hero.portrait} alt=""/><span><small>{hero.rarity}</small><b>{hero.name}</b></span>
+        <img style={portraitStyle(hero.id)} src={hero.portrait} alt=""/><span><small>{hero.rarity}</small><b>{hero.name}</b></span>
       </button>
       {!room&&<button aria-label="Next outfit" onClick={()=>rotate(1)}><ChevronRight/></button>}
     </div>

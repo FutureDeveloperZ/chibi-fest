@@ -118,6 +118,7 @@ export interface Player extends Point {
   empowered: number
   boost: number
   slow: number
+  zombiePace?: number
   overclock: number
   intent: Input
   points: number

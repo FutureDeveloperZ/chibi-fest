@@ -27,7 +27,7 @@ import {
   upgradeCost,
   upgradeLevel,
 } from './roster.ts'
-import { dt, emit, finish, type Input, type Match, type Player, type Station } from './types.ts'
+import { dt, emit, finish, random, type Input, type Match, type Player, type Station } from './types.ts'
 
 function survivorStart(s: Match, p: Player) {
   if (isCoin(s))
@@ -199,17 +199,17 @@ function approach(s: Match, p: Player, { q, target }: Assignment) {
   })
   if (q.normal) (isCoin(s) ? coinLane(q) : theaterLane).place(p, q)
 }
-const pace = { walk: 1.85, run: 6.4, runRound: 10, sprint: 7.6, sprintRound: 20, stride: 10 }
+const pace = { walk: 1.4, run: 3, sprint: 4.6 }
 
-// One-based enemy slots keep the fast subset stable across co-op squad sizes.
-export function zombieSpeed(round: number, slot = 1) {
-  if (round >= pace.sprintRound && slot % pace.stride === 0) return pace.sprint
-  const progress = Math.max(0, round - 1) / (pace.runRound - 1)
-  return progress >= 1 ? pace.run : pace.walk + (pace.run - pace.walk) * progress
+// Roll once per spawn. Difficulty changes the mix, never the top speed.
+export function zombieSpeed(round: number, roll = 0, difficulty = 2) {
+  const score = round * (6 + difficulty) + roll
+  if (round <= 1 || score <= 35) return pace.walk
+  return score <= 70 ? pace.run : pace.sprint
 }
 
 function pursuitSpeed(s: Match, p: Player) {
-  return zombieSpeed(s.round, p.id - s.humans + 1) * (0.8 + s.difficulty * 0.1) * (p.slow ? 0.65 : 1)
+  return (p.zombiePace ?? zombieSpeed(s.round, 0, s.difficulty)) * (p.slow ? 0.65 : 1)
 }
 
 export function zombieHealth(round: number) {
@@ -235,6 +235,7 @@ function spawnEnemy(s: Match, assignment: Assignment) {
   const p = player(s, slot, massProduced[(slot + s.round) % massProduced.length])
   approach(s, p, assignment)
   p.protection = 0
+  p.zombiePace = zombieSpeed(s.round, Math.floor(random(s) * 36), s.difficulty)
   p.hp = zombieHealth(s.round)
   s.players[slot] = p
   s.pending--
