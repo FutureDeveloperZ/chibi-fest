@@ -1,0 +1,69 @@
+tests/zombie-scaling.test.ts
+  s_a314f6fd67f209::t_24ea1009879877 22-47
+docs/characters.json
+  s_898c8d76c2c004::t_8c2b78cea35cf6 1
+TESTING.md
+  s_a314f6fd67f209::t_3561ae914ff22e 86-88,96
+  s_898c8d76c2c004::t_1632045c3780be 89-95,97-103
+tests/character-update.test.mjs
+  s_898c8d76c2c004::t_051dc0a8c10679 139
+  s_a314f6fd67f209::t_57d9f838b19d5b 16
+  s_898c8d76c2c004::t_6d5d3a935efffd 5
+  s_a314f6fd67f209::t_273c0d19cec908 1-2,6-15,17-68
+  s_898c8d76c2c004::t_6c6d0069c0d79f 3-4
+  s_898c8d76c2c004::t_a42e0cb5a7f570 69-114,118-126,128,130-138,140-148,150-154
+  s_898c8d76c2c004::t_67f02331a65cb3 115-117,127,129,149
+package.json
+  s_898c8d76c2c004::t_0ffe633721fa5a 7
+tools/characters-import.py
+  s_898c8d76c2c004::t_fc2dfe283aa3e2 9,31-32
+  s_a314f6fd67f209::t_a9ad61289a770a 6-7,15,17-18,21,25-26,29,33-34,36-37,79-80,83-97,132-136,144,158-159,162-164,166-168
+  s_898c8d76c2c004::t_4e2e303f9f7b0c 16
+  s_898c8d76c2c004::t_ca4c1ca24a7a6a 3,8,12,19-20,22-24,27-28,30,35,38-77,139-142,145-154,157,160
+packages/characters/roster.json
+  s_898c8d76c2c004::t_8c2b78cea35cf6 2383-2466
+docs/characters.md
+  s_898c8d76c2c004::t_3a1349aebe79ee 3,5-7
+tests/portrait.test.ts
+  s_a314f6fd67f209::t_f14870f2760c49 1-11
+ARCHITECTURE.md
+  s_a314f6fd67f209::t_b24ee5bb72923e 76-81
+apps/client/Lobby.tsx
+  s_a314f6fd67f209::t_f4af497ba1f890 1,85,201
+apps/client/PartyLobby.tsx
+  s_a314f6fd67f209::t_a616c419db459b 1,47
+apps/client/ZombieHUD.tsx
+  s_a314f6fd67f209::t_1551ed313253db 1,102
+apps/client/menu.tsx
+  s_a314f6fd67f209::t_04ec76c27c7acf 1,71
+apps/client/portrait.ts
+  s_a314f6fd67f209::t_7fbb31c7b6cf4a 1-25
+packages/simulation/types.ts
+  s_a314f6fd67f209::t_afde3ef6a15ede 121
+packages/simulation/zombies.ts
+  s_a314f6fd67f209::t_9ffed7955677d6 30,202,204-208,212,238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ce24ccf8f3cd0288bfb45f956047d30d77b1c200",
+  "prompts": {},
+  "sessions": {
+    "s_898c8d76c2c004": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d74392af2ffeVkyNNfQCC5OxmI",
+        "model": "deepseek-v4.1-flash-free"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_a314f6fd67f209": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2860d-2951-7713-a0d9-d627e12a2d2c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
