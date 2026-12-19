@@ -1,0 +1,22 @@
+tests/maps-ammo.test.ts
+  s_a314f6fd67f209::t_0434e44847f71f 102-107
+  s_a314f6fd67f209::t_67dcb321e59778 54,67-68
+docs/maps/nino-theater/specification.md
+  s_a314f6fd67f209::t_67dcb321e59778 74,92,98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "567efe63b09eafacb20334759263935471d5700c",
+  "prompts": {},
+  "sessions": {
+    "s_a314f6fd67f209": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2860d-2951-7713-a0d9-d627e12a2d2c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
