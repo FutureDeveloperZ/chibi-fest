@@ -1,0 +1,487 @@
+tools/unity-dance/import-audio.py
+  s_f0fe2d2404cdc6::t_605fe0ea53af4e 94
+tools/unity-dance/import.mjs
+  s_f0fe2d2404cdc6::t_828171fafea92c 7
+apps/server/index.ts
+  s_f0fe2d2404cdc6::t_98b05306746df4 108
+ARCHITECTURE.md
+  s_f0fe2d2404cdc6::t_c163502e8bde03 175,188
+  s_f0fe2d2404cdc6::t_0cb70489cced45 168-169
+vite.config.mjs
+  s_f0fe2d2404cdc6::t_c1f7426508086e 10
+  s_f0fe2d2404cdc6::t_8c52808e0be3fe 40
+assets/dances/index.json
+  s_f0fe2d2404cdc6::t_3614712084e57d 1
+assets/dances/local-badassemotes-1.json
+  s_f0fe2d2404cdc6::t_d2f69a2c5dff32 1
+assets/dances/local-badassemotes-10.json
+  s_f0fe2d2404cdc6::t_c25f7a9e0a1551 1
+assets/dances/local-badassemotes-105.json
+  s_f0fe2d2404cdc6::t_2285ebb16a7941 1
+assets/dances/local-badassemotes-106.json
+  s_f0fe2d2404cdc6::t_cbcc51bed8075d 1
+assets/dances/local-badassemotes-107.json
+  s_f0fe2d2404cdc6::t_ed45d78ecda515 1
+assets/dances/local-badassemotes-108.json
+  s_f0fe2d2404cdc6::t_01c97bbd17f038 1
+assets/dances/local-badassemotes-109.json
+  s_f0fe2d2404cdc6::t_56678ac2ea7bee 1
+assets/dances/local-badassemotes-11.json
+  s_f0fe2d2404cdc6::t_16c66151494545 1
+assets/dances/local-badassemotes-110.json
+  s_f0fe2d2404cdc6::t_c90dcdc4a2e8e8 1
+assets/dances/local-badassemotes-111.json
+  s_f0fe2d2404cdc6::t_6e41e029894034 1
+assets/dances/local-badassemotes-112.json
+  s_f0fe2d2404cdc6::t_435532b8ee44f8 1
+assets/dances/local-badassemotes-113.json
+  s_f0fe2d2404cdc6::t_872b5dab391a91 1
+assets/dances/local-badassemotes-114.json
+  s_f0fe2d2404cdc6::t_96253c1cb85630 1
+assets/dances/local-badassemotes-115.json
+  s_f0fe2d2404cdc6::t_1de93b09e91895 1
+assets/dances/local-badassemotes-116.json
+  s_f0fe2d2404cdc6::t_4d99443a3240a9 1
+assets/dances/local-badassemotes-117.json
+  s_f0fe2d2404cdc6::t_86fd6e4e827853 1
+assets/dances/local-badassemotes-118.json
+  s_f0fe2d2404cdc6::t_458d2b9da6acf5 1
+assets/dances/local-badassemotes-119.json
+  s_f0fe2d2404cdc6::t_3cd1ff852c64f3 1
+assets/dances/local-badassemotes-12.json
+  s_f0fe2d2404cdc6::t_f91f03f38d1290 1
+assets/dances/local-badassemotes-120.json
+  s_f0fe2d2404cdc6::t_8072cd779a729e 1
+assets/dances/local-badassemotes-121.json
+  s_f0fe2d2404cdc6::t_e602161d1948fd 1
+assets/dances/local-badassemotes-122.json
+  s_f0fe2d2404cdc6::t_bcf519d00bf978 1
+assets/dances/local-badassemotes-123.json
+  s_f0fe2d2404cdc6::t_e7d7ab7e34a257 1
+assets/dances/local-badassemotes-124.json
+  s_f0fe2d2404cdc6::t_8ad7678f6758db 1
+assets/dances/local-badassemotes-125.json
+  s_f0fe2d2404cdc6::t_d27d12e7fcf07c 1
+assets/dances/local-badassemotes-126.json
+  s_f0fe2d2404cdc6::t_64867e68f56fff 1
+assets/dances/local-badassemotes-127.json
+  s_f0fe2d2404cdc6::t_7a6c73177c5b8a 1
+assets/dances/local-badassemotes-128.json
+  s_f0fe2d2404cdc6::t_77331bff800cff 1
+assets/dances/local-badassemotes-129.json
+  s_f0fe2d2404cdc6::t_f582aac569799d 1
+assets/dances/local-badassemotes-13.json
+  s_f0fe2d2404cdc6::t_e12bf77a3195c8 1
+assets/dances/local-badassemotes-131.json
+  s_f0fe2d2404cdc6::t_57144dcd366153 1
+assets/dances/local-badassemotes-132.json
+  s_f0fe2d2404cdc6::t_60f5d907520a1c 1
+assets/dances/local-badassemotes-133.json
+  s_f0fe2d2404cdc6::t_4f9ff54dfafb4e 1
+assets/dances/local-badassemotes-134.json
+  s_f0fe2d2404cdc6::t_c3006d5e1ec726 1
+assets/dances/local-badassemotes-135.json
+  s_f0fe2d2404cdc6::t_0ac4814545f367 1
+assets/dances/local-badassemotes-136.json
+  s_f0fe2d2404cdc6::t_3d7050174e5fcf 1
+assets/dances/local-badassemotes-137.json
+  s_f0fe2d2404cdc6::t_7ee10962fc97c2 1
+assets/dances/local-badassemotes-138.json
+  s_f0fe2d2404cdc6::t_348fd1bd68e93c 1
+assets/dances/local-badassemotes-139.json
+  s_f0fe2d2404cdc6::t_2f2cc5914c6389 1
+assets/dances/local-badassemotes-14.json
+  s_f0fe2d2404cdc6::t_411d844c6527a7 1
+assets/dances/local-badassemotes-140.json
+  s_f0fe2d2404cdc6::t_05c43b486779e7 1
+assets/dances/local-badassemotes-141.json
+  s_f0fe2d2404cdc6::t_7e77d7ac2a787e 1
+assets/dances/local-badassemotes-142.json
+  s_f0fe2d2404cdc6::t_cdb913992816b2 1
+assets/dances/local-badassemotes-143.json
+  s_f0fe2d2404cdc6::t_47a7746a3cdfab 1
+assets/dances/local-badassemotes-144.json
+  s_f0fe2d2404cdc6::t_a7d0b836738ac4 1
+assets/dances/local-badassemotes-145.json
+  s_f0fe2d2404cdc6::t_b709ddceaceb8a 1
+assets/dances/local-badassemotes-146.json
+  s_f0fe2d2404cdc6::t_cb124774f771d9 1
+assets/dances/local-badassemotes-147.json
+  s_f0fe2d2404cdc6::t_c4f05a84dd40ac 1
+assets/dances/local-badassemotes-149.json
+  s_f0fe2d2404cdc6::t_353c5c79826c5a 1
+assets/dances/local-badassemotes-15.json
+  s_f0fe2d2404cdc6::t_73372c8df213af 1
+assets/dances/local-badassemotes-150.json
+  s_f0fe2d2404cdc6::t_166999522bed49 1
+assets/dances/local-badassemotes-151.json
+  s_f0fe2d2404cdc6::t_6b6077c2f46854 1
+assets/dances/local-badassemotes-152.json
+  s_f0fe2d2404cdc6::t_ccd8da2d4ea9be 1
+assets/dances/local-badassemotes-16.json
+  s_f0fe2d2404cdc6::t_34a3a4dccf833e 1
+assets/dances/local-badassemotes-17.json
+  s_f0fe2d2404cdc6::t_212a9e3f0220f7 1
+assets/dances/local-badassemotes-18.json
+  s_f0fe2d2404cdc6::t_569b7a5a30e100 1
+assets/dances/local-badassemotes-19.json
+  s_f0fe2d2404cdc6::t_f1dc5a8a71a742 1
+assets/dances/local-badassemotes-2.json
+  s_f0fe2d2404cdc6::t_b5a3f45c78a488 1
+assets/dances/local-badassemotes-20.json
+  s_f0fe2d2404cdc6::t_4b1aaea1070f4c 1
+assets/dances/local-badassemotes-21.json
+  s_f0fe2d2404cdc6::t_ecdbfaa97c9cc5 1
+assets/dances/local-badassemotes-22.json
+  s_f0fe2d2404cdc6::t_068666eb3d0ae3 1
+assets/dances/local-badassemotes-23.json
+  s_f0fe2d2404cdc6::t_a11bdd1cc1ef77 1
+assets/dances/local-badassemotes-24.json
+  s_f0fe2d2404cdc6::t_be656da5353578 1
+assets/dances/local-badassemotes-25.json
+  s_f0fe2d2404cdc6::t_155cbc82ed4b27 1
+assets/dances/local-badassemotes-26.json
+  s_f0fe2d2404cdc6::t_de0934b3d46283 1
+assets/dances/local-badassemotes-27.json
+  s_f0fe2d2404cdc6::t_4b9a35b0ac5683 1
+assets/dances/local-badassemotes-28.json
+  s_f0fe2d2404cdc6::t_b5af283b5d2394 1
+assets/dances/local-badassemotes-29.json
+  s_f0fe2d2404cdc6::t_11b01926883c73 1
+assets/dances/local-badassemotes-3.json
+  s_f0fe2d2404cdc6::t_6790da48fc77ca 1
+assets/dances/local-badassemotes-30.json
+  s_f0fe2d2404cdc6::t_46b08455f5e09b 1
+assets/dances/local-badassemotes-31.json
+  s_f0fe2d2404cdc6::t_b747e8d73c96c0 1
+assets/dances/local-badassemotes-32.json
+  s_f0fe2d2404cdc6::t_6640bb4bac681d 1
+assets/dances/local-badassemotes-33.json
+  s_f0fe2d2404cdc6::t_f0db582c59ec90 1
+assets/dances/local-badassemotes-34.json
+  s_f0fe2d2404cdc6::t_54a30e3d4ee54b 1
+assets/dances/local-badassemotes-35.json
+  s_f0fe2d2404cdc6::t_889aa6dffa26ea 1
+assets/dances/local-badassemotes-36.json
+  s_f0fe2d2404cdc6::t_162d78ffbca842 1
+assets/dances/local-badassemotes-37.json
+  s_f0fe2d2404cdc6::t_0d299fc3ac9195 1
+assets/dances/local-badassemotes-38.json
+  s_f0fe2d2404cdc6::t_7de6afbc4dce06 1
+assets/dances/local-badassemotes-39.json
+  s_f0fe2d2404cdc6::t_fdf8fbe6aea04a 1
+assets/dances/local-badassemotes-4.json
+  s_f0fe2d2404cdc6::t_e2257ce7ae9773 1
+assets/dances/local-badassemotes-40.json
+  s_f0fe2d2404cdc6::t_755c96b76e8d0e 1
+assets/dances/local-badassemotes-41.json
+  s_f0fe2d2404cdc6::t_26111c49ec3374 1
+assets/dances/local-badassemotes-42.json
+  s_f0fe2d2404cdc6::t_d5e38671c4df4d 1
+assets/dances/local-badassemotes-44.json
+  s_f0fe2d2404cdc6::t_e78e890219b89c 1
+assets/dances/local-badassemotes-45.json
+  s_f0fe2d2404cdc6::t_c5c3e331b59256 1
+assets/dances/local-badassemotes-46.json
+  s_f0fe2d2404cdc6::t_3832fc41719342 1
+assets/dances/local-badassemotes-47.json
+  s_f0fe2d2404cdc6::t_9be70156aa3c45 1
+assets/dances/local-badassemotes-48.json
+  s_f0fe2d2404cdc6::t_70f7c83f919833 1
+assets/dances/local-badassemotes-49.json
+  s_f0fe2d2404cdc6::t_2006607eb56c76 1
+assets/dances/local-badassemotes-5.json
+  s_f0fe2d2404cdc6::t_27d023d504f6b1 1
+assets/dances/local-badassemotes-50.json
+  s_f0fe2d2404cdc6::t_b566f30c384344 1
+assets/dances/local-badassemotes-51.json
+  s_f0fe2d2404cdc6::t_33531ec52490f3 1
+assets/dances/local-badassemotes-52.json
+  s_f0fe2d2404cdc6::t_badb265313d5a0 1
+assets/dances/local-badassemotes-53.json
+  s_f0fe2d2404cdc6::t_b89d03315d1c8c 1
+assets/dances/local-badassemotes-54.json
+  s_f0fe2d2404cdc6::t_5149d593af172c 1
+assets/dances/local-badassemotes-55.json
+  s_f0fe2d2404cdc6::t_8befa133700c4b 1
+assets/dances/local-badassemotes-56.json
+  s_f0fe2d2404cdc6::t_93c464116db184 1
+assets/dances/local-badassemotes-57.json
+  s_f0fe2d2404cdc6::t_30c016ecba77de 1
+assets/dances/local-badassemotes-58.json
+  s_f0fe2d2404cdc6::t_77ad5ee8a593b8 1
+assets/dances/local-badassemotes-59.json
+  s_f0fe2d2404cdc6::t_35e9215d81cea6 1
+assets/dances/local-badassemotes-6.json
+  s_f0fe2d2404cdc6::t_cc98fc97523e5a 1
+assets/dances/local-badassemotes-60.json
+  s_f0fe2d2404cdc6::t_488647f34f026a 1
+assets/dances/local-badassemotes-61.json
+  s_f0fe2d2404cdc6::t_bdcc7a780942df 1
+assets/dances/local-badassemotes-62.json
+  s_f0fe2d2404cdc6::t_e73425c796f3c2 1
+assets/dances/local-badassemotes-63.json
+  s_f0fe2d2404cdc6::t_3a592e82388c6b 1
+assets/dances/local-badassemotes-64.json
+  s_f0fe2d2404cdc6::t_3c45c943ec5291 1
+assets/dances/local-badassemotes-65.json
+  s_f0fe2d2404cdc6::t_1dffa5e9194e56 1
+assets/dances/local-badassemotes-66.json
+  s_f0fe2d2404cdc6::t_161716ac1e4de3 1
+assets/dances/local-badassemotes-67.json
+  s_f0fe2d2404cdc6::t_6c4b77100d5759 1
+assets/dances/local-badassemotes-68.json
+  s_f0fe2d2404cdc6::t_8156280c355ac1 1
+assets/dances/local-badassemotes-69.json
+  s_f0fe2d2404cdc6::t_41628766521ac1 1
+assets/dances/local-badassemotes-7.json
+  s_f0fe2d2404cdc6::t_48961aa490f3e4 1
+assets/dances/local-badassemotes-70.json
+  s_f0fe2d2404cdc6::t_428d1bebe4b0bb 1
+assets/dances/local-badassemotes-71.json
+  s_f0fe2d2404cdc6::t_fa1eb26134acec 1
+assets/dances/local-badassemotes-72.json
+  s_f0fe2d2404cdc6::t_5e3920474d0110 1
+assets/dances/local-badassemotes-73.json
+  s_f0fe2d2404cdc6::t_6bf56b52603c1b 1
+assets/dances/local-badassemotes-74.json
+  s_f0fe2d2404cdc6::t_20b810cc0c53ed 1
+assets/dances/local-badassemotes-75.json
+  s_f0fe2d2404cdc6::t_3bd3f2a4319bca 1
+assets/dances/local-badassemotes-76.json
+  s_f0fe2d2404cdc6::t_ba5c023f916cd9 1
+assets/dances/local-badassemotes-77.json
+  s_f0fe2d2404cdc6::t_8a8d486b96003a 1
+assets/dances/local-badassemotes-78.json
+  s_f0fe2d2404cdc6::t_7ea16246adc51c 1
+assets/dances/local-badassemotes-79.json
+  s_f0fe2d2404cdc6::t_783ea277dc19f7 1
+assets/dances/local-badassemotes-8.json
+  s_f0fe2d2404cdc6::t_8dec07049058f2 1
+assets/dances/local-badassemotes-80.json
+  s_f0fe2d2404cdc6::t_65bc5dfa1fd34e 1
+assets/dances/local-badassemotes-81.json
+  s_f0fe2d2404cdc6::t_32657cd89eea43 1
+assets/dances/local-badassemotes-82.json
+  s_f0fe2d2404cdc6::t_0c15e50be14f0f 1
+assets/dances/local-badassemotes-83.json
+  s_f0fe2d2404cdc6::t_12e2e051afe2e7 1
+assets/dances/local-badassemotes-84.json
+  s_f0fe2d2404cdc6::t_5ff2ad5bd1564f 1
+assets/dances/local-badassemotes-85.json
+  s_f0fe2d2404cdc6::t_9640c0c7e982c7 1
+assets/dances/local-badassemotes-86.json
+  s_f0fe2d2404cdc6::t_58446dddbf0587 1
+assets/dances/local-badassemotes-87.json
+  s_f0fe2d2404cdc6::t_571f633302c041 1
+assets/dances/local-badassemotes-88.json
+  s_f0fe2d2404cdc6::t_548f2fadd2baff 1
+assets/dances/local-badassemotes-89.json
+  s_f0fe2d2404cdc6::t_da6c3add24e04f 1
+assets/dances/local-badassemotes-9.json
+  s_f0fe2d2404cdc6::t_ba1c93b237e928 1
+assets/dances/local-badassemotes-90.json
+  s_f0fe2d2404cdc6::t_939982e9c057bd 1
+assets/dances/local-badassemotes-91.json
+  s_f0fe2d2404cdc6::t_1568d3ef5e589a 1
+assets/dances/local-badassemotes-92.json
+  s_f0fe2d2404cdc6::t_a6c801c3214b8c 1
+assets/dances/local-badassemotes-93.json
+  s_f0fe2d2404cdc6::t_a9ccf1657bb07f 1
+assets/dances/local-badassemotes-94.json
+  s_f0fe2d2404cdc6::t_220667426822ec 1
+assets/dances/local-badassemotes-95.json
+  s_f0fe2d2404cdc6::t_688cb62905e310 1
+assets/dances/local-badassemotes-96.json
+  s_f0fe2d2404cdc6::t_bbd767b1ae744d 1
+assets/dances/local-badassemotes-97.json
+  s_f0fe2d2404cdc6::t_837d2250e2cebb 1
+assets/dances/local-badassemotes-98.json
+  s_f0fe2d2404cdc6::t_77d656940285d3 1
+assets/dances/local-badassemotes-99.json
+  s_f0fe2d2404cdc6::t_63e634a3575003 1
+assets/dances/local-badassupdate10and11-1.json
+  s_f0fe2d2404cdc6::t_d1665e9bc251e4 1
+assets/dances/local-badassupdate10and11-10.json
+  s_f0fe2d2404cdc6::t_b0cbe5d0a36168 1
+assets/dances/local-badassupdate10and11-11.json
+  s_f0fe2d2404cdc6::t_7fac7a3be44f38 1
+assets/dances/local-badassupdate10and11-12.json
+  s_f0fe2d2404cdc6::t_0c1d31ab1baf56 1
+assets/dances/local-badassupdate10and11-13.json
+  s_f0fe2d2404cdc6::t_72dbbec48819f8 1
+assets/dances/local-badassupdate10and11-14.json
+  s_f0fe2d2404cdc6::t_b31780fa16a68c 1
+assets/dances/local-badassupdate10and11-15.json
+  s_f0fe2d2404cdc6::t_508dbc976475e1 1
+assets/dances/local-badassupdate10and11-16.json
+  s_f0fe2d2404cdc6::t_fed374c3e63da3 1
+assets/dances/local-badassupdate10and11-17.json
+  s_f0fe2d2404cdc6::t_7135069858b464 1
+assets/dances/local-badassupdate10and11-18.json
+  s_f0fe2d2404cdc6::t_4c95ddb64135a4 1
+assets/dances/local-badassupdate10and11-19.json
+  s_f0fe2d2404cdc6::t_fa49b614596369 1
+assets/dances/local-badassupdate10and11-2.json
+  s_f0fe2d2404cdc6::t_4eb2577dfdd082 1
+assets/dances/local-badassupdate10and11-20.json
+  s_f0fe2d2404cdc6::t_162afbee68fe8e 1
+assets/dances/local-badassupdate10and11-21.json
+  s_f0fe2d2404cdc6::t_4876f2e04825d2 1
+assets/dances/local-badassupdate10and11-22.json
+  s_f0fe2d2404cdc6::t_d34c06433eeae4 1
+assets/dances/local-badassupdate10and11-23.json
+  s_f0fe2d2404cdc6::t_20385d9f590eb2 1
+assets/dances/local-badassupdate10and11-24.json
+  s_f0fe2d2404cdc6::t_2e4206ac1b978b 1
+assets/dances/local-badassupdate10and11-25.json
+  s_f0fe2d2404cdc6::t_25ddec39719535 1
+assets/dances/local-badassupdate10and11-26.json
+  s_f0fe2d2404cdc6::t_645772ef4c9531 1
+assets/dances/local-badassupdate10and11-27.json
+  s_f0fe2d2404cdc6::t_bd836353d8611d 1
+assets/dances/local-badassupdate10and11-28.json
+  s_f0fe2d2404cdc6::t_da4bd6f7a3a341 1
+assets/dances/local-badassupdate10and11-29.json
+  s_f0fe2d2404cdc6::t_e8faf4167f72dc 1
+assets/dances/local-badassupdate10and11-3.json
+  s_f0fe2d2404cdc6::t_2c57d7597bcbec 1
+assets/dances/local-badassupdate10and11-30.json
+  s_f0fe2d2404cdc6::t_aeaf5ccc5e695b 1
+assets/dances/local-badassupdate10and11-31.json
+  s_f0fe2d2404cdc6::t_73c8d5ed555757 1
+assets/dances/local-badassupdate10and11-32.json
+  s_f0fe2d2404cdc6::t_cbf2ec88644817 1
+assets/dances/local-badassupdate10and11-33.json
+  s_f0fe2d2404cdc6::t_a5a3257f4c0c3c 1
+assets/dances/local-badassupdate10and11-34.json
+  s_f0fe2d2404cdc6::t_cc8fb9eb58586d 1
+assets/dances/local-badassupdate10and11-35.json
+  s_f0fe2d2404cdc6::t_ff57c87b119cbe 1
+assets/dances/local-badassupdate10and11-36.json
+  s_f0fe2d2404cdc6::t_c2dca78a69e225 1
+assets/dances/local-badassupdate10and11-37.json
+  s_f0fe2d2404cdc6::t_2d07f04c8ba16e 1
+assets/dances/local-badassupdate10and11-38.json
+  s_f0fe2d2404cdc6::t_20a79d4daf4d81 1
+assets/dances/local-badassupdate10and11-39.json
+  s_f0fe2d2404cdc6::t_bd9383add23ee9 1
+assets/dances/local-badassupdate10and11-4.json
+  s_f0fe2d2404cdc6::t_c96fe10246ad68 1
+assets/dances/local-badassupdate10and11-40.json
+  s_f0fe2d2404cdc6::t_80fd3d3a5b74da 1
+assets/dances/local-badassupdate10and11-41.json
+  s_f0fe2d2404cdc6::t_4e7a3dc07e0ab0 1
+assets/dances/local-badassupdate10and11-42.json
+  s_f0fe2d2404cdc6::t_e5f3e307920d09 1
+assets/dances/local-badassupdate10and11-43.json
+  s_f0fe2d2404cdc6::t_9e3b7dff044968 1
+assets/dances/local-badassupdate10and11-44.json
+  s_f0fe2d2404cdc6::t_de580124f94419 1
+assets/dances/local-badassupdate10and11-45.json
+  s_f0fe2d2404cdc6::t_adb63924a07e40 1
+assets/dances/local-badassupdate10and11-46.json
+  s_f0fe2d2404cdc6::t_bf9bec07121c54 1
+assets/dances/local-badassupdate10and11-47.json
+  s_f0fe2d2404cdc6::t_1ac6b52c3d01c5 1
+assets/dances/local-badassupdate10and11-48.json
+  s_f0fe2d2404cdc6::t_7526141232c7ba 1
+assets/dances/local-badassupdate10and11-49.json
+  s_f0fe2d2404cdc6::t_ef144a0dd6d007 1
+assets/dances/local-badassupdate10and11-5.json
+  s_f0fe2d2404cdc6::t_8a543323f09e37 1
+assets/dances/local-badassupdate10and11-50.json
+  s_f0fe2d2404cdc6::t_8a662c8511c0d6 1
+assets/dances/local-badassupdate10and11-51.json
+  s_f0fe2d2404cdc6::t_1f6125c2e01358 1
+assets/dances/local-badassupdate10and11-52.json
+  s_f0fe2d2404cdc6::t_3619fe38ce725e 1
+assets/dances/local-badassupdate10and11-53.json
+  s_f0fe2d2404cdc6::t_eb5e224c5d5666 1
+assets/dances/local-badassupdate10and11-54.json
+  s_f0fe2d2404cdc6::t_0ff158cbe8b8d8 1
+assets/dances/local-badassupdate10and11-55.json
+  s_f0fe2d2404cdc6::t_74beb1fbb1585b 1
+assets/dances/local-badassupdate10and11-56.json
+  s_f0fe2d2404cdc6::t_a130508c5d7af7 1
+assets/dances/local-badassupdate10and11-57.json
+  s_f0fe2d2404cdc6::t_446a9f4d7a54ac 1
+assets/dances/local-badassupdate10and11-6.json
+  s_f0fe2d2404cdc6::t_46a1bf34173109 1
+assets/dances/local-badassupdate10and11-7.json
+  s_f0fe2d2404cdc6::t_d44e4f4ca3e487 1
+assets/dances/local-badassupdate10and11-8.json
+  s_f0fe2d2404cdc6::t_53d30779366c59 1
+assets/dances/local-badassupdate10and11-9.json
+  s_f0fe2d2404cdc6::t_6873a9855ea611 1
+assets/dances/local-braindamage-1.json
+  s_f0fe2d2404cdc6::t_a5a2b9fa38b3f3 1
+assets/dances/local-braindamage-2.json
+  s_f0fe2d2404cdc6::t_8cfbffc0c35efa 1
+assets/dances/local-braindamage-3.json
+  s_f0fe2d2404cdc6::t_4576ebd6eca74b 1
+assets/dances/local-braindamage-4.json
+  s_f0fe2d2404cdc6::t_42553e6017006f 1
+assets/dances/local-braindamage-5.json
+  s_f0fe2d2404cdc6::t_39444de2c4de5b 1
+assets/dances/local-braindamage-6.json
+  s_f0fe2d2404cdc6::t_9fff0cb95acd8b 1
+assets/dances/local-glizzyemote-1.json
+  s_f0fe2d2404cdc6::t_2dce305dc493cb 1
+assets/dances/local-glizzyemote-10.json
+  s_f0fe2d2404cdc6::t_304536f5560ca3 1
+assets/dances/local-glizzyemote-11.json
+  s_f0fe2d2404cdc6::t_356429adb99af0 1
+assets/dances/local-glizzyemote-12.json
+  s_f0fe2d2404cdc6::t_649347f15f1eda 1
+assets/dances/local-glizzyemote-13.json
+  s_f0fe2d2404cdc6::t_7eff6498560a86 1
+assets/dances/local-glizzyemote-14.json
+  s_f0fe2d2404cdc6::t_f598c2e50aa479 1
+assets/dances/local-glizzyemote-15.json
+  s_f0fe2d2404cdc6::t_569369dceb7e5e 1
+assets/dances/local-glizzyemote-16.json
+  s_f0fe2d2404cdc6::t_62e2c87de3c58e 1
+assets/dances/local-glizzyemote-17.json
+  s_f0fe2d2404cdc6::t_b3d3d2424722d2 1
+assets/dances/local-glizzyemote-18.json
+  s_f0fe2d2404cdc6::t_1616c226f9412b 1
+assets/dances/local-glizzyemote-2.json
+  s_f0fe2d2404cdc6::t_59afce1fae03af 1
+assets/dances/local-glizzyemote-3.json
+  s_f0fe2d2404cdc6::t_ebbaabd3cdf930 1
+assets/dances/local-glizzyemote-4.json
+  s_f0fe2d2404cdc6::t_dec9d013b82426 1
+assets/dances/local-glizzyemote-5.json
+  s_f0fe2d2404cdc6::t_2129e05a9565f1 1
+assets/dances/local-glizzyemote-6.json
+  s_f0fe2d2404cdc6::t_f431f7124d76ab 1
+assets/dances/local-glizzyemote-7.json
+  s_f0fe2d2404cdc6::t_39dc0b5db4e71e 1
+assets/dances/local-glizzyemote-8.json
+  s_f0fe2d2404cdc6::t_5d355748ddf6bf 1
+assets/dances/local-glizzyemote-9.json
+  s_f0fe2d2404cdc6::t_873bcb49bd2353 1
+assets/dances/local-peaceextras-1.json
+  s_f0fe2d2404cdc6::t_ff87720633c395 1
+assets/dances/local-peaceextras-2.json
+  s_f0fe2d2404cdc6::t_cdf0fc43346fd2 1
+assets/dances/local-thunderanimation-1.json
+  s_f0fe2d2404cdc6::t_bdb5499e86d41f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7c845451bd3598b340910a3757a2688295be7ba4",
+  "prompts": {},
+  "sessions": {
+    "s_f0fe2d2404cdc6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d7086b938ffehdObHDBEOodz3X",
+        "model": "deepseek-v4.1-flash-free"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
