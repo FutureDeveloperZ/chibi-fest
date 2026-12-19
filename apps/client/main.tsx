@@ -31,7 +31,8 @@ const sound=new Sound(initial)
 let notify=(s:string)=>console.warn(s)
 // The store and live events are paused. Keep previous unlocks and balances intact.
 const pages=new Set(['Play','Discover','Locker','Career','Settings','Social'])
-const invite=new URLSearchParams(location.search).get('room')??''
+const flags=new URLSearchParams(location.search)
+const invite=flags.get('room')??''
 let session:OnlineSession|undefined
 function App({stage,limitedGraphics}:{stage:Stage,limitedGraphics:boolean}){
  const [showGraphicsWarning,setShowGraphicsWarning]=useState(limitedGraphics)
@@ -171,7 +172,16 @@ if(graphics){
  window.addEventListener('pointerdown',sound.unlock,{once:true})
  window.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('button'))sound.click()})
  const stage=new Stage(initial,graphics.renderer,s=>notify(s),sound.dance)
- root.render(<App stage={stage} limitedGraphics={graphics.limited}/>)
+ const app=<App stage={stage} limitedGraphics={graphics.limited}/>
+ if(flags.has('perf')){
+  void import('../../packages/engine/perf').then(async ({Perf})=>{
+   stage.perf=new Perf(stage.renderer)
+   if(flags.has('bench')){
+    const {Benchmark}=await import('./benchmark')
+    root.render(<Benchmark stage={stage} sound={sound} original={initial}/>)
+   }else root.render(app)
+  }).catch(error=>{console.error('Unable to start performance tools',error);root.render(app)})
+ }else root.render(app)
 }else{
  root.render(<GraphicsUnavailable/>)
 }

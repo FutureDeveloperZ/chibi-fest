@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties,type PointerEvent} from 're
 import type {Controls} from '../../packages/engine/input'
 import type {Mode,Match,Player} from '../../packages/simulation/types'
 import {reloadTime} from '../../packages/simulation/roster'
+import {reviveTarget,reviveTime} from '../../packages/simulation/revive'
 import {nearStation} from '../../packages/simulation/zombies'
 import {firstPerson} from '../../packages/engine/perspective'
 import {hudBindings,type HudLayout} from '../../packages/progression/layout'
@@ -240,15 +241,17 @@ export function TouchControls({controls,mode,match,me,binds,layout,openEmotes}:P
     }
   }
 
-  const near=mode==='zombies'?nearStation(match,me):undefined
-  const canInteract=mode==='zombies'?Boolean(near&&(near.kind!=='window'||near.boards<4)):mode==='royale'&&(me.height>0||!me.maxAmmo)
-  const interactProgress=mode==='zombies'&&me.interacting>0?Math.min(1,me.interacting/.65):0
+  const rescue=mode==='zombies'&&reviveTarget(match,me)
+  const near=mode==='zombies'&&!me.downed&&!rescue?nearStation(match,me):undefined
+  const canInteract=mode==='zombies'?Boolean(rescue||near&&(near.kind!=='window'||near.boards<4)):mode==='royale'&&(me.height>0||!me.maxAmmo)
+  const interactProgress=rescue&&me.reviveTarget===rescue.id?me.reviveTicks/reviveTime(me):
+    mode==='zombies'&&me.interacting>0?Math.min(1,me.interacting/.65):0
   const reloadProgress=me.reload>0?Math.max(0,1-me.reload/reloadTime(me)):0
   const lowAmmo=me.maxAmmo>0&&me.ammo<=Math.max(1,me.maxAmmo*.23)&&!me.reload
   const alive=me.hp>0&&!me.height
 
   return <div className={'touch-layer'+(fp?' fp':' topdown')+(mode==='zombies'?' is-zombies':'')}>
-    <VirtualStick controls={controls} aim={false} sprintable={sprint} autoSprint={autoSprint} onSprintChange={setAutoSprint} layout={layout}/>
+    <VirtualStick controls={controls} aim={false} sprintable={sprint&&!me.downed} autoSprint={autoSprint&&!me.downed} onSprintChange={setAutoSprint} layout={layout}/>
 
     {alive&&<button type="button" aria-label="Emotes" className="touch-btn touch-emotes"
       {...hudBindings(layout,'emotes')} onClick={openEmotes}><Smile/></button>}
@@ -316,7 +319,8 @@ export function TouchControls({controls,mode,match,me,binds,layout,openEmotes}:P
 
       <button
         type="button"
-        aria-label="Interact"
+        aria-label={rescue?'Revive teammate':'Interact'}
+        disabled={!!me.downed}
         className={'touch-btn interact'+(canInteract?' ready':'')+(pressed.interact?' down':'')}
         {...hudBindings(layout,'interact')}
         style={{...hudBindings(layout,'interact').style,'--prog':interactProgress} as CSSProperties}

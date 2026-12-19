@@ -1,3 +1,4 @@
+import { clearRevive, revive, reviveTarget } from './revive.ts'
 import {defaultZombieMap,isZombieMap} from './maps.ts'
 import {isCoin} from './coin.ts'
 import { isKino } from './kino.ts'
@@ -5,7 +6,7 @@ import { dt, emit, rules, type Match, type MatchOptions, type Input, type Player
 import { buildMap, clamp, dist, slide, spawn, freeForAll } from './arena.ts'
 import { move } from './mobility.ts'
 import { player } from './roster.ts'
-import { attack, projectiles } from './combat.ts'
+import { attack, defeat, projectiles } from './combat.ts'
 import { think } from './bots.ts'
 import { arenaScore } from './objectives.ts'
 
@@ -121,7 +122,19 @@ function updatePlayer(s: Match, p: Player, inputs: Input[]) {
   const input = p.id < s.humans ? (inputs[p.id] ?? idle) : think(s, p)
   if (s.mode === 'strike' && objective(s, p, input)) return
   if (s.mode === 'zombies') {
-    if (riding(s, p.id)) return
+    if (p.downed) {
+      if (riding(s, p.id)) return
+      move(s, p, input)
+      attack(s, p, input)
+      return
+    }
+    if (riding(s, p.id)) return clearRevive(p)
+    if (input.interact && reviveTarget(s, p)) {
+      move(s, p, input)
+      revive(s, p, reviveTarget(s, p))
+      return
+    }
+    if (p.reviveTicks) clearRevive(p)
     interact(s, p, input)
     if (riding(s, p.id)) return
   }
@@ -167,6 +180,14 @@ export function step(s: Match, inputs: Input[] = []) {
     c.window = cool(c.window)
   }
   if (s.mode === 'strike' && strikeWait(s, inputs)) return
+  if (s.mode === 'zombies' && s.humans > 1) {
+    for (let slot = 0; slot < s.humans; slot++) {
+      const p = s.players[slot]
+      if (!p.downed) continue
+      p.downed = cool(p.downed)
+      if (!p.downed) defeat(s, p)
+    }
+  }
   for (const p of s.players) {
     updatePlayer(s, p, inputs)
     if (s.mode === 'strike' && s.phase === 'break') return

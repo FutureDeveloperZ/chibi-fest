@@ -423,7 +423,7 @@ export function waveSize({ round, humans }: Pick<Match, 'round' | 'humans'>) {
 export function waves(s: Match) {
   if (isCoin(s)) coinTick(s)
   if (isKino(s)) tickKino(s)
-  if (!s.players.some((p) => !p.team && p.hp > 0)) return finish(s, 1)
+  if (!s.players.some((p) => !p.team && p.hp > 0 && !p.downed)) return finish(s, 1)
   s.double = Math.max(0, s.double - dt)
   s.purge = Math.max(0, s.purge - dt)
   pickups(s)
@@ -462,6 +462,7 @@ export function waves(s: Match) {
     s.time = 8
     for (let i = 0; i < s.humans; i++) {
       const p = s.players[i]
+      if (p.downed) continue
       if (!p.hp) {
         Object.assign(p, survivorStart(s, p), {
           deck: 0,

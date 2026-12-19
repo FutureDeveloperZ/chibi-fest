@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { rescue } from '../simulation/revive'
 import { firstPerson, relative } from './perspective'
 import type { Profile } from '../progression'
 import type { Input, Mode, Player } from '../simulation/types'
@@ -64,7 +65,7 @@ export class FirstPersonRig implements Rig {
     this.crouch =
       this.initial || !this.prefs.motion ? target : T.MathUtils.damp(this.crouch, target, 26, dt)
     this.initial = false
-    const eye = p.deck + p.height + 1.42 + p.jumpHeight - this.crouch
+    const eye = p.deck + p.height + p.jumpHeight + (p.downed ? rescue.eye : 1.42 - this.crouch)
     c.position.set(p.x, eye + bob, p.z)
     c.rotation.set(pitch - 0.52 * this.airborne, -yaw, shake * 0.045, 'YXZ')
     c.fov = this.prefs.fov * (1 - 0.32 * this.aim) + (this.prefs.motion ? 7 * this.sprint : 0)

@@ -111,3 +111,98 @@ tab survival remain unverified. See the [raw profile readings](docs/maps/nino-th
 Run `npm run test:textures` to exercise the four configurations, inspect the
 requested files and capture the overlay. The production cache test in
 `npm run verify` checks variant dimensions against all source images.
+
+## Gameplay profiler
+
+Add `?perf` to the site URL before starting a match. It works in production
+and development. The client fetches and initializes the profiler only when
+the flag is present. The overlay refreshes twice a second and averages two
+seconds of gameplay. **COPY** and `window.perf.report()` return the last
+ten seconds of gameplay as plain text, with p50, p95 and worst for each
+bucket and device, GPU and build details. Paused, loading, hidden and menu
+frames are outside the sample. A frame interval over 500 ms clears the
+rolling window.
+
+| Bucket | Measurement |
+| --- | --- |
+| Frame | Time between consecutive stage animation callbacks |
+| Sim | Fixed-step update loop, with event time subtracted |
+| Events | Match event effects and audio |
+| Net | Online input and snapshot sampling |
+| Draw | CPU time for scene updates and both renderer passes |
+| UI | Synchronous React render and commit for the scheduled HUD update |
+| GPU | Asynchronous WebGL timer spanning shadows, main camera and viewmodel |
+| Idle | Time left after subtracting the measured CPU buckets from frame time |
+
+The UI measurement includes a synchronous React commit at the scheduled
+65 ms HUD update so render work is counted. GPU time can overlap CPU time.
+The GPU query pool has four slots. Missing, disjoint and unavailable GPU
+readings are omitted from aggregates. On iOS Safari, expect GPU to read
+`n/a`. The draw counters accumulate both render passes, including shadows
+when enabled. The DPR shown in the resolution product is capped at two.
+
+### Reading a capture
+
+- **GPU ≈ frame** suggests pixel throughput or expensive shaders. Lower the
+  resolution or use lighter materials.
+- **Draw high, GPU low** suggests CPU submission overhead. Inspect draw
+  calls and consider merging static meshes or instancing repeated parts.
+- **Sim high or steps/frame repeatedly above one** means simulation
+  catch-up. Inspect horde AI and collision costs alongside FPS.
+- **UI high** points to HUD React render or commit work.
+- **Idle high with GPU n/a** on iPhone can indicate a GPU bottleneck. Drop
+  resolution and repeat the same view. An FPS increase supports that
+  diagnosis. A display frame cap, browser scheduling and untimed work can
+  also contribute to idle.
+
+### Fixed benchmark
+
+Open `https://br.wolfies.org/?perf&bench` after deploying a build with the
+profiler. Use landscape and keep the tab visible throughout. The benchmark
+automatically plays every distinct map using seed 234657, Normal difficulty,
+one invincible human, and fixed bot rosters. Zombies starts at round 10 with
+24 live zombies. The human never fires. Camera movement and look are driven
+by simulation ticks. Low uses a fixed resolution preference of 0.68 with
+shadows and adaptive scaling disabled. The benchmark uses temporary settings
+and restores the previous settings on exit without recording profile changes
+or match rewards.
+
+Each map has eight seconds of warm-up and 30 seconds of measured gameplay.
+Load stalls and hidden intervals do not contribute to those windows. The
+first map repeats at the end, and a rise of more than 10% in its mean frame
+time triggers a thermal throttling warning. The full run takes about six
+minutes plus loading. **COPY** exports all rows and the device header. FPS
+is the reciprocal of mean frame time, and percentiles use nearest rank.
+
+#### Production phone runs
+
+| Required run | Device and build | Results |
+| --- | --- | --- |
+| Mid-range Android | Pending physical device and deployed profiler | Pending |
+| iPhone | Pending physical device and deployed profiler | Pending |
+
+### Draw budget
+
+Every sampled Low view must submit **at most 500 calls and 230,000
+triangles**, measured at 844 × 390 CSS pixels with device DPR 2 and Low's
+0.68 scale. Run `node tools/check.mjs --budget`. The standalone check runs
+against a temporary Vite development server and exits with status 1 if a
+view exceeds either limit. It renders eight headings at each configured
+spawn and station, including alternate station anchors, Strike sites and
+seeded Royale landings. Zombies doors are open to expose longer views.
+The sweep counts the world and viewmodel submissions with rasterizer discard
+enabled. This measures submission counts on the configured views.
+
+| Map | Views | Peak calls | Peak triangles | Peak triangle view (x, z, deck, heading) |
+| --- | ---: | ---: | ---: | --- |
+| Coin Rush | 1,512 | 60 | **325,400** | Jackpot (0, −31, 6, 180°) |
+| Nino Theater | 528 | 246 | 221,837 | AR (8.45, −24.35, 0, 180°) |
+| Relay Yard 07 | 48 | 23 | 34,165 | Spawn 2 (27, −7, 0, 90°) |
+| Lost Sector X | 48 | 24 | 29,341 | Spawn 2 (27, −7, 0, 90°) |
+| Tetra Dome | 48 | 24 | 29,341 | Spawn 2 (27, −7, 0, 90°) |
+| Ark Plaza | 64 | 31 | 37,826 | Spawn 1 (−27, −7, 0, 135°) |
+| Missilis Lab | 64 | 32 | 36,618 | Spawn 1 (−27, −7, 0, 135°) |
+| The Surface | 800 | 96 | 211,553 | Landing 57 (17.25, 4.5, 0, 45°) |
+
+The sweep currently fails on Coin Rush. The CLI reports the worst position
+and heading for both calls and triangles independently.

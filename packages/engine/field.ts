@@ -1,3 +1,4 @@
+import type { Perf } from './perf'
 import {paintAmmo} from './chalk'
 import { clear, sight } from '../simulation/arena'
 import { MuzzleLights } from '../rendering/lighting'
@@ -81,6 +82,7 @@ export class Field {
   private standby = new Map<string, Promise<Character>>()
   private nextWarm = 0
   private marks = new Map<number, T.Group>()
+  private downedMarks = new Map<number, T.Sprite>()
   private disposed = false
   private t = 0
   private shock = 0
@@ -196,9 +198,10 @@ export class Field {
       this.pending.delete(id)
     }
   }
-  async prepare(s: Match) {
+  async prepare(s: Match, preloadViewmodel = false) {
     await Promise.all([
       this.environment.ready,
+      preloadViewmodel ? this.view?.prepare(s.players[this.slot].weapon) : undefined,
       ...s.players
         .filter((p) => p.id === this.slot || s.mode !== 'royale')
         .map((p) => this.actor(p.id, p.character, s.mode === 'zombies' && p.team > 0)),
@@ -351,7 +354,9 @@ export class Field {
     }
   }
 
-  draw(r: T.WebGLRenderer, s: Match, dt: number, showWeapon = true) {
+  topDownHeading?: number
+
+  draw(r: T.WebGLRenderer, s: Match, dt: number, showWeapon = true, perf?: Perf) {
     this.t += dt
     this.warm(s)
     const t = this.t,
@@ -369,6 +374,12 @@ export class Field {
     this.shock *= Math.exp(-16 * dt)
     this.cam.aspect = innerWidth / innerHeight
     this.controls.rig.place(this.cam, me, dt, shake, me !== self)
+    if (!firstPerson && this.topDownHeading !== undefined) {
+      const distance = this.cam.position.z - me.z
+      this.cam.position.x = me.x + Math.sin(this.topDownHeading) * distance
+      this.cam.position.z = me.z + Math.cos(this.topDownHeading) * distance
+      this.cam.lookAt(me.x, 0, me.z)
+    }
     if (posing && firstPerson) {
       const bounds = isKino(s) ? galleryView(s, me.deck) : s
       // Pick an open direction at eye height to avoid putting the camera through cover.
@@ -418,6 +429,19 @@ export class Field {
     this.fx.visible = me.hp > 0 && !fp
     for (const p of s.players) {
       const show = p === me || (distance(p, me) < (fp ? 65 : 26) && p.height !== 60)
+      let downed = this.downedMarks.get(p.id)
+      const showDowned = Boolean(p.downed && p !== me && p.team === self.team)
+      if (showDowned && !downed) {
+        downed = marker('DOWNED', '#ff9a88')
+        downed.material.sizeAttenuation = false
+        downed.scale.set(0.19, 0.0475, 1)
+        this.downedMarks.set(p.id, downed)
+        this.scene.add(downed)
+      }
+      if (downed) {
+        downed.visible = showDowned
+        if (showDowned) downed.position.set(p.x, p.deck + p.height + 0.98, p.z)
+      }
       let a = this.actors.get(p.id)
       if (a && this.outfits.get(p.id) !== p.character) {
         if (this.hidden === p.id) {
@@ -451,7 +475,7 @@ export class Field {
         this.scene.add(g)
       }
       g.visible =
-        show && p.hp > 0 && (!fp || p !== me) && (s.mode !== 'zombies' || ally || this.prefs.contrast)
+        show && p.hp > 0 && !p.downed && (!fp || p !== me) && (s.mode !== 'zombies' || ally || this.prefs.contrast)
       g.children[0].visible = p.breach < 0
       g.children[1].visible = (!s.lift && !isKino(s)) || p.breach < 0
       a.root.visible = show && (p.hp > 0 || p.respawn > 3)
@@ -473,7 +497,7 @@ export class Field {
       if (fp) g.children[1].quaternion.copy(this.cam.quaternion)
       g.children[1].scale.x = Math.min(1, p.hp / 100)
       a.root.position.set(p.x, p.deck + p.height + p.jumpHeight, p.z)
-      a.root.scale.y = p.crouching ? 0.58 : 0.82
+      a.root.scale.y = p.downed ? 0.34 : p.crouching ? 0.58 : 0.82
       const facing = Math.atan2(p.aimX, p.aimZ)
       const turn = facing - a.root.rotation.y
       a.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-24 * dt))
@@ -569,11 +593,13 @@ export class Field {
       r.info.autoReset = false
     }
     try {
+      perf?.beginDraw()
       r.render(this.scene, this.cam)
       if (showWeapon && !posing) this.view?.render(r)
       if (import.meta.env?.DEV && r.domElement.dataset.mapTextures !== this.mapTextures)
         r.domElement.dataset.mapTextures = this.mapTextures
     } finally {
+      perf?.endGpu()
       r.info.autoReset = reset
     }
   }
@@ -603,6 +629,7 @@ export class Field {
         m.material.dispose()
       }
     })
+    this.downedMarks.clear()
     disposeTree(this.scene)
   }
 }

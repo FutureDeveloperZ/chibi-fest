@@ -1,5 +1,13 @@
 import {chromium} from 'playwright-core'
 import {mkdirSync,writeFileSync} from 'node:fs'
+if (process.argv.includes('--budget')) {
+  const { checkRenderBudget } = await import('./testing/render-budget.mjs')
+  await checkRenderBudget()
+} else {
+await checkOffline()
+}
+
+async function checkOffline() {
 const base='http://127.0.0.1:5188'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--no-sandbox']})
 const context=await browser.newContext({viewport:{width:1366,height:768}})
@@ -47,3 +55,4 @@ await btn('Replay');await btn('Start');await page.locator('.health').waitFor({ti
 await page.keyboard.press('Escape');await btn('Lobby');await page.reload();await btn('Career');await shot('career-saved')
 console.log('offline success',await page.evaluate(()=>JSON.parse(localStorage.festival).history))
 }finally{await browser.close()}
+}

@@ -10,7 +10,9 @@ Use Node 26.14 and npm. Change directory to the chibi-fest-reborn worktree and r
 
 ## Static host contract
 The Docker image serves `dist` through the Node server on port 3101. Deploy
-the entire build together at the HTTPS origin root. The server sends
+the entire build together at the HTTPS origin root. Pass the source commit as
+Docker build arg `BUILD_COMMIT` so profiler reports identify the source revision.
+The server sends
 `no-cache, must-revalidate` for HTML, `version.json`, `sw.js`, and public
 files. Vite's content-hashed files under `/assets/` receive
 `public, max-age=31536000, immutable`. Public assets use `?v=<buildId>`.

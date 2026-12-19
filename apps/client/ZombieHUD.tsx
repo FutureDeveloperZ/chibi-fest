@@ -13,6 +13,7 @@ import {devicePrompt} from '../../packages/simulation/kino-actions'
 import {powerName} from '../../packages/simulation/kino'
 import {nearStation, stationCost, waveSize} from '../../packages/simulation/zombies'
 import {maxUpgradeTier, upgradeLevel} from '../../packages/simulation/roster'
+import {rescue,reviveTarget,reviveTime} from '../../packages/simulation/revive'
 import {riding} from '../../packages/simulation/lift'
 import {reloadTime} from '../../packages/simulation/roster'
 import {Radar,bearing,location} from './TacticalMap'
@@ -96,8 +97,8 @@ function SquadMember({player,local}:{player:Player;local:boolean}){
   const character=getChar(player.character)
   const name=character.name.split(' - ')[0]
   const max=player.perks?.includes('Juggernog')?250:100
-  const ratio=Math.max(0,Math.min(1,player.hp/max))
-  const status=!ratio?'down':ratio<=.26?'critical':ratio<=.5?'injured':''
+  const ratio=player.downed?player.downed/rescue.bleedSeconds:Math.max(0,Math.min(1,player.hp/max))
+  const status=player.downed||!ratio?'down':ratio<=.26?'critical':ratio<=.5?'injured':''
   return <div className={'z-member '+status+(local?' local':' teammate')} style={{'--player':playerColors[player.id]} as CSSProperties}>
     <span className="z-portrait">
       <img style={portraitStyle(character.id)} src={versionedAsset(character.portrait)} alt={name} onError={e=>{e.currentTarget.hidden=true}}/>
@@ -110,9 +111,9 @@ function SquadMember({player,local}:{player:Player;local:boolean}){
         </span>
         {local?<span className="z-kills" aria-label={player.kills+' eliminations'}><Skull/>{player.kills}</span>:<span className="crew-name">{name}</span>}
       </div>
-      <div className="z-hp" aria-label={Math.max(0,Math.ceil(player.hp))+' health'}>
+      <div className="z-hp" aria-label={player.downed?'Downed, '+Math.ceil(player.downed)+' seconds left':Math.max(0,Math.ceil(player.hp))+' health'}>
         <span className="ink-track"><i style={{transform:'scaleX('+ratio+')'}}/></span>
-        <b>{player.hp>0?Math.ceil(player.hp):'KO'}</b>
+        <b>{player.downed?'DOWN':player.hp>0?Math.ceil(player.hp):'KO'}</b>
       </div>
       {local&&<div className={'z-sprint'+(player.exhausted?' depleted':'')} aria-label={'Stamina '+Math.round(player.stamina)}>
         <span className="ink-track"><i style={{transform:'scaleX('+player.stamina/100+')'}}/></span>
@@ -229,9 +230,12 @@ function instruction(s:Match,p:Player,q:Station):Instruction|undefined{
 }
 
 function Prompt({s,me,interactKey,onInteract,layout}:Pick<HUDProps,'s'|'me'|'interactKey'|'onInteract'|'layout'>){
-  const q=nearStation(s,me)
-  const action=q&&instruction(s,me,q)
-  if(!action||me.hp<=0)return null
+  if(me.hp<=0||me.downed)return null
+  const target=reviveTarget(s,me)
+  const q=target?undefined:nearStation(s,me)
+  const action:Instruction|undefined=target?{label:'Revive '+getChar(target.character).name.split(' - ')[0],hold:true}:q&&instruction(s,me,q)
+  if(!action)return null
+  const progress=target&&me.reviveTarget===target.id?me.reviveTicks/reviveTime(me):0
   const {label,locked,cost=0,hold,bonus}=action
   const interactive=!locked&&!!onInteract
   return <div
@@ -248,14 +252,26 @@ function Prompt({s,me,interactKey,onInteract,layout}:Pick<HUDProps,'s'|'me'|'int
       {!!cost&&<b>{cost} PT</b>}
       {!!bonus&&<b>+{bonus} PT</b>}
     </div>
-    {hold&&<div className="prompt-bar"><i style={{width:Math.min(100,me.interacting/.65*100)+'%'}}/></div>}
+    {target?<ReviveRing progress={progress}/>:hold&&<div className="prompt-bar"><i style={{width:Math.min(100,me.interacting/.65*100)+'%'}}/></div>}
+  </div>
+}
+
+function ReviveRing({progress}:{progress:number}){
+  const percent=Math.round(Math.max(0,Math.min(1,progress))*100)
+  return <div className="z-revive-ring" role="progressbar" aria-label="Revive progress" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+    <svg viewBox="0 0 28 28" aria-hidden="true">
+      <circle cx="14" cy="14" r="11"/>
+      <circle cx="14" cy="14" r="11" pathLength="100" strokeDasharray={percent+' 100'}/>
+    </svg>
+    <HeartPulse aria-hidden="true"/>
   </div>
 }
 
 export function ZombieHUD(props:HUDProps){
   const {s,me,pad,toggle,pause,layout}=props
   const travel=s.lift?.trip && riding(s,me.id)
-  const objective=me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+coinFloor(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
+  const helper=me.downed?s.players.slice(0,s.humans).find(p=>p.reviveTarget===me.id&&p.reviveTicks>0):undefined
+  const objective=me.downed?'Downed · '+Math.ceil(me.downed)+'s to bleed out':me.boothUntil?'Returning in '+Math.ceil((me.boothUntil-s.tick)/60)+'s':travel?'Lift · '+coinFloor(s.lift!.trip!.to):s.phase==='break'?'Round '+s.round+' in '+Math.ceil(s.time)+'s':null
   return <>
     <Radar s={s} me={me} pad={pad} toggle={toggle} layout={layout}/>
     <Heading s={s} me={me} layout={layout}/>
@@ -270,6 +286,8 @@ export function ZombieHUD(props:HUDProps){
     <Loadout {...props}/>
     <Effects s={s} me={me} layout={layout}/>
     <Prompt {...props}/>
-    {objective&&<div className="objective z-status" role="status">{objective}</div>}
+    {objective&&<div className={'objective z-status'+(me.downed?' z-bleedout':'')} role="status">
+      {objective}{helper&&<ReviveRing progress={helper.reviveTicks/reviveTime(helper)}/>}
+    </div>}
   </>
 }

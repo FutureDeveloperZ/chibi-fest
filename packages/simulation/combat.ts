@@ -1,3 +1,4 @@
+import { clearRevive, rescue } from './revive.ts'
 import { isCoin } from './coin.ts'
 import { dropKinds } from './drops.ts'
 import { dt, emit, random, type Match, type Player, type Bullet, type Input } from './types.ts'
@@ -20,7 +21,7 @@ export function damage(
   impactY?: number,
   abilityPower = amount,
 ) {
-  if (victim.hp <= 0 || victim.protection > 0 || victim.height > 0) return
+  if (victim.hp <= 0 || victim.downed || victim.protection > 0 || victim.height > 0) return
   const dealt = Math.min(amount, victim.hp + victim.shield)
   const absorbed = Math.min(victim.shield, amount)
   victim.shield -= absorbed
@@ -29,7 +30,7 @@ export function damage(
   if (source) {
     recordHit(s, source, victim, dealt)
     charge(source, abilityPower * 0.45)
-    if (source.active > 0 && source.role === 3 && source.hp > 0)
+    if (source.active > 0 && source.role === 3 && source.hp > 0 && !source.downed)
       source.hp = Math.min(
         source.perks?.includes('Juggernog') ? 250 : 100,
         source.hp + abilityPower * 0.25,
@@ -39,7 +40,8 @@ export function damage(
   }
   emit(s, 'hit', victim, source?.id ?? -1, victim.id, undefined, impactY)
   if (victim.hp > 0) return
-  if (victim.perks?.includes('Quick Revive')) {
+  const coOp = s.mode === 'zombies' && s.humans > 1 && !victim.team
+  if (!coOp && victim.perks?.includes('Quick Revive')) {
     victim.perks = victim.perks.filter((name) => name !== 'Quick Revive')
     victim.hp = victim.perks.includes('Juggernog') ? 250 : 100
     victim.protection = 4
@@ -50,6 +52,21 @@ export function damage(
     victim.perks = []
     victim.third = null
   }
+  if (coOp) {
+    Object.assign(victim, {
+      hp: 1, downed: rescue.bleedSeconds, vx: 0, vz: 0, dashTicks: 0,
+      sprinting: false, crouching: true, ads: false, interacting: 0, bash: 0, active: 0,
+    })
+    clearRevive(victim)
+    emit(s, 'interact', victim, victim.id, -1, 'Downed')
+    return
+  }
+  defeat(s, victim, source)
+}
+
+export function defeat(s: Match, victim: Player, source?: Player) {
+  victim.hp = victim.downed = 0
+  clearRevive(victim)
   victim.deaths++
   victim.vx = victim.vz = victim.dashTicks = 0
   victim.respawn = s.mode === 'strike' || s.mode === 'royale' || s.mode === 'zombies' ? 0 : 4
@@ -99,7 +116,7 @@ function launch(
 ) {
   const angle = Math.atan2(p.aimZ, p.aimX)
   const fps = s.mode === 'royale' || s.mode === 'zombies' || s.mode === 'strike'
-  const y = fps ? 1.42 + p.jumpHeight - (p.crouching ? 0.48 : 0) : 0.85
+  const y = fps ? (p.downed ? rescue.eye : 1.42 - (p.crouching ? 0.48 : 0)) + p.jumpHeight : 0.85
   if (p.ads) spread *= 0.4
   const boost = (p.boost ? 1.2 : 1) * (p.overclock ? 1.25 : 1) * (s.chains[p.team].active ? 1.3 : 1)
   for (let i = 0; i < count; i++) {
@@ -158,7 +175,7 @@ function burst(s: Match, p: Player) {
     case 2:
       launch(s, p, 3, 0.36, 38, 17, 10.5, 2.6, 1, 'pulse')
       for (const q of s.players)
-        if (q.team === p.team && dist(p, q) < 11) q.shield = Math.min(75, q.shield + 45)
+        if (q.team === p.team && !q.downed && dist(p, q) < 11) q.shield = Math.min(75, q.shield + 45)
       break
     case 3:
       p.shield = Math.min(75, p.shield + 25)
@@ -171,7 +188,7 @@ function burst(s: Match, p: Player) {
     case 5:
       emit(s, 'blast', p, p.id)
       for (const q of s.players) {
-        if (q.team === p.team && q.hp > 0 && dist(q, p) < 11)
+        if (q.team === p.team && q.hp > 0 && !q.downed && dist(q, p) < 11)
           q.hp = Math.min(q.perks?.includes('Juggernog') ? 250 : 100, q.hp + 45)
         if (q.team !== p.team && dist(q, p) < 6.5) {
           q.slow = 4
@@ -211,12 +228,12 @@ function bash(s: Match, p: Player) {
 
 export function attack(s: Match, p: Player, input: Input) {
   charge(p, 1.8 * dt)
-  if (s.mode === 'zombies' && !p.team) {
+  if (s.mode === 'zombies' && !p.team && !p.downed) {
     if (p.bash) return
     if (input.bash && !p.cooldown) return bash(s, p)
   }
-  if (input.skill && p.burst >= 100 && s.mode !== 'strike' && s.mode !== 'royale') burst(s, p)
-  if (input.grenade && !p.grenade && s.mode !== 'instagib' && s.mode !== 'royale') {
+  if (!p.downed && input.skill && p.burst >= 100 && s.mode !== 'strike' && s.mode !== 'royale') burst(s, p)
+  if (!p.downed && input.grenade && !p.grenade && s.mode !== 'instagib' && s.mode !== 'royale') {
     launch(s, p, 1, 0, 48, 19, 10, 3.25, 1, 'pulse')
     p.grenade = 8
     p.protection = 0

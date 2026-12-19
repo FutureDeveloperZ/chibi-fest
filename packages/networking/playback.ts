@@ -60,7 +60,7 @@ export class Playback {
   }
 
   private local(frame: Match, p: Player, input: Input | undefined, now: number, ms: number) {
-    if (!input || !p.hp || p.respawn || p.height || frame.phase === 'supply' || riding(frame, p.id)) {
+    if (!input || !p.hp || p.downed || p.respawn || p.height || frame.phase === 'supply' || riding(frame, p.id)) {
       this.predicted = undefined
       this.residual.x = this.residual.z = this.residual.deck = 0
       return p

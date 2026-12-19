@@ -44,6 +44,7 @@ const icons={
   lift:['#cba2ff','Lift','M0 -7 5 -1H-5ZM0 7 -5 1H5Z'],
   bench:['#ff9bdf','Upgrade','M-6 0V-3L0 -7 6 -3V0L0 -3ZM-6 6V3L0 -1 6 3V6L0 3Z'],
   supply:['#83d8ff','Supply','M-6 -4 -4 -7 -3 -4V4H-6ZM-1 -4 0 -7 2 -4V4H-1ZM4 -4 5 -7 7 -4V4H4ZM-6 5H7V7H-6Z'],
+  downed:['#ff8277','Downed teammate','M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z'],
   gate:['#ffb866','Gate','M-5 -7H5V7H-5ZM-3 -5V5H3V-5ZM0 -1H2V1H0Z'],
 } as const
 type Mark=keyof typeof icons
@@ -114,8 +115,9 @@ function Blueprint({s,me,mini=false,viewFloor}:{mini?:boolean;viewFloor?:number}
         </g>
       })}
       {s.players.slice(0,s.humans).filter(p=>p.id!==me.id&&p.hp>0&&(!s.lift||band(p.deck)===deck)).map(p=>
-        <g key={p.id} transform={'translate('+p.x+' '+p.z+') rotate('+bearing(p)+') scale('+scale+')'}>
-          <path d="M0 -1.3 1 .9 0 .6 -1 .9Z" fill="#55ecff" stroke="#06121f" strokeWidth=".21"/>
+        <g key={p.id} transform={'translate('+p.x+' '+p.z+') rotate('+(p.downed?0:bearing(p))+') scale('+scale+')'}>
+          {p.downed?<g transform="scale(.14)" aria-label="Downed teammate"><SymbolMark type="downed"/></g>:
+            <path d="M0 -1.3 1 .9 0 .6 -1 .9Z" fill="#55ecff" stroke="#06121f" strokeWidth=".21"/>}
         </g>)}
       {(!coin||coinBand(me.deck)===deck)&&<g transform={'translate('+me.x+' '+me.z+') rotate('+bearing(me)+') scale('+scale+')'}>
         {mini&&<path d="M0 0 -5 -7 Q0 -10 5 -7Z" fill="#cceeff34"/>}
@@ -154,6 +156,7 @@ export function TacticalMap({s,me,close}:Pilot&{close:()=>void}){
         {coin&&<div className="stair-key"><b>A</b> Bar <b>B</b> Arcade <b>C / D</b> Vault</div>}
         <div className="map-key">
           <span><Navigation2 fill="#ffd957"/>You</span><span><Navigation2 fill="#55ecff"/>Squad</span>
+          {s.humans>1&&<span><svg viewBox="-11 -11 22 22"><SymbolMark type="downed"/></svg>{icons.downed[1]}</span>}
           {legend.map(type=><span key={type}><svg viewBox="-11 -11 22 22"><SymbolMark type={type}/></svg>{icons[type][1]}</span>)}
         </div>
         <button onClick={close} autoFocus><ArrowLeft/>Close map<ChevronRight/></button>

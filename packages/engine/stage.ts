@@ -4,6 +4,7 @@ import * as T from 'three'
 import {loadCharacter,type Character} from '../characters'
 import {lineup} from '../plaza/layout'
 import {createPlaza} from '../plaza'
+import type {Perf} from './perf'
 import type {Profile} from '../progression'
 
 export function light(scene:T.Scene){
@@ -105,7 +106,8 @@ export class Stage{
  private prefs:Profile
  private samples=0
  private start=0
- match?:(dt:number)=>void
+ perf?:Perf
+ match?:(dt:number,seconds:number)=>void
  constructor(p:Profile,readonly renderer:T.WebGLRenderer,private report:(s:string)=>void,private danceAudio:(src?:string)=>void=()=>{}){
  this.prefs=p
  this.renderer.shadowMap.type=T.PCFShadowMap
@@ -166,8 +168,9 @@ export class Stage{
  private frame=(ms:number)=>{
  const seconds=(ms-this.last)/1000,dt=Math.min(.2,seconds);this.last=ms
  if(document.hidden)return
+ this.perf?.beginFrame()
  if(this.prefs.adaptive&&(this.match||this.page!=='Discover')&&this.budget.sample(seconds))this.resize()
- if(this.match)this.match(dt)
+ if(this.match)this.match(dt,seconds)
  else if(this.page!=='Discover'){
  this.elapsed+=dt
  const t=this.prefs.motion?this.elapsed:0,home=this.page==='Play'||this.page==='Social'
@@ -189,6 +192,7 @@ export class Stage{
  this.decor.position.y=.015*Math.sin(t*3)
  this.renderer.render(this.scene,this.camera)
  }
+ this.perf?.render(this.prefs.resolution,this.budget.scale)
  if(import.meta.env.DEV&&location.search.includes('profile')){
  this.samples++
  if(ms-this.start>=1000){

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { cpSync, existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
@@ -8,6 +9,11 @@ import { defineConfig } from 'vite'
 // Derive both the URL table and the emitted files from the same source dimensions.
 export default defineConfig(async ({ command }) => {
   const buildId = command === 'build' ? randomUUID() : ''
+  let commit = process.env.BUILD_COMMIT || process.env.GITHUB_SHA || process.env.RENDER_GIT_COMMIT || process.env.RAILWAY_GIT_COMMIT || process.env.SOURCE_COMMIT
+  if (!commit) {
+    try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() }
+    catch { commit = 'unknown' }
+  }
   const danceFolder = 'assets/dances'
   const localDances = await readFile(join(danceFolder, 'index.json'), 'utf8').then(JSON.parse).catch(error => {
     if (error.code !== 'ENOENT') throw error
@@ -39,7 +45,7 @@ export default defineConfig(async ({ command }) => {
     server: {
       fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/assets/dances/**'] },
     },
-    define: { __BUILD_ID__: JSON.stringify(buildId), __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
+    define: { __BUILD_COMMIT__: JSON.stringify(commit), __BUILD_ID__: JSON.stringify(buildId), __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
     plugins: [
       {
         name: 'build-version',

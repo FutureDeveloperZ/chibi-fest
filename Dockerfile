@@ -9,6 +9,7 @@ COPY packages ./packages
 COPY public ./public
 COPY tests ./tests
 COPY tools ./tools
+ARG BUILD_COMMIT
 RUN npm run build
 
 FROM node:22-bookworm-slim

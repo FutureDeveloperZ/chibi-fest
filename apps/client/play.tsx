@@ -1,3 +1,5 @@
+import {flushSync} from 'react-dom'
+import type {BenchmarkMatch} from './benchmark'
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import {Pause,ArrowUp,Zap,Shield,Footprints,Hand,RefreshCw,ArrowDownToLine,ArrowLeftRight} from 'lucide-react'
 import type {Stage} from '../../packages/engine/stage'
@@ -19,9 +21,9 @@ import {TouchControls} from './TouchControls'
 import {HudEditor} from './LazyHudEditor'
 import {enterMobileFullscreen,isFullscreenActive,isFullscreenSupported} from './MobileGuard'
 
-type Props=MenuProps&{initial?:Match,online?:OnlineSession,leader:boolean,slot:number,stage:Stage,sound:Sound,complete:(s:Match,i:number)=>void,exit:()=>void,restart:()=>void}
+type Props=MenuProps&{benchmark?:BenchmarkMatch,initial?:Match,online?:OnlineSession,leader:boolean,slot:number,stage:Stage,sound:Sound,complete:(s:Match,i:number)=>void,exit:()=>void,restart:()=>void}
 type Phase='Loading'|'Intro'|'Countdown'|'Play'|'Paused'|'Failed'
-export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,exit}:Props){
+export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,exit,benchmark}:Props){
  const [flash,mark]=useState(0),[callout,say]=useState(''),[hurt,damage]=useState(0)
  const [phase,set]=useState<Phase>('Loading'),[count,tick]=useState(3),[match,paint]=useState<Match>(),[run,retry]=useState(0),[editingHud,setEditingHud]=useState(false)
  const mode=initial?.mode??p.mode,rule=rules[mode],controls=useRef<Controls|null>(null),state=useRef<Phase>('Loading')
@@ -51,7 +53,7 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  state.current=next;set(next)
  const c=controls.current
  if(!c)return
- c.active=next==='Play'
+ c.active=next==='Play'&&!benchmark
  if(next!=='Play'){
   closeWheel()
   fieldRef.current?.stopEmote()
@@ -59,9 +61,9 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  }
  c.map=false
  if(next!=='Play')c.clear()
- else c.lock()
+ else if(!benchmark)c.lock()
  }
- function pause(){if(state.current==='Play')show('Paused');else if(state.current==='Paused')show('Play')}
+ function pause(){if(benchmark)return;if(state.current==='Play')show('Paused');else if(state.current==='Paused')show('Play')}
  useEffect(()=>{
  let dead=false,cleanup=()=>{}
  const c=new Controls({...p,mode},stage.renderer.domElement,pause)
@@ -69,13 +71,13 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  stage.stopEmote()
  show('Loading');say('');mark(0);damage(0)
  sound.track=mode
- const hide=()=>{if(!online&&document.hidden&&state.current==='Play')pause()}
+ const hide=()=>{if(benchmark){benchmark.skipDelta=true;return}if(!online&&document.hidden&&state.current==='Play')pause()}
  const mobileCheck=()=>{
-  if(online||state.current!=='Play'||!matchMedia('(pointer: coarse)').matches)return
+  if(benchmark||online||state.current!=='Play'||!matchMedia('(pointer: coarse)').matches)return
   if(window.innerHeight>window.innerWidth||(isFullscreenSupported()&&!isFullscreenActive()))pause()
  }
  const key=(event:KeyboardEvent)=>{
-  if(event.code==='KeyB'&&!event.repeat&&!wheelOpen.current&&!event.defaultPrevented)openWheel()
+  if(!benchmark&&event.code==='KeyB'&&!event.repeat&&!wheelOpen.current&&!event.defaultPrevented)openWheel()
  }
  window.addEventListener('keydown',key)
  document.addEventListener('visibilitychange',hide)
@@ -84,27 +86,36 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  async function load(){
  const [{createMatch,step},{Field}]=await Promise.all([import('../../packages/simulation/index'),import('../../packages/engine/field')])
  if(dead)return
- let s=initial??createMatch({mode,map:p.map,difficulty:p.difficulty,characters:[p.character],seed:Math.floor(Math.random()*4294967296)})
+ const perf=stage.perf
+ let s=benchmark?.match??initial??createMatch({mode,map:p.map,difficulty:p.difficulty,characters:[p.character],seed:Math.floor(Math.random()*4294967296)})
  c.rig.yaw=Math.atan2(s.players[slot].aimX,-s.players[slot].aimZ)
  c.rig.pitch=s.players[slot].pitch
  const field=new Field(s,slot,p,c);fieldRef.current=field;cleanup=()=>field.dispose()
  const input=()=>{
+  if(benchmark)return benchmark.input()
   const command=c.read()
   if(!online&&interruptsEmote(command))field.stopEmote()
   return command
  }
- await field.prepare(s)
+ await field.prepare(s,!!benchmark)
  if(dead)return
- const debug=import.meta.env.DEV&&!online&&new URLSearchParams(location.search).has('debug')
+ const debug=import.meta.env.DEV&&!benchmark&&!online&&new URLSearchParams(location.search).has('debug')
    ? await import('./practice') : undefined
  if(dead)return
  const panel=debug?.practice(s,field,stage.renderer)
- cleanup=()=>{panel?.dispose();field.dispose()}
+ cleanup=()=>{
+  if(benchmark&&perf)perf.onSample=undefined
+  panel?.dispose();field.dispose()
+ }
+ if(benchmark&&perf)perf.onSample=sample=>{
+  if(benchmark.sample(sample))stage.match=undefined
+ }
  field.draw(stage.renderer,s,0)
- show(online||run?'Countdown':'Intro');paint({...s});tick(3)
+ show(benchmark?'Play':online||run?'Countdown':'Intro')
+ paint({...s});tick(3)
  let remaining=3,acc=0,cool=0,until=0
  const events=()=>{
- const me=s.players[slot]
+ const started=perf?.start()
  for(const e of s.events){
  const feedback=field.event(e,s)
  if(e.type==='hit'&&e.id===slot)mark(performance.now()+190)
@@ -112,9 +123,16 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  if(e.message&&(e.id===slot||e.target===slot||e.type==='score'||(s.mode==='zombies'&&e.type==='pickup'))){say(e.message);until=performance.now()+1800}
  sound.event(s,e,slot,feedback)
  if(e.type==='hit'&&e.target===slot)void navigator.getGamepads?.().find(Boolean)?.vibrationActuator?.playEffect('dual-rumble',{duration:70,strongMagnitude:.26,weakMagnitude:.45}).catch(()=>{})
- }}
- stage.match=(dt)=>{
- c.poll()
+ }
+ perf?.end('events',started)
+ }
+ stage.match=(dt,seconds)=>{
+ if(!benchmark)c.poll()
+ else{
+  dt=benchmark.skipDelta||seconds>.5?0:seconds
+  benchmark.skipDelta=false
+ }
+ if(state.current==='Play')perf?.beginMatch()
  if(until&&performance.now()>until){say('');until=0}
  if(state.current==='Countdown'){
  remaining-=dt
@@ -123,8 +141,10 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
  if(remaining<=0)show('Play')
  }
  if(online){
+ const started=perf?.start()
  online.input(state.current==='Play'?input():{x:0,z:0,aimX:0,aimZ:0})
  const frame=online.sample()
+ perf?.end('net',started)
  if(frame){
   s=frame;events()
   if(s.tick>0&&state.current==='Countdown')show('Play')
@@ -132,21 +152,46 @@ export function Battle({p,patch,initial,online,leader,slot,stage,sound,complete,
   field.syncEmotes(s,online.emotes(),volume)
  }
  }else if(state.current==='Play'){
+ const simStarted=perf?.start()
+ const tickBefore=perf?s.tick:0
  const god=import.meta.env.DEV&&new URLSearchParams(location.search).has('god')
  acc+=panel?.advance(dt)??dt
  while(acc>=1/60&&!s.over){
   if(god){const me=s.players[slot];me.hp=me.perks?.includes('Juggernog')?250:100;me.protection=1;if(me.points<999999)me.points=999999}
   step(s,[input()]);events();acc-=1/60
  }
- if(s.over){stage.match=undefined;if(panel)exit();else complete(s,slot);return}
+ perf?.end('sim',simStarted,s.tick-tickBefore)
+ if(s.over){perf?.endDraw(false);stage.match=undefined;if(benchmark)benchmark.fail();else if(panel)exit();else complete(s,slot);return}
  }
- field.draw(stage.renderer,s,state.current==='Paused'?0:dt)
+ if(benchmark)benchmark.camera(field,c.rig)
+ const drawDt=state.current==='Paused'?0:dt
+ if(!perf)field.draw(stage.renderer,s,drawDt)
+ else{
+  const drawStarted=perf.start()
+  let drawn=false
+  try{
+   field.draw(stage.renderer,s,drawDt,true,perf)
+   drawn=state.current==='Play'
+  }finally{
+   perf.end('draw',drawStarted)
+   perf.endDraw(drawn)
+  }
+ }
  panel?.render(dt)
  cool-=dt
- if(cool<=0){if(state.current==='Play')sound.environment(s,slot);paint({...s});cool=.065}
+ if(cool<=0){
+  if(state.current==='Play')sound.environment(s,slot)
+  const started=perf?.start()
+  if(started===undefined)paint({...s})
+  else{
+   flushSync(()=>paint({...s}))
+   perf?.end('ui',started)
+  }
+  cool=.065
  }
  }
- void load().catch(e=>{console.error(e);if(!dead)show('Failed')})
+ }
+ void load().catch(e=>{console.error(e);if(!dead){if(benchmark)benchmark.fail(e);else show('Failed')}})
  // Changing tracks disposes the score and clears pause. Unpausing first restarts it on exit.
  return()=>{dead=true;fieldRef.current=null;window.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',hide);window.removeEventListener('resize',mobileCheck);document.removeEventListener('fullscreenchange',mobileCheck);stage.match=undefined;cleanup();c.dispose();sound.track='Play'}
  },[run])

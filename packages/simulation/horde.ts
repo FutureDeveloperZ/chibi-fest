@@ -8,7 +8,7 @@ import type { Match, Player, Point, Station } from './types.ts'
 export type Assignment = { q: Station; target: Player }
 
 export function available(s: Match, p: Player) {
-  return !p.team && p.hp > 0 && !p.boothUntil && !riding(s, p.id)
+  return !p.team && p.hp > 0 && !p.downed && !p.boothUntil && !riding(s, p.id)
 }
 
 function distance(s: Match, from: Point, target: Player) {

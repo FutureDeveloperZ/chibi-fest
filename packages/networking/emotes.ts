@@ -8,6 +8,6 @@ export function interruptsEmote(input: Input) {
 }
 
 export function canEmote(player: Player) {
-  return player.hp > 0 && !player.height && !player.jumpHeight && !player.interacting &&
+  return player.hp > 0 && !player.downed && !player.reviveTicks && !player.height && !player.jumpHeight && !player.interacting &&
     Math.hypot(player.vx, player.vz) <= 0.15
 }

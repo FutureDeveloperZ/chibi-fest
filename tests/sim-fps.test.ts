@@ -83,14 +83,16 @@ test('Zombies four-player squad shares gates, timed boosts and station state acr
   assert.equal(remote.players[4].team, 1)
   assert.equal(s.pending, 7)
 })
-test('Zombies continues after a teammate falls, restores them between waves and ends on a wipe', () => {
+test('Zombies continues after a teammate falls, restores them after bleed-out and ends on a wipe', () => {
   const s = createMatch({ mode: 'zombies', humans: 2 })
   for (let i = 0; i < 240; i++) step(s)
   const [a, b, enemy] = s.players
   damage(s, a, 100, enemy)
   step(s)
-  assert.equal(a.hp, 0)
+  assert.equal(a.hp, 1)
+  assert.ok(a.downed > 0)
   assert.ok(!s.over)
+  a.downed = 1 / 60
   s.pending = 0
   damage(s, enemy, 200, b)
   step(s)
@@ -100,6 +102,7 @@ test('Zombies continues after a teammate falls, restores them between waves and 
   assert.ok(s.events.some((e) => e.type === 'spawn' && e.id === a.id))
   a.protection = 0
   damage(s, a, 100)
+  b.protection = 0
   damage(s, b, 100)
   step(s)
   assert.ok(s.over)

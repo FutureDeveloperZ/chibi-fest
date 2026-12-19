@@ -76,6 +76,9 @@ export interface Player extends Point {
   character: string
   role: number
   hp: number
+  downed: number
+  reviveTarget: number
+  reviveTicks: number
   shield: number
   vx: number
   vz: number

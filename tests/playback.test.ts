@@ -91,3 +91,26 @@ test('casino station deltas update changed devices without modifying the previou
   assert.equal(applyFrame(spawned, snapshot()).players[3].character, 'c302_00')
   assert.equal(spawned.players[3].character, 'c301_00')
 })
+
+test('the local casualty uses authoritative movement until revived', () => {
+  const s = createMatch({ mode: 'zombies', humans: 2, map: 1 })
+  const track = new Playback()
+  const command = { x: 0, z: -1, aimX: 0, aimZ: -1 }
+  track.receive(s, 100)
+  track.command(1, 100, command)
+  assert.ok(track.sample(s, 0, command, 155)[0].z < s.players[0].z)
+
+  const down = structuredClone(s)
+  down.tick = 4
+  Object.assign(down.players[0], { hp: 1, downed: 30 })
+  track.receive(down, 166)
+  track.command(2, 166, command)
+  assert.equal(track.sample(down, 0, command, 200)[0].z, down.players[0].z)
+
+  const revived = structuredClone(down)
+  revived.tick += 4
+  Object.assign(revived.players[0], { hp: 100, downed: 0 })
+  track.receive(revived, 233)
+  track.command(3, 233, command)
+  assert.ok(track.sample(revived, 0, command, 280)[0].z < revived.players[0].z)
+})

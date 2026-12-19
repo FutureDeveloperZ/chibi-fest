@@ -124,6 +124,7 @@ type Frame = {
   spawned?: Player[]
   stations?: [number, Station][]
   bashes?: number[]
+  rescue?: [downedTicks: number, target: number, holdTicks: number][]
   jumps?: [number, boolean][]
   events: GameEvent[]
   removed?: number[]
@@ -220,6 +221,10 @@ export function encoder() {
       events,
       spawned,
       jumps,
+      rescue:
+        match.mode === 'zombies' && match.humans > 1
+          ? match.players.slice(0, match.humans).map(p => [Math.round(p.downed * 60), p.reviveTarget, p.reviveTicks])
+          : undefined,
       bashes:
         match.mode === 'zombies'
           ? match.players.slice(0, match.humans).map((p) => Math.round(p.bash * 60))
@@ -248,6 +253,12 @@ export function applyFrame(last: Match, frame: Frame): Match {
   const result = { ...last, ...frame.state, players, events: frame.events }
   frame.bashes?.forEach((ticks, i) => {
     if (players[i].bash !== ticks / 60) players[i] = { ...players[i], bash: ticks / 60 }
+  })
+  frame.rescue?.forEach(([downedTicks, reviveTarget, reviveTicks], i) => {
+    const p = players[i]
+    const downed = downedTicks / 60
+    if (p.downed !== downed || p.reviveTarget !== reviveTarget || p.reviveTicks !== reviveTicks)
+      players[i] = { ...p, downed, reviveTarget, reviveTicks }
   })
   frame.jumps?.forEach(([jumpVelocity, jumpHeld], i) => {
     players[i] = { ...players[i], jumpVelocity, jumpHeld }

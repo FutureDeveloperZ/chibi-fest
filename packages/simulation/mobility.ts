@@ -1,3 +1,4 @@
+import { rescue } from './revive.ts'
 import { clamp, slide } from './arena.ts'
 import { stats } from './roster.ts'
 import { dt, emit, type Match, type Player, type Input } from './types.ts'
@@ -14,7 +15,7 @@ function endurance(
   predict: boolean,
 ) {
   const running = Boolean(
-    input.dash &&
+    !p.downed && input.dash &&
     moving &&
     !p.ads &&
     !p.crouching &&
@@ -47,7 +48,7 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
   const pitch = i.pitch ?? 0
   p.pitch = firstPerson && Number.isFinite(pitch) ? clamp(pitch, -1.4, 1.4) : 0
   p.ads = firstPerson && Boolean(i.ads) && p.maxAmmo > 0 && !p.reload && !i.reload
-  p.crouching = firstPerson && Boolean(i.crouch)
+  p.crouching = firstPerson && Boolean(p.downed || i.crouch)
   const ax = axis(i.aimX),
     az = axis(i.aimZ),
     aim = Math.hypot(ax, az)
@@ -82,8 +83,9 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
     (s.chains[p.team].active ? 1.14 : 1)
   if (p.sprinting) speed = s.mode === 'royale' ? 16 : movement.sprint
   if (p.perks?.includes('Stamin-Up')) speed *= 1.08
-  if (p.ads) speed *= 0.62
-  if (p.crouching) speed *= 0.56
+  if (p.ads && !p.downed) speed *= 0.62
+  if (p.downed) speed *= rescue.crawlScale
+  else if (p.crouching) speed *= 0.56
   if (p.id >= s.humans) speed *= 0.75 + 0.06 * s.difficulty
   if (p.dashTicks) {
     x = p.dashX

@@ -19,7 +19,7 @@ const filters = {
   decals: /feedback/,
   effects: /feedback|zombie-audio|gunfire/,
   lighting: /feedback/,
-  multiplayer: /rooms|playback|sim-coop/,
+  multiplayer: /rooms|playback|sim-coop|revive/,
   persistence: /cloud-sync|maps/,
   ui: /client/,
   assets: /character-visuals|coin-geometry|kino/,

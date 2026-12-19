@@ -186,3 +186,20 @@ the active animation and attenuate peer music with distance.
 
 Both the API and the production server load emote durations from the
 checked-in catalog so match emote sync works without extra configuration.
+
+## Zombies co-op revives
+
+Lethal damage puts a co-op survivor into a 30-second last stand at 1 HP.
+The survivor loses perks, crawls at 20% movement speed, and can fire their
+equipped weapon. The horde targets standing survivors. A standing teammate
+within 1.5 m can hold Interact for 240 ticks, or 120 ticks with Quick Revive.
+Releasing Interact, losing the target, or going down clears the hold. The
+reviver cannot fire during the hold. Completion restores 100 HP and grants
+two seconds of protection. Bleed-out counts as a death and the survivor
+returns at the next round break. A squad wipe occurs as soon as every human
+is downed or dead. Solo Quick Revive still consumes the perk and self-revives
+the player.
+
+Bleed-out and hold progress are authoritative. Co-op snapshots carry them in
+the optional `rescue` field, preserving the actor tuple for cached clients.
+Playback uses the host's positions for the local survivor while downed.

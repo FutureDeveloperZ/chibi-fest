@@ -59,7 +59,7 @@ export class Viewmodel {
   private flash = glint()
   private loader = new GLTFLoader()
   private assets = new Map<Weapon, T.Group>()
-  private pending = new Set<Weapon>()
+  private pending = new Map<Weapon, Promise<void>>()
   private current?: Weapon
   private active?: T.Group
   private live = true
@@ -93,9 +93,13 @@ export class Viewmodel {
       this.ease = 1
       return
     }
-    if (this.pending.has(key)) return
-    this.pending.add(key)
-    void this.loader
+    return this.prepare(key)
+  }
+  prepare(key: Weapon) {
+    if (this.assets.has(key)) return
+    const existing = this.pending.get(key)
+    if (existing) return existing
+    const task = this.loader
       .loadAsync('/viewmodel/' + artwork[key] + '.glb')
       .then(({ scene }) => {
         if (this.disposed) {
@@ -108,6 +112,8 @@ export class Viewmodel {
       })
       .catch(() => console.warn('Viewmodel artwork unavailable:', key))
       .finally(() => this.pending.delete(key))
+    this.pending.set(key, task)
+    return task
   }
   update(p: Player, dt: number, motion: boolean, bob = true, reducedFlashes = false) {
     if (this.disposed) return
