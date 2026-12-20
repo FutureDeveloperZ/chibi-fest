@@ -107,3 +107,9 @@ SDP1 format and `battle-royale/public/portraits/<filename>.webp`. Existing
 roster IDs are skipped even if their files have changed. Run
 `node --test tests/character-update.test.mjs` to exercise isolated catalog and
 NKAS imports against a local test server.
+
+In the local development server, open `/?debug` and start a solo Zombies
+match. Press **F10** while facing open floor to spawn a friendly survivor bot
+with the Soline pistol. The practice panel shows its ammo. One practice bot
+can be active at a time. The shortcut is available only in offline development
+practice.

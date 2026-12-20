@@ -31,3 +31,5 @@ retains filtered noise for material impacts and sample load failures.
 Zombies survivors start with Soline’s pistol (`c071_00`). The existing
 standalone export supplies both the first-person viewmodel and the held prop.
 The pistol uses the CZ-52 recording shared with the SMG.
+The third-person pistol prop follows the right wrist. A support-arm pose lowers
+the left hand while the survivor is alive and standing or moving.

@@ -67,6 +67,14 @@ try {
     before,
   )
   assert.equal(await tick(), before + 1)
+  await page.keyboard.press('F10')
+  await page.waitForFunction(() =>
+    document.querySelector('aside pre')?.textContent.includes('Anis bot · HG · 12 loaded'),
+  )
+  await page.keyboard.press('F10')
+  await page.waitForFunction(() =>
+    document.querySelector('aside pre')?.textContent.includes('A practice bot is already active.'),
+  )
   await page.keyboard.press('F7')
   await page.waitForFunction(() => document.querySelector('.magazine b')?.textContent === '2')
   await page.keyboard.press('Escape')

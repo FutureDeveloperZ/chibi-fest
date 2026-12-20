@@ -672,3 +672,22 @@ test("custom emotes preserve the lobby outfit's mesh visibility", async (t) => {
   actor.play("talk_idle");
   assert.deepEqual(visibility(), expected);
 });
+
+test("pistol lowers the support arm and a rifle swap restores its animated pose", async () => {
+  const { actor, bones } = makeFakeCharacter("c012_00", { withHumanoid: true });
+  const upper = actor.sharedSkeleton.leftUpperArm!.node;
+  const initial = upper.quaternion.clone();
+  const before = bones.lHand!.getWorldPosition(new T.Vector3());
+  const cache = new WeaponPropCache(async (w) => makeWeaponScene(w).group);
+  const equipment = createEquippedItem(actor, cache);
+  equipment.sync({ weapon: "HG" });
+  await cache.acquire("HG").then((asset) => asset.release());
+  equipment.update();
+  const lowered = bones.lHand!.getWorldPosition(new T.Vector3());
+  assert.ok(lowered.y < before.y - 0.1);
+  equipment.sync({ weapon: "AR" });
+  assert.ok(upper.quaternion.equals(initial));
+  equipment.dispose();
+  cache.dispose();
+  actor.dispose();
+});

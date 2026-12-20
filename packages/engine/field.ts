@@ -489,6 +489,7 @@ export class Field {
         eq.sync({
           weapon: p.maxAmmo > 0 ? p.weapon : null,
           upgraded: Boolean(p.upgraded),
+          posePistol: p.hp > 0 && !p.downed,
           visible: a.root.visible && !actorEmoting && !(fp && p === me),
         })
       }

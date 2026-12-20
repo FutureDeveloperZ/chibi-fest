@@ -326,7 +326,7 @@ interface Anchor {
   mount: T.Group;
   parent: T.Object3D;
   bodyScale: number;
-  update(): void;
+  update(oneHanded?: boolean): void;
 }
 
 // Reusable scratch objects for zero per-frame allocations during anchor updates.
@@ -408,13 +408,19 @@ function createAnchor(actor: Character): Anchor {
       mount,
       parent: actor.root,
       bodyScale,
-      update() {
+      update(oneHanded) {
         if (!mount.parent) return;
         actor.root.updateMatrixWorld(true);
         _rootInv.copy(actor.root.matrixWorld).invert();
 
         rHand.getWorldPosition(_rPos).applyMatrix4(_rootInv);
         if (!finiteVec(_rPos)) return;
+        mount.position.copy(_rPos);
+        if (oneHanded) {
+          _fwd.set(0, 0, 1);
+          setMountBasis(mount, _fwd, _worldUp);
+          return;
+        }
 
         let hasLHand = false;
         let handDist = 0;
@@ -432,9 +438,6 @@ function createAnchor(actor: Character): Anchor {
           spine.getWorldPosition(_pelvisPos).applyMatrix4(_rootInv);
           if (finiteVec(_pelvisPos)) torsoZ = _pelvisPos.z;
         }
-
-        // Always anchor grip directly to the actual Right Hand in character-normalized space.
-        mount.position.copy(_rPos);
 
         // 1. Prefer Bip001 Prop1 orientation ONLY when Prop1 is physically near the hands
         //    and oriented like a held weapon (not parked 1-20m away, underground, or hanging).
@@ -549,9 +552,58 @@ function createAnchor(actor: Character): Anchor {
   };
 }
 
+/** Apply the support-arm pose after the mixer and release it before the next frame. */
+function pistolSupportArm(actor: Character) {
+  const arm = actor.sharedSkeleton.leftUpperArm?.node;
+  const forearm = actor.sharedSkeleton.leftForearm?.node;
+  const hand = actor.sharedSkeleton.leftHand?.node;
+  if (!arm || !forearm || !hand) return;
+
+  const upperPose = new T.Quaternion();
+  const lowerPose = new T.Quaternion();
+  const rotation = new T.Quaternion();
+  const origin = new T.Vector3();
+  const current = new T.Vector3();
+  const target = new T.Vector3();
+  let applied = false;
+
+  function point(bone: T.Object3D, child: T.Object3D, x: number, y: number, z: number) {
+    const parent = bone.parent;
+    if (!parent) return;
+    parent.worldToLocal(child.getWorldPosition(current));
+    current.sub(bone.position);
+    actor.root.localToWorld(target.set(x, y, z));
+    actor.root.getWorldPosition(origin);
+    parent.worldToLocal(target).sub(parent.worldToLocal(origin));
+    if (current.lengthSq() < 1e-10 || target.lengthSq() < 1e-10) return;
+    rotation.setFromUnitVectors(current.normalize(), target.normalize());
+    bone.quaternion.premultiply(rotation);
+  }
+
+  function restore() {
+    if (!applied) return;
+    arm!.quaternion.copy(upperPose);
+    forearm!.quaternion.copy(lowerPose);
+    applied = false;
+  }
+
+  return {
+    restore,
+    apply() {
+      restore();
+      upperPose.copy(arm.quaternion);
+      lowerPose.copy(forearm.quaternion);
+      point(arm, forearm, 0.18, -1, 0.05);
+      point(forearm, hand, 0.12, -1, 0.26);
+      applied = true;
+    },
+  };
+}
+
 export interface EquippedItemState {
   weapon: Weapon | null;
   upgraded?: boolean;
+  posePistol?: boolean;
   /** False hides and detaches the 3P prop (e.g. for local first-person camera / shadowOnly). */
   visible?: boolean;
   /**
@@ -577,7 +629,7 @@ export function isNativeWeaponMatch(
   weapon: Weapon,
   upgraded: boolean,
 ) {
-  return !upgraded && artwork[weapon] === characterId;
+  return weapon !== "HG" && !upgraded && artwork[weapon] === characterId;
 }
 
 /**
@@ -590,6 +642,8 @@ export function createEquippedItem(
   cache: WeaponPropCache = defaultCache,
 ): EquippedItemController {
   const anchor = createAnchor(actor);
+  const supportArm = pistolSupportArm(actor);
+  let posePistol = true;
   let mounted: MountedProp | null = null;
   let desiredWeapon: Weapon | null = null;
   let desiredUpgraded = false;
@@ -623,11 +677,13 @@ export function createEquippedItem(
     mounted.setBodyScale(anchor.bodyScale);
     anchor.mount.add(mounted.group);
     setDefaultHidden(true);
-    anchor.update();
+    anchor.update(weapon === "HG");
   }
 
   function sync(state: EquippedItemState) {
     if (disposed) return;
+    supportArm?.restore();
+    posePistol = state.posePistol ?? true;
     const weapon = state.weapon;
     const upgraded = Boolean(state.upgraded);
     const visible = state.visible ?? true;
@@ -715,7 +771,9 @@ export function createEquippedItem(
     sync,
     update() {
       if (disposed || !mounted || !desiredVisible) return;
-      anchor.update();
+      const pistol = mounted.weapon === "HG";
+      if (pistol && posePistol && desiredWeapon === "HG") supportArm?.apply();
+      anchor.update(pistol);
     },
     reset() {
       sync({ weapon: null, upgraded: false, visible: true });
@@ -723,6 +781,7 @@ export function createEquippedItem(
     dispose() {
       if (disposed) return;
       disposed = true;
+      supportArm?.restore();
       requestId++;
       loadingWeapon = null;
       failedWeapon = null;
