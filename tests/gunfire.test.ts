@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { weapons } from '../packages/simulation/weapons.ts'
+import { gunfireClips } from '../packages/audio/gunfire.ts'
 import { createMatch, step } from '../packages/simulation/index.ts'
 import { equip } from '../packages/simulation/roster.ts'
 import { encoder, applyFrame } from '../packages/networking/protocol.ts'
@@ -24,9 +24,9 @@ test('rocket launch and detonation remain distinct through network playback', ()
     ['fire', 'blast'],
   )
 })
-test('each firearm and explosion has distinct non-clipping audio with an immediate attack', () => {
+test('each recorded gunfire and explosion clip has distinct non-clipping audio with an immediate attack', () => {
   const seen = new Set<string>()
-  for (const name of [...Object.keys(weapons), 'blast']) {
+  for (const name of gunfireClips) {
     const wav = readFileSync('packages/audio/clips/' + name + '.wav')
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
     assert.equal(wav.readUInt16LE(22), 1)

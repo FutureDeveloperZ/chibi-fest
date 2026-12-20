@@ -10,7 +10,7 @@ export const roles = [
   ['c020', 'SR', 2, 'Recon Overcharge'],
   ['c022', 'SMG', 1, 'Signal Pulse'],
 ] as const
-export const ladder: Weapon[] = ['RL', 'MG', 'SG', 'SMG', 'AR', 'SR']
+export const ladder: Exclude<Weapon, 'HG'>[] = ['RL', 'MG', 'SG', 'SMG', 'AR', 'SR']
 export {stats}
 export const maxUpgradeTier = 3
 export const upgradeCosts = [5000, 15000, 30000] as const
@@ -142,7 +142,7 @@ export function player(s: Match, id: number, chosen?: string) {
         : s.mode === 'strike'
           ? 'SMG'
           : s.mode === 'zombies'
-            ? 'AR'
+            ? 'HG'
             : roles[role][1],
   )
   p.reserve = p.maxAmmo * 3

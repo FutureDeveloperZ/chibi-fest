@@ -2,7 +2,7 @@ import { dist, spawn } from './arena.ts'
 import { equip, ladder, stats } from './roster.ts'
 import { dt, emit, finish, type Input, type Match, type Player, type Weapon } from './types.ts'
 
-export const prices: Record<Weapon | 'armor' | 'kit', number> = {
+export const prices: Record<NonNullable<Input['buy']>, number> = {
   armor: 650,
   kit: 400,
   SMG: 1250,
@@ -137,7 +137,7 @@ export function strikeWait(s: Match, inputs: Input[]) {
       if (i.buy) buy(s, p, i.buy)
       else if (i.interact) buy(s, p, 'armor')
       else if (i.swap) {
-        const cycle = [...ladder, ...ladder].slice(ladder.indexOf(p.weapon) + 1)
+        const cycle = [...ladder, ...ladder].slice(ladder.findIndex((w) => w === p.weapon) + 1)
         const choice = cycle.find((w) => w !== p.weapon && p.points >= prices[w])
         if (choice) buy(s, p, choice)
       }

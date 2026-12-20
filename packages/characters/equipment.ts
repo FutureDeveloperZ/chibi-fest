@@ -12,13 +12,14 @@ export interface WeaponPlacement {
 }
 
 /**
- * Character-normalized scale and grip coordinates for the 6 viewmodel GLBs
+ * Character-normalized scale and grip coordinates for the viewmodel GLBs
  * (each GLB spans Z in [-0.5, +0.5] with muzzle at -Z and top at +Y).
  * Anchoring `grip` directly to Bip001 R Hand guarantees the weapon sits in the
  * character's hand across all 396 humanoid outfits regardless of rig scale or
  * parked/unsuitable Prop1 sockets.
  */
 export const WEAPON_PLACEMENTS: Record<Weapon, WeaponPlacement> = {
+  HG: { scale: 0.55, grip: [0, -0.12, 0.27] },
   AR: { scale: 0.98, grip: [0, -0.07, 0.22] },
   SG: { scale: 1.08, grip: [0, -0.08, 0.18] },
   RL: { scale: 1.24, grip: [0, -0.09, 0.2] },

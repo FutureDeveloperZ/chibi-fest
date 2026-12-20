@@ -107,7 +107,7 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
   p.vz = (p.z - beforeZ) / seconds
 }
 
-const mobility = { AR: 0.89, SG: 0.9, MG: 0.82, SMG: 0.96, SR: 0.79, RL: 0.82 }
+const mobility = { HG: 0.89, AR: 0.89, SG: 0.9, MG: 0.82, SMG: 0.96, SR: 0.79, RL: 0.82 }
 /** Air steering softens while airborne. A held jump cannot repeatedly trigger on landing. */
 function strikeMove(
   s: Match,

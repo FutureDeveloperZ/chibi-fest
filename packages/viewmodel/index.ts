@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Player, Weapon } from '../simulation/types'
 
 export const artwork: Record<Weapon, string> = {
+  HG: 'c071_00',
   AR: 'c010_00',
   SG: 'c011_00',
   RL: 'c012_00',
@@ -107,6 +108,7 @@ export class Viewmodel {
           return
         }
 
+        if (key === 'HG') scene.scale.setScalar(0.64)
         this.assets.set(key, scene)
         if (this.current === key) this.show(key)
       })
@@ -170,6 +172,7 @@ export class Viewmodel {
     this.pivot.position.y =
       -0.255 -
       crop +
+      (p.weapon === 'HG' ? 0.055 : 0) +
       breathing -
       0.075 * s -
       0.26 * this.ease -
@@ -191,7 +194,8 @@ export class Viewmodel {
       this.pivot.rotation.z -= 0.54 * strike
     }
     this.flash.visible = this.sparkle > 0
-    this.flash.position.set(0, 0.076, -0.51)
+    if (p.weapon === 'HG') this.flash.position.set(0, 0.085, -0.33)
+    else this.flash.position.set(0, 0.076, -0.51)
     this.flash.rotation.z = this.sparkle * 0.52
     this.flash.scale.setScalar(0.35 + 0.75 * this.sparkle)
     this.flash.material.opacity = this.sparkle

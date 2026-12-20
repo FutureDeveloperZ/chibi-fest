@@ -18,6 +18,23 @@ export interface WeaponDefinition {
   sound: readonly [cutoff: number, tail: number, level: number]
 }
 export const weapons = {
+  HG: {
+    ammo: 12,
+    reload: 1.15,
+    delay: 0.25,
+    speed: 26,
+    range: 16,
+    damage: 12,
+    zombies: { damage: 100, headMultiplier: 3 },
+    move: 1,
+    pellets: 1,
+    spread: 0,
+    pierce: 1,
+    splash: 0,
+    flight: 'instant',
+    flash: { duration: 0.05, radius: 4.1, kick: 0.85, color: 0xffbd75 },
+    sound: [3200, 0.12, 0.85],
+  },
   AR: {
     ammo: 28,
     reload: 1.35,

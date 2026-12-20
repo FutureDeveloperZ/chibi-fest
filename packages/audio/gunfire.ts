@@ -1,6 +1,7 @@
 import { weapons, type Weapon } from '../simulation/weapons'
 
-type Clip = Weapon | 'blast'
+export const gunfireClips = ['AR', 'SG', 'RL', 'MG', 'SR', 'SMG', 'blast'] as const
+type Clip = (typeof gunfireClips)[number]
 type Action = 'fire' | 'impact' | 'blast'
 
 /** Decode once on audio unlock. Keep the procedural voice for surface hits and failed loads. */
@@ -13,9 +14,8 @@ export class Gunfire {
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const data = this.noise.getChannelData(0)
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-    const clips: Clip[] = [...(Object.keys(weapons) as Weapon[]), 'blast']
     this.ready = Promise.all(
-      clips.map(async (name) => {
+      gunfireClips.map(async (name) => {
         try {
           const response = await fetch(new URL(`./clips/${name}.wav`, import.meta.url))
           if (!response.ok) throw Error(String(response.status))
@@ -48,7 +48,8 @@ export class Gunfire {
       filter = c.createBiquadFilter(),
       amp = c.createGain(),
       stereo = c.createStereoPanner()
-    const sample = impact ? undefined : this.clips.get(action === 'blast' ? 'blast' : weapon)
+    const clip = action === 'blast' ? 'blast' : weapon === 'HG' ? 'SMG' : weapon
+    const sample = impact ? undefined : this.clips.get(clip)
     source.buffer = sample ?? this.noise
     stereo.pan.value = Math.max(-1, Math.min(1, pan))
     const duration = impact ? 0.09 : tail * (theater ? 1.45 : 1)

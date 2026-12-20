@@ -65,7 +65,7 @@ export interface Input extends Point {
   grenade?: boolean
   interact?: boolean
   swap?: boolean
-  buy?: Weapon | 'armor' | 'kit'
+  buy?: Exclude<Weapon, 'HG'> | 'armor' | 'kit'
 }
 import type {Weapon} from './weapons.ts'
 export type {Weapon}

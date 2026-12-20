@@ -151,3 +151,22 @@ test('A full squad holds extra zombies in reserve and refills a freed slot', () 
     assert.ok(s.players[5].hp > 0)
   }
 })
+
+test('Every Zombies survivor starts with a loaded Soline pistol', () => {
+  for (const map of [1, 2]) {
+    const match = createMatch({ mode: 'zombies', map, humans: 4 })
+    for (const survivor of match.players) {
+      assert.equal(survivor.weapon, 'HG')
+      assert.equal(survivor.ammo, 12)
+      assert.equal(survivor.reserve, 36)
+    }
+  }
+  const match = createMatch({ mode: 'zombies', map: 1 })
+  const survivor = match.players[0]
+  const before = structuredClone(match)
+  attack(match, survivor, { x: 0, z: 0, aimX: 0, aimZ: -1, fire: true })
+  const remote = applyFrame(before, encoder()(match, match.events, true))
+  assert.equal(remote.players[0].ammo, 11)
+  assert.ok(remote.events.some((event) => event.type === 'fire' && event.weapon === 'HG'))
+  assert.equal(createMatch({ mode: 'strike' }).players[0].weapon, 'SMG')
+})
