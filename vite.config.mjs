@@ -5,14 +5,15 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { defineConfig } from 'vite'
+import { sourceCommit } from './packages/assets/build-commit.ts'
 
 // Derive both the URL table and the emitted files from the same source dimensions.
 export default defineConfig(async ({ command }) => {
   const buildId = command === 'build' ? randomUUID() : ''
-  let commit = process.env.BUILD_COMMIT || process.env.GITHUB_SHA || process.env.RENDER_GIT_COMMIT || process.env.RAILWAY_GIT_COMMIT || process.env.SOURCE_COMMIT
+  let commit = sourceCommit(process.env)
   if (!commit) {
     try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() }
-    catch { commit = 'unknown' }
+    catch { /* A hosting runtime can supply its commit when serving the build. */ }
   }
   const danceFolder = 'assets/dances'
   const localDances = await readFile(join(danceFolder, 'index.json'), 'utf8').then(JSON.parse).catch(error => {
@@ -45,18 +46,27 @@ export default defineConfig(async ({ command }) => {
     server: {
       fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/assets/dances/**'] },
     },
-    define: { __BUILD_COMMIT__: JSON.stringify(commit), __BUILD_ID__: JSON.stringify(buildId), __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
+    define: { __BUILD_COMMIT__: JSON.stringify(commit ?? 'unknown'), __BUILD_ID__: JSON.stringify(buildId), __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
     plugins: [
       {
         name: 'build-version',
         generateBundle() {
-          this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: buildId }) })
+          this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: buildId, commit }) })
         },
         transformIndexHtml: {
           order: 'post',
           handler(html) {
             return buildId ? html.replace('/manifest.webmanifest', '/manifest.webmanifest?v=' + buildId) : html
           },
+        },
+      },
+      {
+        name: 'preview-worker',
+        configurePreviewServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.url?.split('?')[0] === '/sw') req.url = req.url.replace('/sw', '/sw.js')
+            next()
+          })
         },
       },
       {

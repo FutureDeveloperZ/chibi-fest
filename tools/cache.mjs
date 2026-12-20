@@ -77,7 +77,7 @@ self.onfetch = event => {
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request, {cache:'no-cache'})
+        const response = await fetch(request, {cache:'no-store'})
         if (response.status < 500) return response
       } catch {}
       return (await (await caches.open(shellName)).match(key('/index.html', shell['/index.html']))) || Response.error()

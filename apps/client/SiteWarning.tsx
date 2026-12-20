@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Monitor, RefreshCw } from 'lucide-react'
 import './mobile-guard.css'
 
-function WarningDialog({ title, children, button, icon }: {
+function WarningDialog({ title, children, button, icon, action = () => location.reload() }: {
   title: string
   children: ReactNode
   button: string
   icon: ReactNode
+  action?: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -23,7 +24,7 @@ function WarningDialog({ title, children, button, icon }: {
       <div className="guard-icon" aria-hidden="true">{icon}</div>
       <h2 id={titleId}>{title}</h2>
       <p id={helpId}>{children}</p>
-      <button type="button" className="guard-cta" autoFocus onClick={() => location.reload()}>
+      <button type="button" className="guard-cta" autoFocus onClick={action}>
         <RefreshCw aria-hidden="true"/> {button}
       </button>
     </div>
@@ -37,9 +38,15 @@ export function GraphicsUnavailable() {
   </WarningDialog>
 }
 
-export function UpdateWarning() {
-  return <WarningDialog title="Update available" button="Refresh site" icon={<RefreshCw/>}>
+export function UpdateWarning({refresh}: {refresh: () => void}) {
+  return <WarningDialog title="Update available" button="Refresh site" icon={<RefreshCw/>} action={refresh}>
     Refresh the site to update.
+  </WarningDialog>
+}
+
+export function UpdatedNotice({dismiss}: {dismiss: () => void}) {
+  return <WarningDialog title="Game updated" button="Continue" icon={<RefreshCw/>} action={dismiss}>
+    You’re on the latest build.
   </WarningDialog>
 }
 

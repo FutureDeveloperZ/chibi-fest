@@ -8,3 +8,10 @@ export function versionedAsset(path: string): string {
   url.searchParams.set('v', buildId)
   return url.pathname + url.search + url.hash
 }
+
+export async function readBuildVersion(signal?: AbortSignal): Promise<{ version: string; commit?: string } | undefined> {
+  const response = await fetch('/version.json', { cache: 'no-store', signal })
+  if (!response.ok) return
+  const { version, commit } = await response.json()
+  if (typeof version === 'string' && version) return { version, commit: typeof commit === 'string' ? commit : undefined }
+}

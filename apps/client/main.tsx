@@ -1,7 +1,7 @@
 import { DefaultLoadingManager } from 'three'
 import { versionedAsset } from '../../packages/assets/version'
 import { useBuildUpdate } from './useBuildUpdate'
-import {GraphicsAdvisory,GraphicsUnavailable,UpdateWarning} from './SiteWarning'
+import {GraphicsAdvisory,GraphicsUnavailable,UpdatedNotice,UpdateWarning} from './SiteWarning'
 import {startGraphics} from './graphics'
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -36,7 +36,7 @@ const invite=flags.get('room')??''
 let session:OnlineSession|undefined
 function App({stage,limitedGraphics}:{stage:Stage,limitedGraphics:boolean}){
  const [showGraphicsWarning,setShowGraphicsWarning]=useState(limitedGraphics)
- const updateAvailable=useBuildUpdate()
+ const buildUpdate=useBuildUpdate()
  const [p,set]=useState(initial),[page,show]=useState(invite?'Social':'Play'),[error,warn]=useState(''),[status,statusChange]=useState('Local play'),[code,enter]=useState(invite),[room,update]=useState<Room>(),[game,start]=useState<{match?:Match,slot:number}>(),[result,finish]=useState<Result>(),[pop,open]=useState<Popup>(''),[muted,mute]=useState(false),[editingHud,setEditingHud]=useState(false),[cloud,setCloud]=useState<CloudSession>({configured:false,authenticated:false,user:null,profile:null}),[syncState,setSyncState]=useState<'idle'|'syncing'|'synced'|'error'>('idle'),[dismissedLogin,setDismissedLogin]=useState(()=>sessionStorage.getItem('cf_guest')==='1')
  const cloudReady=useRef(false)
  notify=warn
@@ -162,7 +162,8 @@ function App({stage,limitedGraphics}:{stage:Stage,limitedGraphics:boolean}){
   <button onClick={()=>{sessionStorage.setItem('cf_guest','1');setDismissedLogin(true)}}>Continue as guest</button>
  </div>}
  {showGraphicsWarning&&<GraphicsAdvisory dismiss={()=>setShowGraphicsWarning(false)}/>}
- {updateAvailable&&!room&&!editingHud&&!session&&<UpdateWarning/>}
+ {!room&&!editingHud&&!session&&(buildUpdate.available?<UpdateWarning refresh={buildUpdate.refresh}/>:
+   buildUpdate.applied&&<UpdatedNotice dismiss={buildUpdate.dismiss}/>)}
  <MobileGuard/>
  </div>
 }
@@ -185,4 +186,4 @@ if(graphics){
 }else{
  root.render(<GraphicsUnavailable/>)
 }
-if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>notify('Offline cache unavailable'))
+if(import.meta.env.PROD&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw',{updateViaCache:'none'}).catch(()=>notify('Offline cache unavailable'))

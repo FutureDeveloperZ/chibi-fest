@@ -10,11 +10,10 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  writeFileSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import sharp from 'sharp'
-import { preview } from 'vite'
+import { build as viteBuild, preview } from 'vite'
 import { chromium } from 'playwright-core'
 
 const root = mkdtempSync(resolve('.cache-test-'))
@@ -53,6 +52,10 @@ try {
     assert.equal(reduced.width, Math.round(width / 2), file)
     assert.equal(reduced.height, Math.round(height / 2), file)
   }
+  const nextDist = join(root, 'next')
+  await viteBuild({ logLevel: 'error', build: { outDir: nextDist, copyPublicDir: false } })
+  const version = JSON.parse(readFileSync(join(nextDist, 'version.json'), 'utf8')).version
+  assert.notEqual(version, JSON.parse(readFileSync('dist/version.json', 'utf8')).version)
   // Hard links keep the fixture small. Unlink before replacing a deployed file.
   for (const entry of readdirSync('dist', {
     recursive: true,
@@ -68,6 +71,7 @@ try {
   build()
   server = await preview({
     root,
+    configFile: resolve('vite.config.mjs'),
     preview: { host: '127.0.0.1', port: 0 },
     plugins: [
       {
@@ -185,22 +189,56 @@ try {
   console.log('Coin Rush: eight textures, no unrelated environment files')
   rmSync(dist + changed)
   copyFileSync(dist + '/environment/coin-noir.png', dist + changed)
-  const version = 'cache-test-next'
-  rmSync(dist + '/version.json')
-  writeFileSync(dist + '/version.json', JSON.stringify({ version }))
+  const savedInstallation = await context.storageState()
+  await page.locator('button.primary.big').click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await page.locator('.magazine b').waitFor({ timeout: 90_000 })
+  for (const file of [
+    'index.html',
+    'version.json',
+    ...readdirSync(join(nextDist, 'assets')).map((name) => 'assets/' + name),
+  ]) {
+    rmSync(join(dist, file), { force: true })
+    copyFileSync(join(nextDist, file), join(dist, file))
+  }
   build()
   requests.length = 0
-  await page.evaluate(async () => {
-    const changed = new Promise((resolve) => {
-      navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true })
-    })
-    await (await navigator.serviceWorker.ready).update()
-    document.dispatchEvent(new Event('visibilitychange'))
-    await changed
-  })
-  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => true))
+  try {
+    await page.waitForFunction(
+      async (version) => {
+        const keys = await caches.keys()
+        return (
+          navigator.serviceWorker.controller?.state === 'activated' &&
+          keys.includes('fest-shell-' + version)
+        )
+      },
+      version,
+      { timeout: 30_000 },
+    )
+  } catch (error) {
+    const workerState = await page.evaluate(async () => ({
+      worker: navigator.serviceWorker.controller?.scriptURL,
+      caches: await caches.keys(),
+      registrations: (await navigator.serviceWorker.getRegistrations()).map((reg) => ({
+        active: reg.active?.state,
+        installing: reg.installing?.state,
+        waiting: reg.waiting?.state,
+      })),
+    }))
+    console.error(
+      'Worker activation',
+      workerState,
+      requests.filter((path) => path === '/sw' || path === '/sw.js'),
+    )
+    throw error
+  }
   const update = page.getByRole('dialog', { name: 'Update available' })
-  await update.getByText('Refresh the site to update.').waitFor()
+  await page.locator('.magazine b').waitFor()
+  assert.equal(await update.count(), 0)
+  await page.getByRole('button', { name: 'Pause', exact: true }).evaluate((button) => button.click())
+  await page.getByRole('button', { name: 'Lobby', exact: true }).click()
+  await update.getByText('Refresh the site to update.').waitFor({ timeout: 10_000 })
   const reload = update.getByRole('button', { name: 'Refresh site', exact: true })
   assert.equal(await reload.evaluate((button) => document.activeElement === button), true)
   await page.screenshot({ path: join(warningCaptures, 'update-available.png') })
@@ -229,16 +267,39 @@ try {
       .update(readFileSync(dist + changed))
       .digest(),
   )
-  assert.deepEqual(
-    requests.filter((p) => /^\/(environment|characters|assets|plaza|viewmodel)\//.test(p)),
-    [changed],
-  )
+  assert.deepEqual(environment(), [changed])
   assert.deepEqual(await cached(), before)
   await Promise.all([page.waitForNavigation(), reload.click()])
   await menu.waitFor()
   assert.equal(await menu.inputValue(), '2')
   assert.ok(requests.includes('/'))
-  console.log('Cache Storage: only the changed texture was evicted and fetched again')
+  await update.waitFor({ state: 'hidden' })
+  assert.equal(await page.getByRole('dialog', { name: 'Game updated' }).count(), 0)
+
+  const reopened = await browser.newContext({
+    storageState: savedInstallation,
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  try {
+    const visit = await reopened.newPage()
+    await visit.goto(url)
+    const applied = visit.getByRole('dialog', { name: 'Game updated' })
+    await applied.waitFor({ timeout: 10_000 })
+    await visit.screenshot({ path: join(warningCaptures, 'game-updated.png') })
+    await applied.getByRole('button', { name: 'Continue' }).click()
+    assert.equal(await visit.evaluate(() => localStorage.getItem('festival:seen-build')), version)
+    await visit.reload()
+    await visit.getByRole('combobox', { name: 'Map' }).waitFor()
+    assert.equal(await applied.count(), 0)
+  } finally {
+    await reopened.close()
+  }
+  console.log(
+    'Open match survived the deployment, Refresh site preserved the preference, and mobile reopen showed Game updated once',
+  )
+  console.log('Cache Storage: only the changed map texture was evicted and fetched again')
 } finally {
   await browser?.close()
   await server?.close()

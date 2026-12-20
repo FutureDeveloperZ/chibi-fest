@@ -10,19 +10,26 @@ Use Node 26.14 and npm. Change directory to the chibi-fest-reborn worktree and r
 
 ## Static host contract
 The Docker image serves `dist` through the Node server on port 3101. Deploy
-the entire build together at the HTTPS origin root. Pass the source commit as
-Docker build arg `BUILD_COMMIT` so profiler reports identify the source revision.
-The server sends
-`no-cache, must-revalidate` for HTML, `version.json`, `sw.js`, and public
-files. Vite's content-hashed files under `/assets/` receive
+the entire build together at the HTTPS origin root. The build reads
+`BUILD_COMMIT` or the host's commit variable, including Coolify's
+`SOURCE_COMMIT`. If the Docker builder omits it, the Node server can fill it
+from the deployment environment when it serves `version.json`. The profiler
+accepts that runtime commit only when the response matches the running build ID.
+
+The server sends `no-cache, must-revalidate` for HTML, `version.json`, the
+canonical `/sw` worker, the compatibility route `/sw.js`, and public files.
+Serve both worker URLs as JavaScript on a static host. Vite's content-hashed files under `/assets/` receive
 `public, max-age=31536000, immutable`. Public assets use `?v=<buildId>`.
 On a static host, configure the same headers and serve missing asset paths as
 404s. Keep SDP files binary and preserve filename case.
 
-If a CDN sits in front of the app, bypass edge caching for HTML (including
-`/` and navigation routes), `/version.json`, and `/sw.js`. Honor origin
-headers and include the query string in public asset cache keys. Purge any
-previously cached HTML, version, or worker responses when enabling these rules.
+The origin sends CDN no-store headers on HTML, `/version.json`, `/sw` and
+`/sw.js`. The extensionless worker URL also avoids Cloudflare's default
+extension-based cache eligibility. If the zone has an overriding Cache Rule,
+set Cache eligibility to **Bypass cache** and Browser TTL to **Respect existing
+headers** for those routes on `br.wolfies.org`. Purge previously cached HTML,
+version, and worker responses once after changing the rule. Include the query
+string in public asset cache keys.
 Keep previous hashed bundles available during rolling deployments if the host
 supports this, so open tabs can finish lazy imports.
 
@@ -36,8 +43,8 @@ caches. Visit a map online with the intended roster before using it offline.
 
 1. Set `origin=https://your-game-host`. Run
    `curl -fsSI "$origin/"`, `curl -fsSI "$origin/index.html"`,
-   `curl -fsSI "$origin/version.json"` and `curl -fsSI "$origin/sw.js"`.
-   Each should report `Cache-Control: no-cache, must-revalidate`.
+   `curl -fsSI "$origin/version.json"`, `curl -fsSI "$origin/sw"` and
+   `curl -fsSI "$origin/sw.js"`. Each should report `Cache-Control: no-cache, must-revalidate`.
 2. Run `curl -fsS "$origin/version.json"` and
    `curl -fsS "$origin/" | grep -oE '/assets/[^"]+\.(js|css)'`.
    Run `curl -fsSI "$origin/assets/<filename>"` with a JS or CSS filename
@@ -47,7 +54,9 @@ caches. Visit a map online with the intended roster before using it offline.
    curl. Bring the tab back. The match should still be open. Return to the
    lobby, tap **Refresh site**, and confirm the preference survived and the prompt
    cleared. Repeat with a backgrounded title screen to check that the prompt
-   appears there on return. Keep browser caching enabled for both checks.
+   appears there on return. Then reopen with an installation that has seen
+   build A and verify **Game updated** appears once if the first page already
+   runs build B. Keep browser caching enabled throughout.
 4. For the first deployment from the legacy cache-first worker, an existing
    installation can show the old shell on its first navigation while the
    replacement installs. Reopen the game once the new worker is active.

@@ -1,5 +1,5 @@
 import type { WebGLRenderer } from 'three'
-import { buildId } from '../assets/version'
+import { buildId, readBuildVersion } from '../assets/version'
 
 declare const __BUILD_COMMIT__: string
 
@@ -41,6 +41,7 @@ export class Perf {
   private last?: number
   private refresh = 0
   private gpuName = 'n/a'
+  private commit = __BUILD_COMMIT__
   private overlay = document.createElement('div')
   private layout = document.createElement('style')
   private metrics = document.createElement('div')
@@ -52,6 +53,13 @@ export class Perf {
 
   constructor(private renderer: WebGLRenderer) {
     this.gl = renderer.getContext() as WebGL2RenderingContext
+    if (buildId && this.commit === 'unknown') {
+      void readBuildVersion(AbortSignal.timeout?.(5000))
+        .then((info) => {
+          if (info?.version === buildId && info.commit) this.commit = info.commit
+        })
+        .catch(() => {})
+    }
     this.originalAutoReset = renderer.info.autoReset
     renderer.info.autoReset = false
     this.restoreContext()
@@ -81,7 +89,8 @@ export class Perf {
       }
     `
     document.head.append(this.layout)
-    this.copy.style.cssText = 'pointer-events:auto;font:inherit;width:max-content;white-space:nowrap;padding:3px 8px;margin-top:1px'
+    this.copy.style.cssText =
+      'pointer-events:auto;font:inherit;width:max-content;white-space:nowrap;padding:3px 8px;margin-top:1px'
     this.copy.type = 'button'
     this.copy.textContent = 'COPY'
     this.copy.onclick = () => void this.copyReport()
@@ -279,7 +288,7 @@ export class Perf {
     return [
       navigator.userAgent,
       `Cores ${navigator.hardwareConcurrency ?? 'n/a'} | Device memory ${(navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 'n/a'} GiB | Screen ${screen.width}×${screen.height} | DPR ${devicePixelRatio}`,
-      `Canvas ${this.renderer.domElement.width}×${this.renderer.domElement.height} | GPU ${this.gpuName} | Commit ${__BUILD_COMMIT__} | Build ${buildId || 'dev'}`,
+      `Canvas ${this.renderer.domElement.width}×${this.renderer.domElement.height} | GPU ${this.gpuName} | Commit ${this.commit} | Build ${buildId || 'dev'}`,
     ].join('\n')
   }
 

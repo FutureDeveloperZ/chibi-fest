@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, resolve } from 'node:path'
+import { isCommit, sourceCommit } from '../../packages/assets/build-commit.ts'
 import { createApiHandler, readAuthConfig } from './auth'
 import { createMongoStore } from './db'
 import { serve } from './service'
@@ -35,6 +36,9 @@ const mime: Record<string, string> = {
 
 const staticDir = resolve(process.env.STATIC_DIR ?? 'dist')
 const hasStatic = existsSync(join(staticDir, 'index.html'))
+const metadataPath = join(staticDir, 'version.json')
+const buildMetadata = existsSync(metadataPath) ? JSON.parse(readFileSync(metadataPath, 'utf8')) : null
+if (buildMetadata && !isCommit(buildMetadata.commit)) buildMetadata.commit = sourceCommit(process.env)
 const host = process.env.HOST ?? (hasStatic ? '0.0.0.0' : '127.0.0.1')
 const port = setting('PORT', hasStatic ? 3101 : 8787, 65535)
 const players = Math.max(2, setting('ROOM_PLAYERS', 6, 100))
@@ -68,7 +72,9 @@ const server = createServer((req, res) => {
         res.end('Bad Request')
         return
       }
-      const rel = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '')
+      // Cloudflare's extension-based caching treats the extensionless worker as dynamic.
+      // Keep the legacy URL available to installed workers during the migration.
+      const rel = decoded === '/' ? 'index.html' : decoded === '/sw' ? 'sw.js' : decoded.replace(/^\/+/, '')
       let file = resolve(staticDir, rel)
       if (!file.startsWith(staticDir)) {
         res.writeHead(403)
@@ -90,9 +96,16 @@ const server = createServer((req, res) => {
         'Cache-Control': immutable
           ? 'public, max-age=31536000, immutable'
           : 'no-cache, must-revalidate',
+        ...(!immutable && (ext === '.html' || rel === 'version.json' || rel === 'sw.js')
+          ? { 'CDN-Cache-Control': 'no-store', 'Cloudflare-CDN-Cache-Control': 'no-store' }
+          : {}),
       })
       if (req.method === 'HEAD') {
         res.end()
+        return
+      }
+      if (rel === 'version.json' && buildMetadata) {
+        res.end(JSON.stringify(buildMetadata))
         return
       }
       createReadStream(file).pipe(res)
