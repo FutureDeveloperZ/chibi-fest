@@ -60,7 +60,23 @@ try {
   await button('Play').click()
   await page.keyboard.press('b')
   let wheel = page.getByRole('dialog', { name: 'Emote wheel' })
-  await wheel.getByRole('button', { name: '5 Cheer' }).waitFor()
+  const slot = wheel.getByRole('button', { name: '5 Cheer' })
+  const closeWheel = wheel.getByRole('button', { name: 'Close emote wheel' })
+  const instantWheel = await page.addStyleTag({
+    content: '.emote-dial button { transition: none }',
+  })
+  for (const control of [slot, closeWheel]) {
+    const restingBounds = await control.boundingBox()
+    await control.hover()
+    assert.deepEqual(await control.boundingBox(), restingBounds, 'Hover preserves wheel position')
+    await page.mouse.move(0, 0)
+    await control.focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    assert.ok(await control.evaluate((button) => button.matches(':focus-visible')))
+    assert.deepEqual(await control.boundingBox(), restingBounds, 'Focus preserves wheel position')
+  }
+  await instantWheel.evaluate((style) => style.remove())
   await page.keyboard.press('Escape')
   await wheel.waitFor({ state: 'detached' })
   for (const [id, name] of [

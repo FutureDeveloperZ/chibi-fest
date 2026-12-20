@@ -3,7 +3,8 @@
   background:repeating-conic-gradient(from -22.5deg,#214765f4 0deg 43.5deg,#87d0e285 44deg 45deg);
   border:2px solid #9cdee8a0;box-shadow:0 0 0 .42rem #102b46,0 1rem 3rem #0009;
   font:800 clamp(11px,2.1dvh,16px)/1.15 var(--condensed,Barlow,sans-serif)}
-.emote-overlay .emote-segment,.emote-overlay .emote-center{position:absolute;transform:translate(-50%,-50%);
+/* Keep wheel positioning above the shared button hover, focus and press transforms. */
+.emote-overlay .emote-dial :is(.emote-segment,.emote-center){position:absolute;transform:translate(-50%,-50%);
   display:flex;flex-direction:column;gap:.18em;align-items:center;justify-content:center;color:#f5fbff}
 .emote-overlay .emote-segment{width:23%;height:16%;padding:.15em;border:1px solid #94d7e65e;border-radius:.38rem;background:#112740;overflow:hidden}
 .emote-segment span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
