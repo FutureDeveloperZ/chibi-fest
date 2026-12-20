@@ -1,0 +1,25 @@
+apps/client/emote-wheel.css
+  s_d420ec0fd9c791::t_29f5aaa6e529a4 6-7
+PROGRESS.md
+  s_d420ec0fd9c791::t_c9980af21a0c13 14
+  s_d420ec0fd9c791::t_b336b5778902df 13
+tools/testing/lobby.mjs
+  s_d420ec0fd9c791::t_43e5ab890bb579 65-67,74-76,79
+  s_d420ec0fd9c791::t_c2e32301eb61e7 63-64,68-73,77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "818b555682050ae9097ff8c5f4ab349d9d3136f2",
+  "prompts": {},
+  "sessions": {
+    "s_d420ec0fd9c791": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29101-86c4-7b63-8138-3095010f59ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
