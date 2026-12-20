@@ -1,0 +1,24 @@
+TESTING.md
+  s_892380a1560611::t_0386ff1a98571f 41-43
+tests/character-visuals.test.ts
+  s_892380a1560611::t_af7768e394f991 6,640-673
+  s_892380a1560611::t_f1e19af3c5fa6c 674
+packages/characters/index.ts
+  s_892380a1560611::t_4b03364e368b6c 48,143-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3661e1d90623591e54cdf463b0328bd28574bd3a",
+  "prompts": {},
+  "sessions": {
+    "s_892380a1560611": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29102-70dd-7922-a63c-91dc3b56b064",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
