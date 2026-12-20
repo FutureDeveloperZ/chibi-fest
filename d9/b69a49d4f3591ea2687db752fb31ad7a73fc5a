@@ -1,0 +1,31 @@
+apps/client/PartyLobby.tsx
+  s_4ce444629a2329::t_831a16a8e0fe1a 47
+TESTING.md
+  s_4ce444629a2329::t_831a16a8e0fe1a 97-98
+tests/character-update.test.mjs
+  s_4ce444629a2329::t_99c09b6c289184 16,74-81,101,148-149
+docs/characters.md
+  s_4ce444629a2329::t_831a16a8e0fe1a 3
+tools/characters-import.py
+  s_4ce444629a2329::t_74f12fdc7d8329 47,65,70-76,149
+apps/client/menu.tsx
+  s_4ce444629a2329::t_831a16a8e0fe1a 72
+packages/characters/roster.json
+  s_4ce444629a2329::t_e6362f389e0eb7 2388,2394,2400,2406,2412,2418,2424,2430,2436,2442,2448,2454,2460,2466
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d9b69a49d4f3591ea2687db752fb31ad7a73fc5a",
+  "prompts": {},
+  "sessions": {
+    "s_4ce444629a2329": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2911f-1b6a-7c63-8e54-3663f211cab8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
