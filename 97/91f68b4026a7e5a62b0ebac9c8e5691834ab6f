@@ -1,0 +1,49 @@
+tests/zombie-scaling.test.ts
+  s_e4cda4ba67cce5::t_dbcfa6672dbeb4 154-172
+apps/client/ZombieHUD.tsx
+  s_4ce444629a2329::t_831a16a8e0fe1a 103,158
+packages/audio/gunfire.ts
+  s_e4cda4ba67cce5::t_63725d1d580b0d 3-4,18,51-52
+packages/characters/equipment.ts
+  s_e4cda4ba67cce5::t_2fd6e8a7efbfa3 15,22
+packages/simulation/mobility.ts
+  s_e4cda4ba67cce5::t_e9abfb8b45cb12 110
+packages/simulation/roster.ts
+  s_e4cda4ba67cce5::t_9ef71b3401c204 13,145
+packages/simulation/strike.ts
+  s_e4cda4ba67cce5::t_4b3ff5156b69ed 5,140
+packages/simulation/types.ts
+  s_e4cda4ba67cce5::t_31e570725bdf88 68
+packages/simulation/weapons.ts
+  s_e4cda4ba67cce5::t_363d30864fc1b8 21-37
+packages/viewmodel/index.ts
+  s_e4cda4ba67cce5::t_860d0af4784cff 7,111,175,197-198
+tests/gunfire.test.ts
+  s_e4cda4ba67cce5::t_be5c206d1c8aab 4,27,29
+tests/simulation.test.ts
+  s_e4cda4ba67cce5::t_43adbbd4d6e0e9 187,195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9791f68b4026a7e5a62b0ebac9c8e5691834ab6f",
+  "prompts": {},
+  "sessions": {
+    "s_4ce444629a2329": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2911f-1b6a-7c63-8e54-3663f211cab8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_e4cda4ba67cce5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28c3c-aceb-7ea2-aea7-bce36e5f8eb4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
