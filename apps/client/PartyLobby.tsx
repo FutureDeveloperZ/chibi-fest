@@ -1,5 +1,4 @@
 import { versionedAsset } from '../../packages/assets/version'
-import {portraitStyle} from './portrait'
 import {useState} from 'react'
 import {Check,ChevronRight,Copy,Crown,Globe2,KeyRound,LogOut,MessageCircle,Users,X} from 'lucide-react'
 import type {OnlineSession, RequestRoom} from '../../packages/networking'
@@ -45,7 +44,7 @@ export function PartyLobby({session,p,patch,room,code,enter,go,status,join,ready
         {chat?<PartyFeed room={room} session={session}/>:<>
           <div className="members">
             {room.players.map(m=><div key={m.slot} className="member-line">
-              <img style={portraitStyle(getChar(m.character).id)} src={versionedAsset(getChar(m.character).portrait)} alt=""/>
+              <img src={versionedAsset(getChar(m.character).portrait)} alt=""/>
               <div><b>{m.name}{room.leader===m.slot&&<Crown aria-label="Leader" fill="currentColor"/>}</b>
                 <span>{getChar(m.character).name}</span></div>
               <span className={m.ready&&m.connected?'ready':'waiting'}>{!m.connected?'Away':m.ready?<><Check/>Ready</>:'Not ready'}</span>

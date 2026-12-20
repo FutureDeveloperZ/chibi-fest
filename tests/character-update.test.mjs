@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import sharp from "sharp";
 
 test("character updates preserve existing entries and skip installed packs", (t) => {
   const root = mkdtempSync(join(tmpdir(), "chibi-update-"));
@@ -70,10 +71,14 @@ test("character updates preserve existing entries and skip installed packs", (t)
 test("NKAS updates download only missing packs and convert portraits", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "chibi-nkas-"));
   const requests = [];
-  const png = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-    "base64",
-  );
+  const png = await sharp({
+    create: {
+      width: 256,
+      height: 512,
+      channels: 4,
+      background: { r: 128, g: 64, b: 32, alpha: 1 },
+    },
+  }).png().toBuffer();
   const pack = readFileSync("public/characters/c010_00/c010_00.sdp");
   const server = createServer((req, res) => {
     requests.push(req.url);
@@ -93,7 +98,7 @@ test("NKAS updates download only missing packs and convert portraits", async (t)
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ c000_00: "Existing", c010_00: "Test" }));
     } else if (req.url === "/chibi/packs/c010_00.sdp") res.end(pack);
-    else if (req.url === "/chibi/characters/c010_00.png") res.end(png);
+    else if (req.url === "/chibi/characters/mi_c010_00_s.png") res.end(png);
     else {
       res.statusCode = 404;
       res.end();
@@ -140,6 +145,8 @@ test("NKAS updates download only missing packs and convert portraits", async (t)
   );
   assert.equal(portrait.subarray(0, 4).toString(), "RIFF");
   assert.equal(portrait.subarray(8, 12).toString(), "WEBP");
+  const { width, height } = await sharp(portrait).metadata();
+  assert.deepEqual([width, height], [256, 256]);
   assert.deepEqual(
     readFileSync(join(root, "public/characters/c010_00/c010_00.sdp")),
     pack,

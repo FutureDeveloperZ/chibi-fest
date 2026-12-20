@@ -94,7 +94,8 @@ sum to more than 15. At least eight must change on each map.
 Run `npm run characters:update -- --check` to list new IDs directly from
 NKAS, or omit `--check` to download missing packs, convert portraits to WebP
 and update the roster. The source is `https://nkas.einkk.moe/chibi/`, which
-reads NKAS's manifest, names, packs and full-art portraits. Python 3 with
+reads NKAS's manifest, names, packs and medium portraits (`mi_<id>_s.png`).
+The importer crops those portraits to 256 × 256 WebP tiles. Python 3 with
 Pillow is required. To use a trusted HTTPS root serving the older catalog
 layout instead, run `npm run characters:update -- https://example.org/my-packs --check`
 and remove `--check` to download.

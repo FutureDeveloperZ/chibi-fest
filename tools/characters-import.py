@@ -44,7 +44,7 @@ if nkas:
     if parsed.hostname == 'nkas.einkk.moe':
         api_base = 'https://nkas-l2d.pages.dev'
         pack_base = 'https://nkas-chibis.pages.dev'
-        art_base = 'https://nkas.einkk.moe/characters'
+        art_base = 'https://nkas.pages.dev/characters'
     else:
         api_base = pack_base = args.source.rstrip('/')
         art_base = api_base + '/characters'
@@ -62,15 +62,18 @@ if nkas:
 else:
     catalog = json.loads(read('battle-royale/data/catalog.json'))
 
-def nkas_portrait(code):
-    data = read(f'{code}.png', 8_000_000, art_base)
+def square_portrait(data, code):
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise ValueError('Invalid PNG portrait: ' + code)
     image = Image.open(io.BytesIO(data)).convert('RGBA')
     width, height = image.size
-    if not width or not height:
-        raise ValueError('Empty portrait: ' + code)
-    image = image.resize((256, round(height * 256 / width)), Image.LANCZOS)
+    if height < width or width < 256:
+        raise ValueError('Unexpected medium portrait dimensions: ' + code)
+    # Frame the face near the top of the bust art without enlarging the source.
+    top = round((height - width) / 5)
+    image = image.crop((0, top, width, top + width))
+    if width > 256:
+        image = image.resize((256, 256), Image.LANCZOS)
     output = io.BytesIO()
     image.save(output, 'WEBP', quality=90, method=6)
     return output.getvalue()
@@ -143,8 +146,7 @@ for row in catalog:
     audit[code] = inspect(data)
     pending[dest / code / (code+'.sdp')] = data
     if nkas:
-        pixels = nkas_portrait(code)
-        path = 'portraits/' + code + '.png'
+        pixels = square_portrait(read(f'mi_{code}_s.png', 8_000_000, art_base), code)
     else:
         path = row['portraitUrl'].lstrip('/')
         if not re.fullmatch(r'portraits/[A-Za-z0-9_-]+[.]webp', path):

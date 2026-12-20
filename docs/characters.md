@@ -1,6 +1,6 @@
 # Character runtime
 
-Run `npm run characters:update` to download new packs directly from the NKAS catalog at <https://nkas.einkk.moe/chibi/>. It reads the NKAS manifest and character names, downloads only IDs missing from the roster, validates SDP1 headers and animations, converts full-art PNG portraits to 256-pixel-wide WebP files, and updates the roster and audit. Add `-- --check` to list missing IDs without downloading. Python 3 with Pillow is required. The client and tests use only local copies. The private packs are provided by the user and no redistribution rights are assumed.
+Run `npm run characters:update` to download new packs directly from the NKAS catalog at <https://nkas.einkk.moe/chibi/>. It reads the NKAS manifest and character names, downloads only IDs missing from the roster, validates SDP1 headers and animations, crops the medium PNG portraits (`mi_<id>_s.png`) to 256 × 256 WebP tiles, and updates the roster and audit. Add `-- --check` to list missing IDs without downloading. Python 3 with Pillow is required. The client and tests use only local copies. The private packs are provided by the user and no redistribution rights are assumed.
 
 To copy assets from a supplied checkout instead, run `python tools/characters-import.py "/path/to/Nikke Shooter"`. No runtime connection to the original folder is needed.
 
