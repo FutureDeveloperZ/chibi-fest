@@ -38,6 +38,9 @@ After an approved map change, compare actual plans with the intended layout.
 Run `node --import tsx tools/testing/plans.ts --write` to refresh the measured
 snapshots and inspect the diff. Normal test runs never rewrite these files.
 
+The character visual tests load Rapi's Red Flavor outfit and check that
+custom emotes preserve lobby idle mesh visibility, including hidden props.
+
 ## Route and presentation checks
 
 The runner discovers tests under tests and packages/content. The map suite

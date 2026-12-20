@@ -45,6 +45,7 @@ function instantiate(id: string, source: Source, release: () => void) {
     source.motion("talk_idle") ??
     source.motion("cover_idle");
   if (!idle) throw Error("Character has no idle animation");
+  const lobbyIdle = source.motion("talk_idle") ?? idle;
   const fallback: Record<string, string> = {
     death: "stun",
     shot: "cover_shot",
@@ -139,7 +140,8 @@ function instantiate(id: string, source: Source, release: () => void) {
       next.clampWhenFinished = true;
       if (action) next.crossFadeFrom(action, 0.16, false);
       action = next.play();
-      activeMotion = { clip, yaw: 0, hidden: new Set() };
+      // Retargeted clips carry no visibility metadata. Use the lobby outfit.
+      activeMotion = { clip, yaw: 0, hidden: lobbyIdle.hidden };
       target = Math.PI;
       activeName = "dance";
       applyVisibility();

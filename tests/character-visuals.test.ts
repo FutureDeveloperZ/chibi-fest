@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as T from "three";
-import { isDefaultWeaponMesh, type Character } from "../packages/characters/index";
+import { isDefaultWeaponMesh, loadCharacter, type Character } from "../packages/characters/index";
 import {
   createEquippedItem,
   isNativeWeaponMatch,
@@ -636,4 +636,39 @@ test("shared joint bindings resolve original rig names and preserve the rest pos
   assert.equal(joints.leftThigh, undefined);
   arm.rotation.z = 0.5;
   assert.deepEqual(joints.leftUpperArm?.restRotation.toArray(), rest.toArray());
+});
+
+test("custom emotes preserve the lobby outfit's mesh visibility", async (t) => {
+  const id = "c016_01";
+  // Geometry and clip metadata are real. Textures only need a bitmap stub in Node.
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(readFileSync(`public/characters/${id}/${id}.sdp`)),
+  );
+  Object.defineProperties(globalThis, {
+    self: { configurable: true, value: globalThis },
+    createImageBitmap: { configurable: true, value: async () => ({ width: 1, height: 1 }) },
+  });
+  t.after(() => {
+    Reflect.deleteProperty(globalThis, "self");
+    Reflect.deleteProperty(globalThis, "createImageBitmap");
+  });
+
+  const actor = await loadCharacter(id);
+  t.after(() => actor.dispose());
+  const visibility = () => {
+    const meshes: Record<string, boolean> = {};
+    actor.rig.traverse(node => {
+      if (node instanceof T.Mesh) meshes[node.name] = node.visible;
+    });
+    return meshes;
+  };
+  actor.play("talk_idle");
+  const expected = visibility();
+  assert.deepEqual(Object.values(expected).sort(), [false, false, true]);
+  actor.play("idle");
+  actor.playDance(new T.AnimationClip("custom-emote", 1, []));
+  actor.update(0.25);
+  assert.deepEqual(visibility(), expected);
+  actor.play("talk_idle");
+  assert.deepEqual(visibility(), expected);
 });
