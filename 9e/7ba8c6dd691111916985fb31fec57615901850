@@ -1,0 +1,32 @@
+tests/character-visuals.test.ts
+  s_7b4768ea02709c::t_6fcfb72d6b2a0e 675-693
+apps/client/practice.ts
+  s_7b4768ea02709c::t_8a6881d4d2ece5 4,6,60-101,128,156,167-169
+tools/testing/practice.mjs
+  s_7b4768ea02709c::t_f0aeca0f488930 70,74
+  s_7b4768ea02709c::t_8a6881d4d2ece5 71-73,75-77
+ASSET_INVENTORY.md
+  s_7b4768ea02709c::t_86c1dff19a162a 34-35
+TESTING.md
+  s_7b4768ea02709c::t_8a6881d4d2ece5 110-115
+packages/characters/equipment.ts
+  s_7b4768ea02709c::t_8d64818d7537e3 329,411,418-423,555-602,606,632,645-646,680,685-686,774-776,784
+packages/engine/field.ts
+  s_7b4768ea02709c::t_c9c5e8ff756653 492
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9e7ba8c6dd691111916985fb31fec57615901850",
+  "prompts": {},
+  "sessions": {
+    "s_7b4768ea02709c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29126-c787-7971-a78f-f651743526c3",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
