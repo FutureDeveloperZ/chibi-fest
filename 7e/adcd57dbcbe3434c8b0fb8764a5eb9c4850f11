@@ -1,0 +1,51 @@
+packages/assets/version.ts
+  s_cc6881094b7eb9::t_5fcde15c51e56c 11-17
+packages/engine/perf.ts
+  s_cc6881094b7eb9::t_5fcde15c51e56c 2,44,56-60
+  s_cc6881094b7eb9::t_32caac8c25b28c 61-62,92-93,291
+apps/client/SiteWarning.tsx
+  s_cc6881094b7eb9::t_5fcde15c51e56c 5,10,27,41-42,47-49
+  s_cc6881094b7eb9::t_19a3883ee8531f 50-52
+Dockerfile
+  s_cc6881094b7eb9::t_5fcde15c51e56c 13-16
+tools/testing/cache.mjs
+  s_cc6881094b7eb9::t_0357e6b960ab84 292
+  s_cc6881094b7eb9::t_5fcde15c51e56c 74
+  s_cc6881094b7eb9::t_4991d2397a1ee3 193-203,206-235,237-240,285,298
+  s_cc6881094b7eb9::t_cfeadaa3addcfc 16,55-58,192,241,270,276-284,286-291,293-297,299-302
+apps/client/main.tsx
+  s_cc6881094b7eb9::t_5fcde15c51e56c 4,39,165-166,189
+vite.config.mjs
+  s_cc6881094b7eb9::t_5fcde15c51e56c 8,13,16,49,54,63-69
+  s_cc6881094b7eb9::t_97b71ecdb134e6 70-71
+tools/cache.mjs
+  s_cc6881094b7eb9::t_5fcde15c51e56c 80
+apps/server/index.ts
+  s_cc6881094b7eb9::t_5fcde15c51e56c 4,39-41,75-77,99-101,107-108
+  s_cc6881094b7eb9::t_0e1d229b75687b 109-110
+HOSTING.md
+  s_cc6881094b7eb9::t_47f4bbdb245c17 13-21,26-32,46-47,57-59
+apps/client/useBuildUpdate.ts
+  s_cc6881094b7eb9::t_5fcde15c51e56c 2-7,13-15,21,34-46,50-55,59,66-68,75,79,87,90-91,94,98-99,102-103
+  s_cc6881094b7eb9::t_552d328cf1d1ed 8-12,16-20,22-31,56-58,60-65,76-77
+packages/assets/build-commit.ts
+  s_cc6881094b7eb9::t_a3e3074e265283 1-16
+tests/static-release.test.ts
+  s_cc6881094b7eb9::t_749db6c5f89960 1-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7eadcd57dbcbe3434c8b0fb8764a5eb9c4850f11",
+  "prompts": {},
+  "sessions": {
+    "s_cc6881094b7eb9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28f94-5186-7071-b1c8-30518e47273b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
