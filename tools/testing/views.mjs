@@ -34,6 +34,8 @@ try {
       const { Field } = await import('/packages/engine/field.ts')
       const { Controls } = await import('/packages/engine/input.ts')
       const { createMatch, step } = await import('/packages/simulation/index.ts')
+      const { equip } = await import('/packages/simulation/roster.ts')
+      const { dt: tickSeconds } = await import('/packages/simulation/types.ts')
       const { defaults } = await import('/packages/progression/index.ts')
       const { WebGLRenderer } = await import('/node_modules/three/build/three.module.js')
       const canvas = document.querySelector('canvas')
@@ -43,7 +45,7 @@ try {
       const c = new Controls(prefs, canvas, () => {})
       const s = createMatch({ mode: 'zombies', map })
       const f = new Field(s, 0, prefs, c)
-      await f.prepare(s)
+      await f.prepare(s, true)
       c.rig.yaw = 0
       c.rig.pitch = s.players[0].pitch
       r.info.autoReset = false
@@ -185,10 +187,22 @@ try {
       }
       window.fire = (reduce = false) => {
         prefs.reducedFlashes = reduce
-        if (reduce) for (let i = 0; i < 12; i++) step(s)
         const p = s.players[0]
+        if (reduce) {
+          const ticks = Math.ceil(p.cooldown / tickSeconds) + 1
+          for (let i = 0; i < ticks; i++) step(s)
+        }
         step(s, [{ x: 0, z: 0, aimX: 0, aimZ: -1, pitch: p.pitch, fire: true }])
         s.events.forEach((e) => f.event(e, s))
+      }
+      window.weaponView = () => {
+        f.draw(r, s, 0.1, false)
+        const withoutWeapon = canvas.toDataURL()
+        f.draw(r, s, 0, true)
+        const withWeapon = canvas.toDataURL()
+        // The map lighting reference images were captured with the assault rifle.
+        equip(s.players[0], 'AR')
+        return { withWeapon, withoutWeapon }
       }
       window.cleanup = () => {
         f.dispose()
@@ -198,6 +212,12 @@ try {
       return { calls: r.info.render.calls, triangles: r.info.render.triangles }
     }, map)
     console.log({ map, stats })
+    const { withWeapon, withoutWeapon } = await page.evaluate(() => window.weaponView())
+    assert.notEqual(withWeapon, withoutWeapon, 'starter pistol overlay renders')
+    writeFileSync(
+      dir + '/' + map + '-starter-pistol.png',
+      Buffer.from(withWeapon.split(',')[1], 'base64'),
+    )
     const samples = {}
     for (const [name, dt] of [
       ['spawn', 0.016],

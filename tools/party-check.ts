@@ -7,7 +7,7 @@ import { damage } from '../packages/simulation/combat'
 const service = serve({ port: 8787 })
 const origin = process.env.PARTY_CHECK_ORIGIN ?? 'http://127.0.0.1:5188'
 let browser
-try {
+partyCheck: try {
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',
     args: ['--enable-unsafe-swiftshader'],
@@ -41,6 +41,22 @@ try {
   const code = (await leader.locator('.room-code').innerText()).trim()
   await helper.getByPlaceholder('Room code').fill(code)
   await helper.getByRole('button', { name: 'Join', exact: true }).click()
+  if (process.argv.includes('--selector-only')) {
+    await Promise.all(pages.map((p) => p.getByRole('navigation').getByRole('button', { name: 'Play', exact: true }).click()))
+    const mapSelect = leader.getByRole('combobox', { name: 'Map' })
+    assert.equal(await mapSelect.evaluate((select) => getComputedStyle(select).appearance), 'none')
+    await mapSelect.selectOption({ label: 'Coin Rush' })
+    await helper.locator('.queue').getByText('Coin Rush', { exact: true }).waitFor()
+    assert.equal(await helper.getByRole('combobox', { name: 'Map' }).count(), 0)
+    await mapSelect.selectOption({ label: 'Nino Theater' })
+    await helper.locator('.queue').getByText('Nino Theater', { exact: true }).waitFor()
+    mkdirSync('.cache/rewrite/party', { recursive: true })
+    await leader.locator('.queue').screenshot({ path: '.cache/rewrite/party/selector.png' })
+    await Promise.all(pages.map((p) => p.getByRole('button', { name: 'Leave party', exact: true }).click()))
+    assert.deepEqual(errors, [])
+    console.log('Party map selector styling and map synchronization passed.')
+    break partyCheck
+  }
   await Promise.all(pages.map((p) => p.getByRole('button', { name: 'Ready up', exact: true }).click()))
   await Promise.all(pages.map((p) => p.locator('.magazine').waitFor({ timeout: 90_000 })))
 

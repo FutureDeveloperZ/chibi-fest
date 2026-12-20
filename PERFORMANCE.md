@@ -178,8 +178,31 @@ is the reciprocal of mean frame time, and percentiles use nearest rank.
 
 | Required run | Device and build | Results |
 | --- | --- | --- |
-| Mid-range Android | Pending physical device and deployed profiler | Pending |
-| iPhone | Pending physical device and deployed profiler | Pending |
+| Mid-range Android | Physical device unavailable | Unmeasured |
+| iPhone | Physical device unavailable | Unmeasured |
+
+#### Production desktop benchmark
+
+Completed on Chromium 152 for Linux with an AMD Radeon RX 9060 XT, a 1280 × 800
+viewport, and an 870 × 544 canvas. Production served build
+`6c59bc48-5693-4d27-bb1e-65aaf390fb08`. The deployed profiler reported the source
+commit as `unknown`.
+
+| Map | FPS | Frame mean / p50 / p95 / p99 / worst (ms) | Steps/frame | Sim | Events | Net | Draw | UI | GPU | Idle | Calls | Triangles |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Coin Rush | 239.38 | 4.18/4.20/4.30/4.40/13.80 | 0.25 | 0.02 | 0.00 | 0.00 | 2.33 | 0.03 | 0.26 | 1.79 | 50.89 | 92191.72 |
+| Nino Theater | 239.83 | 4.17/4.20/4.30/4.50/7.80 | 0.25 | 0.03 | 0.00 | 0.00 | 2.71 | 0.03 | 0.22 | 1.39 | 96.62 | 83457.43 |
+| Relay Yard 07 | 239.60 | 4.17/4.20/4.30/4.30/15.40 | 0.25 | 0.01 | 0.00 | 0.00 | 0.53 | 0.02 | 0.08 | 3.61 | 22.56 | 32994.71 |
+| Lost Sector X | 239.68 | 4.17/4.20/4.30/4.30/13.90 | 0.25 | 0.01 | 0.00 | 0.00 | 0.53 | 0.01 | 0.07 | 3.62 | 19.93 | 26272.59 |
+| Tetra Dome | 239.59 | 4.17/4.20/4.40/5.30/21.10 | 0.25 | 0.01 | 0.00 | 0.00 | 0.47 | 0.01 | 0.08 | 3.68 | 22.85 | 28415.88 |
+| Ark Plaza | 239.86 | 4.17/4.20/4.30/4.30/13.70 | 0.25 | 0.01 | 0.00 | 0.00 | 0.44 | 0.01 | 0.09 | 3.70 | 10.05 | 25664.34 |
+| Missilis Lab | 239.48 | 4.18/4.20/4.30/4.90/16.50 | 0.25 | 0.01 | 0.00 | 0.00 | 0.43 | 0.01 | 0.09 | 3.72 | 10.83 | 22993.91 |
+| The Surface | 239.96 | 4.17/4.20/4.40/4.60/7.00 | 0.25 | 0.07 | 0.00 | 0.00 | 0.70 | 0.01 | 0.10 | 3.39 | 34.44 | 101614.31 |
+| Coin Rush (repeat) | 239.33 | 4.18/4.20/4.30/5.00/21.10 | 0.25 | 0.02 | 0.00 | 0.00 | 2.70 | 0.03 | 0.25 | 1.42 | 50.81 | 91991.62 |
+
+The run stayed near the browser's 240 FPS ceiling. Nino Theater had the
+highest mean CPU draw time at 2.71 ms. The Coin Rush repeat showed a 0.0% change
+in mean frame time and raised no thermal warning.
 
 ### Draw budget
 

@@ -27,3 +27,7 @@ and SKS. SR uses the Mosin Nagant. RL combines a slowed shotgun with a
 filtered motor rush. The blast combines a separate rifle shot with bass,
 noise and delayed debris. The game preloads the clips on audio unlock and
 retains filtered noise for material impacts and sample load failures.
+
+Zombies survivors start with Soline’s pistol (`c071_00`). The existing
+standalone export supplies both the first-person viewmodel and the held prop.
+The pistol uses the CZ-52 recording shared with the SMG.

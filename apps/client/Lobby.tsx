@@ -1,6 +1,5 @@
 import { versionedAsset } from '../../packages/assets/version'
 import {EmoteWheel} from './EmoteWheel'
-import {portraitStyle} from './portrait'
 import {useEffect,useState} from 'react'
 import {Check,ChevronDown,ChevronLeft,ChevronRight,ChevronsRight,Cloud,Compass,Crown,
   Gamepad2,Gauge,Images,LogIn,LogOut,MapPin,Menu,Plus,Settings,Shirt,Smile,Star,
@@ -84,7 +83,7 @@ export function LobbyHeader(props:LobbyProps){
             <span><b>LV. {1+Math.floor(p.xp/500)}</b><span>{p.xp%500} / 500 XP</span></span>
             <progress max={500} value={p.xp%500} aria-label="Level progress"/>
           </span>
-          <span className="account-image"><img style={portraitStyle(hero.id)} src={versionedAsset(hero.portrait)} alt=""/><i className={room?'online':''}/></span>
+          <span className="account-image"><img src={versionedAsset(hero.portrait)} alt=""/><i className={room?'online':''}/></span>
         </button>
         <button className="icon mobile" title="Menu" aria-expanded={pop==='menu'} onClick={toggle('menu')}><Menu/></button>
       </div>
@@ -160,26 +159,21 @@ function Queue({p,room,patch,go,play,ready,leave}:LobbyProps){
       <Art mode={room?.mode??p.mode}><small>{room?'Party room':'Change mode'} <ChevronRight/></small><strong>{game.name}</strong></Art>
     </button>
     <div className="play-config">
-      {room?<div className="squad-details">
-        {room.self===room.leader&&!room.playing?
-          <label><MapPin/><select aria-label="Map" value={room.map} onChange={e=>patch({map:+e.target.value})}>
-            {game.maps.map((n,i)=><option key={n} value={i}>{n}</option>)}
-          </select><ChevronDown/></label>:
-          <span><MapPin/>{game.maps[room.map]}</span>}
-        <span><Users/>{room.players.length} in party</span>
-      </div>:<>
-      <div className="segmented">
+      {!room&&<div className="segmented">
         <button aria-pressed="true" onClick={()=>go('Discover')}><Gamepad2/>Solo</button>
         <button onClick={()=>go('Social')}><Users/>Party</button>
+      </div>}
+      <div className={room?'launch-options squad-details':'launch-options'}>
+        {room&&(room.self!==room.leader||room.playing)?
+          <span><MapPin/>{game.maps[room.map]}</span>:
+          <label><MapPin/><select aria-label="Map" value={room?.map??p.map} onChange={e=>patch({map:+e.target.value})}>
+            {game.maps.map((n,i)=><option key={n} value={i}>{n}</option>)}
+          </select><ChevronDown/></label>}
+        {room?<span><Users/>{room.players.length} in party</span>:
+          <label><Gauge/><select aria-label="Difficulty" value={p.difficulty} onChange={e=>patch({difficulty:+e.target.value})}>
+            {levels.map((n,i)=><option key={n} value={i}>{n}</option>)}
+          </select><ChevronDown/></label>}
       </div>
-      <div className="launch-options">
-        <label><MapPin/><select aria-label="Map" value={p.map} onChange={e=>patch({map:+e.target.value})}>
-          {game.maps.map((n,i)=><option key={n} value={i}>{n}</option>)}
-        </select><ChevronDown/></label>
-        <label><Gauge/><select aria-label="Difficulty" value={p.difficulty} onChange={e=>patch({difficulty:+e.target.value})}>
-          {levels.map((n,i)=><option key={n} value={i}>{n}</option>)}
-        </select><ChevronDown/></label>
-      </div></>}
     </div>
     <button className="primary big" onClick={room?ready:play}>{room?mine?.ready?'Unready':'Ready up':'Play'}<ChevronsRight/></button>
     {room&&<button className="leave-room" onClick={leave}>Leave party</button>}
@@ -200,7 +194,7 @@ function Operator({p,patch,open,pop,go,room}:LobbyProps){
     <div className="operator-select">
       {!room&&<button aria-label="Previous outfit" onClick={()=>rotate(-1)}><ChevronLeft/></button>}
       <button className="operator-profile" title="View character" onClick={()=>go('Locker')}>
-        <img style={portraitStyle(hero.id)} src={versionedAsset(hero.portrait)} alt=""/><span><small>{hero.rarity}</small><b>{hero.name}</b></span>
+        <img src={versionedAsset(hero.portrait)} alt=""/><span><small>{hero.rarity}</small><b>{hero.name}</b></span>
       </button>
       {!room&&<button aria-label="Next outfit" onClick={()=>rotate(1)}><ChevronRight/></button>}
     </div>

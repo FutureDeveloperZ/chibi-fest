@@ -12,3 +12,4 @@ The user confirmed the three games in Nikke Shooter as the baseline. Git metadat
 See [migration status](REWRITE_PROGRESS.md) for current implementation and evidence.
 
 - Emote wheel slots and the close button stay anchored during hover, keyboard focus and press.
+- The Play lobby shares its map selector between solo and party leaders. Party members see the current room map.
