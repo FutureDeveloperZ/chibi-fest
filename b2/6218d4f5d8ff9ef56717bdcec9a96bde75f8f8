@@ -1,0 +1,65 @@
+PERFORMANCE.md
+  s_cc6881094b7eb9::t_15a03aa4413bdb 181-205
+tools/testing/views.mjs
+  s_e4cda4ba67cce5::t_b289a3a87c235f 37,202-205
+  s_e4cda4ba67cce5::t_e6e454591e701d 38,48,191-194,198-201,215-220
+  s_e4cda4ba67cce5::t_dfda1019b1b74e 206
+tools/party-check.ts
+  s_e66c24157e3109::t_9d8b2ff333923f 10,44-59
+apps/client/Lobby.tsx
+  s_4ce444629a2329::t_831a16a8e0fe1a 86,162,165-175,197
+ASSET_INVENTORY.md
+  s_e4cda4ba67cce5::t_256671ce612d8e 30-33
+PROGRESS.md
+  s_d420ec0fd9c791::t_1a10b493b5c4c7 15
+apps/client/lobby.css
+  s_e66c24157e3109::t_2c08d7a80089ef 110-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b26218d4f5d8ff9ef56717bdcec9a96bde75f8f8",
+  "prompts": {},
+  "sessions": {
+    "s_4ce444629a2329": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2911f-1b6a-7c63-8e54-3663f211cab8",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_cc6881094b7eb9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28f94-5186-7071-b1c8-30518e47273b",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_d420ec0fd9c791": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29101-86c4-7b63-8138-3095010f59ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_e4cda4ba67cce5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28c3c-aceb-7ea2-aea7-bce36e5f8eb4",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_e66c24157e3109": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a290d0-8291-7490-a4dd-0111bfb0f332",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
