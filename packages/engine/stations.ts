@@ -168,8 +168,7 @@ export function station(q: Station, wallOffset = 0.56) {
   const g = new T.Group()
   g.position.set(q.x, q.deck ?? 0, q.z)
   if (q.normal) g.rotation.y = Math.atan2(q.normal.x, q.normal.z)
-  else if (q.kind === 'door' || Math.abs(q.x) > 16)
-    g.rotation.y = q.x < 0 ? Math.PI / 2 : -Math.PI / 2
+  else if (q.kind === 'door' || Math.abs(q.x) > 16) g.rotation.y = q.x < 0 ? Math.PI / 2 : -Math.PI / 2
   else if (q.z > 0) g.rotation.y = Math.PI
   const boards: T.Mesh[] = []
 
@@ -241,10 +240,7 @@ export function station(q: Station, wallOffset = 0.56) {
     const tex = new T.CanvasTexture(c)
     tex.colorSpace = T.SRGBColorSpace
     for (const side of [-1, 1]) {
-      const face = new T.Mesh(
-        new T.PlaneGeometry(3.86, 2.78),
-        new T.MeshStandardMaterial({ map: tex }),
-      )
+      const face = new T.Mesh(new T.PlaneGeometry(3.86, 2.78), new T.MeshStandardMaterial({ map: tex }))
       face.position.set(0, 1.44, side * 0.44)
       if (side === -1) face.rotation.y = Math.PI
       g.add(face)

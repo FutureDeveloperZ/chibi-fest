@@ -1,7 +1,11 @@
 import { WebGLRenderer } from 'three'
 
 export function startGraphics(canvas: HTMLCanvasElement) {
-  const options: WebGLContextAttributes = { alpha: true, antialias: true, powerPreference: 'high-performance' }
+  const options: WebGLContextAttributes = {
+    alpha: true,
+    antialias: true,
+    powerPreference: 'high-performance',
+  }
   const acceleratedOptions: WebGLContextAttributes = { ...options, failIfMajorPerformanceCaveat: true }
   let context: WebGL2RenderingContext | null = null
   try {

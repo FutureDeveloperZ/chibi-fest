@@ -1,11 +1,12 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { generate } from '../tools/generate.ts'
-import { weapons } from '../packages/simulation/weapons.ts'
+import test from 'node:test'
 import { validateContent } from '../packages/content/definition.ts'
+import { weapons } from '../packages/simulation/weapons.ts'
+import { generate } from '../tools/generate.ts'
+
 test('all active weapon profiles validate', () => {
   for (const [id, spec] of Object.entries(weapons))
     validateContent({ id: id.toLowerCase(), kind: 'weapon', spec })

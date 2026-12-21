@@ -1,9 +1,9 @@
-import { footprint } from '../packages/simulation/coin'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createMatch, type Match, type Station } from '../packages/simulation'
-import { zombieMaps } from '../packages/simulation/maps'
+import { footprint } from '../packages/simulation/coin'
 import { isKino, poweredBarrier, powerName } from '../packages/simulation/kino'
+import { zombieMaps } from '../packages/simulation/maps'
 import { interact, nearStation, stationCost } from '../packages/simulation/zombies'
 import { walk } from '../tools/testing/walks'
 

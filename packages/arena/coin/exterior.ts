@@ -1,5 +1,5 @@
+import { coinReveal, coinSide, hallSlabs, hallWalls } from '../../simulation/entrance'
 import type { Station } from '../../simulation/types'
-import { coinReveal, hallWalls, hallSlabs, coinSide } from '../../simulation/entrance'
 import type { Kit } from './kit'
 
 // Clip the distant streets to each breach. A full city mesh behind one
@@ -7,7 +7,8 @@ import type { Kit } from './kit'
 export function windowApproach({ quad, box }: Kit, q: Station) {
   const n = q.normal!
   // Constant UVs store the window origin. RGB stores a cardinal axis and deck.
-  const indoor = q.serviceHall, side = coinSide(q)
+  const indoor = q.serviceHall,
+    side = coinSide(q)
   // Store the direction toward the hidden turn for hall finishes.
   const axis = indoor ? { x: n.z * coinSide(q), z: -n.x * coinSide(q) } : n
   const frame = ((axis.x + 1) << 16) | ((axis.z + 1) << 8) | (q.deck! + 6)
@@ -15,15 +16,27 @@ export function windowApproach({ quad, box }: Kit, q: Station) {
   const { offset, width, height: h, depth } = coinReveal
   if (indoor) {
     for (const [u, a, v, b] of hallWalls)
-      quad([side*u,0,-a], [side*v,0,-b], [side*v,h,-b], [side*u,h,-a], frame, 44, origin)
-    for (const [u, a, v, b] of hallSlabs) for (const y of [0, h])
-      quad([side*u,y,-a], [side*v,y,-a], [side*v,y,-b], [side*u,y,-b], frame, 44, origin)
+      quad([side * u, 0, -a], [side * v, 0, -b], [side * v, h, -b], [side * u, h, -a], frame, 44, origin)
+    for (const [u, a, v, b] of hallSlabs)
+      for (const y of [0, h])
+        quad(
+          [side * u, y, -a],
+          [side * v, y, -a],
+          [side * v, y, -b],
+          [side * u, y, -b],
+          frame,
+          44,
+          origin,
+        )
     return
   }
-  const left = side < 0 ? -5.5 : -offset, right = side > 0 ? 5.5 : offset, d = 3.1
+  const left = side < 0 ? -5.5 : -offset,
+    right = side > 0 ? 5.5 : offset,
+    d = 3.1
   const finish = 42
   for (const a of [-offset, offset]) box(a, h / 2, -depth / 2, width, h, depth, 0x484354, 11)
-  for (const a of [left, right]) quad([a, 0, 0], [a, 0, -d], [a, h, -d], [a, h, 0], frame, finish, origin)
+  for (const a of [left, right])
+    quad([a, 0, 0], [a, 0, -d], [a, h, -d], [a, h, 0], frame, finish, origin)
   quad([left, h, -d], [right, h, -d], [right, 0, -d], [left, 0, -d], frame, finish, origin)
   for (const y of [0, h]) {
     const kind = y === 0 ? 43 : finish

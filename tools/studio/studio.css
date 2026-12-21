@@ -9,7 +9,7 @@
   background: #090f23;
   color: #edf6ff;
   font:
-    600 16px/1.35 Barlow,
+    600 16px / 1.35 Barlow,
     sans-serif;
   --a: #72f2ff;
 }
@@ -36,7 +36,7 @@ header {
 h1,
 h2 {
   font:
-    italic 900 1.6rem/1 Kanit,
+    italic 900 1.6rem / 1 Kanit,
     sans-serif;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -69,7 +69,7 @@ button {
 }
 button:hover,
 button:focus-visible,
-button[aria-pressed='true'],
+button[aria-pressed="true"],
 .accent {
   background: var(--a);
   color: #091533;
@@ -177,7 +177,7 @@ select {
   width: 100%;
   color: white;
 }
-input[type='checkbox'] {
+input[type="checkbox"] {
   width: 20px;
   min-height: 20px;
   accent-color: var(--a);

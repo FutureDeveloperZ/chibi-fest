@@ -1,11 +1,12 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
+import test from 'node:test'
+import { PerspectiveCamera } from 'three'
+import { FirstPersonRig } from '../packages/engine/rigs.ts'
+import { defaults } from '../packages/progression/index.ts'
 import { createMatch, step } from '../packages/simulation/index.ts'
 import { player } from '../packages/simulation/roster.ts'
 import { chase } from '../packages/simulation/zombies.ts'
-import { FirstPersonRig } from '../packages/engine/rigs.ts'
-import { defaults } from '../packages/progression/index.ts'
-import { PerspectiveCamera } from 'three'
+
 test('enemies telegraph a strike and lose the windup when the survivor escapes', () => {
   const s = createMatch({ mode: 'zombies', map: 1 })
   const p = s.players[0],

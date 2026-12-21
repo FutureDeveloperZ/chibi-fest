@@ -1,7 +1,8 @@
 import type { Input, Match } from '../simulation/types'
 import { Playback } from './playback'
-import { applyFrame, type Message, type MatchEmote, type RequestRoom, type Room } from './protocol'
-export type { Room, RequestRoom } from './protocol'
+import { applyFrame, type MatchEmote, type Message, type RequestRoom, type Room } from './protocol'
+
+export type { RequestRoom, Room } from './protocol'
 
 import type { Action, Phrase } from './social'
 export interface OnlineSession {
@@ -167,8 +168,12 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       socket?.close()
       reset()
     },
-    emote(id) { send({ kind: 'emote', id }) },
-    emotes() { return matchEmotes },
+    emote(id) {
+      send({ kind: 'emote', id })
+    },
+    emotes() {
+      return matchEmotes
+    },
     input(input) {
       const moving = Math.hypot(input.x, input.z) > 0.01
       const wasMoving = command ? Math.hypot(command.x, command.z) > 0.01 : false
@@ -185,8 +190,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         input.bash !== command?.bash ||
         input.grenade !== command?.grenade ||
         input.skill !== command?.skill ||
-        input.reload !== command?.reload ||
-        input.buy !== command?.buy
+        input.reload !== command?.reload
       command = { ...input }
       const now = performance.now()
       if (now - sent >= 20 || edge) {

@@ -1,8 +1,9 @@
 /** Repeatable 60/120 Hz co-op playback test. Simulate ordered WebSocket bursts, not unordered UDP. */
+
+import assert from 'node:assert/strict'
 import { connect } from '../../packages/networking/index'
 import { encoder } from '../../packages/networking/protocol'
-import { createMatch, step, type Input } from '../../packages/simulation/index'
-import assert from 'node:assert/strict'
+import { createMatch, type Input, step } from '../../packages/simulation/index'
 
 const dt = 1000 / 60
 function run(hz: number, map: number) {
@@ -10,7 +11,8 @@ function run(hz: number, map: number) {
   const s = createMatch({ mode: 'zombies', humans: 2, map })
   // Unobstructed straight line, with identical input for a local and remote survivor.
   s.cover = []
-  for (const p of s.players) Object.assign(p, { x: map === 2 ? -1 : -12, z: map === 2 ? 35 : 22 - p.id * 2 })
+  for (const p of s.players)
+    Object.assign(p, { x: map === 2 ? -1 : -12, z: map === 2 ? 35 : 22 - p.id * 2 })
   if (map === 2) s.players[1].x = 1
   const encode = encoder()
   const cmd: Input = { x: map === 2 ? 0 : 1, z: map === 2 ? -1 : 0, aimX: 0, aimZ: -1, dash: true }

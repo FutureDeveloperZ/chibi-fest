@@ -1,4 +1,4 @@
-import { weapons, type Weapon } from '../simulation/weapons'
+import { type Weapon, weapons } from '../simulation/weapons'
 
 export const gunfireClips = ['AR', 'SG', 'RL', 'MG', 'SR', 'SMG', 'blast'] as const
 type Clip = (typeof gunfireClips)[number]

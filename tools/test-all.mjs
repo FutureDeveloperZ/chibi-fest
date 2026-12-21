@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+
 const scope = process.argv[2] ?? 'all'
 const full = ['all', 'verify'].includes(scope)
 const filters = {
@@ -100,35 +101,11 @@ async function run(name, args) {
 }
 console.log('Chibi Fest / ' + scope)
 if (full || scope === 'lint') await run('boundaries', ['tools/testing/boundaries.mjs'])
+if (full || scope === 'lint') await run('docs', ['tools/check-docs.mjs'])
 if (scope === 'tour') await run('tour', ['tools/testing/tour.mjs'])
 if (full || scope === 'maps') await run('routes', ['--import', 'tsx', 'tools/testing/routes.ts'])
 if (full || scope === 'maps') await run('plans', ['--import', 'tsx', 'tools/testing/plans.ts'])
-if (full || scope === 'lint')
-  await run('format', [
-    'node_modules/prettier/bin/prettier.cjs',
-    '--check',
-    '--no-semi',
-    '--single-quote',
-    '--print-width',
-    '105',
-    'tools/test-all.mjs',
-    'tools/testing',
-    'packages/rendering',
-    'packages/audio/gunfire.ts',
-    'packages/audio/ambience.ts',
-    'packages/simulation/weapons.ts',
-    'packages/content/definition.ts',
-    'tools/generate.ts',
-    'apps/client/practice.ts',
-    'apps/client/LazyHudEditor.tsx',
-    'tests/content.test.ts',
-    'tests/motion.test.ts',
-    'packages/simulation/maps.ts',
-    'tests/gunfire.test.ts',
-    'tests/feedback.test.ts',
-    'tests/maps.test.ts',
-    'tests/stress.test.ts',
-  ])
+if (full || scope === 'lint') await run('biome', ['node_modules/@biomejs/biome/bin/biome', 'check', '.'])
 if (full) await run('typecheck', ['node_modules/typescript/bin/tsc', '--noEmit'])
 if (full || Object.hasOwn(filters, scope)) {
   const selected = files.filter((file) => full || filters[scope].test(file))

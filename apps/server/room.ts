@@ -1,12 +1,17 @@
 import { randomBytes, randomInt } from 'node:crypto'
 import { WebSocket } from 'ws'
-import { createMatch, step } from '../../packages/simulation/index'
-import { rules, type Input, type Match, type Mode } from '../../packages/simulation/types'
-import { encoder, type Message, type Member, type Ack, type MatchEmote } from '../../packages/networking/protocol'
-
 import { canEmote, interruptsEmote } from '../../packages/networking/emotes'
-import { Relationships } from './relationships'
+import {
+  type Ack,
+  encoder,
+  type MatchEmote,
+  type Member,
+  type Message,
+} from '../../packages/networking/protocol'
 import { actions, phrases } from '../../packages/networking/social'
+import { createMatch, step } from '../../packages/simulation/index'
+import { type Input, type Match, type Mode, rules } from '../../packages/simulation/types'
+import { Relationships } from './relationships'
 export interface Seat {
   social: Relationships
   ticket: string
@@ -120,7 +125,13 @@ export class Party {
     this.publish()
   }
   setMap(seat: Seat, map: number) {
-    if (this.match || seat.member.slot !== this.leader || this.map === map || !rules[this.mode].maps[map]) return
+    if (
+      this.match ||
+      seat.member.slot !== this.leader ||
+      this.map === map ||
+      !rules[this.mode].maps[map]
+    )
+      return
     this.map = map
     this.publish()
   }
@@ -153,8 +164,17 @@ export class Party {
     const player = s?.players[slot]
     const duration = typeof id === 'string' ? this.emoteDurations.get(id) : undefined
     const now = performance.now()
-    if (typeof id !== 'string' || !s || s.tick === 0 || !player || !duration ||
-      !canEmote(player) || interruptsEmote(seat.input) || now - (seat.emoteAt ?? -Infinity) < 450) return
+    if (
+      typeof id !== 'string' ||
+      !s ||
+      s.tick === 0 ||
+      !player ||
+      !duration ||
+      !canEmote(player) ||
+      interruptsEmote(seat.input) ||
+      now - (seat.emoteAt ?? -Infinity) < 450
+    )
+      return
     seat.emoteAt = now
     seat.emoteHp = player.hp + player.shield
     seat.emote = { slot, id, started: s.tick, until: s.tick + Math.ceil(duration * 60) }
@@ -164,8 +184,14 @@ export class Party {
     for (const seat of this.seats) {
       if (!seat.emote) continue
       const player = state.players[seat.member.slot]
-      if (!player || !canEmote(player) || state.tick >= seat.emote.until ||
-        player.hp + player.shield < (seat.emoteHp ?? 0) || interruptsEmote(seat.input)) seat.emote = undefined
+      if (
+        !player ||
+        !canEmote(player) ||
+        state.tick >= seat.emote.until ||
+        player.hp + player.shield < (seat.emoteHp ?? 0) ||
+        interruptsEmote(seat.input)
+      )
+        seat.emote = undefined
       else seat.emoteHp = player.hp + player.shield
     }
   }
@@ -206,7 +232,7 @@ export class Party {
     }
     // Coalesce catch-up ticks. Intermediate events still travel exactly once.
     if (Math.floor(state.tick / 2) > Math.floor(previous / 2)) {
-      const emotes = this.seats.flatMap(seat => seat.emote ? [seat.emote] : [])
+      const emotes = this.seats.flatMap((seat) => (seat.emote ? [seat.emote] : []))
       const payload = JSON.stringify(
         {
           kind: 'frame',
@@ -215,7 +241,7 @@ export class Party {
           frame: this.encode(
             state,
             this.events,
-            this.forceFull || state.tick % (state.mode === 'royale' ? 300 : 120) < state.tick - previous,
+            this.forceFull || state.tick % 120 < state.tick - previous,
           ),
         },
         (_, v) => (typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v),

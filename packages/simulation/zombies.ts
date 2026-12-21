@@ -1,23 +1,23 @@
-import { available, horde, type Assignment } from './horde.ts'
-import { prepareCoinPaths, coinClear, coinGoal, gateDistance as coinDistance } from './coin-path.ts'
+import { clear, dist, slide, waypoint } from './arena.ts'
 import { coinRush, isCoin } from './coin.ts'
-import { coinUse, coinTick, trapTarget } from './coin-actions.ts'
-import { theaterLane, coinLane } from './entrance.ts'
-import { giveWeapon, useDevice, tickKino } from './kino-actions.ts'
+import { coinTick, coinUse, trapTarget } from './coin-actions.ts'
+import { coinClear, gateDistance as coinDistance, coinGoal, prepareCoinPaths } from './coin-path.ts'
+import { damage } from './combat.ts'
+import { pickups } from './drops.ts'
+import { coinLane, theaterLane } from './entrance.ts'
+import { type Assignment, available, horde } from './horde.ts'
 import {
+  gallery,
+  galleryView,
+  inPassage,
   isKino,
   kino,
+  onGallery,
   poweredBarrier,
   powerName,
-  onGallery,
-  inPassage,
-  galleryView,
-  gallery,
 } from './kino.ts'
+import { giveWeapon, tickKino, useDevice } from './kino-actions.ts'
 import { riding } from './lift.ts'
-import { clear, dist, slide, waypoint } from './arena.ts'
-import { damage } from './combat.ts'
-import { pickups } from './objectives.ts'
 import {
   ammoMultiplier,
   equip,
@@ -27,7 +27,7 @@ import {
   upgradeCost,
   upgradeLevel,
 } from './roster.ts'
-import { dt, emit, finish, random, type Input, type Match, type Player, type Station } from './types.ts'
+import { dt, emit, finish, type Input, type Match, type Player, random, type Station } from './types.ts'
 
 function survivorStart(s: Match, p: Player) {
   if (isCoin(s))

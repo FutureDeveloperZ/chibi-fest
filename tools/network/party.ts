@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { mkdirSync } from 'node:fs'
-import { preview } from 'vite'
 import { chromium } from 'playwright-core'
+import { preview } from 'vite'
 import { WebSocket } from 'ws'
 import { serve } from '../../apps/server/service'
 
@@ -85,7 +85,9 @@ try {
   const metrics = page.evaluate(async () => {
     const intervals: number[] = [],
       tasks: number[] = []
-    const obs = new PerformanceObserver((list) => tasks.push(...list.getEntries().map((e) => e.duration)))
+    const obs = new PerformanceObserver((list) =>
+      tasks.push(...list.getEntries().map((e) => e.duration)),
+    )
     obs.observe({ type: 'longtask' })
     const start = performance.now()
     let last = 0

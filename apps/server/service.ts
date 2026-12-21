@@ -1,10 +1,10 @@
 import { randomInt } from 'node:crypto'
 import type { Server } from 'node:http'
 import { WebSocketServer } from 'ws'
-import roster from '../../packages/characters/roster.json'
-import { rules, type Input, type Mode } from '../../packages/simulation/types'
 import { emotes } from '../../packages/characters/emotes'
-import { Party, send, type Limits, type Seat } from './room'
+import roster from '../../packages/characters/roster.json'
+import { type Input, type Mode, rules } from '../../packages/simulation/types'
+import { type Limits, Party, type Seat, send } from './room'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const characters = new Set(roster.map((r) => r.id))
@@ -24,21 +24,24 @@ function control(data: Record<string, unknown>): Input {
     aimX: axis(data.aimX),
     aimZ: axis(data.aimZ),
   }
-  for (const key of ['fire', 'dash', 'skill', 'reload', 'bash', 'grenade', 'interact', 'swap','walk','crouch','ads'] as const)
+  for (const key of [
+    'fire',
+    'dash',
+    'skill',
+    'reload',
+    'bash',
+    'grenade',
+    'interact',
+    'swap',
+    'walk',
+    'crouch',
+    'ads',
+  ] as const)
     input[key] = data[key] === true
-  input.pitch=typeof data.pitch==='number'&&Number.isFinite(data.pitch)?Math.max(-1.4,Math.min(1.4,data.pitch)):0
-  const buy = data.buy
-  if (
-    buy === 'AR' ||
-    buy === 'SG' ||
-    buy === 'SR' ||
-    buy === 'RL' ||
-    buy === 'MG' ||
-    buy === 'SMG' ||
-    buy === 'armor' ||
-    buy === 'kit'
-  )
-    input.buy = buy
+  input.pitch =
+    typeof data.pitch === 'number' && Number.isFinite(data.pitch)
+      ? Math.max(-1.4, Math.min(1.4, data.pitch))
+      : 0
   return input
 }
 
@@ -62,10 +65,15 @@ export function serve({
   const wss = server
     ? new WebSocketServer({ server, maxPayload: 2048 })
     : new WebSocketServer({ port: port ?? 8787, host, maxPayload: 2048 })
-  const durations = new Map(emotes.map(entry => [entry.id, entry.duration]))
+  const durations = new Map(emotes.map((entry) => [entry.id, entry.duration]))
   for (const entry of localEmotes) {
-    if (entry && /^local-[a-z0-9-]{1,90}$/.test(entry.id) &&
-      Number.isFinite(entry.duration) && entry.duration > 0 && entry.duration <= 300)
+    if (
+      entry &&
+      /^local-[a-z0-9-]{1,90}$/.test(entry.id) &&
+      Number.isFinite(entry.duration) &&
+      entry.duration > 0 &&
+      entry.duration <= 300
+    )
       durations.set(entry.id, entry.duration)
   }
   const rooms = new Map<string, Party>()
@@ -109,7 +117,10 @@ export function serve({
       if (!record(msg)) return reject('Invalid message')
       if (seat && party) {
         switch (msg.kind) {
-          case 'social':case 'chat':party.social(seat,msg);break
+          case 'social':
+          case 'chat':
+            party.social(seat, msg)
+            break
           case 'emote':
             party.emote(seat, msg.id)
             break
@@ -117,15 +128,16 @@ export function serve({
             if (party.match && record(msg.input)) {
               seat.input = control(msg.input)
               seat.received = performance.now()
-              if (typeof msg.seq==='number' && Number.isSafeInteger(msg.seq) && msg.seq>0)
-                seat.ack = [msg.seq,party.match.tick+1]
+              if (typeof msg.seq === 'number' && Number.isSafeInteger(msg.seq) && msg.seq > 0)
+                seat.ack = [msg.seq, party.match.tick + 1]
             }
             break
           case 'outfit':
-            if(typeof msg.character==='string'&&characters.has(msg.character)) party.outfit(seat,msg.character)
+            if (typeof msg.character === 'string' && characters.has(msg.character))
+              party.outfit(seat, msg.character)
             break
           case 'map':
-            if(typeof msg.map==='number'&&Number.isInteger(msg.map)) party.setMap(seat,msg.map)
+            if (typeof msg.map === 'number' && Number.isInteger(msg.map)) party.setMap(seat, msg.map)
             break
           case 'ready':
             if (typeof msg.value === 'boolean') party.ready(seat, msg.value)

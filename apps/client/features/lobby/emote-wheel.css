@@ -1,0 +1,723 @@
+/* In-match / lobby B-key Emote Wheel popup */
+.emote-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: #030b19a8;
+  pointer-events: auto;
+}
+.emote-dial {
+  position: relative;
+  width: min(88vw, 79dvh, 32rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: none;
+  background: repeating-conic-gradient(from -22.5deg, #214765f4 0deg 43.5deg, #87d0e285 44deg 45deg);
+  border: 2px solid #9cdee8a0;
+  box-shadow:
+    0 0 0 0.42rem #102b46,
+    0 1rem 3rem #0009;
+  font: 800 clamp(11px, 2.1dvh, 16px) / 1.15 var(--condensed, Barlow, sans-serif);
+}
+/* Keep wheel positioning above the shared button hover, focus and press transforms. */
+.emote-overlay .emote-dial :is(.emote-segment, .emote-center) {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.14em;
+  align-items: center;
+  justify-content: center;
+  color: #f5fbff;
+}
+.emote-overlay .emote-segment {
+  width: 24%;
+  height: 18%;
+  padding: 0.16em;
+  border: 1px solid #94d7e65e;
+  border-radius: 0.45rem;
+  background: #112740;
+  overflow: hidden;
+}
+.emote-segment span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.85em;
+}
+.emote-segment kbd {
+  color: #8ee8f4;
+  font-size: 0.78em;
+}
+.emote-segment .emote-glyph {
+  width: 1.35em;
+  height: 1.35em;
+}
+.emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible) {
+  background: #65dcee;
+  color: #071b30;
+  outline: 2px solid white;
+}
+.emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible) kbd {
+  color: inherit;
+}
+.emote-overlay .emote-center {
+  left: 50%;
+  top: 50%;
+  width: 31%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #82d9ea;
+  background: #0a192d;
+}
+.emote-overlay .emote-center:is(:hover, :focus-visible) {
+  background: #214765;
+}
+
+/* Fortnite-inspired Emote Locker (Radial Wheel + Visual Icon Grid) */
+.emote-locker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.82em;
+  padding-bottom: 4.5em;
+}
+
+.emote-loadout-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding-bottom: 0.45em;
+  border-bottom: 1px solid #8cd7ff30;
+}
+
+.emote-loadout-head small {
+  display: block;
+  font-size: 0.74em;
+  color: #a6d7ff;
+  letter-spacing: 0.1em;
+}
+
+.emote-loadout-head h2 {
+  margin: 0.04em 0 0;
+  font-size: 1.68em;
+  line-height: 0.96;
+}
+
+.emote-header-actions {
+  position: relative;
+}
+
+.panel.locker .emote-header-more {
+  min-height: 2.15em;
+  width: 2.35em;
+  padding: 0;
+  border-radius: 0.52rem;
+  border: 1px solid #d9f3ff96;
+  background: #cde7ffeb;
+  color: #0a2042;
+}
+
+.panel.locker .emote-header-more:is(:hover, :focus-visible) {
+  background: #ffffff;
+  color: #051630;
+  border-color: #ffffff;
+}
+
+.emote-wheel-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.68em;
+  padding: 0.55em 0.45em 0.72em;
+  border-radius: 0.78rem;
+  background: radial-gradient(circle at 50% 42%, #1d57a855, #0a1b3896 72%);
+  border: 1px solid #7ecbff2e;
+}
+
+.emote-wheel-board {
+  position: relative;
+  width: min(100%, 19.6em);
+  aspect-ratio: 1;
+}
+
+.emote-wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 8px 20px #020c1f88);
+}
+
+.emote-wedge-shape {
+  transition:
+    fill 0.15s ease,
+    stroke 0.15s ease;
+}
+
+.emote-wedge-shape.is-active {
+  filter: drop-shadow(0 0 8px #71f5ff99);
+}
+
+.emote-wheel-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.emote-wheel-hub strong {
+  font: 900 1.25em / 1 var(--condensed, Kanit, sans-serif);
+  font-style: normal;
+  margin: 0;
+  color: #ffffff;
+  letter-spacing: 0;
+}
+
+.emote-wheel-slots {
+  position: absolute;
+  inset: 0;
+}
+
+.panel.locker .emote-wedge-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24%;
+  height: 22%;
+  min-height: 0;
+  padding: 0.12em;
+  border: none;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: #f4faff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+}
+
+.panel.locker .emote-wedge-btn:is(:hover, :focus-visible) {
+  background: #ffffff1f;
+  color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.06);
+  outline: 2px solid #9ef4ff;
+}
+
+.panel.locker .emote-wedge-btn:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
+.emote-wedge-plus {
+  color: #ffffffeb;
+  filter: drop-shadow(0 2px 4px #06183880);
+}
+
+.emote-wedge-label {
+  max-width: 100%;
+  font:
+    700 0.62em / 1.05 Barlow,
+    sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px #020c22d9;
+}
+
+.emote-wedge-btn .emote-glyph {
+  width: 1.55em;
+  height: 1.55em;
+}
+
+.panel.locker .emote-wedge-more {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  min-height: 0;
+  width: 1.56em;
+  height: 1.12em;
+  padding: 0;
+  border-radius: 0.36rem;
+  border: 1px solid #ffffffc4;
+  background: #d8eeff;
+  color: #0b2244;
+  box-shadow: 0 3px 10px #020a18ad;
+}
+
+.panel.locker .emote-wedge-more:is(:hover, :focus-visible) {
+  background: #ffffff;
+  color: #04132a;
+  transform: translate(-50%, -50%) scale(1.08);
+  outline: 2px solid var(--cyan, #71f5ff);
+}
+
+.emote-slot-summary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
+  padding: 0.45em 0.65em;
+  border-radius: 0.5rem;
+  background: #08172db8;
+  border: 1px solid #80d4ff2b;
+}
+
+.emote-slot-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.48em;
+  min-width: 0;
+}
+
+.emote-slot-pill {
+  flex: none;
+  padding: 0.16em 0.52em;
+  border-radius: 999px;
+  background: var(--cyan, #71f5ff);
+  color: #05182d;
+  font:
+    800 0.74em / 1.1 Barlow,
+    sans-serif;
+  text-transform: uppercase;
+}
+
+.emote-slot-banner strong {
+  font:
+    800 0.96em / 1.1 Barlow,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emote-slot-actions {
+  display: flex;
+  gap: 0.36em;
+}
+
+.panel.locker .emote-slot-actions button {
+  min-height: 2.05em;
+  padding: 0.32em 0.66em;
+  font-size: 0.84em;
+  border-radius: 0.38rem;
+}
+
+.panel.locker .emote-slot-actions .emote-edit-btn {
+  background: #46c8e838;
+  border-color: #71f5ff80;
+  color: #eefaff;
+}
+
+/* Dedicated Emote Picker view (sticky controls — zero scrolling back to the wheel) */
+.emote-picker-sticky {
+  position: sticky;
+  top: -0.32em;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: 0.52em;
+  padding: 0.45em 0.1em 0.58em;
+  background: linear-gradient(180deg, #091525fa 86%, #09152500);
+  backdrop-filter: blur(8px);
+}
+
+.emote-picker-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid #8cd7ff30;
+}
+
+.panel.locker .emote-picker-back {
+  flex: none;
+  min-height: 2.2em;
+  padding: 0.36em 0.72em;
+  border-radius: 0.42rem;
+  font-size: 0.88em;
+}
+
+.emote-picker-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.emote-picker-title small {
+  display: block;
+  font-size: 0.7em;
+  color: #8eeeff;
+}
+
+.emote-picker-title h2 {
+  margin: 0.04em 0 0;
+  font-size: 1.32em;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emote-picker-head-actions {
+  display: flex;
+  gap: 0.32em;
+  flex: none;
+}
+
+.panel.locker .emote-picker-head-actions button {
+  min-height: 2.2em;
+  width: 2.3em;
+  padding: 0;
+  border-radius: 0.42rem;
+}
+
+.emote-slot-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.28em;
+}
+
+.panel.locker .emote-slot-tab {
+  min-height: 2em;
+  padding: 0.2em;
+  border-radius: 0.38rem;
+  font-size: 0.82em;
+  border: 1px solid #80c8f53b;
+  background: #102440cf;
+  color: #a4c8e6;
+}
+
+.panel.locker .emote-slot-tab.is-filled {
+  border-color: #80dcff73;
+  color: #eef8ff;
+}
+
+.panel.locker .emote-slot-tab.on {
+  background: var(--cyan, #71f5ff);
+  border-color: #ffffff;
+  color: #06182c;
+}
+
+/* Search & filter bar */
+.emote-library-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48em;
+}
+
+.emote-library-tools input {
+  width: 100%;
+}
+
+.emote-filter-pills {
+  display: flex;
+  gap: 0.35em;
+  flex-wrap: wrap;
+}
+
+.panel.locker .emote-filter-pills button {
+  flex: none;
+  min-height: 2.1em;
+  padding: 0.32em 0.74em;
+  font-size: 0.86em;
+  border-radius: 999px;
+}
+
+/* Emote Icon Grid (Fortnite-style visual cards) */
+.emote-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.58em;
+  padding: 0.18em;
+}
+
+.emote-card {
+  position: relative;
+  aspect-ratio: 0.92;
+}
+
+.emote-card.menu-open {
+  z-index: 24;
+}
+
+.panel.locker .emote-card-select {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0.54rem;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  border: 1.5px solid #96d8ff3d;
+  background:
+    radial-gradient(circle at 50% 34%, var(--emote-glow, #6beeff44), transparent 62%),
+    linear-gradient(155deg, var(--emote-bg-start, #164878), var(--emote-bg-end, #0a1e3e));
+  color: #f4faff;
+  gap: 0;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.panel.locker .emote-card-select::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.5px;
+  background: var(--emote-accent, #71f5ff);
+  pointer-events: none;
+}
+
+.panel.locker .emote-card-select:is(:hover, :focus-visible) {
+  transform: translateY(-2px);
+  border-color: #ffffffeb;
+  box-shadow:
+    0 0 0 2px #71f5ff70,
+    0 8px 18px #020a18ad;
+  background:
+    radial-gradient(circle at 50% 34%, var(--emote-glow, #6beeff66), transparent 66%),
+    linear-gradient(155deg, var(--emote-bg-start, #1b5690), var(--emote-bg-end, #0d264d));
+  color: #ffffff;
+  outline: none;
+}
+
+.emote-card.is-equipped .emote-card-select {
+  border-color: var(--cyan, #71f5ff);
+  box-shadow:
+    0 0 0 2px var(--cyan, #71f5ff),
+    0 0 18px #71f5ff59;
+}
+
+.emote-card-badges {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: flex;
+  gap: 3px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.emote-badge-audio,
+.emote-badge-fav,
+.emote-badge-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.emote-badge-audio,
+.emote-badge-fav {
+  width: 1.3em;
+  height: 1.3em;
+  background: #061428cf;
+  color: var(--emote-accent, #8eeeff);
+  border: 1px solid #96dcff42;
+}
+
+.emote-badge-slot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  min-width: 1.38em;
+  height: 1.38em;
+  padding: 0 0.25em;
+  background: #0b2442e8;
+  border: 1px solid #8ae7ff88;
+  color: #d6f7ff;
+  font:
+    800 0.7em / 1 Barlow,
+    sans-serif;
+}
+
+.emote-badge-slot.is-current {
+  background: var(--cyan, #71f5ff);
+  border-color: #ffffff;
+  color: #05182d;
+}
+
+.emote-card-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-top: 0.45em;
+}
+
+.emote-card-art .emote-glyph {
+  width: 2.95em;
+  height: 2.95em;
+  filter: drop-shadow(0 4px 10px #030d1f85);
+}
+
+.emote-card-meta {
+  padding: 0.24em 0.42em 0.4em;
+  background: linear-gradient(0deg, #051022f0 55%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 0.06em;
+}
+
+.emote-card-title {
+  font:
+    700 0.74em / 1.1 Barlow,
+    sans-serif;
+  color: #f6fbff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.emote-card-dur {
+  font:
+    700 0.62em / 1 Barlow,
+    sans-serif;
+  color: var(--emote-accent, #8eeeff);
+  letter-spacing: 0.04em;
+}
+
+/* Corner ••• pill on Emote cards */
+.panel.locker .emote-card-more {
+  position: absolute;
+  right: 5px;
+  bottom: 7px;
+  z-index: 4;
+  min-height: 0;
+  width: 1.75em;
+  height: 1.24em;
+  padding: 0;
+  border-radius: 0.38rem;
+  border: 1px solid #ffffffa8;
+  background: #d7ecffeb;
+  color: #0a1f3d;
+  box-shadow: 0 3px 10px #020a18a8;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease,
+    background 0.14s ease;
+}
+
+.emote-card:is(:hover, :focus-within, .is-equipped, .menu-open) .emote-card-more {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.panel.locker .emote-card-more:is(:hover, :focus-visible) {
+  background: #ffffff;
+  color: #051528;
+  transform: scale(1.06);
+  outline: 2px solid var(--cyan, #71f5ff);
+}
+
+/* Popovers */
+.emote-popover {
+  position: absolute;
+  z-index: 30;
+  min-width: 10.6em;
+  padding: 0.32em;
+  display: grid;
+  gap: 0.22em;
+  border-radius: 0.52rem;
+  background: linear-gradient(165deg, #163052fa, #0a182efa);
+  border: 1.5px solid #88e6ff85;
+  box-shadow: 0 12px 28px #010814d6;
+  backdrop-filter: blur(10px);
+}
+
+.emote-popover-head {
+  right: 0;
+  top: calc(100% + 6px);
+}
+
+.emote-popover-slot {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.emote-popover-card {
+  right: 0;
+  top: calc(100% + 5px);
+}
+
+.emote-card:nth-child(4n + 1) .emote-popover-card {
+  left: 0;
+  right: auto;
+}
+
+.panel.locker .emote-popover button {
+  width: 100%;
+  min-height: 2.15em;
+  padding: 0.38em 0.62em;
+  justify-content: flex-start;
+  gap: 0.48em;
+  border-radius: 0.35rem;
+  border: 1px solid transparent;
+  background: #ffffff0e;
+  color: #eef7ff;
+  font-size: 0.84em;
+  text-align: left;
+}
+
+.panel.locker .emote-popover button:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--cyan, #71f5ff);
+  color: #06182c;
+  transform: none;
+  outline: none;
+}
+
+.emote-empty {
+  color: #bdd8f2;
+  margin: 0.4em 0;
+}
+
+@media (max-width: 1080px) {
+  .emote-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .emote-card:nth-child(4n + 1) .emote-popover-card {
+    left: auto;
+    right: 0;
+  }
+  .emote-card:nth-child(3n + 1) .emote-popover-card {
+    left: 0;
+    right: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .panel.locker .emote-card-more {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+    min-height: 26px;
+    min-width: 32px;
+  }
+  .panel.locker .emote-wedge-more {
+    min-height: 28px;
+    min-width: 34px;
+  }
+}

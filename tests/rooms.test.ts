@@ -1,9 +1,9 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import test from 'node:test'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { serve } from '../apps/server/service'
-import { connect, type Room, type RequestRoom } from '../packages/networking/index'
+import { connect, type RequestRoom, type Room } from '../packages/networking/index'
 import type { Match } from '../packages/simulation/types'
 
 async function until(check: () => unknown, reason: string) {
@@ -29,7 +29,7 @@ async function setup() {
       cancelled: boolean
     } = { status: '', cancelled: false }
     const session = connect(
-      { kind, name: 'Guest', mode: 'cube_chase', map: 1, character: 'c010_00', code },
+      { kind, name: 'Guest', mode: 'zombies', map: 1, character: 'c010_00', code },
       {
         status: (msg) => (state.status = msg),
         start: (m, slot) => {
@@ -66,7 +66,7 @@ test('private invites, simulation input, snapshots, leader controls and cleanup'
   const party = service.rooms.get(code)!
   a.session.input({ x: 999, z: 0, aimX: 0, aimZ: -1 })
   await until(() => party.seats[0].input.x === 1, 'clamped input')
-  await until(() => Number(b.session.sample()?.players[0].x) > -27, 'remote motion')
+  await until(() => Number(b.session.sample()?.players[0].x) > 0.1, 'remote motion')
   assert.equal(a.session.sample()?.players[0].character, 'c010_00')
   b.session.cancel()
   await sleep(40)
@@ -100,8 +100,7 @@ test('public pairing, mid-match reconnect, authoritative results and silent disc
     'reconnect',
   )
   assert.equal(party.seats.length, 2)
-  party.match!.scores[1] = 99
-  party.match!.time = 0.01
+  for (const p of party.match!.players) if (!p.team) p.hp = 0
   await until(() => a.state.results && b.state.results, 'results')
   assert.equal(a.state.results!.winner, 1)
   assert.deepEqual(a.state.results, b.state.results)
@@ -111,39 +110,11 @@ test('public pairing, mid-match reconnect, authoritative results and silent disc
   const socket = new WebSocket(url)
   await once(socket, 'open')
   socket.send(
-    JSON.stringify({ kind: 'public', name: 'Guest', mode: 'ffa', character: 'c010_00', map: 0 }),
+    JSON.stringify({ kind: 'public', name: 'Guest', mode: 'zombies', character: 'c010_00', map: 1 }),
   )
   await until(() => service.rooms.size === 1, 'third room')
   socket.close()
   await until(() => service.rooms.size === 0, 'grace expiry')
-})
-
-test('royale deltas preserve ordered loot, player state and recovery keyframes', async () => {
-  const { createMatch } = await import('../packages/simulation/index')
-  const { encoder, applyFrame } = await import('../packages/networking/protocol')
-  const server = createMatch({ mode: 'royale', humans: 2 })
-  const encode = encoder()
-  const original = structuredClone(server)
-  const first = applyFrame(original, structuredClone(encode(server, [], true)))
-  server.pickups.splice(3, 1)
-  server.pickups.splice(99, 1)
-  server.pickups.push({ kind: 'ammo', x: 3, z: 9, cd: 0 })
-  server.players[1].x = 8
-  server.players[1].stamina = 0
-  server.players[1].exhausted = true
-  server.players[2].sprinting = true
-  const delta = structuredClone(encode(server, [], false))
-  assert.equal(delta.state.pickups, undefined)
-  const second = applyFrame(first, delta)
-  assert.deepEqual(second.pickups, server.pickups)
-  assert.equal(second.players[1].x, 8)
-  assert.equal(second.players[1].stamina, 0)
-  assert.equal(second.players[1].exhausted, true)
-  assert.equal(second.players[2].sprinting, true)
-  assert.notEqual(first.players[1].x, 8)
-  const recovered = applyFrame(original, structuredClone(encode(server, [], true)))
-  assert.deepEqual(recovered.pickups, server.pickups)
-  assert.deepEqual(recovered.players, second.players)
 })
 
 test('server declines unknown games and malformed requests without allocating a room', async (t) => {
@@ -152,8 +123,8 @@ test('server declines unknown games and malformed requests without allocating a 
   for (const data of [
     { kind: 'create', mode: 'zombies', character: 'c010_00', map: 0, name: 'Guest' },
     { kind: 'create', mode: 'unknown', character: 'c010_00', map: 0, name: 'A' },
-    { kind: 'public', mode: 'ffa', character: 'c010_00', map: 31, name: 'B' },
-    { kind: 'create', mode: 'strike', character: 'unknown', map: 0, name: 'C' },
+    { kind: 'public', mode: 'zombies', character: 'c010_00', map: 31, name: 'B' },
+    { kind: 'create', mode: 'zombies', character: 'unknown', map: 1, name: 'C' },
   ]) {
     const ws = new WebSocket(url)
     await once(ws, 'open')
@@ -168,29 +139,29 @@ test('server declines unknown games and malformed requests without allocating a 
   }
 })
 
-test('party friendship, privacy, quick chat, block and removal',async t=>{
- const {service,client}=await setup()
- t.after(()=>service.close())
- const a=client('create')
- await until(()=>a.state.room,'create')
- const b=client('join',a.state.room!.code)
- await until(()=>b.state.room,'join')
- a.session.social('request',1)
- await until(()=>b.state.room?.social.incoming.includes(0),'request')
- b.session.social('request',0)
- await until(()=>a.state.room?.social.friends.includes(1),'accept')
- a.session.chat('Hello!')
- await until(()=>b.state.room?.social.messages.length,'message')
- b.session.social('block',0)
- await until(()=>b.state.room?.social.blocked.includes(0),'block')
- assert.deepEqual(b.state.room!.social.messages,[])
- assert.deepEqual(b.state.room!.social.friends,[])
- b.session.social('privacy',1)
- await until(()=>b.state.room?.social.private,'privacy')
- a.session.leave()
- await until(()=>b.state.room?.players.length===1,'leave')
- assert.deepEqual(b.state.room!.social.blocked,[])
- b.session.leave()
+test('party friendship, privacy, quick chat, block and removal', async (t) => {
+  const { service, client } = await setup()
+  t.after(() => service.close())
+  const a = client('create')
+  await until(() => a.state.room, 'create')
+  const b = client('join', a.state.room!.code)
+  await until(() => b.state.room, 'join')
+  a.session.social('request', 1)
+  await until(() => b.state.room?.social.incoming.includes(0), 'request')
+  b.session.social('request', 0)
+  await until(() => a.state.room?.social.friends.includes(1), 'accept')
+  a.session.chat('Hello!')
+  await until(() => b.state.room?.social.messages.length, 'message')
+  b.session.social('block', 0)
+  await until(() => b.state.room?.social.blocked.includes(0), 'block')
+  assert.deepEqual(b.state.room!.social.messages, [])
+  assert.deepEqual(b.state.room!.social.friends, [])
+  b.session.social('privacy', 1)
+  await until(() => b.state.room?.social.private, 'privacy')
+  a.session.leave()
+  await until(() => b.state.room?.players.length === 1, 'leave')
+  assert.deepEqual(b.state.room!.social.blocked, [])
+  b.session.leave()
 })
 
 test('locker changes reach the squad and lock when the match starts', async (t) => {
@@ -232,8 +203,11 @@ test('match emotes replicate from the authenticated seat and stop on movement', 
   await until(() => (b.session.sample()?.tick ?? 0) > 0, 'live match')
   a.session.emote('unknown-id')
   a.session.emote('talk_2')
-  await until(() => b.session.emotes().some(e => e.slot === 0 && e.id === 'talk_2'), 'peer receives emote')
-  assert.ok(!b.session.emotes().some(e => e.id === 'unknown-id'))
+  await until(
+    () => b.session.emotes().some((e) => e.slot === 0 && e.id === 'talk_2'),
+    'peer receives emote',
+  )
+  assert.ok(!b.session.emotes().some((e) => e.id === 'unknown-id'))
   a.session.input({ x: 1, z: 0, aimX: 0, aimZ: -1 })
   await until(() => b.session.emotes().length === 0, 'movement stops peer emote')
 })

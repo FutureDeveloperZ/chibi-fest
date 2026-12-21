@@ -1,7 +1,8 @@
-import { createServer } from 'vite'
-import { chromium } from 'playwright-core'
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+
 const dir = process.env.VIEW_DIR ?? '.cache/rewrite/views'
 mkdirSync(dir, { recursive: true })
 const server = await createServer({

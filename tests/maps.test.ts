@@ -1,9 +1,9 @@
-import { slide } from '../packages/simulation/arena.ts'
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import assert from 'node:assert/strict'
-import { createMatch, rules } from '../packages/simulation/index.ts'
 import { sanitizeProfile } from '../packages/progression/index.ts'
+import { slide } from '../packages/simulation/arena.ts'
+import { createMatch, rules } from '../packages/simulation/index.ts'
 import { zombieMaps } from '../packages/simulation/maps.ts'
 
 test('retired Zombies references migrate in profiles and fail at match creation', () => {
@@ -13,7 +13,6 @@ test('retired Zombies references migrate in profiles and fail at match creation'
     assert.equal(sanitizeProfile({ map, xp: 999 }).map, 1)
     assert.equal(sanitizeProfile({ map, xp: 999 }).xp, 999)
   }
-  assert.equal(createMatch({ mode: 'strike', map: 0 }).map, 0)
   assert.equal(sanitizeProfile({ map: 5 }).map, 1)
 })
 for (const { id, name } of zombieMaps)

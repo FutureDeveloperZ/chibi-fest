@@ -1,11 +1,11 @@
-import * as T from "three";
+import * as T from 'three'
 
 const vertexShader = /* glsl */ `
 varying vec3 p;
 void main(){
   p = (modelMatrix * vec4(position, 1.)).xyz;
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
-}`;
+}`
 
 const common = /* glsl */ `
 uniform sampler2D panorama;
@@ -25,18 +25,18 @@ vec3 sampleShore(vec2 uv){
   vec3 dusk = mix(vec3(1.,.31,.2),vec3(.05,.065,.46),smoothstep(.27,1.,uv.y));
   return mix(dusk,col,ready);
 }
-`;
+`
 
 /** Illustrated distant scenery, integrated with a rippling lake and a wet lacquer deck. */
 export function waterfront(group: T.Group, time: T.IUniform<number>) {
-  const ready = { value: 0 };
-  const width = { value: 27 };
-  const panorama = new T.TextureLoader().load("/plaza/twilight.webp", () => {
-    ready.value = 1;
-  });
-  panorama.colorSpace = T.SRGBColorSpace;
-  panorama.wrapS = T.MirroredRepeatWrapping;
-  const uniforms = { panorama: { value: panorama }, time, ready, width };
+  const ready = { value: 0 }
+  const width = { value: 27 }
+  const panorama = new T.TextureLoader().load('/plaza/twilight.webp', () => {
+    ready.value = 1
+  })
+  panorama.colorSpace = T.SRGBColorSpace
+  panorama.wrapS = T.MirroredRepeatWrapping
+  const uniforms = { panorama: { value: panorama }, time, ready, width }
   function surface(geometry: T.BufferGeometry, fragment: string) {
     const material = new T.ShaderMaterial({
       uniforms,
@@ -49,10 +49,10 @@ export function waterfront(group: T.Group, time: T.IUniform<number>) {
         #include <colorspace_fragment>
       }
       `,
-    });
-    const mesh = new T.Mesh(geometry, material);
-    group.add(mesh);
-    return mesh;
+    })
+    const mesh = new T.Mesh(geometry, material)
+    group.add(mesh)
+    return mesh
   }
   const sky = surface(
     new T.PlaneGeometry(96, 52),
@@ -64,14 +64,14 @@ export function waterfront(group: T.Group, time: T.IUniform<number>) {
       vec3 col=sampleShore(uv);
       col *= 1.-.38*smoothstep(.72,1.,uv.y);
     `,
-  );
-  sky.position.z = -20;
+  )
+  sky.position.z = -20
   sky.onBeforeRender = (_r, _s, camera) => {
     // Keep both landmarks visible at desktop aspect ratios without stretching the portrait crop.
     if (camera instanceof T.PerspectiveCamera) {
-      width.value = Math.max(24.5, 16.1 * camera.aspect);
+      width.value = Math.max(24.5, 16.1 * camera.aspect)
     }
-  };
+  }
   const deck = surface(
     new T.PlaneGeometry(44, 14).rotateX(-Math.PI / 2),
     /* glsl */ `
@@ -95,7 +95,7 @@ export function waterfront(group: T.Group, time: T.IUniform<number>) {
       col+=vec3(.38,.08,.21)*exp(-abs(party-.62)*12.);
       col+=vec3(.35,.066,.07)*exp(-abs(p.z+4.57)*4.);
     `,
-  );
-  deck.position.set(0, -0.128, 2.35);
-  return panorama;
+  )
+  deck.position.set(0, -0.128, 2.35)
+  return panorama
 }

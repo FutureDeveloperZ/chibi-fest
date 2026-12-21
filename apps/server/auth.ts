@@ -23,7 +23,8 @@ export function readAuthConfig(env = process.env): AuthConfig {
     clientSecret: env.DISCORD_CLIENT_SECRET?.trim() || undefined,
     redirectUri: env.DISCORD_REDIRECT_URI?.trim() || undefined,
     sessionSecret: env.SESSION_SECRET?.trim() || randomBytes(32).toString('hex'),
-    secureCookies: env.NODE_ENV === 'production' || (env.DISCORD_REDIRECT_URI ?? '').startsWith('https://'),
+    secureCookies:
+      env.NODE_ENV === 'production' || (env.DISCORD_REDIRECT_URI ?? '').startsWith('https://'),
     clientOrigin: env.CLIENT_ORIGIN?.trim() || undefined,
   }
 }
@@ -38,7 +39,10 @@ export function signSession(payload: { discordId: string; exp: number }, secret:
   return `${data}.${sig}`
 }
 
-export function verifySession(token: string | undefined, secret: string): { discordId: string; exp: number } | null {
+export function verifySession(
+  token: string | undefined,
+  secret: string,
+): { discordId: string; exp: number } | null {
   if (!token) return null
   const dot = token.indexOf('.')
   if (dot <= 0) return null
@@ -84,7 +88,12 @@ function formatCookie(name: string, value: string, maxAgeSeconds: number, secure
   return attrs.join('; ')
 }
 
-function json(res: ServerResponse, status: number, body: unknown, extraHeaders?: Record<string, string | string[]>) {
+function json(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  extraHeaders?: Record<string, string | string[]>,
+) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -125,10 +134,7 @@ function resolveRedirectUri(req: IncomingMessage, config: AuthConfig) {
   return `${proto}://${host}/api/auth/discord/callback`
 }
 
-export function createApiHandler(options: {
-  store: PlayerStore | null
-  config: AuthConfig
-}) {
+export function createApiHandler(options: { store: PlayerStore | null; config: AuthConfig }) {
   const { store, config } = options
   const configured = Boolean(store && isDiscordConfigured(config))
   const secure = Boolean(config.secureCookies)
@@ -139,7 +145,10 @@ export function createApiHandler(options: {
 
     const cookies = parseCookies(req.headers.cookie)
     const authHeader = req.headers.authorization
-    const bearer = typeof authHeader === 'string' && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined
+    const bearer =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice(7).trim()
+        : undefined
     const session = verifySession(bearer || cookies[SESSION_COOKIE], config.sessionSecret)
 
     if (req.method === 'GET' && url.pathname === '/api/auth/discord') {
@@ -315,7 +324,9 @@ export function createApiHandler(options: {
             inventory: record.inventory,
             updatedAt: record.updatedAt,
           },
-          { 'Set-Cookie': formatCookie(SESSION_COOKIE, token, Math.floor(SESSION_TTL_MS / 1000), secure) },
+          {
+            'Set-Cookie': formatCookie(SESSION_COOKIE, token, Math.floor(SESSION_TTL_MS / 1000), secure),
+          },
         )
       } catch (err) {
         console.error('Discord Activity token exchange error:', err)
@@ -325,7 +336,7 @@ export function createApiHandler(options: {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/auth/me') {
-      const clientId = configured ? config.clientId ?? null : null
+      const clientId = configured ? (config.clientId ?? null) : null
       if (!session || !store) {
         json(res, 200, { configured, clientId, authenticated: false, user: null, profile: null })
         return true
@@ -353,12 +364,7 @@ export function createApiHandler(options: {
     }
 
     if (req.method === 'POST' && url.pathname === '/api/auth/logout') {
-      json(
-        res,
-        200,
-        { ok: true },
-        { 'Set-Cookie': formatCookie(SESSION_COOKIE, '', 0, secure) },
-      )
+      json(res, 200, { ok: true }, { 'Set-Cookie': formatCookie(SESSION_COOKIE, '', 0, secure) })
       return true
     }
 
@@ -372,7 +378,11 @@ export function createApiHandler(options: {
         json(res, 404, { error: 'Player record not found.' })
         return true
       }
-      json(res, 200, { profile: record.profile, inventory: record.inventory, updatedAt: record.updatedAt })
+      json(res, 200, {
+        profile: record.profile,
+        inventory: record.inventory,
+        updatedAt: record.updatedAt,
+      })
       return true
     }
 
@@ -389,7 +399,11 @@ export function createApiHandler(options: {
           json(res, 404, { error: 'Player record not found.' })
           return true
         }
-        json(res, 200, { profile: updated.profile, inventory: updated.inventory, updatedAt: updated.updatedAt })
+        json(res, 200, {
+          profile: updated.profile,
+          inventory: updated.inventory,
+          updatedAt: updated.updatedAt,
+        })
       } catch (err) {
         json(res, 400, { error: err instanceof Error ? err.message : 'Invalid profile payload.' })
       }

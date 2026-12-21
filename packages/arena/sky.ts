@@ -1,27 +1,31 @@
 import * as T from 'three'
-import type {Match} from '../simulation/types'
+import type { Match } from '../simulation/types'
 
 /** Camera-centred horizon. The dome draws only where the field left the depth buffer untouched. */
-export function sky(scene:T.Scene,s:Match,group:T.Group){
- const day=s.mode!=='zombies',night=!day,casino=night&&s.map===2
- const horizon=casino?0x884765:day?0xb5c9eb:night?0x8b7b99:0xffad71
- const high=casino?0x150d39:day?0x407aba:night?0x101438:0x53578c
- scene.fog=new T.Fog(horizon,day?46:12,day?215:63)
- const dome=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({
-  defines:casino?{MOONLIT:1,CASINO:1}:{},
-  uniforms:{
-    wind:{value:0},upper:{value:new T.Color(high)},
-    lower:{value:new T.Color(horizon)},
-    clouds:{value:new T.Color(night?0x978cd2:0xfff4e9)}
-  },
-  side:T.BackSide,depthWrite:false,
-  vertexShader:`
+export function sky(scene: T.Scene, s: Match, group: T.Group) {
+  const casino = s.map === 2
+  const horizon = casino ? 0x884765 : 0x8b7b99
+  const high = casino ? 0x150d39 : 0x101438
+  scene.fog = new T.Fog(horizon, 12, 63)
+  const dome = new T.Mesh(
+    new T.SphereGeometry(1, 32, 20),
+    new T.ShaderMaterial({
+      defines: casino ? { MOONLIT: 1, CASINO: 1 } : { MOONLIT: 1 },
+      uniforms: {
+        wind: { value: 0 },
+        upper: { value: new T.Color(high) },
+        lower: { value: new T.Color(horizon) },
+        clouds: { value: new T.Color(0x978cd2) },
+      },
+      side: T.BackSide,
+      depthWrite: false,
+      vertexShader: `
     varying vec3 ray;
     void main(){
       ray=position;
       gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;
     }`,
-  fragmentShader:`
+      fragmentShader: `
     varying vec3 ray;
     uniform vec3 upper,lower,clouds;
     uniform float wind;
@@ -95,18 +99,14 @@ export function sky(scene:T.Scene,s:Match,group:T.Group){
       #endif
       gl_FragColor=vec4(col,1.);
       #include <colorspace_fragment>
-    }`
- }))
- dome.renderOrder=9
- dome.frustumCulled=false
- group.add(dome)
- const fog=scene.fog
- return (t:number,cam:T.Camera)=>{
-  if(casino)dome.visible=cam.position.y>5.4&&cam.position.z>5
-  dome.material.uniforms.wind.value=t*.022
-  if(day){
-    const e=T.MathUtils.smoothstep(cam.position.y,2,55)
-    fog.near=42+e*83;fog.far=213+e*242
+    }`,
+    }),
+  )
+  dome.renderOrder = 9
+  dome.frustumCulled = false
+  group.add(dome)
+  return (t: number, cam: T.Camera) => {
+    if (casino) dome.visible = cam.position.y > 5.4 && cam.position.z > 5
+    dome.material.uniforms.wind.value = t * 0.022
   }
- }
 }

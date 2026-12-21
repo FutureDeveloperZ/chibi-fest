@@ -1,15 +1,16 @@
 # Chibi Fest Reborn
 
-Use Node 26 and run `npm ci`, then `npm run dev`. For multiplayer start
-`npm run server` separately. See [hosting](HOSTING.md) and [rooms](MULTIPLAYER.md).
+Chibi NIKKE Zombies survival game built with React, Three.js (WebGL2), a deterministic 60 Hz TypeScript simulation and an optional authoritative Node WebSocket room server.
 
-Zombies features Nino Theater and Coin Rush. Settings includes map brightness
-and reduced flashes. Conventional Zombies firearms resolve within one 60 Hz
-simulation tick. Rockets and special projectiles retain travel time.
+## Quick start
 
-Run `npm run test:quick` while editing and `npm run test:all` before delivery.
-See [testing](TESTING.md), [architecture](ARCHITECTURE.md), [development](CONTRIBUTING.md)
-and [migration status](REWRITE_PROGRESS.md).
+Use Node 26 and run `npm ci`, then `npm run dev`. For online co-op rooms, start `npm run server` separately.
 
-For local playtesting, open `/?debug` on the development server and start a
-solo match. See [practice controls and content generation](CONTRIBUTING.md).
+- `npm run test:quick` — fast checks while editing
+- `npm run check:docs` — verify documentation links and registry
+- `npm run verify` — full Node, browser, boundary and production build suite
+- Open `/?debug` on the dev server and start a solo match for offline practice controls (`F2`–`F10`)
+
+## Documentation
+
+Start at [docs/README.md](docs/README.md) for the full documentation index, or see [AGENTS.md](AGENTS.md) for development rules and release verification.

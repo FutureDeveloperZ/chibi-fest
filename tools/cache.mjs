@@ -1,6 +1,6 @@
-import { relative } from 'node:path'
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { relative } from 'node:path'
 
 function files(folder) {
   if (!existsSync('dist/' + folder)) return []
@@ -17,15 +17,20 @@ function revisions(paths) {
 
 const { version } = JSON.parse(readFileSync('dist/version.json', 'utf8'))
 const bundles = files('assets')
-const diagnostics = bundles.filter(path => /^\/assets\/(perf|benchmark)-[^/]+\.js$/.test(path))
+const diagnostics = bundles.filter((path) => /^\/assets\/(perf|benchmark)-[^/]+\.js$/.test(path))
 const shell = revisions([
   '/index.html',
-  ...bundles.filter(path => !diagnostics.includes(path)),
+  ...bundles.filter((path) => !diagnostics.includes(path)),
   ...files('plaza'),
   '/modes.webp',
   ...files('viewmodel'),
 ])
-const assets = revisions([...diagnostics, ...files('environment'), ...files('characters'), ...files('dances')])
+const assets = revisions([
+  ...diagnostics,
+  ...files('environment'),
+  ...files('characters'),
+  ...files('dances'),
+])
 writeFileSync(
   'dist/sw.js',
   `const version = ${JSON.stringify(version)}

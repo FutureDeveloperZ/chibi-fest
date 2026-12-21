@@ -1,4 +1,4 @@
-import { emit, type Match, type Lift } from './types.ts'
+import { emit, type Lift, type Match } from './types.ts'
 
 export const riding = (s: Match, id: number) => s.lift?.trip?.riders.some((r) => r.id === id) ?? false
 const ease = (n: number) => {

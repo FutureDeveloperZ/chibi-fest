@@ -1,3 +1,0 @@
-# Lantern Circuit
-The supplied lobby uses a central silhouette, promotional art at upper left, a bold start area below it and low right social controls. Keep those axes around a lantern-lit dusk midway. Cyan stage lights separate the silhouette from coral lanterns. Yellow signals commitment, pink indicates favorites, ink navy carries text. Use italic heavy Kanit for display and Barlow for compact labels.
-Discovery uses landscape key art shelves. Locker keeps choices left of a live figure. Career places real records on blue beside the character. Do not copy the reference logos or populate fictional statistics.

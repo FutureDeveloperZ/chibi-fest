@@ -1,0 +1,36 @@
+# Client, Rendering and Simulation Architecture
+
+## Client and match boundaries
+React (`apps/client/features/`) owns menus, settings, social lobbies and the HUD overlay grouped by feature (`lobby`, `party`, `play`, `hud`, `touch`, `dev`). A persistent WebGL2 renderer (`packages/engine/stage.ts` `Stage`) owns the canvas, and `packages/engine/field.ts` (`Field`) composes `FieldActors` (`packages/engine/field-actors.ts`), `FieldMarkers` (`packages/engine/field-markers.ts`), and `FieldEffects` (`packages/engine/field-effects.ts`). Selective loading keeps the character roster off the startup path. Three's WebGPU renderer offers WebGL2 fallback, but shader compatibility and hardware coverage require a separate validation pass before changing the default.
+
+The simulation (`packages/simulation/index.ts` `createMatch`, `step`) consumes normalized input at 60 Hz and stays completely free of DOM, Three.js, wall-clock timers and network transport. Planar movement uses explicit colliders so headless matches stay deterministic and JSON-serializable. Never send local records to the server as results.
+
+The offline practice module (`apps/client/features/dev/practice.ts`) is dynamically imported only in development solo matches. `tools/test-all.mjs` checks the production JavaScript bundle for accidental inclusion of the practice panel marker.
+
+## Extension points
+- The keys of `packages/simulation/weapons.ts` define the `Weapon` union. Gameplay reads firing and movement data while audio (`packages/audio/gunfire.ts`) and rendering (`packages/rendering/lighting.ts`, `packages/viewmodel/index.ts`) consume presentation values.
+- The map catalog lives in `packages/simulation/maps.ts` (`zombieMaps`). Always iterate `zombieMaps`, never numeric indices.
+- Typed content drafts under `packages/content/` stay isolated until explicitly registered.
+
+## Shot contact and light placement
+`packages/rendering/impacts.ts` (`Impacts`) shares its visible shader mesh list with local muzzle placement in `packages/rendering/lighting.ts` (`MuzzleLights`).
+- For a wall impact, the renderer probes 58 cm either side of the simulated contact, selects the nearest exposed visible face along the incoming ray so raised signs and trim can receive decals, fits the rotated stamp to local mesh bounds and stores a mesh-relative transform. Expiry releases the slot's mesh reference even when hidden.
+- While a local muzzle flash is active, a short ray checks the camera-to-muzzle segment and stops 2.5 cm before any obstruction (clamped at the eye). Both the point light and baked-surface shader consume this position.
+- Remote shots test theater cover on the listener's floor. These checks affect presentation only and never alter damage or hit detection.
+- First-person muzzle flashes (`packages/viewmodel/index.ts` `Viewmodel`) hold full brightness for `0.03 s` (`0.025 s` for `SR`) before fading over `0.05 s`, combining a random-rolled star with a forward gas quad scaled per weapon. Third-person flashes for remote survivors render in one shared 32-slot `InstancedMesh` (`FieldActors.updateRemoteFlashes`), and remote tracers align to each held weapon's muzzle (`EquippedItemController.getMuzzleWorldPosition`).
+- Impact particles (`FieldEffects` in `packages/engine/field-effects.ts`) separate rebounding wall sparks + dust puffs from directional body/headshot sprays with white contact flashes.
+- A 512 × 512 two-channel deck mask texture (`packages/rendering/decks.ts`) stores solid intermediate floor regions at 25 cm intervals so architectural flash lighting clips against walls (32 directions) and static floors without an extra shadow pass. This excludes moving lift-car shadows.
+
+> STUBBORN_FACT: Map materials use custom `ShaderMaterial` without `lights: true` and character packs use `KHR_materials_unlit`. Keep it that way so the 3 `MuzzleLights` point lights stay nearly free on phones.
+
+## Character runtime, skeletons and emotes
+`packages/characters/index.ts` (`loadCharacter`) returns a grounded actor with a nominal two-unit visible height in its initial pose, sharing decoded motion tracks, materials and geometries across instances while giving each actor its own mixer and skeleton. The structural audit lives in [characters.json](characters.json).
+
+Each loaded character binds cloned rig nodes to shared humanoid joint names (`Character.sharedSkeleton` in `packages/characters/shared-skeleton.ts`), preserving local rest rotations before the mixer starts. Bindings are partial on rigs lacking certain joints.
+
+The lobby and Locker share the emote registry in `packages/characters/emotes.ts`. The Locker (`apps/client/features/lobby/Locker.tsx`, `apps/client/features/lobby/locker-data.ts`) groups character costume variants by base unit ID (`groupRoster`) behind a per-card overflow menu and Edit Style view, while the Emotes tab (`apps/client/features/lobby/EmoteWheel.tsx`, `apps/client/features/lobby/EmoteGlyph.tsx`) pairs an interactive eight-wedge radial wheel with a visual icon grid. The lobby and match share an eight-slot emote wheel (`B` on desktop or configurable touch button) saved in the profile. Match emotes are cosmetic server state outside simulation (`packages/networking/emotes.ts`).
+
+### Dance import pipeline
+- `tools/dance-import.mjs` (`npm run dances:import -- dance.glb --id <id> --label "<Label>"`) converts a rigged GLB animation into `public/dances/<id>.json` by mapping `Bip001`, `B1_`, `mixamorig:` and plain node names onto shared humanoid joints and resampling local rotations at a fixed fps.
+- `packages/characters/dance.ts` (`loadDance`, `retargetDance`) validates the spec and retargets world-space rotation deltas onto each character's rest pose once per character, skipping missing joints.
+- Optional Unity dance packs use `tools/unity-dance/Bake.cs` (BepInEx 5 batch exporter), `tools/unity-dance/import.mjs`, and `tools/unity-dance/import-audio.py`. The checked-in `assets/dances` catalog is served in dev and copied to `dist/local-dances` in production builds.

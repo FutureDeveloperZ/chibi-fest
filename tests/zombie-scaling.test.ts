@@ -1,10 +1,10 @@
-import { applyFrame, encoder } from '../packages/networking/protocol'
-import test from 'node:test'
 import assert from 'node:assert/strict'
+import test from 'node:test'
+import { applyFrame, encoder } from '../packages/networking/protocol'
 import { createMatch } from '../packages/simulation'
-import { waves, zombieHealth, zombieSpeed } from '../packages/simulation/zombies'
 import { attack, projectiles } from '../packages/simulation/combat'
 import { player } from '../packages/simulation/roster'
+import { waves, zombieHealth, zombieSpeed } from '../packages/simulation/zombies'
 
 test('Classic HP scales per round and stays independent of squad size', () => {
   assert.deepEqual(
@@ -62,20 +62,15 @@ test('Purge rounds remain lethal after pickup expiry even at round 100', () => {
 })
 
 const gunDamage = { AR: 100, SG: 90, RL: 1100, MG: 85, SR: 550, SMG: 65 }
-function shot(
-  weapon: keyof typeof gunDamage,
-  tier = 0,
-  pitch = 0,
-  mode: 'zombies' | 'strike' = 'zombies',
-) {
-  const s = createMatch({ mode, map: 2 })
+function shot(weapon: keyof typeof gunDamage, tier = 0, pitch = 0) {
+  const s = createMatch({ mode: 'zombies', map: 2 })
   const p = s.players[0]
   Object.assign(p, { x: 0, z: 34, aimX: 0, aimZ: -1, pitch, weapon, ammo: 10, upgraded: tier, burst: 0 })
   attack(s, p, { x: 0, z: 0, aimX: 0, aimZ: -1, fire: true })
   return s
 }
 
-test('Zombies weapons scale per pellet through all Pack-a-Punch tiers without buffing Strike', () => {
+test('Zombies weapons scale per pellet through all Pack-a-Punch tiers', () => {
   for (const weapon of Object.keys(gunDamage) as (keyof typeof gunDamage)[]) {
     for (const [tier, scale] of [1, 2.2, 3.6, 5.5].entries()) {
       const s = shot(weapon, tier)
@@ -83,25 +78,38 @@ test('Zombies weapons scale per pellet through all Pack-a-Punch tiers without bu
       for (const b of s.bullets) assert.equal(b.power, gunDamage[weapon] * scale)
     }
   }
-  assert.equal(shot('AR', 0, 0, 'strike').bullets[0].power, 12)
 })
 
-test('Rifle hits reward head placement without multiplying burst charge', () => {
-  for (const [pitch, expected] of [
-    [-0.16, 100],
-    [0, 300],
-  ]) {
+test('Rifle hits reward head placement with headshot points, hit tag and original burst charge', () => {
+  for (const [pitch, expected, head, killPts] of [
+    [-0.16, 100, false, 60],
+    [0, 300, true, 100],
+  ] as const) {
     const s = shot('AR', 0, pitch)
     const enemy = player(s, 1, 'c301_00')
     Object.assign(enemy, { x: 0, z: 31, team: 1, protection: 0, hp: zombieHealth(10) })
     s.players.push(enemy)
+    s.players[0].points = 0
     projectiles(s)
     assert.equal(enemy.hp, 1045 - expected)
     assert.ok(Math.abs(s.players[0].burst - 5.43) < 0.001)
+    assert.equal(s.players[0].points, head ? 10 : 5)
+    const hitEvent = s.events.find((e) => e.type === 'hit')
+    assert.equal(Boolean(hitEvent?.head), head)
+    // Verify kill points for body vs headshot.
+    const lethal = shot('AR', 0, pitch)
+    const z2 = player(lethal, 1, 'c301_00')
+    Object.assign(z2, { x: 0, z: 31, team: 1, protection: 0, hp: 50 })
+    lethal.players.push(z2)
+    lethal.players[0].points = 0
+    projectiles(lethal)
+    assert.equal(z2.hp, 0)
+    assert.equal(lethal.players[0].points, killPts)
   }
 })
 
-import { waveSize, activeLimit, spawnTicks } from '../packages/simulation/zombies'
+import { activeLimit, spawnTicks, waveSize } from '../packages/simulation/zombies'
+
 test('Wave pools use team size and cadence reaches a six-tick floor', () => {
   assert.deepEqual([1, 2, 3, 4].map(activeLimit), [24, 30, 36, 42])
   assert.deepEqual(
@@ -137,6 +145,30 @@ test('Gun bash hits only the closest forward zombie, costs no ammo and respects 
   assert.equal(applyFrame(remote, encode(s, [], false)).players[0].bash, 0)
 })
 
+test('Gun bash cancels reload, awards 130/10 points, pushes and staggers surviving zombies', () => {
+  const s = createMatch({ mode: 'zombies', map: 2 })
+  const p = s.players[0]
+  Object.assign(p, { x: 0, z: 34, aimX: 0, aimZ: -1, reload: 1.1, points: 0 })
+  const tough = player(s, 1, 'c301_00')
+  Object.assign(tough, { x: 0, z: 32.8, team: 1, protection: 0, hp: 400, interacting: 0.2, breach: -1 })
+  s.players.push(tough)
+  attack(s, p, { x: 0, z: 0, aimX: 0, aimZ: -1, bash: true })
+  assert.equal(p.reload, 0)
+  assert.equal(p.points, 10)
+  assert.equal(tough.hp, 250)
+  assert.ok(tough.z < 32.0, 'surviving zombie should be shoved back')
+  assert.ok(tough.slow >= 0.6)
+  assert.equal(tough.interacting, 0)
+  // Killing blow awards 130 points.
+  p.bash = 0
+  p.points = 0
+  tough.z = 32.8
+  tough.hp = 150
+  attack(s, p, { x: 0, z: 0, aimX: 0, aimZ: -1, bash: true })
+  assert.equal(tough.hp, 0)
+  assert.equal(p.points, 130)
+})
+
 test('A full squad holds extra zombies in reserve and refills a freed slot', () => {
   for (const map of [1, 2]) {
     const s = createMatch({ mode: 'zombies', map, humans: 4 })
@@ -168,5 +200,4 @@ test('Every Zombies survivor starts with a loaded Soline pistol', () => {
   const remote = applyFrame(before, encoder()(match, match.events, true))
   assert.equal(remote.players[0].ammo, 11)
   assert.ok(remote.events.some((event) => event.type === 'fire' && event.weapon === 'HG'))
-  assert.equal(createMatch({ mode: 'strike' }).players[0].weapon, 'SMG')
 })

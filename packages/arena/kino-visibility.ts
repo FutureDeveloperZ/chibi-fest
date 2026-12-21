@@ -1,4 +1,4 @@
-import { Box3, Frustum, Matrix4, type Camera, type Mesh, type Vector3 } from 'three'
+import { type Box3, type Camera, Frustum, Matrix4, type Mesh, type Vector3 } from 'three'
 
 // Axis-aligned solid rectangles extracted from the same Blender faces as the bake.
 type Wall = [plane: number, left: number, right: number, top: number, bottom: number]

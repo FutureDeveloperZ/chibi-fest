@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
 import { once } from 'node:events'
+import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import { serve } from '../apps/server/service.ts'
 import { connect, type Room } from '../packages/networking/index.ts'
@@ -59,7 +59,7 @@ test('two independent Zombies connections share pitch, door changes, spawns and 
   assert.equal(match.players[1].character, 'c011_00')
   // Seed a near-door checkpoint without spending a full match earning credits.
   const door = match.stations[0]
-  Object.assign(match.players[1], { x: door.x - 1.1, z: door.z, points: door.cost+100 })
+  Object.assign(match.players[1], { x: door.x - 1.1, z: door.z, points: door.cost + 100 })
   match.time = 0.08
   b.link.input({ x: 0, z: 0, aimX: 1, aimZ: 0, pitch: 0.42, ads: true, interact: true })
   await observe(() => {

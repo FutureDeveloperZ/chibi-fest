@@ -1,8 +1,8 @@
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { coinDecks, fittings, outline, walls, rooms as zones } from '../../packages/simulation/coin.ts'
 import { createMatch } from '../../packages/simulation/index.ts'
+import { gallery, galleryView, kinoFloor, rooms } from '../../packages/simulation/kino.ts'
 import { zombieMaps } from '../../packages/simulation/maps.ts'
-import { coinDecks, walls, outline, rooms as zones, fittings } from '../../packages/simulation/coin.ts'
-import { gallery, rooms, kinoFloor, galleryView } from '../../packages/simulation/kino.ts'
 
 const write = process.argv.includes('--write')
 for (const { name, id } of zombieMaps) {

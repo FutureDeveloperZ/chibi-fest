@@ -1,0 +1,39 @@
+# Verification and Testing Guide
+
+Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override with `CHROMIUM_PATH`).
+
+## Test commands
+
+| Command | Coverage |
+| --- | --- |
+| `npm test` | Discover and run Node tests in `tests/` and `packages/content/` |
+| `npm run test:quick` | Profiles, client controls, map IDs and weapon feedback |
+| `npm run test:maps` | Plan snapshots, station walks, breach routes, map and horde tests |
+| `npm run test:multiplayer` | Loopback rooms, co-op revives and network playback |
+| `node --import tsx tools/party-check.ts` | Two real browser clients join a loopback room (preview on port 5188), down/revive a teammate and verify cleanup |
+| `npm run test:textures` | Full vs half environment texture requests and VRAM estimates (desktop + touch) |
+| `npm run test:visual` | Fixed camera spawn, wall, flash and recovery in Chromium |
+| `npm run test:e2e` | Lobby, solo practice and visual suites |
+| `node tools/check.mjs --budget` | Low phone-size draw-call (`≤ 500`) and triangle (`≤ 230k`) sweep |
+| `npm run test:stress` | Deterministic 4-player simulations and 5,000 decal contacts |
+| `npm run test:coverage` | Node test coverage in the suite log |
+| `npm run lint` | Simulation/engine import boundaries, required assets, Biome lint/format (`biome.json`) and doc integrity |
+| `npm run lint:fix` | Auto-format, sort imports and apply safe Biome lint fixes across the repo |
+| `npm run check:docs` | `docs/` registry, relative links, backticked paths and no line-number citations |
+| `node tools/testing/cache.mjs` | Fresh Fast 4G menu, Coin Rush, graphics warnings, refresh prompt and cache migration |
+| `npm run verify` | Full Node, plan, format, boundary, doc, typecheck, browser and production build checks |
+
+## Runner behavior and artifacts
+- `tools/test-all.mjs` writes TAP logs and JSON summaries under `.cache/rewrite/reports/`, visual captures to `.cache/rewrite/views/`, and failure traces to `.cache/rewrite/`.
+- The runner strips database and Discord credentials, starts loopback services and uses isolated temporary browser profiles.
+- `TEST_TIMEOUT_MS` configures subprocess timeout (default 180 s; 600 s for `tour`). `SIM_BUDGET_MS` controls the headless 900-tick budget.
+- After an approved map layout change, refresh measured snapshots with `node --import tsx tools/testing/plans.ts --write` and inspect the diff.
+
+## Route, visual and weapon checks
+- `tools/testing/routes.ts` writes per-floor breach density SVGs and timing JSON under `.cache/rewrite/routes/`, verifying zombie chase routes and reversible 0.5 m survivor grid walks with doors open.
+- `tools/testing/views.mjs` compares fixed views against saved PNGs (mean absolute RGB error < 7), verifies reduced flash intensity, settled bullet-mark pixel visibility (`≥ 8` changed pixels in 160×160 center crop), production floor-mask intersections and the Sports Book diagonal view.
+- `tests/character-visuals.test.ts` loads Rapi's Red Flavor outfit and checks custom emotes preserve lobby idle mesh visibility including hidden props.
+- `npm run test:weapons` covers panel-corner decal bounds, competing surfaces, clock-reset expiry, close-wall muzzle flash placement, PCM clips and stereo blast rendering.
+
+## Room tour (`npm run test:tour`)
+Sweeps all 43 rooms (`docs/maps/nino-theater/cameras.json` and `docs/maps/coin-rush/cameras.json`, 4 corner views + 1 overhead anchor + 1 flash per room at 384×216). Outputs land in `.cache/rewrite/tour/` (`report.json` replaces `partial.json` on completion). Reviewed sheets are indexed in [Nino Theater tour](maps/nino-theater/tour.md) and [Coin Rush tour](maps/coin-rush/tour.md).

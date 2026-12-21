@@ -1,129 +1,191 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { type DropKind, isDrop } from '../simulation/drops'
 import { isCoin } from '../simulation/coin'
+import { type DropKind, isDrop } from '../simulation/drops'
 import { isKino } from '../simulation/kino'
 import type { Match, Point } from '../simulation/types'
 
-const colors = { ammo:0x52ffad, double:0xffd244, purge:0xc88aff, repair:0x52e5ff }
-const gold=0xffb637,bright=0xffe596,shadow=0x894417,dark=0x251633
+const colors = { ammo: 0x52ffad, double: 0xffd244, purge: 0xc88aff, repair: 0x52e5ff }
+const gold = 0xffb637,
+  bright = 0xffe596,
+  shadow = 0x894417,
+  dark = 0x251633
 
 /** Small solid metal charms. Meshes are built once per kind, with the different
  * enamel colors folded into a single vertex buffer and one material. */
-function charm(kind:DropKind){
-  const parts:T.BufferGeometry[]=[]
-  function part(g:T.BufferGeometry,tint:number,x=0,y=0,z=0,turn=0) {
+function charm(kind: DropKind) {
+  const parts: T.BufferGeometry[] = []
+  function part(g: T.BufferGeometry, tint: number, x = 0, y = 0, z = 0, turn = 0) {
     g.rotateZ(turn)
-    g.translate(x,y,z)
-    const geo=g.index?g.toNonIndexed():g
-    if(geo!==g)g.dispose()
-    const rgb=new T.Color(tint)
-    const count=geo.getAttribute('position').count
-    const data=new Float32Array(count*3)
-    for(let i=0;i<count;i++)rgb.toArray(data,i*3)
-    geo.setAttribute('color',new T.BufferAttribute(data,3))
+    g.translate(x, y, z)
+    const geo = g.index ? g.toNonIndexed() : g
+    if (geo !== g) g.dispose()
+    const rgb = new T.Color(tint)
+    const count = geo.getAttribute('position').count
+    const data = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) rgb.toArray(data, i * 3)
+    geo.setAttribute('color', new T.BufferAttribute(data, 3))
     parts.push(geo)
   }
-  function block(tint:number,x:number,y:number,z:number,w:number,h:number,d:number,angle=0){
-    part(new T.BoxGeometry(w,h,d),tint,x,y,z,angle)
+  function block(
+    tint: number,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    angle = 0,
+  ) {
+    part(new T.BoxGeometry(w, h, d), tint, x, y, z, angle)
   }
-  function slab(tint:number,shape:T.Shape,z:number,depth:number,bevel=.018){
-    part(new T.ExtrudeGeometry(shape,{depth,steps:1,bevelSegments:2,bevelSize:bevel,bevelThickness:bevel,curveSegments:10}),tint,0,0,z)
+  function slab(tint: number, shape: T.Shape, z: number, depth: number, bevel = 0.018) {
+    part(
+      new T.ExtrudeGeometry(shape, {
+        depth,
+        steps: 1,
+        bevelSegments: 2,
+        bevelSize: bevel,
+        bevelThickness: bevel,
+        curveSegments: 10,
+      }),
+      tint,
+      0,
+      0,
+      z,
+    )
   }
-  function disc(tint:number,x:number,y:number,z:number,r:number,h:number){
-    part(new T.CylinderGeometry(r,r,h,32).rotateX(Math.PI/2),tint,x,y,z)
+  function disc(tint: number, x: number, y: number, z: number, r: number, h: number) {
+    part(new T.CylinderGeometry(r, r, h, 32).rotateX(Math.PI / 2), tint, x, y, z)
   }
-  function polygon(points:number[][]){
-    const s=new T.Shape()
-    s.moveTo(points[0][0],points[0][1])
-    for(const [x,y] of points.slice(1))s.lineTo(x,y)
+  function polygon(points: number[][]) {
+    const s = new T.Shape()
+    s.moveTo(points[0][0], points[0][1])
+    for (const [x, y] of points.slice(1)) s.lineTo(x, y)
     s.closePath()
     return s
   }
-  if(kind==='purge'){
-    const skull=new T.Shape()
-    skull.moveTo(-.18,-.29)
-    skull.lineTo(-.2,-.166)
-    skull.quadraticCurveTo(-.35,-.145,-.315,.006)
-    skull.bezierCurveTo(-.44,.49,.44,.49,.315,.006)
-    skull.quadraticCurveTo(.35,-.145,.2,-.166)
-    skull.lineTo(.18,-.29)
+  if (kind === 'purge') {
+    const skull = new T.Shape()
+    skull.moveTo(-0.18, -0.29)
+    skull.lineTo(-0.2, -0.166)
+    skull.quadraticCurveTo(-0.35, -0.145, -0.315, 0.006)
+    skull.bezierCurveTo(-0.44, 0.49, 0.44, 0.49, 0.315, 0.006)
+    skull.quadraticCurveTo(0.35, -0.145, 0.2, -0.166)
+    skull.lineTo(0.18, -0.29)
     skull.closePath()
-    for(const s of [-1,1]){
-      const hole=new T.Path()
-      hole.absellipse(.148*s,.024,.108,.078,0,Math.PI*2,false,.31*s)
+    for (const s of [-1, 1]) {
+      const hole = new T.Path()
+      hole.absellipse(0.148 * s, 0.024, 0.108, 0.078, 0, Math.PI * 2, false, 0.31 * s)
       skull.holes.push(hole)
-      disc(dark,.148*s,.024,.087,.126,.036)
-      disc(colors.purge,.148*s,.024,.111,.033,.018)
-      block(dark,s*.069,-.261,.182,.024,.112,.044)
+      disc(dark, 0.148 * s, 0.024, 0.087, 0.126, 0.036)
+      disc(colors.purge, 0.148 * s, 0.024, 0.111, 0.033, 0.018)
+      block(dark, s * 0.069, -0.261, 0.182, 0.024, 0.112, 0.044)
     }
-    slab(gold,skull,-.14,.306,.023)
-    slab(dark,polygon([[-.05,-.169],[.05,-.169],[0,-.063]]),.192,.012,.004)
-    for(const s of [-1,1])block(bright,.137*s,.144,.185,.213,.029,.028,.29*s)
-  }else if(kind==='double'){
-    disc(shadow,-.113,.079,-.135,.329,.115)
-    disc(gold,-.113,.079,-.065,.323,.048)
-    disc(gold,.032,-.023,.032,.359,.136)
-    disc(shadow,.032,-.023,.102,.293,.019)
-    disc(dark,.032,-.023,.116,.264,.024)
-    part(new T.TorusGeometry(.326,.021,6,40),bright,.032,-.023,.095)
-    for(const s of [-1,1])block(bright,-.099,-.029,.148,.137,.045,.061,s*.78)
-    const two=new T.Shape()
-    two.moveTo(.011,.084)
-    two.bezierCurveTo(.023,.217,.241,.192,.213,.05)
-    two.quadraticCurveTo(.205,.012,.104,-.113)
-    two.lineTo(.225,-.113);two.lineTo(.225,-.164);two.lineTo(.008,-.164)
-    two.lineTo(.008,-.117);two.lineTo(.146,.047)
-    two.bezierCurveTo(.205,.123,.074,.151,.068,.076)
+    slab(gold, skull, -0.14, 0.306, 0.023)
+    slab(
+      dark,
+      polygon([
+        [-0.05, -0.169],
+        [0.05, -0.169],
+        [0, -0.063],
+      ]),
+      0.192,
+      0.012,
+      0.004,
+    )
+    for (const s of [-1, 1]) block(bright, 0.137 * s, 0.144, 0.185, 0.213, 0.029, 0.028, 0.29 * s)
+  } else if (kind === 'double') {
+    disc(shadow, -0.113, 0.079, -0.135, 0.329, 0.115)
+    disc(gold, -0.113, 0.079, -0.065, 0.323, 0.048)
+    disc(gold, 0.032, -0.023, 0.032, 0.359, 0.136)
+    disc(shadow, 0.032, -0.023, 0.102, 0.293, 0.019)
+    disc(dark, 0.032, -0.023, 0.116, 0.264, 0.024)
+    part(new T.TorusGeometry(0.326, 0.021, 6, 40), bright, 0.032, -0.023, 0.095)
+    for (const s of [-1, 1]) block(bright, -0.099, -0.029, 0.148, 0.137, 0.045, 0.061, s * 0.78)
+    const two = new T.Shape()
+    two.moveTo(0.011, 0.084)
+    two.bezierCurveTo(0.023, 0.217, 0.241, 0.192, 0.213, 0.05)
+    two.quadraticCurveTo(0.205, 0.012, 0.104, -0.113)
+    two.lineTo(0.225, -0.113)
+    two.lineTo(0.225, -0.164)
+    two.lineTo(0.008, -0.164)
+    two.lineTo(0.008, -0.117)
+    two.lineTo(0.146, 0.047)
+    two.bezierCurveTo(0.205, 0.123, 0.074, 0.151, 0.068, 0.076)
     two.closePath()
-    slab(bright,two,.129,.039,.008)
-  }else if(kind==='repair'){
-    const wrench=polygon([[-.064,-.39],[.064,-.39],[.073,.071],[.177,.153],[.184,.316],
-      [.122,.394],[.096,.387],[.096,.202],[-.096,.202],[-.096,.387],[-.122,.394],
-      [-.184,.316],[-.177,.153],[-.073,.071]])
-    slab(gold,wrench,-.071,.142,.019)
-    block(shadow,0,-.121,.091,.062,.29,.014)
-    block(colors.repair,0,-.121,.103,.031,.258,.012)
-    disc(dark,0,-.333,.091,.038,.02)
-    disc(bright,0,-.333,.106,.019,.017)
-    for(const g of parts)g.rotateZ(-.59)
-    part(new T.TorusGeometry(.145,.053,6,16),bright,-.142,.121,-.111)
-    for(let j=0;j<8;j++){
-      const a=Math.PI*j/4
-      block(gold,-.142+.185*Math.cos(a),.121+.185*Math.sin(a),-.11,.111,.092,.101,a)
+    slab(bright, two, 0.129, 0.039, 0.008)
+  } else if (kind === 'repair') {
+    const wrench = polygon([
+      [-0.064, -0.39],
+      [0.064, -0.39],
+      [0.073, 0.071],
+      [0.177, 0.153],
+      [0.184, 0.316],
+      [0.122, 0.394],
+      [0.096, 0.387],
+      [0.096, 0.202],
+      [-0.096, 0.202],
+      [-0.096, 0.387],
+      [-0.122, 0.394],
+      [-0.184, 0.316],
+      [-0.177, 0.153],
+      [-0.073, 0.071],
+    ])
+    slab(gold, wrench, -0.071, 0.142, 0.019)
+    block(shadow, 0, -0.121, 0.091, 0.062, 0.29, 0.014)
+    block(colors.repair, 0, -0.121, 0.103, 0.031, 0.258, 0.012)
+    disc(dark, 0, -0.333, 0.091, 0.038, 0.02)
+    disc(bright, 0, -0.333, 0.106, 0.019, 0.017)
+    for (const g of parts) g.rotateZ(-0.59)
+    part(new T.TorusGeometry(0.145, 0.053, 6, 16), bright, -0.142, 0.121, -0.111)
+    for (let j = 0; j < 8; j++) {
+      const a = (Math.PI * j) / 4
+      block(
+        gold,
+        -0.142 + 0.185 * Math.cos(a),
+        0.121 + 0.185 * Math.sin(a),
+        -0.11,
+        0.111,
+        0.092,
+        0.101,
+        a,
+      )
     }
-  }else{
+  } else {
     // Lidded supply case with a bright embossed transport insignia.
-    block(shadow,0,-.061,0,.681,.404,.384)
-    block(gold,0,-.068,0,.638,.334,.415)
-    block(dark,0,-.055,.214,.438,.267,.035)
-    block(bright,0,.167,0,.754,.118,.466)
-    block(shadow,0,.099,0,.749,.027,.458)
-    block(bright,0,-.254,0,.719,.049,.417)
-    block(gold,0,.324,0,.304,.057,.096)
-    for(const s of [-1,1]){
-      block(gold,s*.137,.271,0,.042,.119,.089)
-      block(bright,s*.271,-.053,0,.047,.426,.448)
-      block(dark,s*.267,.081,.244,.083,.112,.033)
+    block(shadow, 0, -0.061, 0, 0.681, 0.404, 0.384)
+    block(gold, 0, -0.068, 0, 0.638, 0.334, 0.415)
+    block(dark, 0, -0.055, 0.214, 0.438, 0.267, 0.035)
+    block(bright, 0, 0.167, 0, 0.754, 0.118, 0.466)
+    block(shadow, 0, 0.099, 0, 0.749, 0.027, 0.458)
+    block(bright, 0, -0.254, 0, 0.719, 0.049, 0.417)
+    block(gold, 0, 0.324, 0, 0.304, 0.057, 0.096)
+    for (const s of [-1, 1]) {
+      block(gold, s * 0.137, 0.271, 0, 0.042, 0.119, 0.089)
+      block(bright, s * 0.271, -0.053, 0, 0.047, 0.426, 0.448)
+      block(dark, s * 0.267, 0.081, 0.244, 0.083, 0.112, 0.033)
     }
-    for(const x of [-.113,0,.113])block(colors.ammo,x,-.056,.236,.061,.153,.033,-.293)
+    for (const x of [-0.113, 0, 0.113]) block(colors.ammo, x, -0.056, 0.236, 0.061, 0.153, 0.033, -0.293)
   }
-  const geometry=mergeGeometries(parts)
-  parts.forEach(g=>g.dispose())
+  const geometry = mergeGeometries(parts)
+  parts.forEach((g) => g.dispose())
   return geometry
 }
 
-function buildDrop(kind:DropKind) {
-  const group=new T.Group()
-  group.name='Drop-'+kind
-  const icon=new T.Mesh(charm(kind),new T.ShaderMaterial({
-    vertexColors:true,
-    vertexShader:`varying vec3 tint,n;
+function buildDrop(kind: DropKind) {
+  const group = new T.Group()
+  group.name = 'Drop-' + kind
+  const icon = new T.Mesh(
+    charm(kind),
+    new T.ShaderMaterial({
+      vertexColors: true,
+      vertexShader: `varying vec3 tint,n;
     void main(){
       tint=color; n=normalize(normalMatrix*normal);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
-    fragmentShader:`varying vec3 tint,n;
+      fragmentShader: `varying vec3 tint,n;
     void main(){
       vec3 normal=normalize(n);
       float soft=dot(normal,vec3(-.39,.72,.58));
@@ -133,16 +195,22 @@ function buildDrop(kind:DropKind) {
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
     }`,
-  }))
+    }),
+  )
   group.add(icon)
-  const time={value:0}
-  function glow(ground:boolean){
-    const m=new T.Mesh(new T.PlaneGeometry(ground?1.49:1.78,ground?1.49:1.78),new T.ShaderMaterial({
-      uniforms:{time,tint:{value:new T.Color(colors[kind])}},
-      defines:ground?{GROUND:1}:{},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-      vertexShader:`varying vec2 v;
+  const time = { value: 0 }
+  function glow(ground: boolean) {
+    const m = new T.Mesh(
+      new T.PlaneGeometry(ground ? 1.49 : 1.78, ground ? 1.49 : 1.78),
+      new T.ShaderMaterial({
+        uniforms: { time, tint: { value: new T.Color(colors[kind]) } },
+        defines: ground ? { GROUND: 1 } : {},
+        transparent: true,
+        depthWrite: false,
+        blending: T.AdditiveBlending,
+        vertexShader: `varying vec2 v;
         void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader:`varying vec2 v;uniform vec3 tint;uniform float time;
+        fragmentShader: `varying vec2 v;uniform vec3 tint;uniform float time;
         void main(){
           float d=length(v);
           float a=pow(1.-min(d,1.),2.)*.73;
@@ -162,43 +230,50 @@ function buildDrop(kind:DropKind) {
           gl_FragColor=vec4(tint,a);
           #include <colorspace_fragment>
         }`,
-    }))
+      }),
+    )
     group.add(m)
     return m
   }
-  const aura=glow(false),pool=glow(true)
-  pool.rotation.x=-Math.PI/2
-  pool.position.y=.045
-  return {group,icon,aura,time}
+  const aura = glow(false),
+    pool = glow(true)
+  pool.rotation.x = -Math.PI / 2
+  pool.position.y = 0.045
+  return { group, icon, aura, time }
 }
 
 /** Slot pools grow only with simultaneous drops, even on long survival runs. */
-export function dropDisplay(scene:T.Scene) {
-  const pools=new Map<DropKind,ReturnType<typeof buildDrop>[]>()
-  return (s:Match,me:Point,cam:T.Camera,t:number)=>{
-    for(const pool of pools.values())for(const item of pool)item.group.visible=false
-    for(const q of s.pickups){
-      if(q.cd||!isDrop(q.kind))continue
-      if(!isKino(s) && !isCoin(s) && Math.abs((q.deck??0)-(me.deck??0))>.65)continue
-      if(Math.hypot(q.x-me.x,q.z-me.z)>34)continue
-      const pool=pools.get(q.kind)??[]
-      let item=pool.find(v=>!v.group.visible)
-      if(!item){
-        item=buildDrop(q.kind)
+export function dropDisplay(scene: T.Scene) {
+  const pools = new Map<DropKind, ReturnType<typeof buildDrop>[]>()
+  return (s: Match, me: Point, cam: T.Camera, t: number) => {
+    for (const pool of pools.values()) for (const item of pool) item.group.visible = false
+    for (const q of s.pickups) {
+      if (q.cd || !isDrop(q.kind)) continue
+      if (!isKino(s) && !isCoin(s) && Math.abs((q.deck ?? 0) - (me.deck ?? 0)) > 0.65) continue
+      if (Math.hypot(q.x - me.x, q.z - me.z) > 34) continue
+      const pool = pools.get(q.kind) ?? []
+      let item = pool.find((v) => !v.group.visible)
+      if (!item) {
+        item = buildDrop(q.kind)
         pool.push(item)
-        pools.set(q.kind,pool)
+        pools.set(q.kind, pool)
         scene.add(item.group)
       }
-      const {group,icon,aura,time}=item
-      group.visible=true
-      group.position.set(q.x,q.deck??0,q.z)
-      const angle=Math.atan2(cam.position.x-q.x,cam.position.z-q.z)
-      const phase=t*2.4+q.x*.53+q.z*.11
-      icon.position.y=.78+(t?.062*Math.sin(phase):0)
-      icon.rotation.set(.11,angle+(t?.46*Math.sin(phase*.72):.18),.051*Math.cos(phase),'YXZ')
-      aura.position.y=icon.position.y
+      const { group, icon, aura, time } = item
+      group.visible = true
+      group.position.set(q.x, q.deck ?? 0, q.z)
+      const angle = Math.atan2(cam.position.x - q.x, cam.position.z - q.z)
+      const phase = t * 2.4 + q.x * 0.53 + q.z * 0.11
+      icon.position.y = 0.78 + (t ? 0.062 * Math.sin(phase) : 0)
+      icon.rotation.set(
+        0.11,
+        angle + (t ? 0.46 * Math.sin(phase * 0.72) : 0.18),
+        0.051 * Math.cos(phase),
+        'YXZ',
+      )
+      aura.position.y = icon.position.y
       aura.quaternion.copy(cam.quaternion)
-      time.value=t
+      time.value = t
     }
   }
 }

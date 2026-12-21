@@ -1,6 +1,5 @@
-import {weapons as stats} from './weapons.ts'
 import type { Match, Player, Weapon } from './types.ts'
-import { freeForAll, spawn } from './arena.ts'
+import { weapons as stats } from './weapons.ts'
 
 export const roles = [
   ['c010', 'AR', 3, 'Red Ash Volley'],
@@ -11,7 +10,7 @@ export const roles = [
   ['c022', 'SMG', 1, 'Signal Pulse'],
 ] as const
 export const ladder: Exclude<Weapon, 'HG'>[] = ['RL', 'MG', 'SG', 'SMG', 'AR', 'SR']
-export {stats}
+export { stats }
 export const maxUpgradeTier = 3
 export const upgradeCosts = [5000, 15000, 30000] as const
 const ammoMultipliers = [1, 1.5, 2, 2.5] as const
@@ -55,13 +54,7 @@ export function player(s: Match, id: number, chosen?: string) {
     0,
     roles.findIndex((r) => character.startsWith(r[0] + '_')),
   )
-  const team = freeForAll(s)
-    ? id % 6
-    : s.mode === 'royale'
-      ? Math.floor(id / 5)
-      : s.mode === 'zombies'
-        ? Number(id >= s.humans)
-        : id % 2
+  const team = Number(id >= s.humans)
   const p: Player = {
     id,
     character,
@@ -117,13 +110,12 @@ export function player(s: Match, id: number, chosen?: string) {
     slow: 0,
     overclock: 0,
     intent: { x: 0, z: 0, aimX: 0, aimZ: 0 },
-    points: s.mode === 'strike' ? 800 : 500,
+    points: 500,
     upgraded: 0,
     reserve: 0,
     holster: null,
     interacting: 0,
     swapLock: false,
-    kit: false,
     stamina: 100,
     sprinting: false,
     exhausted: false,
@@ -133,19 +125,7 @@ export function player(s: Match, id: number, chosen?: string) {
     deck: 0,
     height: 0,
   }
-  equip(
-    p,
-    s.mode === 'instagib'
-      ? 'SR'
-      : s.mode === 'gun_game'
-        ? 'RL'
-        : s.mode === 'strike'
-          ? 'SMG'
-          : s.mode === 'zombies'
-            ? 'HG'
-            : roles[role][1],
-  )
+  equip(p, 'HG')
   p.reserve = p.maxAmmo * 3
-  Object.assign(p, spawn(s, p))
   return p
 }

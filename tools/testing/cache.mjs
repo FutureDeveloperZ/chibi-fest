@@ -1,7 +1,7 @@
 // Exercise the production worker against two deployments on one isolated origin.
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   copyFileSync,
   linkSync,
@@ -12,9 +12,9 @@ import {
   rmSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import sharp from 'sharp'
-import { build as viteBuild, preview } from 'vite'
 import { chromium } from 'playwright-core'
+import sharp from 'sharp'
+import { preview, build as viteBuild } from 'vite'
 
 const root = mkdtempSync(resolve('.cache-test-'))
 const dist = join(root, 'dist')

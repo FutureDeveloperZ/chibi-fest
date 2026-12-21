@@ -98,7 +98,12 @@ export function sanitizeSlot(raw: unknown): HudSlot | undefined {
   if (!raw || typeof raw !== 'object') return undefined
   const src = raw as Record<string, unknown>
   const out: HudSlot = {}
-  if (typeof src.x === 'number' && Number.isFinite(src.x) && typeof src.y === 'number' && Number.isFinite(src.y)) {
+  if (
+    typeof src.x === 'number' &&
+    Number.isFinite(src.x) &&
+    typeof src.y === 'number' &&
+    Number.isFinite(src.y)
+  ) {
     out.x = round(clamp(src.x, 4, 96), 10)
     out.y = round(clamp(src.y, 6, 94), 10)
   }
@@ -124,7 +129,10 @@ export function sanitizeHudLayout(raw: unknown): HudLayout {
   return out
 }
 
-export function hudBindings(layout: HudLayout | undefined, id: HudItemId): {
+export function hudBindings(
+  layout: HudLayout | undefined,
+  id: HudItemId,
+): {
   'data-hud-id': HudItemId
   'data-hud-pos'?: ''
   'data-hud-scale'?: ''

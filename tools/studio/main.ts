@@ -4,11 +4,11 @@ import '@fontsource/kanit/latin-900-italic.css'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { roster } from '../../packages/characters'
-import { rules, type Mode } from '../../packages/simulation/types'
 import { qualities } from '../../packages/progression'
-import { preview } from './scene'
+import { type Mode, rules } from '../../packages/simulation/types'
 import { inspectSave } from './save'
-import { download, button, select, input } from './shared'
+import { preview } from './scene'
+import { button, download, input, select } from './shared'
 
 const pane = document.querySelector<HTMLElement>('#view')!
 const canvas = document.querySelector<HTMLCanvasElement>('#live')!

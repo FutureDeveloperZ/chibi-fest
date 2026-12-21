@@ -1,8 +1,8 @@
 import { versionedAsset } from '../assets/version'
-import {Ambience} from './ambience'
-import { Gunfire } from './gunfire'
 import type { Profile } from '../progression'
-import type { GameEvent, Match } from '../simulation/types'
+import type { GameEvent, Match, Weapon } from '../simulation/types'
+import { Ambience } from './ambience'
+import { Gunfire } from './gunfire'
 import { announcement, ZombieRadio } from './zombie-radio'
 import { ZombieScore } from './zombie-score'
 
@@ -28,7 +28,7 @@ export class Sound {
     if (!src) return
     const audio = new Audio(versionedAsset(src))
     this.danceAudio = audio
-    audio.volume = Math.min(1, this.profile.volume * this.profile.music / 10000)
+    audio.volume = Math.min(1, (this.profile.volume * this.profile.music) / 10000)
     audio.onended = () => {
       if (this.danceAudio === audio) this.dance()
     }
@@ -51,7 +51,7 @@ export class Sound {
     if (next === this.current) return
     this.gunfire?.stop()
     this.ambience?.dispose()
-    this.ambience=undefined
+    this.ambience = undefined
     this.score?.dispose()
     this.score = undefined
     this.radio?.dispose()
@@ -61,17 +61,17 @@ export class Sound {
     this.mix()
   }
   set paused(value: boolean) {
-    if(value)this.gunfire?.stop()
+    if (value) this.gunfire?.stop()
     this.isPaused = value
     this.mix()
   }
   private mix() {
     if (this.danceAudio)
-      this.danceAudio.volume = Math.min(1, this.profile.volume * this.profile.music / 10000)
+      this.danceAudio.volume = Math.min(1, (this.profile.volume * this.profile.music) / 10000)
     if (!this.profile.volume || !this.profile.sfx) this.gunfire?.stop()
     if (this.current !== 'zombies' || !this.ctx) return
     const { volume, music, voice, sfx } = this.profile
-    this.ambience?.mix(this.isPaused?0:volume*sfx/10000)
+    this.ambience?.mix(this.isPaused ? 0 : (volume * sfx) / 10000)
     const level = (volume * music) / 10000
     if (level) this.score ??= new ZombieScore(this.ctx)
     this.score?.mix(level, this.isPaused)
@@ -80,16 +80,31 @@ export class Sound {
     }
     this.radio?.mix((volume * sfx) / 10000, (volume * voice) / 10000, this.isPaused)
   }
-  environment(s:Match,slot:number){
-    if(!this.ctx||s.mode!=='zombies'||this.isPaused||!this.profile.sfx||!this.profile.volume)return
-    if(!this.ambience){
-      this.ambience=new Ambience(this.ctx,s.map===1)
+  environment(s: Match, slot: number) {
+    if (!this.ctx || s.mode !== 'zombies' || this.isPaused || !this.profile.sfx || !this.profile.volume)
+      return
+    if (!this.ambience) {
+      this.ambience = new Ambience(this.ctx, s.map === 1)
       this.mix()
     }
-    this.ambience.update(s,slot)
+    this.ambience.update(s, slot)
   }
-  event(s: Match, e: GameEvent, slot: number, feedback?: { cutoff?: number; occluded: boolean }) {
+  localShot(weapon: Weapon, indoor: boolean) {
+    if (this.isPaused || document.hidden || !this.ctx || !this.profile.volume || !this.profile.sfx)
+      return
+    this.gunfire ??= new Gunfire(this.ctx)
+    const gain = (this.prefs.volume * this.prefs.sfx) / 10000
+    this.gunfire.play(weapon, 'fire', 0, gain, indoor, undefined, false)
+  }
+  event(
+    s: Match,
+    e: GameEvent,
+    slot: number,
+    feedback?: { cutoff?: number; occluded: boolean },
+    skipLocalFire = false,
+  ) {
     if (this.isPaused || document.hidden) return
+    if (skipLocalFire && e.type === 'fire' && e.id === slot && e.weapon) return
     const call = announcement(s, e, slot)
     if (call) {
       this.radio?.call(call)
@@ -119,6 +134,11 @@ export class Sound {
         feedback?.cutoff,
         feedback?.occluded,
       )
+      return
+    }
+    if (e.type === 'hit' && e.head && e.id === slot) {
+      this.note(1380, 0.085, 0.24, 'sfx', 1840, pan)
+      this.note(920, 0.055, 0.16, 'sfx', 1240, pan)
       return
     }
     if (distance < 18) this.cue(e.type, pan)

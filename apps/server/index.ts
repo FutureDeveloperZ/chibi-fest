@@ -74,7 +74,8 @@ const server = createServer((req, res) => {
       }
       // Cloudflare's extension-based caching treats the extensionless worker as dynamic.
       // Keep the legacy URL available to installed workers during the migration.
-      const rel = decoded === '/' ? 'index.html' : decoded === '/sw' ? 'sw.js' : decoded.replace(/^\/+/, '')
+      const rel =
+        decoded === '/' ? 'index.html' : decoded === '/sw' ? 'sw.js' : decoded.replace(/^\/+/, '')
       let file = resolve(staticDir, rel)
       if (!file.startsWith(staticDir)) {
         res.writeHead(403)
@@ -93,9 +94,7 @@ const server = createServer((req, res) => {
       const immutable = /^assets\/.+-[\w-]{8}\.[^/]+$/.test(rel)
       res.writeHead(200, {
         'Content-Type': mime[ext] ?? 'application/octet-stream',
-        'Cache-Control': immutable
-          ? 'public, max-age=31536000, immutable'
-          : 'no-cache, must-revalidate',
+        'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache, must-revalidate',
         ...(!immutable && (ext === '.html' || rel === 'version.json' || rel === 'sw.js')
           ? { 'CDN-Cache-Control': 'no-store', 'Cloudflare-CDN-Cache-Control': 'no-store' }
           : {}),
@@ -119,8 +118,7 @@ const server = createServer((req, res) => {
     })
 })
 const localEmoteIndex = 'assets/dances/index.json'
-const localEmotes = existsSync(localEmoteIndex)
-  ? JSON.parse(readFileSync(localEmoteIndex, 'utf8')) : []
+const localEmotes = existsSync(localEmoteIndex) ? JSON.parse(readFileSync(localEmoteIndex, 'utf8')) : []
 const service = serve({ server, players, maxRooms, localEmotes })
 server.listen(port, host, () =>
   console.info(

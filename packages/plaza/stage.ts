@@ -1,5 +1,5 @@
-import * as T from "three";
-import type {Lineup} from "./layout";
+import * as T from 'three'
+import type { Lineup } from './layout'
 
 // Radial profile of the turned, lacquered pedestal. Bands use vertex colours so the
 // centre pedestal and party stands share a single draw call for their metalwork.
@@ -23,32 +23,32 @@ function bevels() {
     [0.712, -0.009, 0xfbf3ff],
     [0.702, 0, 0x8acfff],
     [0.695, 0, 0x33337b],
-  ];
+  ]
   const geometry = new T.LatheGeometry(
     rings.map(([r, y]) => new T.Vector2(r, y)),
     96,
-  );
-  const colors: number[] = [];
-  const c = new T.Color();
+  )
+  const colors: number[] = []
+  const c = new T.Color()
   for (let i = 0; i <= 96; i++) {
-    const a = (i * Math.PI) / 48;
-    const glint = Math.pow(Math.abs(Math.sin(a * 3 + 0.95)), 18);
+    const a = (i * Math.PI) / 48
+    const glint = Math.abs(Math.sin(a * 3 + 0.95)) ** 18
     for (const [, , hex] of rings) {
-      c.setHex(hex).multiplyScalar(0.76 + 0.25 * Math.cos(a * 5) + glint * 0.8);
-      colors.push(c.r, c.g, c.b);
+      c.setHex(hex).multiplyScalar(0.76 + 0.25 * Math.cos(a * 5) + glint * 0.8)
+      colors.push(c.r, c.g, c.b)
     }
   }
-  geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  return geometry;
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  return geometry
 }
 
 export function stage(group: T.Group, time: T.IUniform<number>) {
-  const hq = { value: 1 };
+  const hq = { value: 1 }
   const metal = new T.InstancedMesh(
     bevels(),
     new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
     4,
-  );
+  )
   const top = new T.InstancedMesh(
     new T.CircleGeometry(0.697, 96).rotateX(-Math.PI / 2),
     new T.ShaderMaterial({
@@ -98,20 +98,21 @@ export function stage(group: T.Group, time: T.IUniform<number>) {
         }`,
     }),
     4,
-  );
-  const m = new T.Matrix4();
+  )
+  const m = new T.Matrix4()
   const contact = new T.InstancedMesh(
-    new T.PlaneGeometry(2.85,2.85).rotateX(-Math.PI/2),
+    new T.PlaneGeometry(2.85, 2.85).rotateX(-Math.PI / 2),
     new T.ShaderMaterial({
-      transparent:true,depthWrite:false,
-      vertexShader:`
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
         varying vec2 st;
         varying float center;
         void main(){
           st=uv; center=step(.95,instanceMatrix[0].x);
           gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
         }`,
-      fragmentShader:`
+      fragmentShader: `
         varying vec2 st;
         varying float center;
         void main(){
@@ -121,30 +122,35 @@ export function stage(group: T.Group, time: T.IUniform<number>) {
           gl_FragColor=vec4(vec3(.013,.017,.039)+aura*energy*.9,.91*(1.-smoothstep(.27,.99,r)));
           #include <colorspace_fragment>
         }`,
-    }),4)
-  contact.renderOrder=-3
-  for (const part of [metal,top,contact]) part.frustumCulled=false
+    }),
+    4,
+  )
+  contact.renderOrder = -3
+  for (const part of [metal, top, contact]) part.frustumCulled = false
   const receiver = new T.Mesh(
     new T.CircleGeometry(0.697, 64).rotateX(-Math.PI / 2),
     new T.ShadowMaterial({ color: 0x20316e, opacity: 0.38, depthWrite: false }),
-  );
-  receiver.position.y = 0.001;
-  receiver.receiveShadow = true;
-  group.add(metal,top,receiver,contact)
-  return (layout:Lineup,command:boolean,showSquad:boolean)=>{
-    hq.value=command?1:0
-    contact.visible=command
-    const slots=showSquad?layout.positions:[]
-    for(const batch of [metal,top,contact]){
-      batch.count=slots.length+1
+  )
+  receiver.position.y = 0.001
+  receiver.receiveShadow = true
+  group.add(metal, top, receiver, contact)
+  return (layout: Lineup, command: boolean, showSquad: boolean) => {
+    hq.value = command ? 1 : 0
+    contact.visible = command
+    const slots = showSquad ? layout.positions : []
+    for (const batch of [metal, top, contact]) {
+      batch.count = slots.length + 1
       m.identity()
-      if(batch===contact)m.setPosition(0,-.132,0)
-      batch.setMatrixAt(0,m)
-      slots.forEach(({x,z,scale},i)=>{
-        const radius=scale*.87
-        batch.setMatrixAt(i+1,m.makeScale(radius,1,radius).setPosition(x,batch===contact?-.131:0,z))
+      if (batch === contact) m.setPosition(0, -0.132, 0)
+      batch.setMatrixAt(0, m)
+      slots.forEach(({ x, z, scale }, i) => {
+        const radius = scale * 0.87
+        batch.setMatrixAt(
+          i + 1,
+          m.makeScale(radius, 1, radius).setPosition(x, batch === contact ? -0.131 : 0, z),
+        )
       })
-      batch.instanceMatrix.needsUpdate=true
+      batch.instanceMatrix.needsUpdate = true
     }
   }
 }

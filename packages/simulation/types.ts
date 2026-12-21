@@ -1,19 +1,6 @@
-import {zombieMapNames} from './maps.ts'
 import type { DropKind } from './drops.ts'
-const arenas = ['Relay Yard 07', 'Lost Sector X', 'Tetra Dome']
+import { zombieMapNames } from './maps.ts'
 export const rules = {
-  cube_chase: { name: 'Cube Chase', seconds: 300, target: 100, players: 6, maps: arenas },
-  skirmish: { name: '3v3 Skirmish', seconds: 300, target: 20, players: 6, maps: arenas },
-  ffa: { name: 'Free-for-All', seconds: 240, target: 15, players: 6, maps: arenas },
-  gun_game: { name: 'Gun Game', seconds: 300, target: 12, players: 6, maps: arenas },
-  instagib: { name: 'Instagib SR', seconds: 240, target: 25, players: 6, maps: arenas },
-  strike: {
-    name: 'Nikke Strike',
-    seconds: 105,
-    target: 7,
-    players: 6,
-    maps: ['Ark Plaza', 'Missilis Lab'],
-  },
   zombies: {
     name: 'Zombies',
     seconds: 0,
@@ -21,22 +8,15 @@ export const rules = {
     players: 4,
     maps: zombieMapNames,
   },
-  royale: {
-    name: 'Wings of Victory',
-    seconds: 300,
-    target: 1,
-    players: 100,
-    maps: ['The Surface'],
-  },
 }
 export type Mode = keyof typeof rules
 export interface MatchOptions {
-  mode: Mode
+  mode?: Mode
   map?: number
   difficulty?: number
   seed?: number
   characters?: string[]
-  /** Number of consecutive human slots starting at zero. Zero enables bot simulation. */
+  /** Number of consecutive human slots starting at zero. */
   humans?: number
 }
 export interface Point {
@@ -65,10 +45,11 @@ export interface Input extends Point {
   grenade?: boolean
   interact?: boolean
   swap?: boolean
-  buy?: Exclude<Weapon, 'HG'> | 'armor' | 'kit'
 }
-import type {Weapon} from './weapons.ts'
-export type {Weapon}
+
+import type { Weapon } from './weapons.ts'
+
+export type { Weapon }
 export interface Player extends Point {
   deck: number
   id: number
@@ -133,7 +114,6 @@ export interface Player extends Point {
   holster: { weapon: Weapon; ammo: number; reserve: number; upgraded: number } | null
   interacting: number
   swapLock: boolean
-  kit: boolean
   stamina: number
   sprinting: boolean
   exhausted: boolean
@@ -161,13 +141,14 @@ export interface Bullet extends Point {
   pierce: number
 }
 export interface Pickup extends Point {
-  kind: 'medkit' | 'shield' | 'overclock' | 'ammo' | 'double' | 'purge' | 'repair' | Weapon
+  kind: DropKind
   cd: number
 }
 export interface GameEvent extends Point {
   weapon?: Weapon
   direction?: [number, number, number]
   y?: number
+  head?: boolean
   message?: string
   /** Typed feedback survives collection even after the pickup despawns. */
   cue?: DropKind | 'perk' | 'box' | 'upgrade' | 'power' | 'link' | 'teleport'
@@ -180,7 +161,6 @@ export interface GameEvent extends Point {
     | 'death'
     | 'dash'
     | 'pickup'
-    | 'cube'
     | 'score'
     | 'skill'
     | 'burst'
@@ -189,7 +169,8 @@ export interface GameEvent extends Point {
     | 'spawn'
     | 'round'
     | 'splinter'
-    | 'liftMove' | 'liftArrive'
+    | 'liftMove'
+    | 'liftArrive'
     | 'interact'
 }
 export interface Station extends Point {
@@ -198,7 +179,7 @@ export interface Station extends Point {
   alt?: Point
   zone?: { x: number; z: number; w: number; d: number }
   target?: { x: number; y: number; z: number; tick: number }
-  device?: 'perk'|'trap'|'turret'|'box'|'pad'|'link'|'exit'|'chip'|'power'|'encore'
+  device?: 'perk' | 'trap' | 'turret' | 'box' | 'pad' | 'link' | 'exit' | 'chip' | 'power' | 'encore'
   until?: number
   cooldownUntil?: number
   uses?: number
@@ -240,7 +221,6 @@ export interface Match {
   tick: number
   time: number
   scores: number[]
-  target: number
   over: boolean
   winner: number
   width: number
@@ -251,21 +231,15 @@ export interface Match {
   nextBullet: number
   pickups: Pickup[]
   events: GameEvent[]
-  cube: Point & { owner: number; ticks: number }
   chains: { stage: number; window: number; active: number }[]
-  buyTime: number
-  roundReason: string
-  lossStreaks: number[]
   round: number
-  phase: 'live' | 'supply' | 'planted' | 'break' | 'flight'
-  sites: Point[]
+  phase: 'live' | 'break'
   stations: Station[]
   pending: number
   repairs: number
   nextSpawn: number
   double: number
   purge: number
-  radius: number
 }
 export const dt = 1 / 60
 export function emit(
@@ -279,7 +253,7 @@ export function emit(
 ) {
   const event: GameEvent = { type, x: p.x, z: p.z, id, target }
   if (message) event.message = message
-  if (y !== undefined || p.deck) event.y = (y??.7)+(p.deck??0)
+  if (y !== undefined || p.deck) event.y = (y ?? 0.7) + (p.deck ?? 0)
   s.events.push(event)
   return event
 }

@@ -15,12 +15,14 @@ export const emotes: readonly Emote[] = [
   { id: 'talk_2', label: 'Cheer', clip: 'talk_2', duration: 3 },
   { id: 'run', label: 'Sprint', clip: 'run', duration: 3 },
   { id: 'idle', label: 'Rest', clip: 'idle', duration: 3 },
-  ...(typeof __LOCAL_DANCES__ === 'undefined' ? [] : __LOCAL_DANCES__.map(emote => ({
-    ...emote,
-    label: emote.label.replace(/ · (?:BadAssCompany|GlizzyEmotes)$/, ''),
-  }))),
+  ...(typeof __LOCAL_DANCES__ === 'undefined'
+    ? []
+    : __LOCAL_DANCES__.map((emote) => ({
+        ...emote,
+        label: emote.label.replace(/ · (?:BadAssCompany|GlizzyEmotes)$/, ''),
+      }))),
 ]
 
 export function findEmote(id: string) {
-  return emotes.find(emote => emote.id === id)
+  return emotes.find((emote) => emote.id === id)
 }

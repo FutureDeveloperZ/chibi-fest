@@ -1,7 +1,7 @@
 import * as T from 'three'
-import { deckOcclusion, span } from './decks'
 import type { GameEvent } from '../simulation/types'
 import { weapons } from '../simulation/weapons'
+import { deckOcclusion, span } from './decks'
 
 const bins = 32
 /** Line of sight on the ground plane from (ax, az) to (bx, bz). */

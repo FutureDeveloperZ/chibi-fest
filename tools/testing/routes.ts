@@ -1,12 +1,12 @@
-import { walks } from './walks.ts'
-import { mkdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { coinBand } from '../../packages/simulation/coin.ts'
 import { createMatch } from '../../packages/simulation/index.ts'
+import { poweredBarrier } from '../../packages/simulation/kino.ts'
 import { zombieMaps } from '../../packages/simulation/maps.ts'
 import { player } from '../../packages/simulation/roster.ts'
 import { chase } from '../../packages/simulation/zombies.ts'
-import { poweredBarrier } from '../../packages/simulation/kino.ts'
-import { coinBand } from '../../packages/simulation/coin.ts'
+import { walks } from './walks.ts'
 
 const dir = '.cache/rewrite/routes'
 mkdirSync(dir, { recursive: true })

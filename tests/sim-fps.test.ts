@@ -1,22 +1,23 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
+import test from 'node:test'
+import { applyFrame, encoder } from '../packages/networking/protocol.ts'
+import { damage } from '../packages/simulation/combat.ts'
 import {
-  createMatch,
-  step,
   coverHeight,
-  type Input,
+  createMatch,
   type GameEvent,
+  type Input,
+  step,
 } from '../packages/simulation/index.ts'
 import { equip, player } from '../packages/simulation/roster.ts'
-import { damage } from '../packages/simulation/combat.ts'
-import { encoder, applyFrame } from '../packages/networking/protocol.ts'
+
 const aim: Input = { x: 0, z: 0, aimX: 1, aimZ: 0, ads: true }
 
-function encounter(mode: 'zombies' | 'royale', pitch: number, wall = false) {
-  const s = createMatch({ mode, humans: mode === 'zombies' ? 1 : 100 })
+function encounter(pitch: number, wall = false) {
+  const s = createMatch({ mode: 'zombies', humans: 1 })
   const shooter = s.players[0]
-  if (mode === 'zombies') s.players.push(player(s, 1))
-  const target = s.players[mode === 'zombies' ? 1 : 5]
+  s.players.push(player(s, 1))
+  const target = s.players[1]
   equip(shooter, 'AR')
   Object.assign(shooter, { x: -4, z: 0, height: 0 })
   Object.assign(target, { x: 2, z: 0, height: 0, protection: 0, team: 1, nextThink: 1000 })
@@ -28,28 +29,28 @@ function encounter(mode: 'zombies' | 'royale', pitch: number, wall = false) {
   }
   return { s, shooter, target, events }
 }
-for (const mode of ['zombies', 'royale'] as const) {
-  test(mode + ' aligns the camera center with finite-height contacts and cover', () => {
-    const level = encounter(mode, 0)
-    assert.equal(level.shooter.ads, true)
-    assert.equal(level.events.find((e) => e.type === 'hit')?.y, 1.42)
-    assert.ok(level.target.hp < 100)
-    const high = encounter(mode, 0.45)
-    assert.equal(high.target.hp, 100)
-    const low = encounter(mode, -0.7)
-    assert.equal(low.target.hp, 100)
-    const ground = low.events.find((e) => e.type === 'impact')
-    assert.ok(ground && Math.abs(ground.y ?? 1) < 0.0001)
-    assert.ok(Math.abs(ground.x - (-4 + 1.42 / Math.tan(0.7))) < 0.0001)
-    const blocked = encounter(mode, 0, true)
-    assert.equal(blocked.target.hp, 100)
-    const contact = blocked.events.find((e) => e.type === 'impact')
-    assert.ok(contact && Math.abs(contact.x + 1.5) < 0.0001)
-    assert.equal(contact.y, 1.42)
-  })
-}
+
+test('zombies aligns the camera center with finite-height contacts and cover', () => {
+  const level = encounter(0)
+  assert.equal(level.shooter.ads, true)
+  assert.equal(level.events.find((e) => e.type === 'hit')?.y, 1.42)
+  assert.ok(level.target.hp < 100)
+  const high = encounter(0.45)
+  assert.equal(high.target.hp, 100)
+  const low = encounter(-0.7)
+  assert.equal(low.target.hp, 100)
+  const ground = low.events.find((e) => e.type === 'impact')
+  assert.ok(ground && Math.abs(ground.y ?? 1) < 0.0001)
+  assert.ok(Math.abs(ground.x - (-4 + 1.42 / Math.tan(0.7))) < 0.0001)
+  const blocked = encounter(0, true)
+  assert.equal(blocked.target.hp, 100)
+  const contact = blocked.events.find((e) => e.type === 'impact')
+  assert.ok(contact && Math.abs(contact.x + 1.5) < 0.0001)
+  assert.equal(contact.y, 1.42)
+})
+
 test('Zombies rounds pass over low blocks and stop at taller partitions', () => {
-  const high = encounter('zombies', 0.25, true)
+  const high = encounter(0.25, true)
   const impact = high.events.find((e) => e.type === 'impact')
   assert.ok(!impact || impact.x > 0)
   assert.equal(coverHeight(high.s, { x: 6, z: 0, w: 1, d: 5 }), 4.5)
@@ -107,18 +108,4 @@ test('Zombies continues after a teammate falls, restores them after bleed-out an
   step(s)
   assert.ok(s.over)
   assert.equal(s.winner, 1)
-})
-test('Royale drops begin unarmed and reach a cache at 6.017 seconds', () => {
-  const s = createMatch({ mode: 'royale', humans: 2 })
-  assert.equal(s.pickups.length, 525)
-  assert.equal(s.pickups.filter((q) => q.kind === 'ammo').length, 105)
-  for (let x = -310; x <= 310; x += 0.5)
-    assert.ok(s.pickups.some((q) => q.kind !== 'ammo' && Math.hypot(q.x - x, q.z) <= 2.5))
-  const cmd = { ...aim, interact: true }
-  for (let i = 0; i < 360; i++) step(s, [cmd])
-  assert.equal(s.players[0].height, 0)
-  assert.equal(s.players[0].maxAmmo, 0)
-  step(s, [cmd])
-  assert.ok(s.players[0].ammo > 0)
-  assert.equal(s.players[1].height, 60)
 })

@@ -1,6 +1,6 @@
 import { clamp, slide } from '../simulation/arena'
-import { move } from '../simulation/mobility'
 import { riding } from '../simulation/lift'
+import { move } from '../simulation/mobility'
 import { dt, type Input, type Match, type Player } from '../simulation/types'
 import type { Ack } from './protocol'
 
@@ -60,13 +60,14 @@ export class Playback {
   }
 
   private local(frame: Match, p: Player, input: Input | undefined, now: number, ms: number) {
-    if (!input || !p.hp || p.downed || p.respawn || p.height || frame.phase === 'supply' || riding(frame, p.id)) {
+    if (!input || !p.hp || p.downed || p.respawn || riding(frame, p.id)) {
       this.predicted = undefined
       this.residual.x = this.residual.z = this.residual.deck = 0
       return p
     }
     const last = this.predicted
-    const expired = now - this.stamp > historyLimit || now - (this.commands.at(-1)?.at ?? 0) > historyLimit
+    const expired =
+      now - this.stamp > historyLimit || now - (this.commands.at(-1)?.at ?? 0) > historyLimit
     if (last && !expired) this.advance(frame, last, input, ms)
     if (!last || this.baseline !== frame || expired) {
       const next = { ...p }
@@ -160,7 +161,10 @@ export class Playback {
       const lerp = (x: number, y: number) => x + (y - x) * alpha
       const yaw =
         Math.atan2(from.aimX, from.aimZ) +
-        Math.atan2(from.aimZ * to.aimX - from.aimX * to.aimZ, from.aimZ * to.aimZ + from.aimX * to.aimX) *
+        Math.atan2(
+          from.aimZ * to.aimX - from.aimX * to.aimZ,
+          from.aimZ * to.aimZ + from.aimX * to.aimX,
+        ) *
           alpha
       return {
         ...p,

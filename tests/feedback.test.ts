@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { createMatch, step } from '../packages/simulation/index.ts'
-import { equip, stats } from '../packages/simulation/roster.ts'
-import { zombieMaps } from '../packages/simulation/maps.ts'
-import { clear, sight } from '../packages/simulation/arena.ts'
-import { MuzzleLights, flicker, lightShader } from '../packages/rendering/lighting.ts'
-import { weapons, type Weapon } from '../packages/simulation/weapons.ts'
-import { Impacts, surface, surfaces } from '../packages/rendering/impacts.ts'
 import { sanitizeProfile } from '../packages/progression/index.ts'
+import { Impacts, surface, surfaces } from '../packages/rendering/impacts.ts'
+import { flicker, lightShader, MuzzleLights } from '../packages/rendering/lighting.ts'
+import { clear, sight } from '../packages/simulation/arena.ts'
+import { createMatch, step } from '../packages/simulation/index.ts'
+import { zombieMaps } from '../packages/simulation/maps.ts'
+import { equip, stats } from '../packages/simulation/roster.ts'
+import { type Weapon, weapons } from '../packages/simulation/weapons.ts'
 
 for (const { name, id } of zombieMaps)
   for (const weapon of Object.keys(weapons) as Weapon[]) {

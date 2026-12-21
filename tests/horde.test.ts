@@ -1,12 +1,12 @@
-import { theaterLane, coinLane } from '../packages/simulation/entrance'
-import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createMatch, step, type Match, type Player, type Point } from '../packages/simulation'
-import { player } from '../packages/simulation/roster'
-import { chase, waves } from '../packages/simulation/zombies'
+import test from 'node:test'
+import { applyFrame, encoder } from '../packages/networking/protocol'
+import { createMatch, type Match, type Player, type Point, step } from '../packages/simulation'
 import { B, U } from '../packages/simulation/coin'
 import { pathDistance } from '../packages/simulation/coin-path'
-import { encoder, applyFrame } from '../packages/networking/protocol'
+import { coinLane, theaterLane } from '../packages/simulation/entrance'
+import { player } from '../packages/simulation/roster'
+import { chase, waves } from '../packages/simulation/zombies'
 
 function game(map: number, seats = 1, open = true) {
   const s = createMatch({ mode: 'zombies', map, humans: seats, seed: 777 })

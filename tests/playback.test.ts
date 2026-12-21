@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Playback } from '../packages/networking/playback'
-import { encoder, applyFrame } from '../packages/networking/protocol'
+import { applyFrame, encoder } from '../packages/networking/protocol'
+import { LocalShotClock } from '../packages/networking/shot-clock'
 import { createMatch, step } from '../packages/simulation'
-import { player } from '../packages/simulation/roster'
+import { equip, player, stats } from '../packages/simulation/roster'
 
 test('co-op playback uses server time through bursts and never interpolates teleports or death', () => {
   const s = createMatch({ mode: 'zombies', humans: 2, map: 1 })
@@ -113,4 +114,46 @@ test('the local casualty uses authoritative movement until revived', () => {
   track.receive(revived, 233)
   track.command(3, 233, command)
   assert.ok(track.sample(revived, 0, command, 280)[0].z < revived.players[0].z)
+})
+
+test('online local shot clock fires on weapon delay, stops on empty/reload/swap and re-syncs to server', () => {
+  const s = createMatch({ mode: 'zombies', humans: 2, map: 1 })
+  const p = s.players[0]
+  equip(p, 'AR')
+  p.ammo = 3
+  const clock = new LocalShotClock()
+  clock.sync(p)
+  const fire = { x: 0, z: 0, aimX: 0, aimZ: -1, fire: true }
+  const delay = stats.AR.delay
+
+  // Immediate first shot on fire press.
+  const first = clock.step(1 / 60, fire, p, s.chains)
+  assert.equal(first?.weapon, 'AR')
+  // Too early -> no second shot.
+  assert.equal(clock.step(delay * 0.5, fire, p, s.chains), undefined)
+  // Advance past weapon delay in realistic frame chunks -> fires second and third, then stops at 0 ammo.
+  assert.equal(clock.step(delay * 0.6, fire, p, s.chains)?.weapon, 'AR')
+  assert.equal(clock.step(delay * 0.5, fire, p, s.chains), undefined)
+  assert.equal(clock.step(delay * 0.6, fire, p, s.chains)?.weapon, 'AR')
+  assert.equal(clock.step(delay * 0.6, fire, p, s.chains), undefined)
+  assert.equal(clock.step(delay * 0.6, fire, p, s.chains), undefined)
+
+  // Server re-sync with reload active stops immediately.
+  p.ammo = 10
+  p.reload = 1.2
+  clock.sync(p)
+  assert.equal(clock.step(delay * 0.6, fire, p, s.chains), undefined)
+
+  // Weapon swap input suppresses firing; server weapon swap re-syncs cleanly.
+  p.reload = 0
+  clock.sync(p)
+  assert.equal(clock.step(delay * 0.6, { ...fire, swap: true }, p, s.chains), undefined)
+  equip(p, 'SMG')
+  clock.sync(p)
+  assert.equal(clock.step(1 / 60, fire, p, s.chains)?.weapon, 'SMG')
+
+  // Server ammo drop to 0 stops local shots immediately.
+  p.ammo = 0
+  clock.sync(p)
+  assert.equal(clock.step(stats.SMG.delay, fire, p, s.chains), undefined)
 })

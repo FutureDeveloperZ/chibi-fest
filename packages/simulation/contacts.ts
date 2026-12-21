@@ -1,9 +1,9 @@
-import { coinContact } from './coin-path.ts'
-import { isCoin } from './coin.ts'
-import { approach as theater } from './kino.json' with { type: 'json' }
-import { isKino, kinoFloor, beneathGallery } from './kino.ts'
 import { coverHeight } from './arena.ts'
-import { dt, type Bullet, type Match, type Player } from './types.ts'
+import { isCoin } from './coin.ts'
+import { coinContact } from './coin-path.ts'
+import { approach as theater } from './kino.json' with { type: 'json' }
+import { beneathGallery, isKino, kinoFloor } from './kino.ts'
+import { type Bullet, dt, type Match, type Player } from './types.ts'
 
 /** The navigation boundary stops survivors. Only the apertures open onto inbound lanes. */
 function perimeter(s: Match, b: Bullet, dx: number, dy: number, dz: number) {
@@ -60,7 +60,7 @@ export function sceneryContact(s: Match, b: Bullet, duration = dt): number {
     dz = b.vz * duration
   let nearest = Infinity
   if (dy < 0) nearest = -b.y / dy
-  if (s.mode === 'zombies' && dy > 0) {
+  if (dy > 0) {
     const roof = isKino(s) ? 12 : 4.6
     if (b.y <= roof) nearest = (roof - b.y) / dy
   }

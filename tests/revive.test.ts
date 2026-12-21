@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { applyFrame, encoder } from '../packages/networking/protocol'
+import { createMatch, step } from '../packages/simulation'
 import { damage } from '../packages/simulation/combat'
 import { available } from '../packages/simulation/horde'
-import { createMatch, step } from '../packages/simulation'
-import { applyFrame, encoder } from '../packages/networking/protocol'
 import type { Input } from '../packages/simulation/types'
 
 const idle: Input = { x: 0, z: 0, aimX: 0, aimZ: -1 }

@@ -1,9 +1,8 @@
 import { WebGLRenderer } from 'three'
-import { benchmarkProfile, neutral, scenarios, seed } from '../../apps/client/benchmark-scenarios'
+import { benchmarkProfile, scenarios, seed } from '../../apps/client/features/dev/benchmark-scenarios'
 import { Field } from '../../packages/engine/field'
 import { Controls } from '../../packages/engine/input'
-import { equip } from '../../packages/simulation/roster'
-import { createMatch, step, type Point } from '../../packages/simulation'
+import { createMatch, type Point } from '../../packages/simulation'
 
 const limits = { calls: 500, triangles: 230_000 }
 type View = Point & { heading: number; calls: number; triangles: number; label: string }
@@ -29,43 +28,22 @@ export async function sweepRenderBudget() {
         map,
         seed,
         characters: [prefs.character],
-        humans: mode === 'zombies' ? 4 : 1,
+        humans: 4,
       })
       const anchors: (Point & { label: string })[] = []
-      if (mode === 'royale') {
-        // Record the actual first landing position of each solo-match slot.
-        const landed = new Set<number>()
-        for (let tick = 0; landed.size < match.players.length && tick < 1800; tick++) {
-          step(match, [{ ...neutral, interact: true }])
-          for (const p of match.players)
-            if (!p.height && !landed.has(p.id)) {
-              landed.add(p.id)
-              anchors.push({ x: p.x, z: p.z, deck: p.deck, label: `landing ${p.id + 1}` })
-            }
-        }
-        if (landed.size !== match.players.length) throw new Error('Some Royale slots did not land')
-      } else {
-        for (const p of match.players)
-          anchors.push({ x: p.x, z: p.z, deck: p.deck, label: `spawn ${p.id + 1}` })
-      }
+      for (const p of match.players)
+        anchors.push({ x: p.x, z: p.z, deck: p.deck, label: `spawn ${p.id + 1}` })
       for (const q of match.stations) {
         anchors.push({ x: q.x, z: q.z, deck: q.deck, label: q.name ?? q.kind })
         if (q.alt)
           anchors.push({ ...q.alt, deck: q.alt.deck ?? q.deck, label: `${q.name ?? q.kind} alternate` })
         if (q.kind === 'door') q.open = true
       }
-      for (const [i, site] of match.sites.entries()) anchors.push({ ...site, label: `site ${i + 1}` })
       const player = match.players[0]
-      if (mode === 'royale') equip(player, 'AR')
       const controls = new Controls(prefs, canvas, () => {})
       const field = new Field(match, 0, prefs, controls)
       try {
         await field.prepare(match, true)
-        if (mode === 'royale') {
-          await Promise.all(
-            match.players.filter((p) => p.hp > 0).map((p) => field.actor(p.id, p.character, false)),
-          )
-        }
         let worstCalls: View | undefined
         let worstTriangles: View | undefined
         for (const anchor of anchors)
@@ -80,7 +58,6 @@ export async function sweepRenderBudget() {
             })
             controls.rig.yaw = yaw
             controls.rig.pitch = 0
-            field.topDownHeading = yaw
             renderer.info.reset()
             field.draw(renderer, match, 0)
             const { calls, triangles } = renderer.info.render

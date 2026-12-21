@@ -1,5 +1,5 @@
-import { MongoClient, type Collection } from 'mongodb'
-import { defaults, sanitizeProfile, type Profile } from '../../packages/progression/index.ts'
+import { type Collection, MongoClient } from 'mongodb'
+import { defaults, type Profile, sanitizeProfile } from '../../packages/progression/index.ts'
 
 export type DiscordIdentity = {
   discordId: string
@@ -113,7 +113,8 @@ function toSyncedInventory(
   doc: Partial<WishInventoryDoc> | null | undefined,
   codeMap?: Map<string, string>,
 ): SyncedInventory {
-  const rawUnits = doc?.units && typeof doc.units === 'object' && !Array.isArray(doc.units) ? doc.units : {}
+  const rawUnits =
+    doc?.units && typeof doc.units === 'object' && !Array.isArray(doc.units) ? doc.units : {}
   const units: Record<string, number> = {}
   const resourceSet = new Set<string>()
   for (const [k, v] of Object.entries(rawUnits)) {
@@ -126,7 +127,8 @@ function toSyncedInventory(
   }
   return {
     gems: typeof doc?.gems === 'number' && Number.isFinite(doc.gems) ? Math.floor(doc.gems) : 0,
-    tickets: typeof doc?.tickets === 'number' && Number.isFinite(doc.tickets) ? Math.floor(doc.tickets) : 0,
+    tickets:
+      typeof doc?.tickets === 'number' && Number.isFinite(doc.tickets) ? Math.floor(doc.tickets) : 0,
     highQualityMolds:
       typeof doc?.highQualityMolds === 'number' && Number.isFinite(doc.highQualityMolds)
         ? Math.floor(doc.highQualityMolds)
@@ -137,7 +139,8 @@ function toSyncedInventory(
         : 0,
     units,
     resourceIds: [...resourceSet],
-    revision: typeof doc?.revision === 'number' && Number.isFinite(doc.revision) ? Math.floor(doc.revision) : 0,
+    revision:
+      typeof doc?.revision === 'number' && Number.isFinite(doc.revision) ? Math.floor(doc.revision) : 0,
   }
 }
 
@@ -253,10 +256,7 @@ export function createMongoStore(uri: string, dbName?: string): PlayerStore {
       }
       const syncedProfile = { ...clean, coins: inventory.gems }
       const now = Date.now()
-      await players.updateOne(
-        { discordId },
-        { $set: { profile: syncedProfile, updatedAt: now } },
-      )
+      await players.updateOne({ discordId }, { $set: { profile: syncedProfile, updatedAt: now } })
       return { ...existing, profile: syncedProfile, inventory, updatedAt: now }
     },
     async close() {
@@ -294,7 +294,11 @@ export function createMemoryStore(
       if (existing) {
         const next: StoredPlayerDoc = { ...existing, ...user, updatedAt: now }
         rows.set(user.discordId, next)
-        return { ...next, profile: sanitizeProfile({ ...next.profile, coins: inventory.gems }), inventory }
+        return {
+          ...next,
+          profile: sanitizeProfile({ ...next.profile, coins: inventory.gems }),
+          inventory,
+        }
       }
       const record: StoredPlayerDoc = {
         ...user,

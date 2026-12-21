@@ -1,10 +1,10 @@
-import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import test from 'node:test'
 import { gunfireClips } from '../packages/audio/gunfire.ts'
+import { applyFrame, encoder } from '../packages/networking/protocol.ts'
 import { createMatch, step } from '../packages/simulation/index.ts'
 import { equip } from '../packages/simulation/roster.ts'
-import { encoder, applyFrame } from '../packages/networking/protocol.ts'
 
 test('rocket launch and detonation remain distinct through network playback', () => {
   const s = createMatch({ mode: 'zombies', map: 1 })

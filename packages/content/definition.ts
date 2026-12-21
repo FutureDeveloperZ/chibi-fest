@@ -1,5 +1,5 @@
-import type { Weapon, WeaponDefinition } from '../simulation/weapons.ts'
 import type { DropKind } from '../simulation/drops.ts'
+import type { Weapon, WeaponDefinition } from '../simulation/weapons.ts'
 
 export type Content = { id: string } & (
   | { kind: 'weapon'; spec: WeaponDefinition }

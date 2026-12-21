@@ -1,7 +1,7 @@
-import { createServer } from 'vite'
-import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
 
 const server = await createServer({
   configFile: false,
@@ -41,9 +41,7 @@ try {
   assert.equal(png.readUInt32BE(16), 1024)
   assert.equal(png.readUInt32BE(20), 1024)
   await page.click('#world')
-  await page.waitForFunction(() =>
-    document.querySelector('#sim')?.textContent.includes('colliders'),
-  )
+  await page.waitForFunction(() => document.querySelector('#sim')?.textContent.includes('colliders'))
   await page.screenshot({ path: '.cache/studio-map.png' })
   await page.uncheck('#collision')
   for (const m of ['Zombies', 'Wings of Victory', 'Nikke Strike']) {

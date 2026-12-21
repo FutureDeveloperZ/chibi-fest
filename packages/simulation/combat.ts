@@ -1,13 +1,13 @@
-import { clearRevive, rescue } from './revive.ts'
+import { clamp, clear, dist, sight, slide } from './arena.ts'
 import { isCoin } from './coin.ts'
+import { actorContact, sceneryContact } from './contacts.ts'
 import { dropKinds } from './drops.ts'
-import { dt, emit, random, type Match, type Player, type Bullet, type Input } from './types.ts'
-import { sceneryContact, actorContact } from './contacts.ts'
-import { gunBash } from './weapons.ts'
-import { sight, clear, dist, slide, clamp } from './arena.ts'
-import { damageMultiplier, reloadTime, equip, ladder, roles, stats } from './roster.ts'
-
+import { clearRevive, rescue } from './revive.ts'
+import { damageMultiplier, reloadTime, roles, stats } from './roster.ts'
 import { elimination, recordHit } from './scoring.ts'
+import { type Bullet, dt, emit, type Input, type Match, type Player, random } from './types.ts'
+import { gunBash } from './weapons.ts'
+
 function charge(p: Player, amount: number) {
   p.burst = Math.min(100, p.burst + amount)
   p.skill = (100 - p.burst) / 1.8
@@ -20,8 +20,9 @@ export function damage(
   source?: Player,
   impactY?: number,
   abilityPower = amount,
+  meta?: { head?: boolean; melee?: boolean; direction?: [number, number, number] },
 ) {
-  if (victim.hp <= 0 || victim.downed || victim.protection > 0 || victim.height > 0) return
+  if (victim.hp <= 0 || victim.downed || victim.protection > 0) return
   const dealt = Math.min(amount, victim.hp + victim.shield)
   const absorbed = Math.min(victim.shield, amount)
   victim.shield -= absorbed
@@ -35,12 +36,17 @@ export function damage(
         source.perks?.includes('Juggernog') ? 250 : 100,
         source.hp + abilityPower * 0.25,
       )
-    if (s.mode === 'zombies' && !source.team)
-      source.points += (victim.hp > 0 ? 5 : 60) * (s.double ? 2 : 1)
+    if (!source.team) {
+      const hitPts = meta?.melee || meta?.head ? 10 : 5
+      const killPts = meta?.melee ? 130 : meta?.head ? 100 : 60
+      source.points += (victim.hp > 0 ? hitPts : killPts) * (s.double ? 2 : 1)
+    }
   }
-  emit(s, 'hit', victim, source?.id ?? -1, victim.id, undefined, impactY)
+  const hit = emit(s, 'hit', victim, source?.id ?? -1, victim.id, undefined, impactY)
+  if (meta?.head) hit.head = true
+  if (meta?.direction) hit.direction = meta.direction
   if (victim.hp > 0) return
-  const coOp = s.mode === 'zombies' && s.humans > 1 && !victim.team
+  const coOp = s.humans > 1 && !victim.team
   if (!coOp && victim.perks?.includes('Quick Revive')) {
     victim.perks = victim.perks.filter((name) => name !== 'Quick Revive')
     victim.hp = victim.perks.includes('Juggernog') ? 250 : 100
@@ -54,8 +60,17 @@ export function damage(
   }
   if (coOp) {
     Object.assign(victim, {
-      hp: 1, downed: rescue.bleedSeconds, vx: 0, vz: 0, dashTicks: 0,
-      sprinting: false, crouching: true, ads: false, interacting: 0, bash: 0, active: 0,
+      hp: 1,
+      downed: rescue.bleedSeconds,
+      vx: 0,
+      vz: 0,
+      dashTicks: 0,
+      sprinting: false,
+      crouching: true,
+      ads: false,
+      interacting: 0,
+      bash: 0,
+      active: 0,
     })
     clearRevive(victim)
     emit(s, 'interact', victim, victim.id, -1, 'Downed')
@@ -69,21 +84,12 @@ export function defeat(s: Match, victim: Player, source?: Player) {
   clearRevive(victim)
   victim.deaths++
   victim.vx = victim.vz = victim.dashTicks = 0
-  victim.respawn = s.mode === 'strike' || s.mode === 'royale' || s.mode === 'zombies' ? 0 : 4
-  if (s.cube.owner === victim.id)
-    Object.assign(s.cube, { owner: -1, x: victim.x, z: victim.z, ticks: 0 })
-  if (s.mode === 'royale' && victim.maxAmmo)
-    s.pickups.push({ kind: victim.weapon, x: victim.x, z: victim.z, cd: 0 })
+  victim.respawn = 0
   const message = elimination(s, victim, source)
   emit(s, 'death', victim, victim.id, source?.id ?? -1, message)
   if (!source) return
   charge(source, 18)
-  if (s.mode === 'strike') {
-    const bounty =
-      source.weapon === 'SMG' ? 600 : source.weapon === 'SG' ? 900 : source.weapon === 'SR' ? 100 : 300
-    source.points = Math.min(16000, source.points + bounty)
-  }
-  if (s.mode === 'zombies' && victim.team && source.kills % 16 === 0) {
+  if (victim.team && source.kills % 16 === 0) {
     const q = s.stations[victim.breach]
     const pos = q?.normal ? { x: q.x + q.normal.x, z: q.z + q.normal.z } : victim
     s.pickups.push({
@@ -94,12 +100,8 @@ export function defeat(s: Match, victim: Player, source?: Player) {
       cd: 0,
     })
   }
-  if (s.mode !== 'cube_chase') {
-    source.score++
-    if (s.mode !== 'strike' && s.mode !== 'royale') s.scores[source.team]++
-  }
-  if (s.mode === 'gun_game' && source.kills % 2 === 0)
-    equip(source, ladder[Math.min(5, source.kills / 2)])
+  source.score++
+  s.scores[source.team]++
 }
 
 function launch(
@@ -115,8 +117,7 @@ function launch(
   kind: Bullet['kind'] = p.weapon,
 ) {
   const angle = Math.atan2(p.aimZ, p.aimX)
-  const fps = s.mode === 'royale' || s.mode === 'zombies' || s.mode === 'strike'
-  const y = fps ? (p.downed ? rescue.eye : 1.42 - (p.crouching ? 0.48 : 0)) + p.jumpHeight : 0.85
+  const y = (p.downed ? rescue.eye : 1.42 - (p.crouching ? 0.48 : 0)) + p.jumpHeight
   if (p.ads) spread *= 0.4
   const boost = (p.boost ? 1.2 : 1) * (p.overclock ? 1.25 : 1) * (s.chains[p.team].active ? 1.3 : 1)
   for (let i = 0; i < count; i++) {
@@ -132,16 +133,16 @@ function launch(
     const horizontal = speed * Math.cos(pitch)
     const vy = speed * Math.sin(pitch)
     s.bullets.push({
-      deck: s.mode === 'zombies' ? 0 : p.deck,
+      deck: 0,
       x: p.x,
       z: p.z,
-      y: y + (s.mode === 'zombies' ? p.deck : 0),
+      y: y + p.deck,
       vy,
       id: s.nextBullet++,
       owner: p.id,
       kind,
       power: power * boost,
-      purgeShot: s.mode === 'zombies' && s.purge > 0 && kind !== 'pulse',
+      purgeShot: s.purge > 0 && kind !== 'pulse',
       vx: Math.cos(a) * horizontal,
       vz: Math.sin(a) * horizontal,
       life: range / speed,
@@ -211,6 +212,7 @@ function burst(s: Match, p: Player) {
 
 function bash(s: Match, p: Player) {
   p.bash = gunBash.recovery
+  p.reload = 0
   p.protection = 0
   let target: Player | undefined
   let nearest = gunBash.reach
@@ -223,33 +225,46 @@ function bash(s: Match, p: Player) {
     nearest = distance
     target = q
   }
-  if (target) damage(s, target, s.purge ? target.hp + target.shield : gunBash.damage, p, 1, 12)
+  if (!target) return
+  damage(s, target, s.purge ? target.hp + target.shield : gunBash.damage, p, 1, 12, {
+    melee: true,
+    direction: [p.aimX, 0, p.aimZ],
+  })
+  if (target.hp > 0) {
+    target.slow = Math.max(target.slow, 0.6)
+    target.interacting = 0
+    target.cooldown = Math.max(target.cooldown, 0.6)
+    if (target.breach < 0) {
+      const steps = 6
+      const stepDist = 1.6 / steps
+      for (let i = 0; i < steps; i++) slide(s, target, p.aimX * stepDist, p.aimZ * stepDist)
+    }
+  }
 }
 
 export function attack(s: Match, p: Player, input: Input) {
   charge(p, 1.8 * dt)
-  if (s.mode === 'zombies' && !p.team && !p.downed) {
+  if (!p.team && !p.downed) {
     if (p.bash) return
     if (input.bash && !p.cooldown) return bash(s, p)
   }
-  if (!p.downed && input.skill && p.burst >= 100 && s.mode !== 'strike' && s.mode !== 'royale') burst(s, p)
-  if (!p.downed && input.grenade && !p.grenade && s.mode !== 'instagib' && s.mode !== 'royale') {
+  if (!p.downed && input.skill && p.burst >= 100) burst(s, p)
+  if (!p.downed && input.grenade && !p.grenade) {
     launch(s, p, 1, 0, 48, 19, 10, 3.25, 1, 'pulse')
     p.grenade = 8
     p.protection = 0
   }
   const spec = stats[p.weapon]
-  const limited = s.mode === 'zombies' || s.mode === 'royale'
   if (p.reload > 0) {
     p.reload = Math.max(0, p.reload - dt)
     if (!p.reload) {
-      const amount = Math.min(p.maxAmmo - p.ammo, limited ? p.reserve : p.maxAmmo)
+      const amount = Math.min(p.maxAmmo - p.ammo, p.reserve)
       p.ammo += amount
-      if (limited) p.reserve -= amount
+      p.reserve -= amount
     }
     return
   }
-  if ((input.reload || !p.ammo) && p.ammo < p.maxAmmo && (!limited || p.reserve > 0)) {
+  if ((input.reload || !p.ammo) && p.ammo < p.maxAmmo && p.reserve > 0) {
     p.reload = reloadTime(p)
     emit(s, 'reload', p, p.id)
     return
@@ -257,22 +272,20 @@ export function attack(s: Match, p: Player, input: Input) {
   p.spin = clamp(p.spin + (input.fire ? 1.45 : -2.4) * dt, 0, 1)
   if (!input.fire || p.cooldown || !p.ammo) return
   const w = p.weapon
-  const instant = s.mode === 'instagib'
-  const base = s.mode === 'zombies' ? spec.zombies.damage : spec.damage
-  const power = instant ? 1000 : base * damageMultiplier(p.upgraded) * (p.empowered ? 2 : 1)
+  const power = spec.zombies.damage * damageMultiplier(p.upgraded) * (p.empowered ? 2 : 1)
   launch(
     s,
     p,
     spec.pellets,
     spec.spread,
     power,
-    s.mode === 'zombies' && spec.flight === 'instant' ? spec.range / dt : spec.speed,
+    spec.flight === 'instant' ? spec.range / dt : spec.speed,
     spec.range,
     spec.splash,
     spec.pierce,
   )
   if (p.empowered) p.empowered--
-  if (s.mode !== 'instagib' && !(p.role === 3 && p.active)) p.ammo--
+  if (!(p.role === 3 && p.active)) p.ammo--
   p.cooldown =
     (p.perks?.includes('Double Tap') ? 0.75 : 1) *
     (spec.delay - (w === 'MG' ? 0.095 * p.spin : 0)) *
@@ -289,7 +302,8 @@ function projectileDamage(
   power: number,
   impactY?: number,
 ) {
-  if (s.mode !== 'zombies' || b.kind === 'pulse') return damage(s, target, power, p, impactY)
+  const direction: [number, number, number] = [b.vx, b.vy, b.vz]
+  if (b.kind === 'pulse') return damage(s, target, power, p, impactY, power, { direction })
   const gun = stats[b.kind]
   // Contact height is already deck-relative. Splash has no head contact.
   const head = impactY !== undefined && impactY - target.jumpHeight >= (target.crouching ? 0.86 : 1.25)
@@ -297,7 +311,7 @@ function projectileDamage(
     ? target.hp + target.shield
     : power * (head ? gun.zombies.headMultiplier : 1)
   // Preserve skill charge and support healing on their original per-weapon scale.
-  damage(s, target, amount, p, impactY, (power * gun.damage) / gun.zombies.damage)
+  damage(s, target, amount, p, impactY, (power * gun.damage) / gun.zombies.damage, { head, direction })
 }
 
 function blast(s: Match, p: Player, b: Bullet) {
@@ -311,7 +325,7 @@ function blast(s: Match, p: Player, b: Bullet) {
       b.hits.includes(q.id)
     )
       continue
-    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight - (s.mode === 'zombies' ? q.deck : 0))
+    const d = Math.hypot(dist(q, b), b.y - 0.85 - q.jumpHeight - q.deck)
     if (d > b.splash || !clear(s, b, q)) continue
     projectileDamage(s, p, b, q, b.power * (1 - (0.6 * d) / b.splash))
   }
@@ -320,7 +334,6 @@ function blast(s: Match, p: Player, b: Bullet) {
 /** Process contacts in distance order so a far model cannot mask a near one. */
 export function projectiles(s: Match) {
   let keep = 0
-  const fps = s.mode === 'strike' || s.mode === 'zombies' || s.mode === 'royale'
   for (const b of s.bullets) {
     const p = s.players[b.owner],
       duration = Math.min(b.life, dt)
@@ -334,26 +347,18 @@ export function projectiles(s: Match) {
           (!isCoin(s) && Math.abs(q.deck - (b.deck ?? 0)) > 3.2) ||
           q.team === p.team ||
           !q.hp ||
-          q.height ||
           q.protection ||
           b.hits.includes(q.id)
         )
           continue
-        const t = actorContact(b, q, fps ? 0.48 : 0.64, duration, s.mode === 'zombies' ? q.deck : 0)
+        const t = actorContact(b, q, 0.48, duration, q.deck)
         if (t < first) {
           first = t
           target = q
         }
       }
       if (!target) break
-      projectileDamage(
-        s,
-        p,
-        b,
-        target,
-        b.power,
-        b.y + b.vy * duration * first - (s.mode === 'zombies' ? target.deck : 0),
-      )
+      projectileDamage(s, p, b, target, b.power, b.y + b.vy * duration * first - target.deck)
       b.hits.push(target.id)
       const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
       const pushTime =
@@ -369,7 +374,7 @@ export function projectiles(s: Match) {
     b.y += b.vy * duration * travel
     if (b.kind === 'RL') b.vy -= 2.4 * duration
     b.life -= duration
-    if (Number.isFinite(wall) && b.pierce && fps) {
+    if (Number.isFinite(wall) && b.pierce) {
       const impact = emit(s, 'impact', b, b.owner, -1, undefined, b.y)
       if (b.kind !== 'pulse' && b.kind !== 'RL') {
         impact.direction = [b.vx, b.vy, b.vz]

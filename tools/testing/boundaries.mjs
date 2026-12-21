@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync, existsSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import assert from 'node:assert/strict'
 for (const name of readdirSync('packages/simulation', { recursive: true })) {
   if (!name.endsWith('.ts')) continue
   const source = readFileSync(join('packages/simulation', name), 'utf8')
@@ -12,6 +12,18 @@ for (const name of readdirSync('packages/simulation', { recursive: true })) {
     /\b(?:document|window\.(?:location|navigator)|WebSocket|localStorage)\s*\./,
     name,
   )
+}
+for (const pkg of ['engine', 'arena', 'rendering']) {
+  for (const name of readdirSync(join('packages', pkg), { recursive: true })) {
+    if (!name.endsWith('.ts')) continue
+    const source = readFileSync(join('packages', pkg, name), 'utf8')
+    for (const [, fileName] of source.matchAll(/(?:from\s*|import\s*\(?\s*)['"]([^'"]+)['"]/g)) {
+      assert.ok(
+        !/^(?:react|react-dom)(?:\/|$)/.test(fileName) && !fileName.includes('apps/client'),
+        `packages/${pkg}/${name} must not depend on React or client UI (${fileName})`,
+      )
+    }
+  }
 }
 for (const path of [
   'kino.glb',

@@ -4,20 +4,22 @@ import * as T from 'three'
  * Matte plate behind the real-time stage. Only the emissive inlays, display
  * scan and motes move. No change to the room silhouette or the type on the wall.
  */
-export function operations(time:T.IUniform<number>){
-  const texture=new T.TextureLoader().load('/plaza/operations.webp')
-  texture.colorSpace=T.SRGBColorSpace
-  const width={value:1}
-  const height={value:1}
-  const room=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-    uniforms:{time,room:{value:texture},width,height},
-    vertexShader:`
+export function operations(time: T.IUniform<number>) {
+  const texture = new T.TextureLoader().load('/plaza/operations.webp')
+  texture.colorSpace = T.SRGBColorSpace
+  const width = { value: 1 }
+  const height = { value: 1 }
+  const room = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      uniforms: { time, room: { value: texture }, width, height },
+      vertexShader: `
       varying vec2 st;
       void main(){
         st=uv;
         gl_Position=vec4(position.xy,1.,1.);
       }`,
-    fragmentShader:`
+      fragmentShader: `
       uniform sampler2D room;
       uniform float width,height,time;
       varying vec2 st;
@@ -43,17 +45,20 @@ export function operations(time:T.IUniform<number>){
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`,
-    depthTest:false,depthWrite:false,toneMapped:false,
-  }))
-  room.name='Missilis • Operations'
-  room.frustumCulled=false
-  room.renderOrder=-1000
-  room.onBeforeRender=(_r,_s,camera)=>{
-    if(camera instanceof T.PerspectiveCamera){
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  )
+  room.name = 'Missilis • Operations'
+  room.frustumCulled = false
+  room.renderOrder = -1000
+  room.onBeforeRender = (_r, _s, camera) => {
+    if (camera instanceof T.PerspectiveCamera) {
       // Preserve both walls in common landscape formats, then crop centrally on phones.
-      width.value=Math.min(1,camera.aspect/1.79)
-      height.value=Math.min(1,2.15/camera.aspect)
+      width.value = Math.min(1, camera.aspect / 1.79)
+      height.value = Math.min(1, 2.15 / camera.aspect)
     }
   }
-  return {room,texture}
+  return { room, texture }
 }

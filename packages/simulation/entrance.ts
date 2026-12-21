@@ -61,17 +61,25 @@ export const coinReveal = { offset: 1.37, depth: 0.84, width: 0.24, height: 2.78
 const hall = { sill: 0, bend: 4.3, radius: 0.6, run: 4.9, halfWidth: 1.25 }
 const hallLane = approach(hall, coinSide)
 const streetLane = approach({ ...hall, bend: 2.4, radius: 0.4 }, coinSide, 0.8)
-export const coinLane = (q: Station) => q.serviceHall ? hallLane : streetLane
+export const coinLane = (q: Station) => (q.serviceHall ? hallLane : streetLane)
 
 // Local u points into the blind return. Walk the perimeter in order so
 // collision can put its thickness on the outside of each rendered face.
 const { halfWidth: w, bend, run } = hall
-const near = bend - w, far = bend + w, end = run + 0.6
+const near = bend - w,
+  far = bend + w,
+  end = run + 0.6
 export const hallWalls = [
-  [-w, 0, -w, far], [-w, far, end, far], [end, far, end, near],
-  [end, near, w, near], [w, near, w, 0],
+  [-w, 0, -w, far],
+  [-w, far, end, far],
+  [end, far, end, near],
+  [end, near, w, near],
+  [w, near, w, 0],
 ] as const
-export const hallSlabs = [[-w, 0, w, near], [-w, near, end, far]] as const
+export const hallSlabs = [
+  [-w, 0, w, near],
+  [-w, near, end, far],
+] as const
 
 // Rotate among the short, reachable routes. Give empty lanes priority over
 // a queue, but never send extra attackers across the map to find one.

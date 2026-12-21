@@ -1,10 +1,12 @@
 // Room-by-room visual tour. Captures four corners, an overhead and a flash in every room of both
 // Zombies maps, writes one contact sheet per room and a readability report.
 // Usage: node tools/testing/tour.mjs   (output in .cache/rewrite/tour)
-import { createServer } from 'vite'
-import { chromium } from 'playwright-core'
+
 import assert from 'node:assert/strict'
-import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+
 const dir = process.env.TOUR_DIR ?? '.cache/rewrite/tour'
 mkdirSync(dir, { recursive: true })
 rmSync(dir + '/report.json', { force: true })

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { isDefaultWeaponMesh, type Character } from '../characters'
+import { type Character, isDefaultWeaponMesh } from '../characters'
 import { withZombieShuffle } from '../characters/zombie-shuffle'
 
 /** Keep the unmodified character available to a survivor wearing the same outfit. */

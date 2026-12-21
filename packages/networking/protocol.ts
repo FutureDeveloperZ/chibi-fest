@@ -1,4 +1,4 @@
-import type { Match, Mode, Player, GameEvent, Station } from '../simulation/types'
+import type { GameEvent, Match, Mode, Player, Station } from '../simulation/types'
 
 export interface RequestRoom {
   kind: 'public' | 'create' | 'join' | 'activity'
@@ -15,6 +15,7 @@ export interface Member {
   connected: boolean
   ready: boolean
 }
+
 import type { People } from './social'
 export interface Room {
   social: People
@@ -83,7 +84,6 @@ const keys = [
   'stamina',
   'sprinting',
   'exhausted',
-  'kit',
   'dashX',
   'dashZ',
   'pitch',
@@ -103,19 +103,14 @@ const fields = [
   'repairs',
   'time',
   'scores',
-  'cube',
   'phase',
   'round',
   'bullets',
-  'radius',
   'chains',
   'double',
   'purge',
   'pending',
   'nextSpawn',
-  'buyTime',
-  'roundReason',
-  'lossStreaks',
 ] as const satisfies readonly (keyof Match)[]
 type Row = Player[keyof Player][]
 type Frame = {
@@ -125,13 +120,7 @@ type Frame = {
   stations?: [number, Station][]
   bashes?: number[]
   rescue?: [downedTicks: number, target: number, holdTicks: number][]
-  jumps?: [number, boolean][]
   events: GameEvent[]
-  removed?: number[]
-  added?: Match['pickups']
-}
-function samePickup(a: Match['pickups'][number], b: Match['pickups'][number]) {
-  return a.x === b.x && a.z === b.z && a.kind === b.kind && a.cd === b.cd
 }
 function quantize(value: Player[keyof Player]) {
   return typeof value === 'number' ? Math.round(value * 1000) / 1000 : value
@@ -139,30 +128,15 @@ function quantize(value: Player[keyof Player]) {
 
 /** One encoder per room. Keyframes and reconnects restore a full baseline. */
 export function encoder() {
-  let prior: Row[] = []
+  const prior: Row[] = []
   const stations: Station[] = []
   const identities: Player[] = []
   let cover: Match['cover'] | undefined
-  let pickups: Match['pickups'] = []
   return (match: Match, events: GameEvent[], full: boolean): Frame => {
     const state: Partial<Match> = {}
     for (const key of fields) Object.assign(state, { [key]: match[key] })
-    // Royale loot is removed in place and drops append. Match in order to avoid
-    // retransmitting hundreds of identical world coordinates after one pickup.
-    const removed: number[] = []
-    let added: Match['pickups'] | undefined
-    if (full || match.mode !== 'royale') state.pickups = match.pickups
-    else {
-      let cursor = 0
-      for (let i = 0; i < pickups.length; i++) {
-        if (cursor < match.pickups.length && samePickup(pickups[i], match.pickups[cursor])) cursor++
-        else removed.push(i)
-      }
-      if (cursor < match.pickups.length) added = match.pickups.slice(cursor)
-    }
-    if (match.mode === 'royale') pickups = match.pickups.slice()
-    // Placements never change. A hundred static casino devices were previously
-    // serialized 30 times a second. Retain copies of mutable gameplay fields.
+    state.pickups = match.pickups
+    // Placements never change. Retain copies of mutable gameplay fields.
     let changes: Frame['stations']
     if (full || stations.length !== match.stations.length) state.stations = match.stations
     for (let i = 0; i < match.stations.length; i++) {
@@ -185,16 +159,14 @@ export function encoder() {
       }
     }
     let spawned: Player[] | undefined
-    if (match.mode === 'zombies') {
-      for (let i = match.humans; i < match.players.length; i++) {
-        const enemy = match.players[i]
-        // A new wave can reuse a dead actor slot with a different model.
-        if (full || identities[i] !== enemy) (spawned ??= []).push(enemy)
-        identities[i] = enemy
-      }
+    for (let i = match.humans; i < match.players.length; i++) {
+      const enemy = match.players[i]
+      // A new wave can reuse a dead actor slot with a different model.
+      if (full || identities[i] !== enemy) (spawned ??= []).push(enemy)
+      identities[i] = enemy
     }
     // Gate purchases replace the array. Static geometry needs no per-tick resend.
-    if (match.mode === 'zombies' && (full || match.cover !== cover)) {
+    if (full || match.cover !== cover) {
       state.cover = match.cover
       cover = match.cover
     }
@@ -210,28 +182,19 @@ export function encoder() {
         }
       return changed.length >= row.length ? row : changed
     })
-    // Keep the existing wire tuple stable across cached client builds.
-    const jumps: Frame['jumps'] =
-      match.mode === 'strike'
-        ? match.players.slice(0, match.humans).map((p) => [p.jumpVelocity, p.jumpHeld])
-        : undefined
     return {
       state,
       actors,
       events,
       spawned,
-      jumps,
       rescue:
-        match.mode === 'zombies' && match.humans > 1
-          ? match.players.slice(0, match.humans).map(p => [Math.round(p.downed * 60), p.reviveTarget, p.reviveTicks])
+        match.humans > 1
+          ? match.players
+              .slice(0, match.humans)
+              .map((p) => [Math.round(p.downed * 60), p.reviveTarget, p.reviveTicks])
           : undefined,
-      bashes:
-        match.mode === 'zombies'
-          ? match.players.slice(0, match.humans).map((p) => Math.round(p.bash * 60))
-          : undefined,
+      bashes: match.players.slice(0, match.humans).map((p) => Math.round(p.bash * 60)),
       stations: changes,
-      removed: removed.length ? removed : undefined,
-      added,
     }
   }
 }
@@ -260,18 +223,9 @@ export function applyFrame(last: Match, frame: Frame): Match {
     if (p.downed !== downed || p.reviveTarget !== reviveTarget || p.reviveTicks !== reviveTicks)
       players[i] = { ...p, downed, reviveTarget, reviveTicks }
   })
-  frame.jumps?.forEach(([jumpVelocity, jumpHeld], i) => {
-    players[i] = { ...players[i], jumpVelocity, jumpHeld }
-  })
   if (frame.stations) {
     result.stations = last.stations.slice()
     for (const [i, q] of frame.stations) result.stations[i] = q
-  }
-  if (frame.removed || frame.added) {
-    result.pickups = last.pickups.slice()
-    if (frame.removed)
-      for (let i = frame.removed.length - 1; i >= 0; i--) result.pickups.splice(frame.removed[i], 1)
-    if (frame.added) result.pickups.push(...frame.added)
   }
   return result
 }

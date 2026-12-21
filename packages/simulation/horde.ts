@@ -1,6 +1,6 @@
 import { isCoin } from './coin.ts'
-import { coinEntrance, pathDistance } from './coin-path.ts'
 import { trapTarget } from './coin-actions.ts'
+import { coinEntrance, pathDistance } from './coin-path.ts'
 import { localBreach } from './entrance.ts'
 import { riding } from './lift.ts'
 import type { Match, Player, Point, Station } from './types.ts'
@@ -19,9 +19,7 @@ function distance(s: Match, from: Point, target: Player) {
 function entrance(s: Match, target: Player, seed: number, maxDistance: number) {
   if (isCoin(s)) return coinEntrance(s, seed, target, maxDistance)
   const choices = s.stations.filter(
-    (q) =>
-      q.kind === 'window' &&
-      (q.gate === undefined || s.stations[q.gate].open),
+    (q) => q.kind === 'window' && (q.gate === undefined || s.stations[q.gate].open),
   )
   return localBreach(
     s,

@@ -1,7 +1,7 @@
-import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { type Content, validateContent } from '../packages/content/definition.ts'
 import { weapons } from '../packages/simulation/weapons.ts'
-import { validateContent, type Content } from '../packages/content/definition.ts'
 
 const templates = {
   weapon: { spec: weapons.AR },

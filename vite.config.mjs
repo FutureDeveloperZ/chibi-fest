@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { cpSync, existsSync } from 'node:fs'
-import { readFile, readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 import { defineConfig } from 'vite'
@@ -12,18 +12,28 @@ export default defineConfig(async ({ command }) => {
   const buildId = command === 'build' ? randomUUID() : ''
   let commit = sourceCommit(process.env)
   if (!commit) {
-    try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() }
-    catch { /* A hosting runtime can supply its commit when serving the build. */ }
+    try {
+      commit = execFileSync('git', ['rev-parse', 'HEAD'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim()
+    } catch {
+      /* A hosting runtime can supply its commit when serving the build. */
+    }
   }
   const danceFolder = 'assets/dances'
-  const localDances = await readFile(join(danceFolder, 'index.json'), 'utf8').then(JSON.parse).catch(error => {
-    if (error.code !== 'ENOENT') throw error
-    return []
-  })
-  const danceUrls = new Map(localDances.flatMap(emote => [
-    [emote.src, join(danceFolder, emote.id + '.json')],
-    ...(emote.audio ? [[emote.audio, join(danceFolder, emote.id + '.ogg')]] : []),
-  ]))
+  const localDances = await readFile(join(danceFolder, 'index.json'), 'utf8')
+    .then(JSON.parse)
+    .catch((error) => {
+      if (error.code !== 'ENOENT') throw error
+      return []
+    })
+  const danceUrls = new Map(
+    localDances.flatMap((emote) => [
+      [emote.src, join(danceFolder, emote.id + '.json')],
+      ...(emote.audio ? [[emote.audio, join(danceFolder, emote.id + '.ogg')]] : []),
+    ]),
+  )
   const folder = 'public/environment'
   let danceOutDir = 'dist'
   const variants = {}
@@ -46,17 +56,28 @@ export default defineConfig(async ({ command }) => {
     server: {
       fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/assets/dances/**'] },
     },
-    define: { __BUILD_COMMIT__: JSON.stringify(commit ?? 'unknown'), __BUILD_ID__: JSON.stringify(buildId), __MOBILE_TEXTURES__: JSON.stringify(variants), __LOCAL_DANCES__: JSON.stringify(localDances) },
+    define: {
+      __BUILD_COMMIT__: JSON.stringify(commit ?? 'unknown'),
+      __BUILD_ID__: JSON.stringify(buildId),
+      __MOBILE_TEXTURES__: JSON.stringify(variants),
+      __LOCAL_DANCES__: JSON.stringify(localDances),
+    },
     plugins: [
       {
         name: 'build-version',
         generateBundle() {
-          this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version: buildId, commit }) })
+          this.emitFile({
+            type: 'asset',
+            fileName: 'version.json',
+            source: JSON.stringify({ version: buildId, commit }),
+          })
         },
         transformIndexHtml: {
           order: 'post',
           handler(html) {
-            return buildId ? html.replace('/manifest.webmanifest', '/manifest.webmanifest?v=' + buildId) : html
+            return buildId
+              ? html.replace('/manifest.webmanifest', '/manifest.webmanifest?v=' + buildId)
+              : html
           },
         },
       },

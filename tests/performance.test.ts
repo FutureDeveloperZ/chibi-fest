@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { benchmarkProfile, benchmarkState, scenarios } from '../apps/client/benchmark-scenarios'
-import { summarize, type FrameSample } from '../packages/engine/perf'
+import {
+  benchmarkProfile,
+  benchmarkState,
+  scenarios,
+} from '../apps/client/features/dev/benchmark-scenarios'
+import { type FrameSample, summarize } from '../packages/engine/perf'
 import { rules } from '../packages/simulation'
 import { activeLimit } from '../packages/simulation/zombies'
 

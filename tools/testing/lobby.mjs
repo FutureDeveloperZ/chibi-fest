@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'vite'
-import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+
 const dir = '.cache/rewrite/lobby'
 mkdirSync(dir, { recursive: true })
 const server = await createServer({
@@ -12,10 +13,10 @@ const server = await createServer({
       name: 'accelerate-idle-test',
       enforce: 'pre',
       transform(source, id) {
-        if (!id.endsWith('/apps/client/play.tsx')) return
-        const line = 'acc+=panel?.advance(dt)??dt'
-        assert.ok(source.includes(line))
-        return source.replace(line, 'acc+=window.accelerateIdle?2:dt')
+        if (!id.endsWith('/apps/client/features/play/play.tsx')) return
+        const pattern = /acc\s*\+=\s*panel\?\.advance\(dt\)\s*\?\?\s*dt/
+        assert.ok(pattern.test(source))
+        return source.replace(pattern, 'acc += window.accelerateIdle ? 2 : dt')
       },
     },
   ],

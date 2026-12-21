@@ -2,7 +2,7 @@ import * as T from 'three'
 import { createArena } from '../../packages/arena'
 import { loadCharacter } from '../../packages/characters'
 import { disposeTree, light } from '../../packages/engine/stage'
-import { createMatch, step, type Mode } from '../../packages/simulation'
+import { createMatch, type Mode, step } from '../../packages/simulation'
 
 export function preview(camera: T.Camera) {
   const scene = new T.Scene()
@@ -89,8 +89,7 @@ export function preview(camera: T.Camera) {
     })
     function material(mode: string) {
       scene.overrideMaterial = mode === 'Normals' ? normal : mode === 'Wireframe' ? wire : null
-      for (const { mesh, original, toon } of surfaces)
-        mesh.material = mode === 'Toon' ? toon : original
+      for (const { mesh, original, toon } of surfaces) mesh.material = mode === 'Toon' ? toon : original
     }
     return { play: actor.play, clips: actor.clips, material }
   }

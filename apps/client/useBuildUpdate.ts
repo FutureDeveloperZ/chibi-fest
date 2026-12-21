@@ -55,7 +55,8 @@ export function useBuildUpdate() {
       const requested = read('sessionStorage', refreshKey)
       const priorShell = !seen && (await inheritedShell)
       const navigation = performance.getEntriesByType('navigation')[0] as
-        PerformanceNavigationTiming | undefined
+        | PerformanceNavigationTiming
+        | undefined
       if (disposed) return
       if (
         requested !== buildId &&
