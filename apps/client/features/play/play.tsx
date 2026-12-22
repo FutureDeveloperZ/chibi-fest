@@ -268,7 +268,7 @@ export function Battle({
             const predicted = shotClock.step(dt, cmd, s.players[slot], s.chains)
             if (predicted) {
               field.triggerLocalShot(predicted.weapon, predicted.upgraded)
-              sound.localShot(predicted.weapon, s.map === 1)
+              sound.localShot(predicted.weapon, s, slot)
             }
           }
         } else if (state.current === 'Play') {

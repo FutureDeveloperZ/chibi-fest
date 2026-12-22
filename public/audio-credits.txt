@@ -21,3 +21,6 @@ SR Springfield 1917 B_16P/B_24P, RL Charles Daly H_16P/H_21P.
 Isolated shots were channel-selected, aligned, layered, pitch adjusted,
 peak normalized and encoded as mono Vorbis. RL also includes
 the existing motor layer from RL.wav under the attribution above.
+The AR and MG blend the two rifles' near and mid microphones with bass
+emphasis and delayed reflections. The two room returns use filtered
+reflections from C_31P.wav with the direct attack removed.

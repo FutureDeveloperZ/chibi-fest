@@ -65,3 +65,29 @@ test('every weapon has three unique recorded takes and never repeats an adjacent
     }
   }
 })
+
+test('room acoustics cover both maps and separate stacked spaces at the gun position', async () => {
+  const { gunRoom, roomTypes } = await import('../packages/audio/acoustics.ts')
+  const { rooms: kino } = await import('../packages/simulation/kino.ts')
+  const { rooms: coin } = await import('../packages/simulation/coin.ts')
+  for (const { name, x, z } of kino) {
+    assert.ok(roomTypes[name], name)
+    assert.equal(gunRoom(1, { x, z }), roomTypes[name], name)
+  }
+  for (const [name, deck, x, z] of coin) {
+    assert.ok(roomTypes[name], name)
+    assert.equal(gunRoom(2, { x, z, deck }), roomTypes[name], name)
+  }
+  assert.equal(gunRoom(1, { x: 0, z: 12, deck: 0 }), 'tunnel')
+  assert.equal(gunRoom(1, { x: 0, z: 12, deck: 3.2 }), 'wide')
+  assert.equal(gunRoom(1, { x: -23, z: -2 }), 'outdoor')
+  assert.equal(gunRoom(1, { x: 0, z: -1 }), 'wide')
+  assert.equal(gunRoom(1, { x: 0, z: -30 }), 'small')
+  for (const x of [-30, 30]) {
+    assert.equal(gunRoom(2, { x, z: 16.5, deck: -3 }), 'tunnel')
+    assert.equal(gunRoom(2, { x, z: 26, deck: 6 }), 'outdoor')
+    assert.notEqual(gunRoom(2, { x, z: 26, deck: 0 }), 'outdoor')
+  }
+  assert.equal(gunRoom(2, { x: 0, z: 13, deck: -6 }), 'tunnel')
+  assert.equal(gunRoom(2, { x: 0, z: 13, deck: 0 }), 'wide')
+})

@@ -1,21 +1,23 @@
 import { type Weapon, weapons } from '../simulation/weapons'
 
+import { acoustics, type GunRoom } from './acoustics'
+
 export const gunfireClips = ['AR', 'SG', 'RL', 'MG', 'SR', 'SMG', 'blast'] as const
-type Clip = (typeof gunfireClips)[number] | `${Weapon}-${number}`
+type Clip = (typeof gunfireClips)[number] | `${Weapon | 'return'}-${number}`
 
 export function nextTake(previous?: number, random = Math.random()) {
   if (!previous) return 1
   return 1 + ((previous + Math.floor(random * 2)) % 3)
 }
 
-type Shot = { source: AudioBufferSourceNode; amp: GainNode }
+type Shot = { sources: AudioBufferSourceNode[]; amp: GainNode }
 type Action = 'fire' | 'impact' | 'blast'
 
 /** Decode once on audio unlock. Keep the procedural voice for surface hits and failed loads. */
 export class Gunfire {
   private noise: AudioBuffer
   private clips = new Map<Clip, AudioBuffer>()
-  private active = new Set<AudioBufferSourceNode>()
+  private active = new Set<Shot>()
   private previous = new Map<Weapon, number>()
   private shots = new Map<number, Shot>()
   private output: AudioNode
@@ -52,6 +54,8 @@ export class Gunfire {
     const keys = Object.keys(weapons) as Weapon[]
     await Promise.all([
       this.load('blast'),
+      this.load('return-1'),
+      this.load('return-2'),
       ...keys.map(async (weapon) => {
         await Promise.all([1, 2, 3].map((i) => this.load(`${weapon}-${i}`)))
         if (![1, 2, 3].some((i) => this.clips.has(`${weapon}-${i}`))) {
@@ -61,7 +65,7 @@ export class Gunfire {
     ])
   }
   stop() {
-    for (const voice of this.active) voice.stop()
+    for (const shot of this.active) for (const voice of shot.sources) voice.stop()
     this.active.clear()
     this.shots.clear()
   }
@@ -75,6 +79,7 @@ export class Gunfire {
     muffled = false,
     distance = 0,
     shooter = -1,
+    room: GunRoom = 'room',
   ) {
     const impact = action === 'impact'
     if (gain <= 0 || this.active.size >= (impact ? 18 : 28)) return
@@ -85,6 +90,7 @@ export class Gunfire {
       filter = c.createBiquadFilter(),
       amp = c.createGain(),
       stereo = c.createStereoPanner()
+    const shot: Shot = { sources: [source], amp }
     const clip = action === 'blast' ? 'blast' : weapon === 'HG' ? 'SMG' : weapon
     let sample = impact ? undefined : this.clips.get(clip)
     if (action === 'fire') {
@@ -103,11 +109,13 @@ export class Gunfire {
       }
       const last = this.shots.get(shooter)
       if (last) {
-        last.amp.gain.setValueAtTime(last.amp.gain.value, t)
+        const current = last.amp.gain.value
+        last.amp.gain.cancelScheduledValues(t)
+        last.amp.gain.setValueAtTime(current, t)
         last.amp.gain.linearRampToValueAtTime(0, t + 0.03)
-        last.source.stop(t + 0.03)
+        for (const voice of last.sources) voice.stop(t + 0.03)
       }
-      this.shots.set(shooter, { source, amp })
+      this.shots.set(shooter, shot)
     }
     source.buffer = sample ?? this.noise
     stereo.pan.value = Math.max(-1, Math.min(1, pan))
@@ -127,19 +135,45 @@ export class Gunfire {
       amp.gain.setValueAtTime(gain * level * (impact ? 0.14 : 0.55), t)
       amp.gain.exponentialRampToValueAtTime(0.00001, t + duration)
     }
-    // Keep the close shot's full bandwidth. Only filter positional sounds and impacts.
-    if (sample && action === 'fire' && !muffled && distance < 1) source.connect(amp)
-    else source.connect(filter).connect(amp)
-    amp.connect(stereo).connect(this.output)
-    this.active.add(source)
-    source.onended = () => {
-      this.active.delete(source)
-      if (this.shots.get(shooter)?.source === source) this.shots.delete(shooter)
-      source.disconnect()
-      filter.disconnect()
-      amp.disconnect()
-      stereo.disconnect()
+    const direct = sample && action === 'fire' && !muffled && distance < 1
+    const input = direct ? amp : filter
+    if (!direct) filter.connect(amp)
+    const profile = acoustics[room]
+    const fire = sample && action === 'fire'
+    if (fire && profile.tail < 1) {
+      // Keep the attack intact while damping the recorded tail outside and in small rooms.
+      amp.gain.setValueAtTime(amp.gain.value, t)
+      amp.gain.setValueAtTime(amp.gain.value, t + 0.055)
+      amp.gain.linearRampToValueAtTime(amp.gain.value * profile.tail, t + 0.19)
     }
+    source.connect(input)
+    const reflection =
+      fire && profile.level ? this.clips.get(Math.random() < 0.5 ? 'return-1' : 'return-2') : undefined
+    let wet: GainNode | undefined
+    if (reflection) {
+      const echo = c.createBufferSource()
+      echo.buffer = reflection
+      echo.playbackRate.value = profile.rate * source.playbackRate.value
+      wet = c.createGain()
+      wet.gain.value = profile.level
+      echo.connect(wet).connect(input)
+      shot.sources.push(echo)
+      echo.start(t + profile.delay)
+    }
+    amp.connect(stereo).connect(this.output)
+    this.active.add(shot)
+    let remaining = shot.sources.length
+    for (const voice of shot.sources)
+      voice.onended = () => {
+        voice.disconnect()
+        if (--remaining) return
+        this.active.delete(shot)
+        if (this.shots.get(shooter) === shot) this.shots.delete(shooter)
+        wet?.disconnect()
+        filter.disconnect()
+        amp.disconnect()
+        stereo.disconnect()
+      }
     if (sample) source.start(t)
     else source.start(t, Math.random() * 0.38, duration)
   }

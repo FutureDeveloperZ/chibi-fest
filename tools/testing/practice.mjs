@@ -48,11 +48,64 @@ try {
         .reduce((v, n) => Math.max(v, Math.abs(n)), 0)
     return { clips: bank.clips.size, left: peak(0, 0), right: peak(1, 0), tail: peak(1, 12000) }
   })
-  assert.equal(audio.clips, 22)
+  assert.equal(audio.clips, 24)
   assert.ok(
     audio.right > 0.1 && audio.right < 1 && audio.left < 0.001 && audio.tail > 0.005,
     JSON.stringify(audio),
   )
+  const rooms = await page.evaluate(async () => {
+    const { Gunfire } = await import('/packages/audio/gunfire.ts')
+    const { Sound } = await import('/packages/audio/index.ts')
+    const { defaults } = await import('/packages/progression/index.ts')
+    const rate = 44100
+    const cases = [
+      [1, -23, -2, 0], // Alley
+      [1, 0, -30, 0], // Projector Booth
+      [1, 23, -2, 0], // Foyer
+      [1, 0, 12, 3.2], // balcony
+      [1, 0, 12, 0], // passage
+      [2, 35, 26, 6], // Pool Terrace
+      [2, 0, 13, -6], // Counting Ring
+      [1, 0, 12, 0], // remote shooter under a listener on the balcony
+    ]
+    const ctx = new OfflineAudioContext(2, rate * 3 * cases.length, rate)
+    const sound = new Sound({ ...defaults, volume: 100, sfx: 100 })
+    const bank = new Gunfire(ctx)
+    await bank.ready
+    sound.ctx = ctx
+    sound.gunfire = bank
+    cases.forEach(([map, x, z, deck], i) => {
+      ctx.suspend(i * 3).then(() => {
+        // Same recording, pitch and return across rooms.
+        bank.previous.clear()
+        const random = Math.random
+        Math.random = () => 0.5
+        try {
+          const player = { x, z, deck, aimX: 0, aimZ: -1 }
+          const s = { map, mode: 'zombies', players: [player] }
+          if (i === 7) {
+            s.players = [{ ...player, deck: 3.2 }, player]
+            sound.event(s, { type: 'fire', weapon: 'AR', id: 1, x, z }, 0)
+          } else if (i % 2) sound.localShot('AR', s, 0)
+          else sound.event(s, { type: 'fire', weapon: 'AR', id: 0, x, z }, 0)
+        } finally {
+          Math.random = random
+          ctx.resume()
+        }
+      })
+    })
+    const pcm = (await ctx.startRendering()).getChannelData(0)
+    return cases.map((_, i) => {
+      const energy = (a, b) =>
+        pcm.subarray((3 * i + a) * rate, (3 * i + b) * rate).reduce((sum, v) => sum + v * v, 0)
+      return { attack: energy(0, 0.045), tail: energy(0.2, 1.7), late: energy(1.3, 2.5) }
+    })
+  })
+  assert.ok(Math.abs(rooms[7].tail / rooms[4].tail - 1) < 0.02)
+  for (const r of rooms) assert.ok(r.attack > 0 && Math.abs(r.attack / rooms[0].attack - 1) < 0.02)
+  for (let i = 1; i < 5; i++) assert.ok(rooms[i].tail > rooms[i - 1].tail, JSON.stringify(rooms))
+  assert.ok(rooms[3].late > 0 && rooms[0].late === 0)
+  assert.ok(rooms[6].tail > rooms[5].tail * 5)
   const bursts = await page.evaluate(async () => {
     const { Gunfire } = await import('/packages/audio/gunfire.ts')
     const { createMatch, step } = await import('/packages/simulation/index.ts')
@@ -76,7 +129,8 @@ try {
     for (const { weapon, times } of schedule)
       for (const time of times) {
         ctx.suspend(time).then(() => {
-          for (let id = 0; id < 4; id++) bank.play(weapon, 'fire', 0, 1, true, undefined, false, 0, id)
+          for (let id = 0; id < 4; id++)
+            bank.play(weapon, 'fire', 0, 1, true, undefined, false, 0, id, 'tunnel')
           ctx.resume()
         })
       }
@@ -90,7 +144,7 @@ try {
     bank.stop()
     return { clips: bank.clips.size, peaks, active: bank.active.size, shots: bank.shots.size }
   })
-  assert.equal(bursts.clips, 22)
+  assert.equal(bursts.clips, 24)
   assert.ok(
     bursts.peaks.every((p) => p > 0.1 && p < 0.75),
     JSON.stringify(bursts),

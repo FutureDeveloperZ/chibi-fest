@@ -4,6 +4,7 @@ Player-facing milestones and notable updates.
 
 ## Unreleased (Incremental Strangler Refactor)
 
+- Added heavier AR and MG recordings and room-dependent gunshot echoes on both Zombies maps.
 - Focused the codebase on Zombies (Nino Theater and Coin Rush), removing unused arena/strike/royale modes, legacy maps and orphaned assets.
 - Consolidated project documentation into a checked `docs/` registry (`npm run check:docs`).
 - Modularized client features and 3D match presentation for maintainability.

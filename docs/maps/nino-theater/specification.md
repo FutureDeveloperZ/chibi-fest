@@ -96,3 +96,7 @@ checked even when the same gate can open from either room.
 The stage power switch is a one-sided interaction. Its nearest stage AR is 8 m away.
 
 The former mounted guns use the same wall chalk, including the starting shotgun. The original foyer SMG still costs 1,000. The ground-floor AR covers the lower entry. Remove wall-056 at x 24.35, z 5.8, deck 3.2 because it floats above the stairs. Keep the Upper Hall refill and exempt only the descending side of gate 5 from same-floor coverage. This leaves 17 markings.
+
+## Gunshot acoustics
+
+The Alley uses outdoor acoustics. The Lobby, Balcony, Auditorium and Stage use wide acoustics. The lower passage under the gallery uses tunnel acoustics at ground level, including (0, 12) below the balcony at 3.2 m. The booth, Back Room and Dressing Room use short reflections. The halls and Foyer use ordinary room reflections. See `packages/audio/acoustics.ts` (`gunRoom`, `roomTypes`) for the audio-only classification.

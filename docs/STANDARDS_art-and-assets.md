@@ -14,8 +14,13 @@ The machine-readable asset ledger lives in [inventory.jsonl](inventory.jsonl) an
 ## Weapon models and audio samples
 - First-person viewmodels live under `public/viewmodel/` (`packages/viewmodel/index.ts` `artwork`) and third-person held props attach to `Bip001 R Hand` (`packages/characters/equipment.ts` `createEquippedItem`).
 - Zombies survivors start with Soline's pistol (`c071_00`, `HG`), using a right-wrist attachment with a lowered left support-arm pose while alive and standing or moving.
-- Each weapon has three mono 44.1 kHz Vorbis takes in `packages/audio/clips/`. The first take uses the approved Source pairing. All three preserve the natural decay of the mid-distance recording and layer the near microphone for the attack. The launcher adds motor audio and retains its separate detonation.
-- On audio unlock, `Gunfire.loadBank` in `packages/audio/gunfire.ts` loads 21 takes and the detonation. If no take decodes for a weapon, it requests the original 24 kHz PCM fallback. Filtered noise covers unavailable samples.
+- Each weapon has three mono 44.1 kHz Vorbis takes in `packages/audio/clips/`. The AR uses rifle mix 01 (AR-15 body, AK-47 attack) and the MG uses mix 03 (AK-47 body, AR-15 attack). The other weapons keep their original near and mid-distance pairings. The launcher adds motor audio and retains its separate detonation.
+- On audio unlock, `Gunfire.loadBank` in `packages/audio/gunfire.ts` loads 21 takes, two reflection clips and the detonation. If no take decodes for a weapon, it requests the original 24 kHz PCM fallback. Filtered noise covers unavailable samples.
 - `Gunfire.play` avoids consecutive repeats, varies pitch by up to 3% and fades the same shooter's previous shot over 30 ms. Close shots retain full bandwidth. Distance reduces high frequencies and cover lowers the cutoff to 950 Hz. A soft limiter bounds the weapon bus.
 
 For a rebuild, extract the [CC0 prepared library](https://opengameart.org/content/the-free-firearm-sound-library) under `.cache/guns/sfx/` and run `python tools/audio/guns.py` with NumPy, SciPy, SoundFile and FFmpeg. The `profiles` table selects individual shots. The `build` function verifies the decoded peak and waveform correlation against each source mix. Keep the source list in `public/audio-credits.txt` current.
+
+### Gunshot acoustics
+- `packages/audio/acoustics.ts` (`gunRoom`, `roomTypes`, `acoustics`) classifies the firing position and deck. `Sound.localShot` and `Sound.event` in `packages/audio/index.ts` use the same classification for predicted, solo and remote shots.
+- Outdoors the recorded tail falls to 22% with no extra reflections. Small rooms retain 60% and add a short reflection. Ordinary rooms, wide halls and enclosed passages retain the full tail. Wide halls return sound later, while tunnels return it sooner and more strongly.
+- `tools/audio/guns.py` (`rifles`, `reflections`) isolates two AK-47 tails from mix 02 without its muzzle attack. Each indoor shot shares its pan, cover filter, volume and 30 ms retrigger fade with its reflection. Impacts and detonations remain separate.

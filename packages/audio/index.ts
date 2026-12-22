@@ -1,6 +1,7 @@
 import { versionedAsset } from '../assets/version'
 import type { Profile } from '../progression'
 import type { GameEvent, Match, Weapon } from '../simulation/types'
+import { gunRoom } from './acoustics'
 import { Ambience } from './ambience'
 import { Gunfire } from './gunfire'
 import { announcement, ZombieRadio } from './zombie-radio'
@@ -89,12 +90,23 @@ export class Sound {
     }
     this.ambience.update(s, slot)
   }
-  localShot(weapon: Weapon, indoor: boolean) {
+  localShot(weapon: Weapon, s: Match, slot: number) {
     if (this.isPaused || document.hidden || !this.ctx || !this.profile.volume || !this.profile.sfx)
       return
     this.gunfire ??= new Gunfire(this.ctx)
     const gain = (this.prefs.volume * this.prefs.sfx) / 10000
-    this.gunfire.play(weapon, 'fire', 0, gain, indoor, undefined, false)
+    this.gunfire.play(
+      weapon,
+      'fire',
+      0,
+      gain,
+      s.map === 1,
+      undefined,
+      false,
+      0,
+      -1,
+      gunRoom(s.map, s.players[slot]),
+    )
   }
   event(
     s: Match,
@@ -135,6 +147,9 @@ export class Sound {
         feedback?.occluded,
         distance,
         e.id === slot ? -1 : e.id,
+        e.type === 'fire'
+          ? gunRoom(s.map, { x: e.x, z: e.z, deck: s.players[e.id]?.deck ?? e.deck })
+          : undefined,
       )
       return
     }
