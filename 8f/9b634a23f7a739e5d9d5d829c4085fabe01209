@@ -1,0 +1,44 @@
+docs/STANDARDS_art-and-assets.md
+  s_7b6c33114be15b::t_40d9611ac53cdb 17-21
+packages/audio/gunfire.ts
+  s_7b6c33114be15b::t_c0cc5d53fad0c1 11,26,28,107-108,110,118-120
+  s_7b6c33114be15b::t_40d9611ac53cdb 7,92-97
+  s_7b6c33114be15b::t_15816e69c781fd 4-6,8-10,19-21,24-25,27,29-31,35-58,61,66,76-77,89-90,98-106,109,111,116,137
+  s_7b6c33114be15b::t_cc7b0a81e43da8 91,130-133
+docs/GUIDE_testing.md
+  s_7b6c33114be15b::t_40d9611ac53cdb 42
+  s_7b6c33114be15b::t_ddb853aed2459b 36,40-41
+tests/gunfire.test.ts
+  s_7b6c33114be15b::t_c0cc5d53fad0c1 61-64
+  s_7b6c33114be15b::t_40d9611ac53cdb 49
+  s_7b6c33114be15b::t_4948c42ec81b09 44-48,50-60,65-67
+tools/testing/practice.mjs
+  s_7b6c33114be15b::t_f5808796d8cde1 51,62,93
+  s_7b6c33114be15b::t_c0cc5d53fad0c1 56-61,63-92,94-99
+packages/audio/index.ts
+  s_7b6c33114be15b::t_15816e69c781fd 136-137
+public/audio-credits.txt
+  s_7b6c33114be15b::t_40d9611ac53cdb 13-22
+  s_7b6c33114be15b::t_b79a44cd1063c8 12,23
+tools/audio/guns.py
+  s_7b6c33114be15b::t_b842d1c92e3655 19
+  s_7b6c33114be15b::t_ca26d1851bfeac 1,11,64-67,94-95,100-101
+  s_7b6c33114be15b::t_0bebcbbbacb7de 2-10,14-16,30-61,69-93,96-99,102-107
+  s_7b6c33114be15b::t_21365905e5ce7c 12-13,17-18,20-29,62-63,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8f9b634a23f7a739e5d9d5d829c4085fabe01209",
+  "prompts": {},
+  "sessions": {
+    "s_7b6c33114be15b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29eda-e895-7110-9d51-a0935ff3da4d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
