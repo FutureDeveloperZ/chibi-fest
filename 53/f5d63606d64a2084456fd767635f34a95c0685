@@ -1,0 +1,25 @@
+README.md
+  s_7b6c33114be15b::t_b627cd42c9e503 59
+apps/client/features/play/play.tsx
+  s_7b6c33114be15b::t_6af0710b1944ef 15,354,380,399
+docs/ARCH_client-and-simulation.md
+  s_7b6c33114be15b::t_da3b624a508dd4 15-18
+tools/testing/practice.mjs
+  s_7b6c33114be15b::t_412f4ceb04fb0b 157-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53f5d63606d64a2084456fd767635f34a95c0685",
+  "prompts": {},
+  "sessions": {
+    "s_7b6c33114be15b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29eda-e895-7110-9d51-a0935ff3da4d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
