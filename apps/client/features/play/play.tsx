@@ -12,6 +12,7 @@ import type { BenchmarkMatch } from '../dev/benchmark'
 import type { MenuProps } from '../lobby/menu'
 import './play.css'
 import type { Field } from '../../../../packages/engine/field'
+import { TacticalMap } from '../hud/TacticalMap'
 import { ZombieHUD } from '../hud/ZombieHUD'
 import { keyTitle, ZombiesMenu } from '../hud/ZombiesMenu'
 import { EmoteWheel } from '../lobby/EmoteWheel'
@@ -350,6 +351,7 @@ export function Battle({
   const binds = p.bindings
   const actions = ['dash', 'interact', 'reload', 'crouch', 'bash', 'swap'] as (keyof typeof binds)[]
   const pad = !!controls.current?.pad
+  const toggleMap = () => controls.current?.toggleMap()
   const interactKey = pad ? 'B' : keyTitle(binds.interact)
   const actionIcons = {
     dash: Footprints,
@@ -375,6 +377,7 @@ export function Battle({
     <>
       {phase === 'Play' && match && me && (
         <div className={'hud zombies' + (p.motion ? '' : ' no-motion')}>
+          {controls.current?.map && <TacticalMap s={match} me={me} close={toggleMap} />}
           {wheel && (
             <EmoteWheel
               slots={p.emoteSlots}
@@ -393,7 +396,7 @@ export function Battle({
             reloadKey={pad ? 'X' : keyTitle(binds.reload)}
             swapKey={pad ? 'RB' : keyTitle(binds.swap)}
             pad={pad}
-            toggle={() => controls.current?.toggleMap()}
+            toggle={toggleMap}
             pause={pause}
             layout={p.hudLayout}
             onInteract={(on) => {

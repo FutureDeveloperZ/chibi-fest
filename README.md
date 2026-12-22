@@ -56,6 +56,7 @@ npm run preview
 | Reload / Interact / Swap          | `R` / Hold `E` / `Q`                | Contextual HUD buttons         |
 | Dash / Skill / Gun Bash / Grenade | `Space` / `F` / `V` / `G`           | Action buttons                 |
 | Emote Wheel                       | `B` (or `1`–`8` while open)         | Emote button                   |
+| Tactical map                      | `M` to toggle, `Esc` to close       | Tap radar / Close map          |
 | Pause / Customize HUD             | `Esc` / Settings → Customize Layout | Pause button                   |
 
 All keybinds and mobile HUD button positions can be customized in **Settings**.

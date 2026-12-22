@@ -12,6 +12,10 @@ The offline practice module (`apps/client/features/dev/practice.ts`) is dynamica
 - The map catalog lives in `packages/simulation/maps.ts` (`zombieMaps`). Always iterate `zombieMaps`, never numeric indices.
 - Typed content drafts under `packages/content/` stay isolated until explicitly registered.
 
+## Tactical map
+
+During play, `Battle` in `apps/client/features/play/play.tsx` displays `TacticalMap` from `apps/client/features/hud/TacticalMap.tsx` when the controls have the map open. Keyboard M, gamepad View and the radar share `Controls.toggleMap` in `packages/engine/input.ts`. The match continues with neutral local input. Escape closes the map before it can pause the match.
+
 ## Shot contact and light placement
 `packages/rendering/impacts.ts` (`Impacts`) shares its visible shader mesh list with local muzzle placement in `packages/rendering/lighting.ts` (`MuzzleLights`).
 - For a wall impact, the renderer probes 58 cm either side of the simulated contact, selects the nearest exposed visible face along the incoming ray so raised signs and trim can receive decals, fits the rotated stamp to local mesh bounds and stores a mesh-relative transform. Expiry releases the slot's mesh reference even when hidden.
