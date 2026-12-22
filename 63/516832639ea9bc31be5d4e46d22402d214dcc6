@@ -1,0 +1,47 @@
+docs/GUIDE_testing.md
+  s_7b6c33114be15b::t_bdd8641a9efe7b 42
+tools/testing/practice.mjs
+  s_7b6c33114be15b::t_bdd8641a9efe7b 60-108
+  s_7b6c33114be15b::t_c03c0d9beaa3a6 51,132-133,147
+  s_7b6c33114be15b::t_d2bd97c4c520d5 56-59
+packages/audio/acoustics.ts
+  s_7b6c33114be15b::t_98d9f7baa5f77e 1-64,74-77,79-82
+  s_7b6c33114be15b::t_c03c0d9beaa3a6 65-73,78
+public/audio-credits.txt
+  s_7b6c33114be15b::t_bdd8641a9efe7b 24-26
+docs/maps/nino-theater/specification.md
+  s_7b6c33114be15b::t_bdd8641a9efe7b 99-102
+apps/client/features/play/play.tsx
+  s_7b6c33114be15b::t_c03c0d9beaa3a6 271
+packages/audio/gunfire.ts
+  s_7b6c33114be15b::t_c03c0d9beaa3a6 3-4,6,13,20,57-58,68,82,93,112-114,116,118,138-161,163-176
+tests/gunfire.test.ts
+  s_7b6c33114be15b::t_e9fff10975770a 68-72,76,80,90,93
+  s_7b6c33114be15b::t_c03c0d9beaa3a6 73-75,77-79,81-89,91-92
+CHANGELOG.md
+  s_7b6c33114be15b::t_bdd8641a9efe7b 7
+docs/STANDARDS_art-and-assets.md
+  s_7b6c33114be15b::t_bdd8641a9efe7b 17-18,22-26
+docs/maps/coin-rush/specification.md
+  s_7b6c33114be15b::t_bdd8641a9efe7b 202-205
+packages/audio/index.ts
+  s_7b6c33114be15b::t_c03c0d9beaa3a6 4,93,98-109,150-152
+tools/audio/guns.py
+  s_7b6c33114be15b::t_387eb85fd72b82 9,69-166,171-173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "63516832639ea9bc31be5d4e46d22402d214dcc6",
+  "prompts": {},
+  "sessions": {
+    "s_7b6c33114be15b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29eda-e895-7110-9d51-a0935ff3da4d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
