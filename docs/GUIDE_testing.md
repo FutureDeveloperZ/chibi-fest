@@ -33,7 +33,10 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 - `tools/testing/routes.ts` writes per-floor breach density SVGs and timing JSON under `.cache/rewrite/routes/`, verifying zombie chase routes and reversible 0.5 m survivor grid walks with doors open.
 - `tools/testing/views.mjs` compares fixed views against saved PNGs (mean absolute RGB error < 7), verifies reduced flash intensity, settled bullet-mark pixel visibility (`≥ 8` changed pixels in 160×160 center crop), production floor-mask intersections and the Sports Book diagonal view.
 - `tests/character-visuals.test.ts` loads Rapi's Red Flavor outfit and checks custom emotes preserve lobby idle mesh visibility including hidden props.
-- `npm run test:weapons` covers panel-corner decal bounds, competing surfaces, clock-reset expiry, close-wall muzzle flash placement, PCM clips and stereo blast rendering.
+- `npm run test:weapons` covers panel-corner decal bounds, competing surfaces, clock-reset expiry, close-wall muzzle flash placement, PCM clips, Vorbis take headers and repeat prevention.
 
 ## Room tour (`npm run test:tour`)
 Sweeps all 43 rooms (`docs/maps/nino-theater/cameras.json` and `docs/maps/coin-rush/cameras.json`, 4 corner views + 1 overhead anchor + 1 flash per room at 384×216). Outputs land in `.cache/rewrite/tour/` (`report.json` replaces `partial.json` on completion). Reviewed sheets are indexed in [Nino Theater tour](maps/nino-theater/tour.md) and [Coin Rush tour](maps/coin-rush/tour.md).
+
+## Weapon audio
+Run `node tools/testing/practice.mjs` for the stereo rocket blast and four simultaneous shooters in Chromium. It uses the simulation to time bursts, including MG spin-up, and checks the offline Web Audio output and voice cleanup. For future changes, compare single shots and bursts at matched loudness and test a full match on hardware.

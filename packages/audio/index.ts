@@ -133,6 +133,8 @@ export class Sound {
         s.mode === 'zombies' && s.map === 1,
         feedback?.cutoff,
         feedback?.occluded,
+        distance,
+        e.id === slot ? -1 : e.id,
       )
       return
     }

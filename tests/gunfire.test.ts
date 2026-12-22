@@ -41,3 +41,27 @@ test('each recorded gunfire and explosion clip has distinct non-clipping audio w
     seen.add(signature)
   }
 })
+
+test('every weapon has three unique recorded takes and never repeats an adjacent take', async () => {
+  const { weapons } = await import('../packages/simulation/weapons.ts')
+  const { nextTake } = await import('../packages/audio/gunfire.ts')
+  const seen = new Set<string>()
+  assert.equal(nextTake(undefined, 0.99), 1)
+  for (const weapon of Object.keys(weapons)) {
+    for (let i = 1; i <= 3; i++) {
+      const file = readFileSync(`packages/audio/clips/${weapon}-${i}.ogg`)
+      assert.equal(file.toString('ascii', 0, 4), 'OggS')
+      const header = file.indexOf(Buffer.from('\x01vorbis'))
+      assert.ok(header >= 0)
+      assert.equal(file[header + 11], 1)
+      assert.equal(file.readUInt32LE(header + 12), 44100)
+      const signature = file.subarray(-1024).toString('base64')
+      assert.ok(!seen.has(signature))
+      seen.add(signature)
+      assert.deepEqual(
+        new Set([nextTake(i, 0), nextTake(i, 0.999)]),
+        new Set([1, 2, 3].filter((n) => n !== i)),
+      )
+    }
+  }
+})

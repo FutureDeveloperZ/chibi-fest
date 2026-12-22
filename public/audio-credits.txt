@@ -9,3 +9,15 @@ https://creativecommons.org/licenses/by/3.0/
 The CZ-52, SKS, Mosin Nagant and shotgun recordings were excerpted, resampled,
 pitch shifted, filtered and layered with original transients, mechanical sounds,
 low-frequency impacts, rocket exhaust and explosion tails for this game.
+
+Gunfire recordings – 2026-12-22
+The Free Firearm Sound Library, CC0
+Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney
+https://opengameart.org/content/the-free-firearm-sound-library
+Prepared SFX Library, mid and near microphone pairs (.wav):
+HG 1911 A_34P/A_42P, AR AR-15 D_24P/D_32P, MG AK-47 C_31P/C_28P,
+SMG Carl Gustav M45 G_20P/G_31P, SG Model 12 K_17P/K_22P,
+SR Springfield 1917 B_16P/B_24P, RL Charles Daly H_16P/H_21P.
+Isolated shots were channel-selected, aligned, layered, pitch adjusted,
+peak normalized and encoded as mono Vorbis. RL also includes
+the existing motor layer from RL.wav under the attribution above.
