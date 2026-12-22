@@ -1,0 +1,29 @@
+packages/arena/coin/floor.ts
+  s_d3bcf4b259cad4::t_7451986438218e 96-97
+  s_d3bcf4b259cad4::t_053a518516eb84 95
+  s_d3bcf4b259cad4::t_323ca9f109b14d 23,30,40,42,53,60-70,72-94,98-109,111-143,145
+  s_d3bcf4b259cad4::t_45fe46fd7b778c 20-22
+  s_d3bcf4b259cad4::t_cef442d868a8c9 24-26
+  s_d3bcf4b259cad4::t_2f127a6fd87246 29
+  s_d3bcf4b259cad4::t_c76fe8b2a623cd 31-33,37-39
+  s_d3bcf4b259cad4::t_24a27316b9c698 41
+  s_d3bcf4b259cad4::t_797ee159821a4a 43-45,50-52
+  s_d3bcf4b259cad4::t_cc7baa355de7fa 54-59
+  s_d3bcf4b259cad4::t_90a727ac598ad3 144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0d3398e437db23a8f14c9523f79b57888870b9d5",
+  "prompts": {},
+  "sessions": {
+    "s_d3bcf4b259cad4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27c40-386b-7dd0-8ea3-f4a3bb2273d3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
