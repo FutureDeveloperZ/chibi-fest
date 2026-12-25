@@ -1,0 +1,265 @@
+tests/overpass-surface.test.ts
+  s_7b6c33114be15b::t_1dbfb44579694c 1-13,17-31,33
+  s_7b6c33114be15b::t_b2701bfc6952f6 14-16
+  s_7b6c33114be15b::t_bd6cdab8f3ff10 32
+  s_7b6c33114be15b::t_2dcfb0454764fa 34-36
+packages/arena/duel/index.ts
+  s_7b6c33114be15b::t_eb7e7daf694c5e 9-10,177-178,220-221,231-233,242-256,274
+  s_7b6c33114be15b::t_1820b65beabe0d 213,222,234
+  s_7b6c33114be15b::t_fa9bafd9333efc 27-149
+  s_7b6c33114be15b::t_f6b0645f3a7054 164,272
+  s_7b6c33114be15b::t_fb67468e1093b4 6-8
+  s_7b6c33114be15b::t_f42b80ab4f9453 11-13,24-26
+  s_7b6c33114be15b::t_737002ca00dfe9 150-152,161-163
+  s_7b6c33114be15b::t_184f33958e8d09 165-167,174-176
+  s_7b6c33114be15b::t_6badb274d749b5 179-181,210-212
+  s_7b6c33114be15b::t_606783a559cb11 214-219
+  s_7b6c33114be15b::t_8fe8215eb59a91 223-225,228-230
+  s_7b6c33114be15b::t_cedeae2c7dc6a2 235-237,239-241
+  s_7b6c33114be15b::t_ca77a28df10aba 257-259,269-271
+  s_7b6c33114be15b::t_11802089cf57d3 273
+  s_7b6c33114be15b::t_67b41d452bf684 275-277
+packages/rendering/surface.ts
+  s_7b6c33114be15b::t_a9ae4b2979a499 1-70
+tools/testing/world-graphics.mjs
+  s_7b6c33114be15b::t_52337b227d3d1a 1-61,64,66-144
+  s_7b6c33114be15b::t_fbc3a9757b02e8 62-63
+  s_7b6c33114be15b::t_6e738779ab6ffb 65
+  s_7b6c33114be15b::t_d936cb3b71acf8 145-147
+apps/client/features/play/play.tsx
+  s_7b6c33114be15b::t_eb497f1431214b 28,45-47,74-75,98,335,383-388,403-408,412-413,415,440-442,447-448,460-461,463,499-507,512-519,527,541-551,568-569,577,582
+  s_7b6c33114be15b::t_97bcabdaca2c13 393
+  s_7b6c33114be15b::t_ee6c7d0bb82eb5 115
+  s_7b6c33114be15b::t_fd3b88f90c549c 5-12,20,121-137,197-201,255-262,305,389-392,394-402
+apps/client/features/lobby/GraphicsSettings.tsx
+  s_7b6c33114be15b::t_65daed9c967a43 1-47,49-117,121-126
+  s_7b6c33114be15b::t_97bcabdaca2c13 48,118-120
+tools/duel/routes.mjs
+  s_7b6c33114be15b::t_9c70d2d5ba56ab 1-46,48-96
+  s_7b6c33114be15b::t_c2c6ae003883c1 47
+  s_7b6c33114be15b::t_ee08b3879b00c8 97-99
+packages/progression/index.ts
+  s_7b6c33114be15b::t_5d6a4ea2ac3796 3,6,51,65-70,99,101,127-139,142,145-150,207
+tools/duel/probes.mjs
+  s_7b6c33114be15b::t_76f30403387164 1-25,29-70
+  s_7b6c33114be15b::t_8aaf3580777e10 26-28
+  s_7b6c33114be15b::t_a4ff30c7739c63 71-73
+packages/progression/graphics.ts
+  s_7b6c33114be15b::t_ee6c7d0bb82eb5 38
+  s_7b6c33114be15b::t_97bcabdaca2c13 40-48
+  s_7b6c33114be15b::t_5d6a4ea2ac3796 1-37,39,49-56
+packages/engine/field-actors.ts
+  s_f0db5e4c03328f::t_0406066b17e928 184-205,228-230,241
+  s_f0db5e4c03328f::t_60f549899d5cfc 157,176,182-183,206-214,225-227,245-246
+  s_f0db5e4c03328f::t_7535010bfc9fbd 222-223
+  s_f0db5e4c03328f::t_c6eca19d726240 215-221,231-232,236
+  s_f0db5e4c03328f::t_79d3e958ec2c55 8,224,233-235,237
+tools/duel/geometry.mjs
+  s_7b6c33114be15b::t_62590f45a402d8 1-62
+  s_7b6c33114be15b::t_3afb71d6b9d031 63-65
+packages/characters/equipment.ts
+  s_f0db5e4c03328f::t_7535010bfc9fbd 711-712,718-727
+  s_f0db5e4c03328f::t_0406066b17e928 6,257,320,398,406-407,584,624,736
+  s_f0db5e4c03328f::t_585fb29a6e1ca1 408,496,503-506,561,708,713
+packages/characters/moving-shot.ts
+  s_f0db5e4c03328f::t_60f549899d5cfc 8-21,23-81
+  s_f0db5e4c03328f::t_67cb95dfbcda7a 22
+  s_f0db5e4c03328f::t_c6eca19d726240 82-109
+  s_f0db5e4c03328f::t_0406066b17e928 1-7
+packages/engine/field.ts
+  s_f0db5e4c03328f::t_60f549899d5cfc 350
+  s_7b6c33114be15b::t_f6b0645f3a7054 65,69,82-84
+  s_7b6c33114be15b::t_c03e1363e40682 11,37,85-86,387,401
+packages/arena/duel/skyline.ts
+  s_7b6c33114be15b::t_12989719fead85 1-2,4,9,11,14,16-20,22-37,39-48
+  s_7b6c33114be15b::t_4587488d092f47 3,5-8,10,12-13,15,21,38,49-50
+tools/duel/build.py
+  s_7b6c33114be15b::t_4e4c6664802a0f 96-735
+  s_7b6c33114be15b::t_df7491f1555b33 93-95
+  s_7b6c33114be15b::t_01ec06e8d0fc0a 736-738
+tools/testing/rifle-grid.js
+  s_f0db5e4c03328f::t_a914f75b7ff215 22-212
+  s_f0db5e4c03328f::t_ad851e8dd3da11 1-21,213
+tools/duel/occlusion.py
+  s_7b6c33114be15b::t_61dfb4ed94364d 1-53,55-57,65,86
+  s_7b6c33114be15b::t_2d6223468bc77b 74
+  s_7b6c33114be15b::t_19810f591b00cb 54,58-64,66-73,75-85,87-103
+packages/characters/shared-skeleton.ts
+  s_f0db5e4c03328f::t_a878b49b13d853 46-49
+packages/arena/index.ts
+  s_7b6c33114be15b::t_0c600965496f75 1-3,5,7,11,13,15-40
+  s_7b6c33114be15b::t_5021224000474d 41-43
+packages/arena/duel/finish.ts
+  s_7b6c33114be15b::t_b0c46e1ffdf691 1-26,46,48-65,68-69,71-89,91-92,94-110,116-120,127-132,134-142,144-175,177-179,201-219,223-258,264,281-287,289,291,293-297,302,307-314,319-322,324-328
+  s_7b6c33114be15b::t_1820b65beabe0d 121-126,143,176,180-200,280,303-305
+  s_7b6c33114be15b::t_fa9bafd9333efc 90,93,111-115,220-222,259-263,273-277,292,298-301,306,315-318,323
+  s_7b6c33114be15b::t_0f059902b27f24 27-29,43-45
+  s_7b6c33114be15b::t_1e412c0630fdcb 47
+  s_7b6c33114be15b::t_c068ade6604161 66-67
+  s_7b6c33114be15b::t_abe532a21155c5 70
+  s_7b6c33114be15b::t_c8b83eeb424a88 133
+  s_7b6c33114be15b::t_2bd595a74b3fb5 265-267,270-272
+  s_7b6c33114be15b::t_3d7004909925f0 278-279
+  s_7b6c33114be15b::t_4cf574aeb01780 288
+  s_7b6c33114be15b::t_7e709bf74bdfa5 290
+  s_7b6c33114be15b::t_f33b6759ae6ad3 329-331
+apps/client/features/hud/ZombiesMenu.tsx
+  s_7b6c33114be15b::t_eb497f1431214b 6,14-18,33,40,49,52,67-70,81-85,96-97,115,122,127-129,136,139,166-170,176,186-189
+  s_7b6c33114be15b::t_c392af124195d7 190-191
+packages/arena/coin/index.ts
+  s_7b6c33114be15b::t_f6b0645f3a7054 20
+  s_7b6c33114be15b::t_5e7ccc2c1b868e 21-23
+packages/arena/duel/ground.ts
+  s_7b6c33114be15b::t_b2701bfc6952f6 27
+  s_7b6c33114be15b::t_5697a6aacb96e6 1-26,28-144,146-150,153-160,169-203,205-214
+  s_7b6c33114be15b::t_f295073edfeee7 145,151-152,161-168,204
+  s_7b6c33114be15b::t_72ac13ce871540 215-217
+tools/testing/rifle-review.html
+  s_f0db5e4c03328f::t_fbd52f32f57f0e 1-71,73-109
+  s_f0db5e4c03328f::t_28d57a7c91c433 72
+packages/rendering/world-post.ts
+  s_7b6c33114be15b::t_df90479cc41d6d 1-89,92,94-97,99-114,117-118,121,123-135,148-156,166-168,170-176,179-187,191-193,202,207-210,212-229,232-235,239-261
+  s_7b6c33114be15b::t_96bdf93a2bb1bf 119-120,136-147,157-165,177-178,194,196-201,203-206,230,237-238
+  s_7b6c33114be15b::t_0c75683e8ffb17 90-91,93,98,115-116,122,169,188-190,195,211
+  s_7b6c33114be15b::t_43cb6d4b88d456 231,236
+tests/character-visuals.test.ts
+  s_f0db5e4c03328f::t_1c844fa064179c 684-696,698-750,759-765,771-773
+  s_f0db5e4c03328f::t_1fd2fb4571a26f 13-14,625,643-647
+  s_f0db5e4c03328f::t_4135509b208a92 612-614,619
+  s_f0db5e4c03328f::t_4d9fad8395c458 751-758,766-770
+  s_f0db5e4c03328f::t_58d540cddc2a55 774-786,788-791,796-804
+  s_f0db5e4c03328f::t_0bf4b07151ecc7 876,885-886
+  s_f0db5e4c03328f::t_2838d3e1fa6827 805-816,819,821-830,832,834,844,853,855,858,865-866,875
+  s_f0db5e4c03328f::t_0406066b17e928 697
+  s_f0db5e4c03328f::t_c6eca19d726240 787,792-795
+  s_f0db5e4c03328f::t_f16cafbd076e97 817-818,820,831,833,835-843,845-852,854,856-857,859-864,867-874,877-884
+docs/ARCH_client-and-simulation.md
+  s_f0db5e4c03328f::t_c6eca19d726240 52
+  s_f0db5e4c03328f::t_a878b49b13d853 46
+  s_f0db5e4c03328f::t_f02dcdfa6258fa 47-51
+  s_f0db5e4c03328f::t_cc456d4295f1b6 53-55
+docs/maps/reclamation-overpass/specification.md
+  s_7b6c33114be15b::t_8aaf3580777e10 69,104
+  s_7b6c33114be15b::t_7982ea5987eff9 77-103,105-106
+  s_7b6c33114be15b::t_6267d40f65e73b 66-68
+  s_7b6c33114be15b::t_7e0b54101a5a45 70-72,74-76
+  s_7b6c33114be15b::t_f0c7a655748523 107-109
+packages/arena/kino.ts
+  s_7b6c33114be15b::t_f6b0645f3a7054 45
+  s_7b6c33114be15b::t_aea2ac4e7218e3 46-48
+tools/lighting/materials.mjs
+  s_7b6c33114be15b::t_fad9a8f405ad69 1-95
+  s_7b6c33114be15b::t_cdafe20b02df1d 96-98
+tests/world-post.test.ts
+  s_7b6c33114be15b::t_00bc2f1856336d 1-63,82-120,124-143
+  s_7b6c33114be15b::t_befb66b62231af 64-81,121-123
+tests/client-graphics.test.ts
+  s_7b6c33114be15b::t_97bcabdaca2c13 10
+  s_7b6c33114be15b::t_745b529339db13 1-9,11-94
+packages/arena/duel/kit.ts
+  s_7b6c33114be15b::t_eb7e7daf694c5e 436-514
+  s_7b6c33114be15b::t_ac607db9a1d1d7 433-435
+  s_7b6c33114be15b::t_e6486fc58059d2 515-517
+packages/characters/pistol-pose.ts
+  s_f0db5e4c03328f::t_7535010bfc9fbd 8-10,53,69-72,78-83,85
+  s_f0db5e4c03328f::t_0406066b17e928 1-7,11-52,54-68,73-77,84,86-89
+tools/testing/texture-profile.mjs
+  s_7b6c33114be15b::t_1820b65beabe0d 77
+  s_7b6c33114be15b::t_c99d89641be452 74-76
+  s_7b6c33114be15b::t_5f9f68471d764b 78
+packages/characters/index.ts
+  s_f0db5e4c03328f::t_60f549899d5cfc 51,146-150
+  s_f0db5e4c03328f::t_9f3749517aa5f7 106-114
+  s_f0db5e4c03328f::t_c6eca19d726240 4,6,49-50,58-59,61-62,84,142,154-158,162
+  s_f0db5e4c03328f::t_032c9087719878 60
+  s_f0db5e4c03328f::t_866e914b463dbf 151-153
+tools/kino/build.sh
+  s_7b6c33114be15b::t_33d7a6ffce9224 6-11
+  s_7b6c33114be15b::t_2c85721823c01b 4-5
+packages/rendering/world-light.ts
+  s_7b6c33114be15b::t_9d1dc6fe13c803 1-48,50-114,116-117
+  s_7b6c33114be15b::t_f5cf6289474164 49
+  s_7b6c33114be15b::t_3d9527b80852d7 115
+  s_7b6c33114be15b::t_7bff771b1f5d0e 118-120
+packages/arena/texture-set.ts
+  s_7b6c33114be15b::t_f6b0645f3a7054 19,21
+tests/world-light.test.ts
+  s_7b6c33114be15b::t_d176602dafcc80 63-80
+  s_7b6c33114be15b::t_6e3b11a427d83a 1-62
+  s_7b6c33114be15b::t_5ebcd5bfaab201 81-83
+tools/testing/rifle-grid.mjs
+  s_f0db5e4c03328f::t_a914f75b7ff215 3-37,39-42,44-126
+  s_f0db5e4c03328f::t_4c50d93ea9b284 1-2,38,43,127-129
+packages/characters/rifle-pose.ts
+  s_f0db5e4c03328f::t_bda692b53b8240 32
+  s_f0db5e4c03328f::t_b438982f00f7c6 1-31,33-64
+apps/client/features/lobby/graphics-settings.css
+  s_7b6c33114be15b::t_50c5731c05f090 1-127,129-155
+  s_7b6c33114be15b::t_ee6c7d0bb82eb5 128
+tools/duel/check.mjs
+  s_7b6c33114be15b::t_ead838a9b00567 1,58-63
+  s_7b6c33114be15b::t_51c49720b22e6d 9-45,124,128,168-175
+  s_7b6c33114be15b::t_eb7e7daf694c5e 56,64-122,127,136-143,152-153
+  s_7b6c33114be15b::t_f295073edfeee7 145,167
+  s_7b6c33114be15b::t_a1a8c826aa0568 2-4,6-8
+  s_7b6c33114be15b::t_b686eaba3feafb 46-48,53-55
+  s_7b6c33114be15b::t_cb1a953fae579b 57
+  s_7b6c33114be15b::t_34ae60660d4b48 123
+  s_7b6c33114be15b::t_1d2a3a75436b29 125-126
+  s_7b6c33114be15b::t_5820df34ab733b 129-131,133-135
+  s_7b6c33114be15b::t_d37b8b6b0957d7 144
+  s_7b6c33114be15b::t_98ca0f39f96ba0 146-151
+  s_7b6c33114be15b::t_c142cb5edcd304 154-156,164-166
+  s_7b6c33114be15b::t_845983bab7e0c1 176-178
+apps/client/features/lobby/menu.tsx
+  s_7b6c33114be15b::t_3a5b6d1bc826ab 10,12-13,19,23,33-36,312-317,319-320,324-326,328,330-335,337-343
+  s_7b6c33114be15b::t_126aeff0745813 1,4-9,358-449
+apps/client/features/dev/benchmark-scenarios.ts
+  s_7b6c33114be15b::t_53a16d76b3d11d 1,9,11-14,33-36
+packages/arena/sky.ts
+  s_7b6c33114be15b::t_bbbadcc1c5037a 2-3,7,18-19,35,74,97,105
+tools/duel/build.sh
+  s_7b6c33114be15b::t_b6678ca492d0c8 1-12
+tools/duel/kit.py
+  s_7b6c33114be15b::t_857d45ba2afe26 1-420
+apps/client/features/lobby/Lobby.tsx
+  s_7b6c33114be15b::t_d1cf74c045528c 31,62-63,66-81,90-99,218,230,511,546
+apps/client/main.tsx
+  s_c2c5fd9d98da4d::t_e383b1bd43b2a0 15,20,77-78,265-321,333-334,380-382,475-500
+docs/maps/reclamation-overpass/plan.svg
+  s_f0db5e4c03328f::t_b1553808f311ac 1-132
+packages/audio/acoustics.ts
+  s_f0db5e4c03328f::t_34b48ba44e9683 81-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a30df9fd41d2c1f5855c09283ee3b293825606b5",
+  "prompts": {},
+  "sessions": {
+    "s_7b6c33114be15b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29eda-e895-7110-9d51-a0935ff3da4d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_c2c5fd9d98da4d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2adad-a2fe-78d0-8232-ae3c910d3956",
+        "model": "unknown"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_f0db5e4c03328f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a928-cad1-7172-a2d1-244505fd94b6",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
