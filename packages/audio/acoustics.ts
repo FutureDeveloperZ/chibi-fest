@@ -78,5 +78,9 @@ export function gunRoom(map: number, p: Point): GunRoom {
     const room = rooms.find((r) => Math.abs(p.x - r.x) <= r.w / 2 && Math.abs(p.z - r.z) <= r.d / 2)
     if (room) return roomTypes[room.name] ?? 'room'
   }
+  if (map === 0) {
+    if (Math.abs(p.x) <= 10.5 && p.z >= -8.0 && p.z <= -4.2) return 'wide'
+    return 'outdoor'
+  }
   return 'room'
 }

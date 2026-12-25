@@ -1,0 +1,155 @@
+.graphics-settings {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  background: #101f32d6;
+  border-left: 2px solid #7fc7ef4d;
+  padding-inline: 0.9em;
+}
+.graphics-settings :is(label, .graphics-slider) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-height: max(2.9em, 44px);
+  cursor: pointer;
+}
+.graphics-settings .graphics-preset {
+  font-weight: 800;
+  padding-block: 0.42em;
+  border-bottom: 1px solid #70e7ff52;
+}
+.graphics-settings select {
+  color: #98f1ff;
+  min-height: 44px;
+  min-width: 11em;
+  border: 1px solid #b4e1ff3d;
+  background: #081522;
+  font: inherit;
+}
+.graphics-switches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.8em;
+}
+.graphics-switches label {
+  border-bottom: 1px solid #7fc7ef26;
+}
+.graphics-switches input[type="checkbox"] {
+  flex: none;
+  cursor: pointer;
+  appearance: none;
+  width: 2.35em;
+  min-height: 1.36em;
+  margin: 0;
+  padding: 0.16em;
+  border-radius: 1em;
+  background: #081522;
+  border: 1px solid #a4bed4a3;
+  font-size: inherit;
+}
+.graphics-switches input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 0.92em;
+  height: 0.92em;
+  border-radius: 50%;
+  background: #c3d6e8;
+}
+.graphics-switches input[type="checkbox"]:checked {
+  background: #70e7ff;
+  border-color: #70e7ff;
+}
+.graphics-switches input[type="checkbox"]:checked::before {
+  background: #071427;
+  margin-left: auto;
+}
+.graphics-settings :is(input, select):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+.graphics-settings label:focus-within {
+  color: #99f2ff;
+}
+.graphics-settings .graphics-slider {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr) 3.2em;
+  row-gap: 0;
+}
+.graphics-slider input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  accent-color: #70e7ff;
+  cursor: pointer;
+}
+.graphics-slider span {
+  text-align: right;
+  color: #98f1ff;
+}
+.graphics-slider:has(:disabled),
+.graphics-slider input:disabled {
+  cursor: default;
+}
+.graphics-slider span[id] {
+  grid-column: 1 / -1;
+  font-size: 0.92em;
+  margin: -0.4em 0 0.5em;
+  text-align: left;
+  color: #ffda87;
+}
+@container (max-width: 23em) {
+  .graphics-switches {
+    grid-template-columns: 1fr;
+  }
+}
+@media (forced-colors: active) {
+  .graphics-switches input[type="checkbox"] {
+    appearance: auto;
+  }
+  .graphics-switches input[type="checkbox"]::before {
+    content: none;
+  }
+}
+
+/* Keep an unobscured view of the paused map beside the controls. */
+.pause-graphics.veil {
+  justify-items: start;
+  padding: max(3dvh, env(safe-area-inset-top)) max(4vw, env(safe-area-inset-right))
+    max(3dvh, env(safe-area-inset-bottom)) max(4vw, env(safe-area-inset-left));
+  background: linear-gradient(90deg, #030a15c4, transparent 60%);
+  backdrop-filter: none;
+}
+.pause-graphics article {
+  width: min(31em, 100%);
+  max-height: 100%;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scroll-padding-top: 5em;
+  font-size: max(14px, 1rem);
+  padding: 0;
+  background: #071427e8;
+  box-shadow: none;
+}
+.graphics-bar {
+  display: flex;
+  position: sticky;
+  top: 0;
+  align-items: center;
+  gap: 1em;
+  padding: 0.5em 0.9em;
+  background: #09172a;
+  z-index: 1;
+}
+.graphics-bar button {
+  font-size: 1em;
+  min-height: 44px;
+}
+.graphics-bar span {
+  color: #bed3e6;
+  font-size: 0.94em;
+}
+.graphics-bar b {
+  display: block;
+  color: #ffda87;
+}

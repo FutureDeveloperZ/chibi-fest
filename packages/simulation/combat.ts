@@ -46,7 +46,7 @@ export function damage(
   if (meta?.head) hit.head = true
   if (meta?.direction) hit.direction = meta.direction
   if (victim.hp > 0) return
-  const coOp = s.humans > 1 && !victim.team
+  const coOp = s.mode === 'zombies' && s.humans > 1 && !victim.team
   if (!coOp && victim.perks?.includes('Quick Revive')) {
     victim.perks = victim.perks.filter((name) => name !== 'Quick Revive')
     victim.hp = victim.perks.includes('Juggernog') ? 250 : 100
@@ -89,6 +89,7 @@ export function defeat(s: Match, victim: Player, source?: Player) {
   emit(s, 'death', victim, victim.id, source?.id ?? -1, message)
   if (!source) return
   charge(source, 18)
+  if (s.mode === 'duel') return
   if (victim.team && source.kills % 16 === 0) {
     const q = s.stations[victim.breach]
     const pos = q?.normal ? { x: q.x + q.normal.x, z: q.z + q.normal.z } : victim

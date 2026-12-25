@@ -2,6 +2,14 @@ import { ArrowDownToLine, ArrowLeftRight, Footprints, Hand, RefreshCw } from 'lu
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { Sound } from '../../../../packages/audio'
+import {
+  aimAssistScale,
+  type GamepadFamily,
+  gamepadGlyph,
+  type InputDevice,
+  resolveGamepadFamily,
+  triggerHaptic,
+} from '../../../../packages/engine/gamepad'
 import { Controls } from '../../../../packages/engine/input'
 import type { Stage } from '../../../../packages/engine/stage'
 import type { OnlineSession } from '../../../../packages/networking'
@@ -9,6 +17,7 @@ import { interruptsEmote } from '../../../../packages/networking/emotes'
 import { LocalShotClock } from '../../../../packages/networking/shot-clock'
 import type { Match } from '../../../../packages/simulation/types'
 import type { BenchmarkMatch } from '../dev/benchmark'
+import { useGamepadNav } from '../gamepad/useGamepad'
 import type { MenuProps } from '../lobby/menu'
 import './play.css'
 import type { Field } from '../../../../packages/engine/field'
@@ -16,6 +25,7 @@ import { TacticalMap } from '../hud/TacticalMap'
 import { ZombieHUD } from '../hud/ZombieHUD'
 import { keyTitle, ZombiesMenu } from '../hud/ZombiesMenu'
 import { EmoteWheel } from '../lobby/EmoteWheel'
+import { PauseGraphics } from '../lobby/GraphicsSettings'
 import { HudEditor } from '../touch/LazyHudEditor'
 import { enterMobileFullscreen, isFullscreenActive, isFullscreenSupported } from '../touch/MobileGuard'
 import { TouchControls } from '../touch/TouchControls'
@@ -32,7 +42,9 @@ type Props = MenuProps & {
   exit: () => void
   restart: () => void
 }
-type Phase = 'Loading' | 'Intro' | 'Countdown' | 'Play' | 'Paused' | 'Failed'
+type Phase = 'Loading' | 'Intro' | 'Countdown' | 'Play' | 'Paused' | 'Graphics' | 'Failed'
+
+const paused = (phase: Phase) => phase === 'Paused' || phase === 'Graphics'
 export function Battle({
   p,
   patch,
@@ -59,6 +71,8 @@ export function Battle({
     controls = useRef<Controls | null>(null),
     state = useRef<Phase>('Loading')
   const [wheel, setWheel] = useState(false)
+  const [device, setDevice] = useState<InputDevice>('kbm')
+  const [padFamily, setPadFamily] = useState<GamepadFamily>(() => resolveGamepadFamily(p.gamepadPrompts))
   const wheelOpen = useRef(false),
     fieldRef = useRef<Field | null>(null)
   function openWheel() {
@@ -81,7 +95,7 @@ export function Battle({
     }
   }
   function show(next: Phase) {
-    sound.paused = next === 'Paused'
+    sound.paused = paused(next)
     state.current = next
     set(next)
     const c = controls.current
@@ -98,13 +112,29 @@ export function Battle({
   }
   function pause() {
     if (benchmark) return
-    if (state.current === 'Play') show('Paused')
+    if (state.current === 'Play' || state.current === 'Graphics') show('Paused')
     else if (state.current === 'Paused') show('Play')
   }
   useEffect(() => {
     let dead = false,
       cleanup = () => {}
-    const c = new Controls({ ...p, mode }, stage.renderer.domElement, pause)
+    const c = new Controls({ ...p, mode }, stage.renderer.domElement, pause, {
+      onEmote: () => {
+        if (!benchmark) openWheel()
+      },
+      onDisconnect: () => {
+        if (!benchmark && !online && state.current === 'Play') {
+          say('Controller disconnected')
+          pause()
+        }
+      },
+      onDeviceChange: (nextDevice, nextFamily) => {
+        setDevice(nextDevice)
+        setPadFamily(nextFamily)
+      },
+    })
+    setDevice(c.inputMode)
+    setPadFamily(c.padFamily)
     controls.current = c
     stage.stopEmote()
     show('Loading')
@@ -164,7 +194,11 @@ export function Battle({
       cleanup = () => field.dispose()
       const input = () => {
         if (benchmark) return benchmark.input()
-        const command = c.read()
+        const slow =
+          p.gamepadAimAssist && c.inputMode === 'gamepad'
+            ? aimAssistScale(s, slot, c.rig.yaw, c.rig.pitch)
+            : 1
+        const command = c.read(slow)
         if (!online && interruptsEmote(command)) field.stopEmote()
         return command
       }
@@ -218,16 +252,14 @@ export function Battle({
             until = performance.now() + 1800
           }
           sound.event(s, e, slot, feedback, !!online)
-          if (e.type === 'hit' && e.target === slot)
-            void navigator
-              .getGamepads?.()
-              .find(Boolean)
-              ?.vibrationActuator?.playEffect('dual-rumble', {
-                duration: 70,
-                strongMagnitude: 0.26,
-                weakMagnitude: 0.45,
-              })
-              .catch(() => {})
+          if (p.gamepadVibration && c.inputMode === 'gamepad') {
+            if (e.type === 'hit' && e.target === slot) triggerHaptic('damage', true)
+            else if (e.type === 'hit' && e.id === slot)
+              triggerHaptic(s.players[slot].bash > 0 ? 'bash' : e.head ? 'headshot' : 'hit', true)
+            else if (e.type === 'fire' && e.id === slot) triggerHaptic('fire', true)
+            else if (e.type === 'reload' && e.id === slot) triggerHaptic('reload', true)
+            else if (e.type === 'burst' && e.id === slot) triggerHaptic('bash', true)
+          }
         }
         perf?.end('events', started)
       }
@@ -270,6 +302,7 @@ export function Battle({
             if (predicted) {
               field.triggerLocalShot(predicted.weapon, predicted.upgraded)
               sound.localShot(predicted.weapon, s, slot)
+              if (p.gamepadVibration && c.inputMode === 'gamepad') triggerHaptic('fire', true)
             }
           }
         } else if (state.current === 'Play') {
@@ -299,7 +332,7 @@ export function Battle({
           }
         }
         if (benchmark) benchmark.camera(field, c.rig)
-        const drawDt = state.current === 'Paused' ? 0 : dt
+        const drawDt = paused(state.current) ? 0 : dt
         if (!perf) field.draw(stage.renderer, s, drawDt, true, undefined, !!online)
         else {
           const drawStarted = perf.start()
@@ -347,12 +380,39 @@ export function Battle({
       sound.track = 'Play'
     }
   }, [run])
+  useEffect(() => {
+    const c = controls.current
+    if (!c) return
+    // Controls and its camera rig share a private copy for the life of the match.
+    Object.assign(c.p, p, { mode })
+    fieldRef.current?.setGraphics(p)
+    setPadFamily(resolveGamepadFamily(p.gamepadPrompts, c.padId))
+  }, [p, mode])
+
+  useGamepadNav({
+    enabled: !benchmark && !editingHud && (phase === 'Intro' || paused(phase) || phase === 'Failed'),
+    vibration: p.gamepadVibration,
+    onActivate: () => sound.unlock(),
+    onStart: () => {
+      if (phase === 'Intro' || phase === 'Paused') {
+        if (matchMedia('(pointer: coarse)').matches) void enterMobileFullscreen()
+        show(phase === 'Intro' ? 'Countdown' : 'Play')
+      }
+    },
+    onBack: () => {
+      if (phase === 'Graphics') show('Paused')
+      else if (phase === 'Paused') show('Play')
+      else if (phase === 'Intro' || phase === 'Failed') exit()
+    },
+  })
+
   const me = match?.players[slot]
   const binds = p.bindings
   const actions = ['dash', 'interact', 'reload', 'crouch', 'bash', 'swap'] as (keyof typeof binds)[]
-  const pad = !!controls.current?.pad
+  const pad = device === 'gamepad' || (!!controls.current?.pad && device !== 'touch')
+  const family = padFamily
   const toggleMap = () => controls.current?.toggleMap()
-  const interactKey = pad ? 'B' : keyTitle(binds.interact)
+  const interactKey = pad ? gamepadGlyph('interact', family, p.gamepadLayout) : keyTitle(binds.interact)
   const actionIcons = {
     dash: Footprints,
     interact: Hand,
@@ -377,11 +437,15 @@ export function Battle({
     <>
       {phase === 'Play' && match && me && (
         <div className={'hud zombies' + (p.motion ? '' : ' no-motion')}>
-          {controls.current?.map && <TacticalMap s={match} me={me} close={toggleMap} />}
+          {controls.current?.map && (
+            <TacticalMap s={match} me={me} close={toggleMap} pad={pad} padFamily={family} />
+          )}
           {wheel && (
             <EmoteWheel
               slots={p.emoteSlots}
               close={closeWheel}
+              pad={pad}
+              padFamily={family}
               play={(id) => {
                 if (!me.hp || me.jumpHeight) return
                 if (online) online.emote(id)
@@ -393,9 +457,10 @@ export function Battle({
             s={match}
             me={me}
             interactKey={interactKey}
-            reloadKey={pad ? 'X' : keyTitle(binds.reload)}
-            swapKey={pad ? 'RB' : keyTitle(binds.swap)}
+            reloadKey={pad ? gamepadGlyph('reload', family, p.gamepadLayout) : keyTitle(binds.reload)}
+            swapKey={pad ? gamepadGlyph('swap', family, p.gamepadLayout) : keyTitle(binds.swap)}
             pad={pad}
+            padFamily={family}
             toggle={toggleMap}
             pause={pause}
             layout={p.hudLayout}
@@ -431,11 +496,27 @@ export function Battle({
             </>
           )}
           {callout && <div className="callout">{callout}</div>}
-          {me.hp <= 0 && <h1 className="respawn">Spectating • Q / E</h1>}
+          {me.hp <= 0 && (
+            <h1 className="respawn">
+              {match.mode === 'duel'
+                ? 'Round Over — Next Round'
+                : pad
+                  ? `Spectating • ${gamepadGlyph('prevTab', family)} / ${gamepadGlyph('nextTab', family)}`
+                  : 'Spectating • Q / E'}
+            </h1>
+          )}
           <div className="actions">
             {actions.map((k) => {
               const name = k === 'dash' ? 'Sprint' : k
               const Icon = actionIcons[k as keyof typeof actionIcons]
+              const padAction = {
+                dash: 'sprint',
+                interact: 'interact',
+                swap: 'swap',
+                bash: 'bash',
+                reload: 'reload',
+                crouch: 'crouch',
+              } as const
               return (
                 <button key={k} {...held(keyFor(k))}>
                   {Icon ? (
@@ -443,16 +524,7 @@ export function Battle({
                   ) : (
                     <small>
                       {pad
-                        ? (
-                            {
-                              dash: 'L3',
-                              interact: 'B',
-                              swap: 'RB',
-                              bash: '↓',
-                              reload: 'X',
-                              crouch: 'R3',
-                            } as Record<string, string>
-                          )[k]
+                        ? gamepadGlyph(padAction[k as keyof typeof padAction], family, p.gamepadLayout)
                         : k === 'dash'
                           ? 'SHIFT'
                           : binds[k].replace('Key', '')}
@@ -466,15 +538,17 @@ export function Battle({
               )
             })}
           </div>
-          <TouchControls
-            controls={controls.current}
-            mode={mode}
-            match={match}
-            me={me}
-            binds={binds}
-            layout={p.hudLayout}
-            openEmotes={openWheel}
-          />
+          {device !== 'gamepad' && (
+            <TouchControls
+              controls={controls.current}
+              mode={mode}
+              match={match}
+              me={me}
+              binds={binds}
+              layout={p.hudLayout}
+              openEmotes={openWheel}
+            />
+          )}
         </div>
       )}
       {phase === 'Countdown' ? (
@@ -491,6 +565,8 @@ export function Battle({
             onSave={(hudLayout) => patch({ hudLayout })}
             onClose={() => setEditingHud(false)}
           />
+        ) : phase === 'Graphics' ? (
+          <PauseGraphics p={p} patch={patch} online={!!online} back={() => show('Paused')} />
         ) : (
           <ZombiesMenu
             phase={phase}
@@ -498,10 +574,12 @@ export function Battle({
             slot={slot}
             p={p}
             pad={pad}
+            padFamily={family}
             exit={exit}
             online={!!online}
             cancel={online && leader ? () => online.cancel() : undefined}
             customize={() => setEditingHud(true)}
+            graphics={() => show('Graphics')}
             start={() => {
               if (matchMedia('(pointer: coarse)').matches) void enterMobileFullscreen()
               show(phase === 'Intro' ? 'Countdown' : 'Play')

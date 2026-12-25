@@ -1,4 +1,4 @@
-import { defaults, type Profile } from '../../../../packages/progression'
+import { defaults, graphicsPreset, type Profile } from '../../../../packages/progression'
 import { createMatch, type Input, type Mode, step } from '../../../../packages/simulation'
 import { slide } from '../../../../packages/simulation/arena'
 import { zombieMaps } from '../../../../packages/simulation/maps'
@@ -6,9 +6,12 @@ import type { Point } from '../../../../packages/simulation/types'
 import { activeLimit } from '../../../../packages/simulation/zombies'
 
 export const seed = 234657
-const low = { quality: 1, resolution: 0.68, shadows: false, adaptive: false } as const
+const low = { ...graphicsPreset(1), adaptive: false } as const
 
-export const scenarios = zombieMaps.map(({ id, name }) => ({ mode: 'zombies' as const, map: id, name }))
+export const scenarios: Scenario[] = [
+  ...zombieMaps.map(({ id, name }) => ({ mode: 'zombies' as const, map: id, name })),
+  { mode: 'duel' as const, map: 0, name: 'Reclamation Overpass' },
+]
 export type Scenario = { mode: Mode; map: number; name: string }
 
 export function benchmarkProfile(scenario: Scenario): Profile {
@@ -27,6 +30,10 @@ export function benchmarkState(scenario: Scenario) {
     difficulty: 2,
     characters: [defaults.character],
   })
+  if (mode !== 'zombies') {
+    step(match, [neutral])
+    return match
+  }
   const human = match.players[0]
   match.round = 10
   match.time = 0

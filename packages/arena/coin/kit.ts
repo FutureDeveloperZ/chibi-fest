@@ -1,5 +1,8 @@
 import * as T from 'three'
 import { lightShader, MuzzleLights } from '../../rendering/lighting'
+import { surfaceShader } from '../../rendering/surface'
+import type { WorldUniforms } from '../../rendering/world-light'
+import { worldOutput } from '../../rendering/world-post'
 import {
   B,
   coinDecks,
@@ -226,10 +229,16 @@ function houseLight() {
   t.flipY = false
   return t
 }
-export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?: MuzzleLights) {
+export function houseMaterial(
+  prints: T.Texture,
+  textures: T.Texture[],
+  lights: MuzzleLights | undefined,
+  world: WorldUniforms,
+) {
   return new T.ShaderMaterial({
     uniforms: {
       ...(lights ?? new MuzzleLights()).uniforms,
+      ...world,
       sheet: { value: prints },
       illum: { value: houseLight() },
       tile: { value: textures[0] },
@@ -256,6 +265,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
    }`,
     fragmentShader: `
       ${lightShader}
+      ${surfaceShader}
    uniform sampler2D sheet,illum,tile,wear,paint,marks;
    uniform float time,power;
    varying vec3 site,base;
@@ -266,8 +276,8 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
      if(kind==44.){
        vec3 normal=normalize(cross(dFdx(site),dFdy(site)));
        vec3 hall=serviceHall(site,st,base,normal);
-       gl_FragColor=vec4(illuminate(hall*hall,site,normal,vec3(1.),0.),1.);
-       #include <colorspace_fragment>
+       gl_FragColor=vec4(illuminate(roomSurface(hall*hall,site,normal,0.,.5),site,normal,vec3(1.),0.),1.);
+       ${worldOutput}
        return;
      }
      if(kind==42.||kind==43.){
@@ -275,7 +285,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
        vec3 rgb=outdoor*outdoor;
        if(kind==43.)rgb=illuminate(rgb,site,vec3(0.,1.,0.),vec3(1.),0.);
        gl_FragColor=vec4(rgb,1.);
-       #include <colorspace_fragment>
+       ${worldOutput}
        return;
      }
      if(kind>=30.&&kind<42.){
@@ -289,8 +299,8 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
      float y=mod(site.y+.2,6.)-.2;
      float level=site.y<-.2?1.:site.y>5.79?2.:0.;
      vec3 light=texture2D(illum,vec2((level+.5+site.x/102.4)/3.,.5+site.z/96.)).rgb;
-     vec3 dirt=texture2D(wear,p*.175).rgb;
-     float dust=texture2D(wear,p*1.31).g;
+     vec3 dirt=mix(vec3(.54),texture2D(wear,p*.175).rgb,surfaceDetail);
+     float dust=mix(.5,texture2D(wear,p*1.31).g,surfaceDetail);
      float dist=length(site-cameraPosition);
      vec3 col=base;
      vec2 sun=site.xz-vec2(0.,3.);
@@ -303,13 +313,13 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
        vec2 t=p/(k==4.?4.4:k==7.?2.:k==8.?2.9:3.5);
        vec2 at=(vec2(mod(k,4.),floor(k/4.))+.006+.988*fract(t))*.25;
        vec3 texel=textureGrad(tile,at,dFdx(t)*.25,dFdy(t)*.25).rgb;
-       col*=.28+texel*1.02;
-       float exposure=.67+power*.19+.15*max(0.,dot(n,normalize(vec3(.52,.9,-.4))));
+       col*=mix(vec3(.94),.28+texel*1.02,surfaceDetail);
+       float exposure=.67+power*.19+.15*keyStrength*max(0.,dot(n,normalize(vec3(.52,.9,-.4))));
        float alt=abs(n.y)>.8?.44:.76;
        col*=mix(vec3(alt),light*1.8,abs(n.y)>.8&&abs(y)<.15?.93:.54)*exposure;
        if(abs(n.y)<.65)col*=.57+.43*smoothstep(-.1,.85,y);
        col*=.48+.56*dirt.r+.39*dust;
-       float flake=smoothstep(.65,.83,dirt.r*.65+dirt.g*.28+.25*dust);
+       float flake=surfaceDetail*smoothstep(.65,.83,dirt.r*.65+dirt.g*.28+.25*dust);
        col=mix(col,col*.48+vec3(.078,.05,.056),flake*.86);
        if(kind==34.&&n.y>.65){
           // Honed two-tone marble. Keep the veins much quieter than the
@@ -323,7 +333,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
           stone*=.57+.43*joint;
           col=stone*(vec3(.35,.36,.41)+light*1.02)*(.78+.22*power);
           float sheen=pow(1.-max(.0,dot(n,eye)),4.);
-          col+=light*sheen*.092+vec3(.22,.142,.081)*key;
+          col+=light*glossyReflections*sheen*.092+vec3(.22,.142,.081)*key;
           col=mix(col,col*.52,flake*.53);
        }else if(k==7.&&base.r>base.b*2.&&abs(n.y)>.68&&site.y>=0.){
           // The crimson carpet and stair runner take a softer pool of light.
@@ -333,7 +343,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
           float a=pow(max(.0001,dot(R,normalize(vec3(.65,.62,.23)))),18.);
           float b=pow(max(.0001,dot(R,normalize(vec3(-.4,.5,-.78)))),24.);
           float edge=pow(1.-clamp(dot(n,eye),0.,1.),3.);
-          col+=(a+b+edge*.38)*mix(vec3(.35,.38,.47),vec3(.9,.64,.31),float(k==3.))*(.3+dust);
+          col+=glossyReflections*(a+b+edge*.38)*mix(vec3(.35,.38,.47),vec3(.9,.64,.31),float(k==3.))*(.3+dust);
        }
        if(kind<16.&&k!=4.){
           float rim=max(.0,dot(n,normalize(vec3(-sun.x,4.6-site.y,-sun.y))));
@@ -356,7 +366,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
        // of much smaller windows and a view-dependent reflection.
        vec3 R=reflect(-eye,n);
        float h=site.y-st.x*6.;
-       float u=st.x*14.+.46*R.x;
+       float u=st.x*14.+.46*R.x*glossyReflections;
        col=mix(vec3(.26,.12,.185),vec3(.058,.062,.151),smoothstep(1.,9.,h));
        for(int i=0;i<2;i++){
          float lane=(u+float(i)*2.71)*(1.37-.62*float(i));
@@ -368,7 +378,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
          vec3 tint=mix(vec3(.284,.411,.608),vec3(.764,.474,.276),level);
          if(h<top&&fract(lane)>.083)col=vec3(.054,.032,.097)+tint*lit*pane*(.45+.25*float(i));
        }
-       col+=vec3(.187,.12,.054)*smoothstep(.65,1.,sin(R.x*12.+R.z*4.+R.y*3.))+.046*dirt.r;
+       col+=glossyReflections*vec3(.187,.12,.054)*smoothstep(.65,1.,sin(R.x*12.+R.z*4.+R.y*3.))+.046*dirt.r;
      }else if(kind==26.){
        float scan=sin(site.y*286.+time*2.);
        col=texture2D(marks,st).rgb*(.91+power*.28+.062*scan+.05*sin(time*4.+site.x));
@@ -424,7 +434,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
        float sweep=smoothstep(.55,.95,sin(R.x*6.+R.z*5.+R.y*3.+site.y*.5));
        vec3 mirror=mix(refl,vec3(.78,.84,.9)+vec3(.2,.16,.08)*sweep,.24+.34*fresnel);
        mirror=mix(mirror,mirror*.72+vec3(.12,.11,.13),dirt.g*.22+.08*dust);
-       col=base*mirror*1.28;
+       col=base*mix(vec3(.36,.33,.37),mirror*1.28,glossyReflections);
      }else if(kind==22.){
        if(abs(n.y)<.5&&site.y<5.){
          // Stylized living casino aquarium tank (strictly deck 0 vertical panes; pool water unaffected).
@@ -502,9 +512,9 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
          }
          // Subtle underwater meniscus shimmer, Fresnel glass sheen & soft bezel shadow.
          float meniscus=smoothstep(.93,.99,v)*(.6+.4*sin(u*28.+time*2.4));
-         float fresnel=pow(1.-abs(dot(n,eye)),2.4);
+         float fresnel=pow(max(0.,1.-abs(dot(n,eye))),2.4);
          float diagGlint=pow(max(0.,sin(u*5.5+v*3.8-dot(eye.xz,vec2(1.4,1.1)))),10.);
-         water+=vec3(.35,.88,.98)*meniscus*.42+vec3(.24,.52,.64)*(fresnel*.45+diagGlint*.18);
+         water+=vec3(.35,.88,.98)*meniscus*.42+glossyReflections*vec3(.24,.52,.64)*(fresnel*.45+diagGlint*.18);
          float frameVig=smoothstep(.0,.045,min(u,1.-u))*smoothstep(.0,.05,min(v,1.-v));
          col=water*lit*(.76+.24*frameVig);
        }else{
@@ -513,7 +523,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
          col*=vec3(.5,.9,1.)*(.48+.23*power+.16*wave+.12*ripple+.54*pow(dirt.g,3.));
          if(abs(n.y)>.65){
            float fresnel=pow(1.-clamp(dot(n,eye),0.,1.),3.);
-           col+=vec3(.22,.48,.62)*fresnel+vec3(.18,.26,.34)*pow(ripple,4.)*.55;
+           col+=glossyReflections*vec3(.22,.48,.62)*fresnel+vec3(.18,.26,.34)*pow(ripple,4.)*.55;
          }
        }
      }else if(kind==21.){
@@ -523,7 +533,7 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
        float edge=pow(1.-clamp(dot(n,eye),0.,1.),3.);
        col*=.95+.12*n.y+.094*power+.11*sin((R.x+R.z)*5.+time*.44);
        col+=vec3(.19,.16,.05)*max(0.,.86-abs(n.y));
-       col+=vec3(1.,.75,.27)*(.52*edge+shine+gleam)+vec3(.09,.04,.0);
+       col+=vec3(1.,.75,.27)*(.52*edge+shine+gleam)*glossyReflections+vec3(.09,.04,.0);
      }else if(kind==19.){
        vec4 decal=texture2D(marks,st);
        if(decal.a<.38)discard;
@@ -535,13 +545,19 @@ export function houseMaterial(prints: T.Texture, textures: T.Texture[], lights?:
        if(kind==20.)col=mix(vec3(.44,.095,.07),col,power);
        col*=1.16+.12*power+.03*sin(time*11.+site.z);
      }
-     float fog=1.-exp(-dist*dist*(kind==24.?.000085:.00057));
+     float fog=worldFog*(1.-exp(-dist*dist*(kind==24.?.000085:.00057)));
      col=mix(col,kind==24.?vec3(.135,.088,.148):vec3(.135,.076,.064),fog*(kind==24.?.88:.95));
      // Roll off the highlights on the gold. Preserve detail in the sconces.
      col=max(col,vec3(0.));
      col=min(col,vec3(.79))+.26*(1.-exp(-max(col-.79,vec3(0.))*3.84));
-     gl_FragColor=vec4(illuminate(col*col,site,n,vec3(.66,.63,.74),float(kind==16.)),1.);
-     #include <colorspace_fragment>
+     float materialID=kind>=30.?kind-30.:kind;
+     float gloss=(materialID==3.||materialID==11.||kind==21.)?.76:
+                  (kind==23.||kind==22.||kind==27.)?.9:materialID==4.?.42:0.;
+     vec3 linear=col*col;
+     if(kind==16.) linear*=1.38;
+     else if(kind<16.||kind>=30.||gloss>0.)linear=roomSurface(linear,site,n,gloss,dust);
+     gl_FragColor=vec4(illuminate(linear,site,n,vec3(.66,.63,.74),float(kind==16.)),1.);
+     ${worldOutput}
    }`,
   })
 }

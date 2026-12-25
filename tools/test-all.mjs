@@ -14,12 +14,12 @@ const filters = {
   weapons: /gunfire|feedback|sim-fps|simulation/,
   abilities: /simulation|sim-strike/,
   enemies: /motion|horde|kino|coin/,
-  maps: /maps|coin|kino|horde/,
+  maps: /maps|coin|kino|horde|duel|overpass-surface/,
   collision: /coin|kino|sim-fps/,
   ballistics: /feedback|sim-fps/,
   decals: /feedback/,
   effects: /feedback|zombie-audio|gunfire/,
-  lighting: /feedback/,
+  lighting: /feedback|world-light|world-post|client-graphics/,
   multiplayer: /rooms|playback|sim-coop|revive/,
   persistence: /cloud-sync|maps/,
   ui: /client/,
@@ -127,6 +127,7 @@ if (full || ['visual', 'e2e', 'lighting', 'decals'].includes(scope)) {
       await run('practice', ['tools/testing/practice.mjs'])
     }
     await run('browser', ['tools/testing/views.mjs'])
+    if (full || scope === 'lighting') await run('world-graphics', ['tools/testing/world-graphics.mjs'])
   } else results.push({ name: 'browser', status: 'UNAVAILABLE', reason: 'Set CHROMIUM_PATH' })
 }
 if (full) {

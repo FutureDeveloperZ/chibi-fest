@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { MuzzleLights } from '../../rendering/lighting'
+import { worldUniforms } from '../../rendering/world-light'
 import { B, U } from '../../simulation/coin'
 import type { Match } from '../../simulation/types'
 import { dust } from '../kino-atmosphere'
@@ -16,14 +17,20 @@ import { ink } from './ink'
 import { houseMaterial, printing, toolkit } from './kit'
 import { vaultWorks } from './works'
 
-export function coinScene(scene: T.Scene, s: Match, quality: number, lights?: MuzzleLights) {
+export function coinScene(
+  scene: T.Scene,
+  s: Match,
+  quality: number,
+  lights?: MuzzleLights,
+  world = worldUniforms(false),
+) {
   const root = new T.Group(),
     bg = scene.background,
     fog = scene.fog
   root.name = 'Coin Rush'
   scene.add(root)
   scene.background = new T.Color(0x1b1012)
-  const wind = sky(scene, s, root)
+  const wind = sky(scene, s, root, world)
   scene.fog = new T.FogExp2(0x221210, 0.026)
   const textures = new Set<T.Texture>()
   const half = halfTextures(quality)
@@ -54,7 +61,7 @@ export function coinScene(scene: T.Scene, s: Match, quality: number, lights?: Mu
     const marks = ink(blanc, noir),
       cards = bills(art, atlasQuality),
       { tex, sign } = printing(atlasQuality)
-    const material = houseMaterial(tex, [surfaces, wear, cards, marks], lights)
+    const material = houseMaterial(tex, [surfaces, wear, cards, marks], lights, world)
     for (const t of [surfaces, wear, cards, marks, tex, material.uniforms.illum.value]) textures.add(t)
     const k = toolkit(root, material, sign, quality)
     architecture(k)
@@ -145,7 +152,7 @@ export function coinScene(scene: T.Scene, s: Match, quality: number, lights?: Mu
     }
   }
   return {
-    textureProfile: () => textureProfile(textures, half),
+    textureProfile: (radiance?: T.Texture | null) => textureProfile(textures, half, radiance),
     ready: typeof document === 'undefined' ? Promise.resolve() : load(),
     update(t: number, cam: T.Camera, match = s) {
       render?.(t, cam, match)

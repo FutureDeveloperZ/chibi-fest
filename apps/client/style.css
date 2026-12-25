@@ -247,6 +247,12 @@ nav button.on {
   .art.art-zombies {
     background: #100f1d url(./art/zombies.webp) center / cover no-repeat;
   }
+  .art.art-duel {
+    background:
+      radial-gradient(circle at 22% 30%, #4de8ff55, transparent 52%),
+      radial-gradient(circle at 82% 72%, #ff5c8a55, transparent 55%),
+      linear-gradient(135deg, #0d2748, #1a173d 52%, #3a1230);
+  }
   .art.art-zombies::before {
     content: none;
   }
@@ -815,5 +821,109 @@ output {
   .discover .tabs button {
     font-size: 0.93em;
     padding: 0.4em 0.52em;
+  }
+}
+
+/* Controller focus highlight, lobby hint bar & Settings mapping legend */
+html[data-input="gamepad"] :is(button, input, select, a, [tabindex]):focus {
+  outline: 3px solid var(--ice);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #051428b0;
+}
+.festival-nav .nav-bumper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.16em 0.48em;
+  border-radius: 4px;
+  background: #0a1f38d8;
+  border: 1px solid #71f5ff66;
+  color: var(--ice);
+  font:
+    800 0.72em / 1 Barlow,
+    sans-serif;
+  letter-spacing: 0.04em;
+  align-self: center;
+}
+.pad-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 32;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85em;
+  padding: 0.36em 0.95em;
+  border-radius: 999px;
+  background: #071428d9;
+  border: 1px solid #71f5ff44;
+  color: #dceeff;
+  font-size: 0.78em;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  backdrop-filter: blur(8px);
+}
+.pad-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32em;
+}
+.pad-bar kbd,
+.pad-map-grid kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.7em;
+  padding: 0.14em 0.42em;
+  border-radius: 4px;
+  background: #133152;
+  border: 1px solid #71f5ff66;
+  color: var(--ice);
+  font:
+    800 0.9em / 1.1 Barlow,
+    sans-serif;
+}
+.pad-status {
+  gap: 0.75em;
+}
+.pad-status span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  color: #d6f4ff;
+}
+.pad-status button {
+  flex: none;
+  min-height: 2.2em;
+  padding: 0.3em 0.75em;
+}
+.pad-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.36em 0.9em;
+  margin: 0.65em 0 1em;
+  padding: 0.7em 0.85em;
+  background: #071426b8;
+  border: 1px solid #71f5ff2b;
+  border-radius: 4px;
+}
+.pad-map-grid div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  font-size: 0.88em;
+}
+.pad-map-grid dt {
+  color: #cfe4f8;
+}
+.pad-map-grid dd {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .pad-map-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -1172,3 +1172,91 @@
 .zombies .z-status.z-bleedout {
   color: #ff9282;
 }
+
+/* 1v1 Duel top-center scoreboard (reuses shared ZombieHUD frame) */
+.z-navigation.duel-nav {
+  width: auto;
+}
+.duel-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  padding: 0.32em 0.78em;
+  border-radius: 0.35em;
+  background: linear-gradient(180deg, #0b1b34e0, #071224e0);
+  border: 1.5px solid #7cd8ff59;
+  box-shadow: 0 4px 16px #01081499;
+}
+.duel-side {
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+}
+.duel-tag {
+  font:
+    800 0.78em / 1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.08em;
+  color: #a9d8f5;
+}
+.duel-side-opp .duel-tag {
+  color: #ff9cb0;
+}
+.duel-score {
+  font:
+    800 1.45em / 1 "Barlow Condensed",
+    sans-serif;
+  color: var(--sky);
+  min-width: 1ch;
+  text-align: center;
+}
+.duel-side-opp .duel-score {
+  color: #ff6b8b;
+}
+.duel-pips {
+  display: flex;
+  gap: 0.2em;
+}
+.duel-pips i {
+  display: block;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 2px;
+  background: #ffffff24;
+  border: 1px solid #ffffff38;
+}
+.duel-side-me .duel-pips i.won {
+  background: var(--sky);
+  border-color: #ffffff;
+  box-shadow: 0 0 6px #71f5ff99;
+}
+.duel-side-opp .duel-pips i.won {
+  background: #ff6b8b;
+  border-color: #ffffff;
+  box-shadow: 0 0 6px #ff6b8b99;
+}
+.duel-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.14em;
+  padding: 0 0.58em;
+  border-left: 1px solid #ffffff24;
+  border-right: 1px solid #ffffff24;
+  min-width: 5.2em;
+}
+.duel-center small {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 0.68em;
+  color: var(--ochre);
+}
+.duel-weapon-pill {
+  font:
+    800 0.72em / 1 "Barlow Condensed",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #e6f6ff;
+}

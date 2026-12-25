@@ -48,18 +48,18 @@ npm run preview
 
 ## Controls
 
-| Action                            | Desktop                             | Touch / Mobile                 |
-| --------------------------------- | ----------------------------------- | ------------------------------ |
-| Move                              | `W` `A` `S` `D`                     | Left virtual stick             |
-| Aim & Fire                        | Mouse + Left Click                  | Right touch area / Fire button |
-| ADS                               | Right Click                         | ADS button                     |
-| Reload / Interact / Swap          | `R` / Hold `E` / `Q`                | Contextual HUD buttons         |
-| Dash / Skill / Gun Bash / Grenade | `Space` / `F` / `V` / `G`           | Action buttons                 |
-| Emote Wheel                       | `B` (or `1`–`8` while open)         | Emote button                   |
-| Tactical map                      | `M` to toggle, `Esc` to close       | Tap radar / Close map          |
-| Pause / Customize HUD             | `Esc` / Settings → Customize Layout | Pause button                   |
+| Action                           | Desktop                       | Controller (Xbox / PS / Switch)                                  | Touch / Mobile          |
+| -------------------------------- | ----------------------------- | ---------------------------------------------------------------- | ----------------------- |
+| Move / Look                      | `W` `A` `S` `D` + Mouse       | Left Stick / Right Stick (radial deadzone + outer boost)         | Left stick / Right drag |
+| Aim & Fire                       | Right Click / Left Click      | `LT` / `RT` (`L2` / `R2`, `ZL` / `ZR`)                           | ADS / Fire buttons      |
+| Sprint / Crouch                  | `Shift` / `C`                 | `L3` toggle / `R3` toggle (`Default`) or `D-pad ↓` (`Tactical`)  | Sprint / Crouch buttons |
+| Reload / Interact / Swap         | `R` / Hold `E` / `Q`          | `X` / `B` / `RB` (`□` / `○` / `R1`, `Y` / `A` / `R`)             | Contextual HUD buttons  |
+| Gun Bash / Grenade / Burst Skill | `V` / `G` / `F`               | `D-pad ↓` (or `R3` on `Tactical`) / `LB` / `Y`                   | Action buttons          |
+| Emote Wheel                      | `B` (or `1`–`8` while open)   | `D-pad ↑` in match (`Y`/`△` in lobby), stick + `A`/`✕`           | Emote button            |
+| Tactical map                     | `M` to toggle, `Esc` to close | `View`/`Share`/`−` to toggle, `B`/`○` to close, `LB`/`RB` floors | Tap radar / Close map   |
+| Menus / Pause / Customize HUD    | Mouse / `Esc` / Settings      | D-pad / Stick + `A`/`✕` select, `B`/`○` back, `LB`/`RB` tabs     | Tap / Pause button      |
 
-All keybinds and mobile HUD button positions can be customized in **Settings**.
+All keybinds, controller sensitivity/deadzone/layout/prompts/vibration, and mobile HUD layouts can be customized in **Settings**.
 
 ## Tech Stack
 

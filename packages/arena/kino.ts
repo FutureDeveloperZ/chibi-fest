@@ -2,6 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { MuzzleLights } from '../rendering/lighting'
+import { worldUniforms } from '../rendering/world-light'
 import { powerName } from '../simulation/kino'
 import plan from '../simulation/kino.json' with { type: 'json' }
 import type { Match } from '../simulation/types'
@@ -41,14 +42,20 @@ const SEALED_LAYERS = new Set([
   'MysteryLid8',
 ])
 
-export function kinoScene(scene: T.Scene, s: Match, quality = 3, lights?: MuzzleLights) {
+export function kinoScene(
+  scene: T.Scene,
+  s: Match,
+  quality = 3,
+  lights?: MuzzleLights,
+  world = worldUniforms(false),
+) {
   const root = new T.Group(),
     bg = scene.background,
     oldFog = scene.fog
   root.name = 'Nino Theater'
   scene.add(root)
   scene.background = new T.Color(0x52657a)
-  const wind = sky(scene, s, root)
+  const wind = sky(scene, s, root, world)
   scene.fog = new T.FogExp2(0x44505e, 0.025)
   const textures = new Set<T.Texture>()
   const half = halfTextures(quality)
@@ -134,7 +141,7 @@ export function kinoScene(scene: T.Scene, s: Match, quality = 3, lights?: Muzzle
     baked.minFilter = T.LinearFilter
     grit.wrapS = grit.wrapT = T.RepeatWrapping
     gallery.colorSpace = portraits.colorSpace = cloth.colorSpace = industry.colorSpace = T.SRGBColorSpace
-    finish = theaterFinish(surface, baked, grit, cloth, industry, tracks, quality, lights)
+    finish = theaterFinish(surface, baked, grit, cloth, industry, tracks, quality, lights, world)
     visibility = theaterVisibility(data.walls)
     for (const part of [...glb.scene.children]) {
       if (!(part instanceof T.Mesh)) continue
@@ -195,7 +202,7 @@ export function kinoScene(scene: T.Scene, s: Match, quality = 3, lights?: Muzzle
   const ready = typeof document === 'undefined' ? Promise.resolve() : load()
   return {
     ready,
-    textureProfile: () => textureProfile(textures, half),
+    textureProfile: (radiance?: T.Texture | null) => textureProfile(textures, half, radiance),
     update(t: number, cam: T.Camera, match = s) {
       const grid = match.stations.find((q) => q.name === powerName)
       const power = Boolean(grid?.open)

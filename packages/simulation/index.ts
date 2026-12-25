@@ -2,6 +2,7 @@ import { clamp, dist, slide } from './arena.ts'
 import { think } from './bots.ts'
 import { isCoin } from './coin.ts'
 import { attack, defeat, projectiles } from './combat.ts'
+import { isDuel, setupDuel, stepDuel } from './duel.ts'
 import { isKino } from './kino.ts'
 import { advanceLift, riding } from './lift.ts'
 import { defaultZombieMap, isZombieMap } from './maps.ts'
@@ -20,12 +21,12 @@ export { stationCost } from './zombies.ts'
 /** Start a fresh match. All randomness and transient simulation state belong to the returned object. */
 export function createMatch(o: MatchOptions = {}): Match {
   const mode = o.mode ?? 'zombies'
-  if (mode !== 'zombies') throw new RangeError('Unsupported mode: ' + String(mode))
-  const def = rules.zombies
+  if (mode !== 'zombies' && mode !== 'duel') throw new RangeError('Unsupported mode: ' + String(mode))
+  const def = rules[mode]
   const int = (v: number | undefined, defaultValue: number, max: number) =>
     Number.isFinite(v) ? clamp(Math.trunc(v ?? 0), 0, max) : defaultValue
-  const map = o.map ?? defaultZombieMap
-  if (!isZombieMap(map)) throw new RangeError('Unsupported Zombies map')
+  const map = mode === 'duel' ? 0 : (o.map ?? defaultZombieMap)
+  if (mode === 'zombies' && !isZombieMap(map)) throw new RangeError('Unsupported Zombies map')
   const humans = Math.max(1, int(o.humans, 1, def.players))
   const s: Match = {
     mode,
@@ -59,8 +60,10 @@ export function createMatch(o: MatchOptions = {}): Match {
     double: 0,
     purge: 0,
   }
-  for (let i = 0; i < humans; i++) s.players.push(player(s, i, o.characters?.[i]))
-  bunker(s)
+  const totalPlayers = mode === 'duel' ? 2 : humans
+  for (let i = 0; i < totalPlayers; i++) s.players.push(player(s, i, o.characters?.[i]))
+  if (mode === 'duel') setupDuel(s)
+  else bunker(s)
   return s
 }
 
@@ -79,7 +82,7 @@ function updatePlayer(s: Match, p: Player, inputs: Input[]) {
   p.active = cool(p.active)
   p.boost = cool(p.boost)
   p.overclock = cool(p.overclock)
-  if (p.team) return chase(s, p)
+  if (p.team && !isDuel(s)) return chase(s, p)
   const input = p.id < s.humans ? (inputs[p.id] ?? idle) : think(s, p)
   if (p.downed) {
     if (riding(s, p.id)) return
@@ -146,5 +149,5 @@ export function step(s: Match, inputs: Input[] = []) {
   for (const p of s.players) updatePlayer(s, p, inputs)
   separate(s)
   projectiles(s)
-  return waves(s)
+  return isDuel(s) ? stepDuel(s) : waves(s)
 }

@@ -5,6 +5,7 @@ import {
   type EquippedItemController,
   WeaponPropCache,
 } from '../characters/equipment'
+import { rifleElevation } from '../characters/rifle-pose'
 import type { Match, Player, Weapon } from '../simulation/types'
 import { massProduced } from '../simulation/zombies'
 import { corrupted } from './corruption'
@@ -153,6 +154,7 @@ export class FieldActors {
       }
       this.equipment.get(p.id)?.dispose()
       this.equipment.delete(p.id)
+      this.flashStates.delete(p.id)
       a.dispose()
       this.actors.delete(p.id)
       a = undefined
@@ -171,50 +173,77 @@ export class FieldActors {
     eq.sync({
       weapon: p.maxAmmo > 0 ? p.weapon : null,
       upgraded: Boolean(p.upgraded),
+      keepNativeIfMatch: p.weapon !== 'AR',
       posePistol: p.hp > 0 && !p.downed,
       visible,
     })
   }
 
-  updateEquipment(id: number) {
-    this.equipment.get(id)?.update()
+  /** Recoil and muzzle flashes share one shot clock, including on remote snapshots. */
+  private shotAge(p: Player, dt: number) {
+    let state = this.flashStates.get(p.id)
+    if (!state || state.weapon !== p.weapon) {
+      state = {
+        lastCooldown: p.cooldown,
+        lastAmmo: p.ammo,
+        age: 1,
+        roll: 0,
+        jitter: 1,
+        tier: 0,
+        weapon: p.weapon,
+      }
+      this.flashStates.set(p.id, state)
+    }
+    state.age += dt
+    if (p.hp > 0 && (p.cooldown > state.lastCooldown + 0.001 || p.ammo < state.lastAmmo)) {
+      state.age = 0
+      state.roll = Math.random() * Math.PI * 2
+      state.jitter = 0.85 + Math.random() * 0.3
+      state.tier = Math.max(0, Math.min(3, Math.floor(p.upgraded || 0)))
+    }
+    state.lastCooldown = p.cooldown
+    state.lastAmmo = p.ammo
+    return state.age
+  }
+
+  animate(p: Player, actor: Character, dt: number, inbound: boolean, emoting: boolean) {
+    const infected = p.team > 0
+    const age = infected ? Infinity : this.shotAge(p, dt)
+    const pace = Math.hypot(p.vx, p.vz)
+    const walking = inbound || p.crouching || p.walking || pace < 2.6
+    const moving = pace > 0.15 && p.hp > 0
+    const aiming = !infected && !p.downed && !emoting && p.hp > 0 && p.maxAmmo > 0
+    const equipment = this.equipment.get(p.id)
+    const riflePitch =
+      aiming && p.weapon === 'AR' && equipment?.mountedWeapon === 'AR'
+        ? rifleElevation(age, p.pitch, p.ads, actor.root.scale)
+        : undefined
+    const movingSurvivor = moving && aiming
+    const attacking = infected
+      ? p.interacting > 0 || p.cooldown > 0.82
+      : !movingSurvivor && riflePitch === undefined && p.cooldown > 0.04
+    if (!emoting)
+      actor.play(p.hp <= 0 ? 'death' : attacking ? 'shot' : moving ? (walking ? 'walk' : 'run') : 'idle')
+    if (!infected)
+      actor.setTimeScale(
+        moving && !attacking ? T.MathUtils.clamp(pace / (walking ? 2.4 : 5.6), 0.78, 1.4) : 1,
+      )
+    actor.update(
+      dt,
+      movingSurvivor && riflePitch === undefined ? age : Infinity,
+      aiming ? p.pitch : undefined,
+      riflePitch,
+    )
+    equipment?.update(age, p.pitch, riflePitch)
   }
 
   /** Track third-person muzzle flashes for all visible armed survivors other than the first-person eye. */
-  updateRemoteFlashes(
-    s: Match,
-    localId: number,
-    fp: boolean,
-    dt: number,
-    cam: T.Camera,
-    reduced: boolean,
-  ) {
+  updateRemoteFlashes(s: Match, localId: number, fp: boolean, cam: T.Camera, reduced: boolean) {
     let count = 0
     for (const p of s.players) {
       if (p.team || (fp && p.id === localId)) continue
-      let state = this.flashStates.get(p.id)
-      if (!state) {
-        state = {
-          lastCooldown: p.cooldown,
-          lastAmmo: p.ammo,
-          age: 1,
-          roll: 0,
-          jitter: 1,
-          tier: 0,
-          weapon: p.weapon,
-        }
-        this.flashStates.set(p.id, state)
-      }
-      state.age += dt
-      if (p.hp > 0 && (p.cooldown > state.lastCooldown + 0.001 || p.ammo < state.lastAmmo)) {
-        state.age = 0
-        state.roll = Math.random() * Math.PI * 2
-        state.jitter = 0.85 + Math.random() * 0.3
-        state.tier = Math.max(0, Math.min(3, Math.floor(p.upgraded || 0)))
-        state.weapon = p.weapon
-      }
-      state.lastCooldown = p.cooldown
-      state.lastAmmo = p.ammo
+      const state = this.flashStates.get(p.id)
+      if (!state) continue
       if (state.age >= 0.075 || p.hp <= 0 || count >= 32) continue
       if (!this.muzzlePosition(p.id, this.flashPos)) continue
       const strength = state.age < 0.025 ? 1 : 1 - (state.age - 0.025) / 0.05

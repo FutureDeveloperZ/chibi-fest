@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Gamepad2,
   Keyboard,
+  Monitor,
   RotateCcw,
   Skull,
   SlidersHorizontal,
@@ -10,6 +11,11 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import {
+  type GamepadFamily,
+  gamepadBindingsGuide,
+  gamepadGlyph,
+} from '../../../../packages/engine/gamepad'
 import type { Profile } from '../../../../packages/progression'
 import { isCoin } from '../../../../packages/simulation/coin'
 import { coinGuide } from '../../../../packages/simulation/coin-actions'
@@ -24,12 +30,14 @@ type Props = {
   slot: number
   p: Profile
   pad: boolean
+  padFamily?: GamepadFamily
   exit: () => void
   start: () => void
   restart: () => void
   online: boolean
   cancel?: () => void
   customize?: () => void
+  graphics?: () => void
 }
 
 export function keyTitle(value: string) {
@@ -38,20 +46,10 @@ export function keyTitle(value: string) {
     .replace(/^(Shift|Control|Alt)(Left|Right)$/, '$1')
     .replace(/^Arrow/, 'Arrow ')
 }
-function Guide({ p, pad }: { p: Profile; pad: boolean }) {
+function Guide({ p, pad, padFamily }: { p: Profile; pad: boolean; padFamily: GamepadFamily }) {
   const b = p.bindings
   const bindings = pad
-    ? [
-        ['LS', 'Move'],
-        ['RS', 'Look'],
-        ['L3', 'Sprint'],
-        ['R3', 'Crouch'],
-        ['D-pad ↓', 'Gun bash'],
-        ['X', 'Reload'],
-        ['RB', 'Swap'],
-        ['B', 'Interact'],
-        ['View', 'Map'],
-      ]
+    ? gamepadBindingsGuide(padFamily, p.gamepadLayout)
     : [
         [[b.up, b.left, b.down, b.right].map(keyTitle).join(' '), 'Move'],
         ['RMB', 'Focus'],
@@ -66,7 +64,10 @@ function Guide({ p, pad }: { p: Profile; pad: boolean }) {
   return (
     <>
       <div className="pc-guide">
-        <div className="guide-heading">{pad ? <Gamepad2 /> : <Keyboard />} Controls</div>
+        <div className="guide-heading">
+          {pad ? <Gamepad2 /> : <Keyboard />} Controls
+          {pad && p.gamepadLayout === 'tactical' ? ' · Tactical' : ''}
+        </div>
         <dl>
           {bindings.map(([key, action]) => (
             <div key={action}>
@@ -77,7 +78,11 @@ function Guide({ p, pad }: { p: Profile; pad: boolean }) {
             </div>
           ))}
         </dl>
-        <p>{pad ? 'Use the triggers to focus and fire.' : 'Hold the left mouse button to fire.'}</p>
+        <p>
+          {pad
+            ? `Hold ${gamepadGlyph('ads', padFamily)} to focus and ${gamepadGlyph('fire', padFamily)} to fire.`
+            : 'Hold the left mouse button to fire.'}
+        </p>
       </div>
       <p className="touch-guide">
         Push the left stick up to sprint or lock auto-sprint. Drag anywhere or on Fire to aim while
@@ -88,6 +93,8 @@ function Guide({ p, pad }: { p: Profile; pad: boolean }) {
 }
 
 function objective(s: Match) {
+  if (s.mode === 'duel')
+    return 'First to 5 round wins. Weapons rotate symmetrically every round across all 3 lanes.'
   if (isCoin(s)) return coinGuide(s)
   if (isKino(s)) {
     if (!s.stations.find((q) => q.name === powerName)?.open)
@@ -105,27 +112,31 @@ export function ZombiesMenu({
   slot,
   p,
   pad,
+  padFamily = 'xbox',
   exit,
   start,
   restart,
   online,
   cancel,
   customize,
+  graphics,
 }: Props) {
   const paused = phase === 'Paused',
     loading = phase === 'Loading',
     failed = phase === 'Failed'
-  const name = rules.zombies.maps[s?.map ?? p.map]
+  const mode = s?.mode ?? p.mode
+  const duel = mode === 'duel'
+  const name = rules[mode].maps[s?.map ?? p.map] ?? rules.zombies.maps[0]
   const me = s?.players[slot]
   return (
     <div className="veil briefing" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
       <article>
         <div className="deployment">
           <Skull />
-          Zombies
+          {rules[mode].name}
           <span />
           <Users />
-          {online ? 'Co-op' : 'Solo'}
+          {duel ? (online ? '1v1 PvP' : '1v1 Bot') : online ? 'Co-op' : 'Solo'}
         </div>
         <h2 id="briefing-title">{paused ? 'Paused' : failed ? 'Unable to load' : name}</h2>
         {loading ? (
@@ -152,13 +163,17 @@ export function ZombiesMenu({
                   {online && <p className="in-session">Your online match is still running.</p>}
                 </>
               ) : (
-                <p>Survive each round. Hold Interact to rebuild barriers and earn points.</p>
+                <p>
+                  {duel
+                    ? 'Eliminate your opponent before the 60s timer runs out to claim the round.'
+                    : 'Survive each round. Hold Interact to rebuild barriers and earn points.'}
+                </p>
               )}
               <p className="goal">
                 <ChevronRight />
                 {objective(s)}
               </p>
-              <Guide p={p} pad={pad} />
+              <Guide p={p} pad={pad} padFamily={padFamily} />
             </>
           )
         )}
@@ -166,6 +181,12 @@ export function ZombiesMenu({
           {!loading && !failed && (
             <button className="primary go" autoFocus onClick={start}>
               {paused ? 'Resume' : 'Start'} <ChevronRight />
+            </button>
+          )}
+          {paused && graphics && (
+            <button onClick={graphics}>
+              <Monitor />
+              Graphics
             </button>
           )}
           {paused && customize && (

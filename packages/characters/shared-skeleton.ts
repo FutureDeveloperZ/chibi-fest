@@ -43,7 +43,10 @@ export function bindSharedSkeleton(rig: Object3D): SharedSkeleton {
   const joints: Partial<Record<SharedJoint, JointBinding>> = {}
   for (const joint of Object.keys(jointNames) as SharedJoint[]) {
     const name = 'Bip001 ' + jointNames[joint]
-    const node = nodes.get(name) ?? nodes.get(name + '001')
+    const node =
+      nodes.get(name) ??
+      nodes.get(name + '001') ??
+      (joint === 'head' ? nodes.get('Bone_Head') : undefined)
     if (node) joints[joint] = { node, restRotation: node.quaternion.clone() }
   }
   rig.updateWorldMatrix(true, true)

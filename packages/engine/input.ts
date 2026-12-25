@@ -1,6 +1,22 @@
 import type { Profile } from '../progression'
 import type { Input } from '../simulation/types'
+import {
+  applyRadialDeadzone,
+  type GamepadFamily,
+  hasGamepadInput,
+  type InputDevice,
+  PAD_BUTTON,
+  pickActiveGamepad,
+  readTrigger,
+  resolveGamepadFamily,
+} from './gamepad'
 import { createRig, type Rig } from './rigs'
+
+export type ControlsHooks = {
+  onEmote?: () => void
+  onDisconnect?: () => void
+  onDeviceChange?: (device: InputDevice, family: GamepadFamily) => void
+}
 
 /** One lifetime per match. No global input listeners survive dispose. */
 export class Controls {
@@ -16,6 +32,9 @@ export class Controls {
   ax = 0
   az = 0
   pad = false
+  padId = ''
+  padFamily: GamepadFamily = 'xbox'
+  inputMode: InputDevice = 'kbm'
   active = false
   map = false
   cycle = 0
@@ -31,16 +50,64 @@ export class Controls {
   private lastY = 0
   private padStart = false
   private padMap = false
+  private padEmote = false
+  private padEast = false
+  private padLb = false
+  private padRb = false
+  private padSprint = false
+  private padSprintBtn = false
+  private padCrouch = false
+  private padCrouchBtn = false
+  private hooks: ControlsHooks
+
   constructor(
     public p: Profile,
     private canvas: HTMLCanvasElement,
     private pause: () => void,
+    hooks: ControlsHooks = {},
   ) {
+    this.hooks = hooks
     this.rig = createRig(p.mode, p)
+    const initialPad = pickActiveGamepad()
+    if (initialPad) {
+      this.pad = true
+      this.padId = initialPad.id
+      this.padFamily = resolveGamepadFamily(p.gamepadPrompts, initialPad.id)
+      this.inputMode = 'gamepad'
+    }
     const signal = this.scope.signal
+    window.addEventListener(
+      'gamepadconnected',
+      (e) => {
+        const gp = (e as GamepadEvent).gamepad
+        if (!gp) return
+        this.pad = true
+        this.padId = gp.id
+        this.padFamily = resolveGamepadFamily(this.p.gamepadPrompts, gp.id)
+        this.setDevice('gamepad')
+      },
+      { signal },
+    )
+    window.addEventListener(
+      'gamepaddisconnected',
+      () => {
+        const next = pickActiveGamepad()
+        this.pad = !!next
+        this.padId = next?.id ?? ''
+        this.padFamily = resolveGamepadFamily(this.p.gamepadPrompts, this.padId)
+        if (!next && this.inputMode === 'gamepad') {
+          this.padSprint = false
+          this.padCrouch = false
+          this.setDevice('kbm')
+          this.hooks.onDisconnect?.()
+        }
+      },
+      { signal },
+    )
     window.addEventListener(
       'keydown',
       (e) => {
+        this.setDevice('kbm')
         if (!e.repeat) {
           if (e.code === 'Escape') {
             if (this.map) this.toggleMap()
@@ -82,6 +149,7 @@ export class Controls {
       (e) => {
         if (!this.active || this.map) return
         if (e.pointerType === 'touch') {
+          this.setDevice('touch')
           if (this.rig.fp && this.touchId < 0) {
             this.touchId = e.pointerId
             this.lastX = e.clientX
@@ -90,6 +158,7 @@ export class Controls {
           }
           return
         }
+        this.setDevice('kbm')
         if (e.button === 0) {
           this.mouse = true
           this.cycle = 1
@@ -103,6 +172,7 @@ export class Controls {
       'mousedown',
       (e) => {
         if (this.active && !this.map && this.locked) {
+          this.setDevice('kbm')
           if (e.button === 0) this.mouse = true
           if (e.button === 2) this.ads = true
         }
@@ -129,6 +199,7 @@ export class Controls {
       (e) => {
         if (!this.active || this.map) return
         if (e.pointerType === 'touch') {
+          this.setDevice('touch')
           if (this.touchId === e.pointerId) {
             this.lookTouch(e.clientX - this.lastX, e.clientY - this.lastY)
             this.lastX = e.clientX
@@ -141,8 +212,10 @@ export class Controls {
             this.settle = false
             return
           }
-          if (this.locked || (e.target === canvas && this.mouse))
+          if (this.locked || (e.target === canvas && this.mouse)) {
+            this.setDevice('kbm')
             this.rig.look(e.movementX * 0.0026, e.movementY * 0.0026, this.ads)
+          }
         } else {
           this.ax = e.clientX - innerWidth / 2
           this.az = (e.clientY - innerHeight * 0.48) * 1.22
@@ -151,8 +224,36 @@ export class Controls {
       { signal },
     )
   }
+
+  private setDevice(device: InputDevice) {
+    if (this.inputMode === device) return
+    this.inputMode = device
+    this.hooks.onDeviceChange?.(device, this.padFamily)
+  }
+
+  private syncPadState(g: Gamepad | null) {
+    const connected = !!g
+    const nextId = g?.id ?? ''
+    const nextFamily = resolveGamepadFamily(this.p.gamepadPrompts, nextId)
+    const changed = connected !== this.pad || nextFamily !== this.padFamily
+    this.pad = connected
+    this.padId = nextId
+    this.padFamily = nextFamily
+    if (g && hasGamepadInput(g, Math.max(0.2, this.p.gamepadDeadzone + 0.05))) {
+      this.setDevice('gamepad')
+    } else if (changed) {
+      this.hooks.onDeviceChange?.(this.inputMode, this.padFamily)
+    }
+  }
+
   lock() {
-    if (!this.rig.fp || this.map || document.pointerLockElement || !matchMedia('(pointer:fine)').matches)
+    if (
+      !this.rig.fp ||
+      this.map ||
+      this.inputMode === 'gamepad' ||
+      document.pointerLockElement ||
+      (typeof matchMedia !== 'undefined' && !matchMedia('(pointer:fine)').matches)
+    )
       return
     this.lockWanted = true
     void this.canvas.requestPointerLock?.()?.catch(() => {
@@ -167,6 +268,7 @@ export class Controls {
   }
   lookTouch(dx: number, dy: number) {
     if (!this.active || this.map || !this.rig.fp) return
+    this.setDevice('touch')
     const speed = Math.hypot(dx, dy)
     const boost = 1 + Math.min(0.85, speed * 0.018)
     const scale = 0.0052 * boost
@@ -174,9 +276,11 @@ export class Controls {
     this.rig.look(dx * scale, dy * scale, aiming)
   }
   toggleTouchAds() {
+    this.setDevice('touch')
     this.touchAds = !this.touchAds
   }
   toggleTouchCrouch() {
+    this.setDevice('touch')
     this.touchCrouch = !this.touchCrouch
     if (this.touchCrouch) {
       this.autoSprint = false
@@ -184,12 +288,21 @@ export class Controls {
     }
   }
   setAutoSprint(on: boolean) {
+    this.setDevice('touch')
     this.autoSprint = on
     if (on) this.touchCrouch = false
   }
   clear() {
     this.keys.clear()
-    this.mouse = this.ads = this.touchAds = this.touchCrouch = this.touchSprint = this.autoSprint = false
+    this.mouse =
+      this.ads =
+      this.touchAds =
+      this.touchCrouch =
+      this.touchSprint =
+      this.autoSprint =
+      this.padSprint =
+      this.padCrouch =
+        false
     this.x = this.z = this.ax = this.az = 0
     this.cycle = 0
     this.touchId = -1
@@ -202,68 +315,128 @@ export class Controls {
     this.clear()
   }
   poll() {
-    const g = navigator.getGamepads?.().find(Boolean)
-    const start = !!g?.buttons[9]?.pressed,
-      map = !!g?.buttons[8]?.pressed
-    if (start && !this.padStart) this.pause()
-    if (map && !this.padMap) this.toggleMap()
+    const g = pickActiveGamepad()
+    this.syncPadState(g)
+    const start = !!g?.buttons[PAD_BUTTON.menu]?.pressed
+    const map = !!g?.buttons[PAD_BUTTON.view]?.pressed
+    const emote = !!g?.buttons[PAD_BUTTON.dpadUp]?.pressed
+    const east = !!g?.buttons[PAD_BUTTON.east]?.pressed
+    const lb = !!g?.buttons[PAD_BUTTON.lb]?.pressed
+    const rb = !!g?.buttons[PAD_BUTTON.rb]?.pressed
+
+    if (start && !this.padStart) {
+      if (this.map) this.toggleMap()
+      else this.pause()
+    }
+    if (map && !this.padMap && this.active) this.toggleMap()
+    if (east && !this.padEast && this.active && this.map) this.toggleMap()
+    if (emote && !this.padEmote && this.active && !this.map) this.hooks.onEmote?.()
+    if (this.active && !this.map) {
+      if (lb && !this.padLb) this.cycle = -1
+      if (rb && !this.padRb) this.cycle = 1
+    }
+
     this.padStart = start
     this.padMap = map
+    this.padEmote = emote
+    this.padEast = east
+    this.padLb = lb
+    this.padRb = rb
   }
-  read(): Input {
-    const b = this.p.bindings,
-      g = navigator.getGamepads?.().find(Boolean)
+  read(aimSlowdown = 1): Input {
+    const b = this.p.bindings
+    const g = pickActiveGamepad()
+    this.syncPadState(g)
     const key = (k: keyof typeof b) => this.keys.has(b[k])
     const press = (n: number) => !!g?.buttons[n]?.pressed
-    const axis = (n: number) => {
-      const v = g?.axes[n] ?? 0
-      return Math.abs(v) < 0.16 ? 0 : v
-    }
-    const stick = !!(axis(2) || axis(3))
-    this.pad = !!g
+    const deadzone = this.p.gamepadDeadzone ?? 0.14
+    const moveStick = applyRadialDeadzone(g?.axes[0] ?? 0, g?.axes[1] ?? 0, deadzone, 1.15)
+    const lookStick = applyRadialDeadzone(g?.axes[2] ?? 0, g?.axes[3] ?? 0, deadzone, 1.75)
+
     if (this.map || !this.active) return this.rig.command({ x: 0, z: 0, aimX: 0, aimZ: 0 })
     if (this.autoSprint && this.z > 0.25) this.autoSprint = false
+
     const x =
-      axis(0) ||
+      moveStick.x ||
       this.x ||
       Number(key('right') || this.keys.has('ArrowRight')) -
         Number(key('left') || this.keys.has('ArrowLeft'))
     const z =
-      axis(1) ||
+      moveStick.y ||
       this.z ||
       (this.autoSprint && !this.x ? -1 : 0) ||
       Number(key('down') || this.keys.has('ArrowDown')) - Number(key('up') || this.keys.has('ArrowUp'))
-    const ax = stick ? axis(2) : this.ax,
-      az = stick ? axis(3) : this.az
-    const d = Math.max(0.001, Math.hypot(ax, az))
+
+    const tactical = this.p.gamepadLayout === 'tactical'
+    const adsTrig = readTrigger(g?.buttons[PAD_BUTTON.lt])
+    const fireTrig = readTrigger(g?.buttons[PAD_BUTTON.rt])
+    const sprintBtn = press(PAD_BUTTON.l3)
+    const crouchBtn = press(tactical ? PAD_BUTTON.dpadDown : PAD_BUTTON.r3)
+    const bashBtn = press(tactical ? PAD_BUTTON.r3 : PAD_BUTTON.dpadDown)
+
+    // L3 sprint toggle: click once while moving forward; cancels on neutral stick, ADS, fire, or reload
+    if (sprintBtn && !this.padSprintBtn) {
+      this.padSprint = !this.padSprint
+      if (this.padSprint) this.padCrouch = false
+    }
+    this.padSprintBtn = sprintBtn
+    if (this.padSprint && (moveStick.magnitude < 0.25 || moveStick.y > 0.25 || adsTrig || fireTrig)) {
+      this.padSprint = false
+    }
+
+    // Crouch toggle on R3 (Default) or D-pad Down (Tactical)
+    if (crouchBtn && !this.padCrouchBtn) {
+      this.padCrouch = !this.padCrouch
+      if (this.padCrouch) this.padSprint = false
+    }
+    this.padCrouchBtn = crouchBtn
+
     const sprinting =
       this.keys.has('ShiftLeft') ||
       this.keys.has('ShiftRight') ||
-      press(10) ||
+      this.padSprint ||
+      sprintBtn ||
+      press(PAD_BUTTON.south) ||
       this.touchSprint ||
       this.autoSprint
-    if (sprinting && this.touchCrouch) this.touchCrouch = false
+    if (sprinting) {
+      if (this.touchCrouch) this.touchCrouch = false
+      if (this.padCrouch && !crouchBtn) this.padCrouch = false
+    }
+
+    const stickActive = lookStick.magnitude > 0
+    const ax = stickActive ? lookStick.x : this.ax
+    const az = stickActive ? lookStick.y : this.az
+    const d = Math.max(0.001, Math.hypot(ax, az))
+
     const value: Input = {
       x,
       z,
       aimX: ax / d,
       aimZ: az / d,
-      ads: this.ads || press(6) || this.keys.has('ads') || this.touchAds,
+      ads: this.ads || adsTrig || this.keys.has('ads') || this.touchAds,
       walk: key('walk'),
-      crouch: key('crouch') || press(11) || this.touchCrouch,
-      fire: this.mouse || press(7) || this.keys.has('fire') || this.keys.has('fire-left'),
-      dash: key('dash') || sprinting || press(0),
-      skill: key('skill') || press(3),
-      bash: key('bash') || press(13),
-      grenade: key('grenade') || press(4),
-      reload: key('reload') || press(2),
-      interact: key('interact') || press(1),
-      swap: key('swap') || press(5),
+      crouch: key('crouch') || this.padCrouch || this.touchCrouch,
+      fire: this.mouse || fireTrig || this.keys.has('fire') || this.keys.has('fire-left'),
+      dash: key('dash') || sprinting,
+      skill: key('skill') || press(PAD_BUTTON.north),
+      bash: key('bash') || bashBtn,
+      grenade: key('grenade') || press(PAD_BUTTON.lb),
+      reload: key('reload') || press(PAD_BUTTON.west),
+      interact: key('interact') || press(PAD_BUTTON.east),
+      swap: key('swap') || press(PAD_BUTTON.rb),
     }
-    const now = performance.now(),
-      dt = Math.min(0.05, (now - this.lastRead) / 1000)
+
+    const now = performance.now()
+    const dt = Math.min(0.05, (now - this.lastRead) / 1000)
     this.lastRead = now
-    this.rig.look(ax * dt * 3.8, az * dt * 2.6, !!value.ads)
+    if (stickActive) {
+      // Smooth outer-edge turn acceleration (>85% deflection) for quick 180 turns without twitchy micro-aim
+      const outerBoost =
+        lookStick.magnitude > 0.85 ? 1 + ((lookStick.magnitude - 0.85) / 0.15) * 0.55 : 1
+      const padSens = (this.p.gamepadSensitivity ?? 1) * outerBoost * aimSlowdown
+      this.rig.look(lookStick.x * dt * 3.4 * padSens, lookStick.y * dt * 2.35 * padSens, !!value.ads)
+    }
     return this.rig.command(value)
   }
 }

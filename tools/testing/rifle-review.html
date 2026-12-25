@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR · Running fire</title>
+<style>
+  :root{color-scheme:light dark;font:14px var(--font-sans,Arial,sans-serif);color:var(--foreground,CanvasText)}
+  body{margin:0}
+  nav,footer{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  nav{margin:0 0 10px}
+  footer{margin-top:9px;color:var(--muted-foreground,GrayText);font-size:12px}
+  button,input,select{box-sizing:border-box;min-width:0;border:1px solid var(--border,#8892a180);background:var(--background,Canvas);color:inherit;border-radius:var(--radius,6px);padding:7px 9px;font:inherit}
+  input{flex:1;min-width:140px}
+  button{cursor:pointer}
+  button:hover,button[aria-pressed=true]{background:var(--foreground,CanvasText);color:var(--background,Canvas)}
+  button:disabled{opacity:.35;cursor:default}
+  #tiles{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));background:#151e2b;gap:1px}
+  #tiles:empty{display:none}
+  #tiles button{display:block;padding:0;position:relative;overflow:hidden;border:0;border-radius:0}
+  canvas{display:block;width:100%;aspect-ratio:216/280}
+  #tiles button[aria-pressed=true]::after{content:'ODD';position:absolute;inset:2% 3% auto auto;border-radius:3px;background:#ffcc70;color:#1a1e28;font:bold 11px Arial;padding:4px 6px}
+  #tiles button[aria-pressed=true]::before,#tiles button:focus-visible::before{content:'';position:absolute;inset:0;border:3px solid #ffcc70}
+  #counter{font-variant-numeric:tabular-nums;min-width:46px;text-align:center}
+  #help{flex:1;min-width:190px}
+</style>
+<nav>
+  <input id="query" type="search" placeholder="Find a Nikke or outfit ID" aria-label="Find a Nikke or outfit ID">
+  <select id="filter" aria-label="Outfit group"><option value="all">All outfits</option><option value="odd">Odd</option><option value="mech">Mechanical</option></select>
+  <select id="size" aria-label="Columns"><option value="2">2 across</option><option value="3">3 across</option><option value="4">4 across</option><option value="6">6 across</option><option value="9">9 across</option></select>
+  <button id="play">Pause</button>
+</nav>
+<div id="tiles"></div>
+<footer><span id="help"></span><button id="back" aria-label="Previous page">←</button><span id="counter"></span><button id="next" aria-label="Next page">→</button></footer>
+<script>
+const {outfits,sheets,motion}=/*GRID_DATA*/{}
+const $=id=>document.getElementById(id)
+const odd=new Set()
+let page=0,playing=motion,media=[],cells=[]
+const cols=$('size'),filter=$('filter'),query=$('query')
+cols.value=innerWidth>=1400?9:innerWidth>=960?6:innerWidth>=620?4:innerWidth>=460?3:2
+$('play').hidden=!motion
+function draw(){
+  for(const {source,ctx,index} of cells){
+    if(motion ? source.readyState<2 : !source.naturalWidth)continue
+    ctx.drawImage(source,(index%9)*216,Math.floor(index%27/9)*280,216,280,0,0,216,280)
+  }
+}
+function refresh(){
+  media.forEach(m=>{if(motion){m.pause();m.removeAttribute('src');m.load()}})
+  media=[]
+  cells=[]
+  $('tiles').replaceChildren()
+  const matches=outfits.filter(t=>(filter.value==='all'||(filter.value==='odd'?odd.has(t.id):t.mechanical))&&(t.name+' '+t.id).toLowerCase().includes(query.value.trim().toLowerCase()))
+  const count=Number(cols.value)*3, pages=Math.ceil(matches.length/count)
+  page=Math.max(0,Math.min(page,pages-1))
+  $('tiles').style.setProperty('--cols',Math.min(Number(cols.value),Math.max(2,matches.length)))
+  $('counter').textContent=(pages?page+1:0)+' / '+pages
+  $('back').disabled=page===0
+  $('next').disabled=page>=pages-1
+  $('help').textContent=matches.length+' outfits · Tap to mark odd and compare.'
+  filter.options[1].textContent='Odd ('+odd.size+')'
+  const sources=new Map()
+  for(const t of matches.slice(page*count,(page+1)*count)){
+    const index=outfits.indexOf(t), sheet=Math.floor(index/27)
+    if(!sources.has(sheet)){
+      const source=motion?document.createElement('video'):new Image()
+      if(motion){
+        source.muted=true
+        source.playsInline=true
+        source.loop=true
+        source.onloadeddata=draw
+        source.onloadedmetadata=()=>{if(!playing)source.currentTime=.9}
+        source.onseeked=draw
+      }else source.onload=draw
+      source.src=sheets[sheet]
+      media.push(source)
+      sources.set(sheet,source)
+    }
+    const b=document.createElement('button'), c=document.createElement('canvas')
+    b.title=t.name+' · '+t.id+(t.firingCm===null?' · No hip joint':' · '+t.firingCm+' cm firing / '+t.runningCm+' cm running')
+    b.setAttribute('aria-label',b.title)
+    b.setAttribute('aria-pressed',odd.has(t.id))
+    b.onclick=()=>{
+      if(odd.has(t.id))odd.delete(t.id)
+      else odd.add(t.id)
+      b.setAttribute('aria-pressed',odd.has(t.id))
+      filter.options[1].textContent='Odd ('+odd.size+')'
+      if(filter.value==='odd')refresh()
+    }
+    c.width=216
+    c.height=280
+    b.append(c)
+    $('tiles').append(b)
+    cells.push({source:sources.get(sheet),ctx:c.getContext('2d'),index})
+  }
+  if(playing)media.forEach(m=>m.play().catch(()=>{}))
+}
+for(const el of [cols,query,filter])el.oninput=()=>{page=0;refresh()}
+$('back').onclick=()=>{page--;refresh()}
+$('next').onclick=()=>{page++;refresh()}
+$('play').onclick=()=>{
+  playing=!playing
+  $('play').textContent=playing?'Pause':'Play'
+  media.forEach(m=>playing?m.play():m.pause())
+}
+refresh()
+if(motion)setInterval(()=>{if(playing)draw()},50)
+</script>
+</html>

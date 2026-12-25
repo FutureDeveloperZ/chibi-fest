@@ -9,12 +9,18 @@ The offline practice module (`apps/client/features/dev/practice.ts`) is dynamica
 
 ## Extension points
 - The keys of `packages/simulation/weapons.ts` define the `Weapon` union. Gameplay reads firing and movement data while audio (`packages/audio/gunfire.ts`) and rendering (`packages/rendering/lighting.ts`, `packages/viewmodel/index.ts`) consume presentation values.
-- The map catalog lives in `packages/simulation/maps.ts` (`zombieMaps`). Always iterate `zombieMaps`, never numeric indices.
+- The map catalog lives in `packages/simulation/maps.ts` (`zombieMaps`) and `packages/simulation/duel.ts` (`duelCover`, `duelScene` in `packages/arena/duel/index.ts` for Reclamation Overpass 1v1 Duel). Always iterate `zombieMaps`, never numeric indices.
 - Typed content drafts under `packages/content/` stay isolated until explicitly registered.
 
 ## Tactical map
 
-During play, `Battle` in `apps/client/features/play/play.tsx` displays `TacticalMap` from `apps/client/features/hud/TacticalMap.tsx` when the controls have the map open. Keyboard M, gamepad View and the radar share `Controls.toggleMap` in `packages/engine/input.ts`. The match continues with neutral local input. Escape closes the map before it can pause the match.
+During play, `Battle` in `apps/client/features/play/play.tsx` displays `TacticalMap` from `apps/client/features/hud/TacticalMap.tsx` when the controls have the map open. Keyboard M, gamepad View/Share/`−` and the radar share `Controls.toggleMap` in `packages/engine/input.ts`. The match continues with neutral local input. Escape and gamepad Back (`B`/`○`/`A`) close the map before pausing, and `LB`/`RB` cycles Coin Rush floors.
+
+## Controller support
+
+- `packages/engine/gamepad.ts` (`detectGamepadFamily`, `gamepadGlyph`, `applyRadialDeadzone`, `readTrigger`, `aimAssistScale`, `triggerHaptic`) provides Xbox, PlayStation and Nintendo glyph detection, circular deadzones with smooth rescaling and response curves, analog trigger detection, gentle look-speed target slowdown (presentation-only, never altering simulation hitboxes) and event haptics.
+- `Controls` (`packages/engine/input.ts`) tracks the active input device (`kbm`, `touch`, `gamepad`), handles `L3` sprint toggle, `Default`/`Tactical` crouch and gun-bash swaps, `D-pad ↑` emote wheel opening, `LB`/`RB` spectator cycling and solo auto-pause on controller disconnect. Virtual `TouchControls` automatically hide while a controller is active on touch devices.
+- `apps/client/features/gamepad/useGamepad.ts` (`useGamepadStatus`, `useGamepadNav`) provides spatial 2D focus navigation, slider/select editing, `LB`/`RB` tab switching and `Y`/`△` quick-emotes across the Lobby, Settings, Locker, Discover, Briefing, Pause and Results screens; `EmoteWheel` (`apps/client/features/lobby/EmoteWheel.tsx`) adds radial thumbstick selection (`stickToEmoteSlot`). Controller preferences persist in `Profile` (`packages/progression/index.ts`).
 
 ## Shot contact and light placement
 `packages/rendering/impacts.ts` (`Impacts`) shares its visible shader mesh list with local muzzle placement in `packages/rendering/lighting.ts` (`MuzzleLights`).
@@ -27,10 +33,27 @@ During play, `Battle` in `apps/client/features/play/play.tsx` displays `Tactical
 
 > STUBBORN_FACT: Map materials use custom `ShaderMaterial` without `lights: true` and character packs use `KHR_materials_unlit`. Keep it that way so the 3 `MuzzleLights` point lights stay nearly free on phones.
 
+## Global lighting, materials and post-processing
+- `WorldLighting` (`packages/rendering/world-light.ts`) manages the shared directional sun/moon key (`sunsetDirection` outdoors), single shadow map (`512`–`2048` by quality), fog toggle preservation and equirectangular HDR radiance uniforms (`worldUniforms`). Indoor maps retain baked light and cast actor shadows without brightening local lamps.
+- `environmentShader` and `surfaceShader` (`packages/rendering/surface.ts`) decode log-compressed HDR radiance (`public/environment/dusk-radiance.webp`, `public/environment/hall-radiance.webp`), diffuse irradiance coefficients (`packages/rendering/irradiance.json`), Fresnel specular terms and shadow-map visibility across all maps.
+- `WorldPost` (`packages/rendering/world-post.ts`) runs optional quarter-resolution bloom and velocity-based camera motion blur before the separate viewmodel pass, keeping the same `worldOutput` tone-mapping shoulder on direct renders when post effects are off. `prefers-reduced-motion` disables motion blur and `reducedFlashes` disables bloom.
+- `graphicsPreset`, `selectedGraphicsPreset` and `sanitizeGraphics` (`packages/progression/graphics.ts`) back the shared preset selector, toggles and sliders in `GraphicsSettings` and `PauseGraphics` (`apps/client/features/lobby/GraphicsSettings.tsx`).
+- Reclamation Overpass shades `Solid`, `Decor` and `Skyline` through `buildOverpassFinish` and `buildOverpassSky` (`packages/arena/duel/finish.ts`), projects aligned pavement cracks and fissure grass via `groundLayout` and `groundGrowth` (`packages/arena/duel/ground.ts`) and renders recessed skyline façades via `skylineGLSL` (`packages/arena/duel/skyline.ts`).
+
 ## Character runtime, skeletons and emotes
 `packages/characters/index.ts` (`loadCharacter`) returns a grounded actor with a nominal two-unit visible height in its initial pose, sharing decoded motion tracks, materials and geometries across instances while giving each actor its own mixer and skeleton. The structural audit lives in [characters.json](characters.json).
 
-Each loaded character binds cloned rig nodes to shared humanoid joint names (`Character.sharedSkeleton` in `packages/characters/shared-skeleton.ts`), preserving local rest rotations before the mixer starts. Bindings are partial on rigs lacking certain joints.
+Each loaded character binds cloned rig nodes to shared humanoid joint names (`Character.sharedSkeleton` in `packages/characters/shared-skeleton.ts`), preserving local rest rotations before the mixer starts. The head binding also accepts K's alternate `Bone_Head` name. Bindings are partial on rigs lacking certain joints.
+
+### Third-person survivor shooting
+
+`packages/engine/field-actors.ts` (`FieldActors.animate`, `shotAge`) keeps walking and running at movement speed during fire. Cooldown increases and ammo drops start the same presentation clock for recoil and remote flashes. Standing shots with other weapons, downed survivors, emotes and infected attacks retain their separate animation paths.
+
+`packages/characters/moving-shot.ts` (`movingShot`) samples the outfit's shot above the hips, compensates for differences in clip facing at the spine and leaves the locomotion action running. Its `aimHead` helper keeps armed survivors looking along their aim direction independently of shoulder rotation, including between shots. `packages/characters/pistol-pose.ts` (`pistolPose`) then aligns the right wrist and pistol with aim and recoil, and swings the bent left arm opposite the left leg. `packages/characters/equipment.ts` (`createEquippedItem`) restores the arm transforms before the next mixer step or equipment change. All pose changes are local to the actor.
+
+For an equipped AR, `packages/characters/rifle-pose.ts` (`riflePose`, `rifleElevation`) layers the aligned White Promise grip over idle or locomotion. The spine compensates for the current pelvis rotation. Both hands and the mounted rifle follow one elevation through low carry, aiming and recoil. The field uses the same mounted AR even on base Rapi, so the barrel tip drives flashes consistently. Nonstandard mechanical rigs without the shared chest keep their own arm animation. `packages/characters/index.ts` (`instantiate`) ignores props parked far below grounded feet when normalizing height.
+
+### Lobby and emotes
 
 The lobby and Locker share the emote registry in `packages/characters/emotes.ts`. The Locker (`apps/client/features/lobby/Locker.tsx`, `apps/client/features/lobby/locker-data.ts`) groups character costume variants by base unit ID (`groupRoster`) behind a per-card overflow menu and Edit Style view, while the Emotes tab (`apps/client/features/lobby/EmoteWheel.tsx`, `apps/client/features/lobby/EmoteGlyph.tsx`) pairs an interactive eight-wedge radial wheel with a visual icon grid. The lobby and match share an eight-slot emote wheel (`B` on desktop or configurable touch button) saved in the profile. Match emotes are cosmetic server state outside simulation (`packages/networking/emotes.ts`).
 

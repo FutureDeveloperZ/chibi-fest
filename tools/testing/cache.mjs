@@ -25,6 +25,7 @@ mkdirSync(warningCaptures, { recursive: true })
 const coin = [
   'kino-surfaces.webp',
   'patina.webp',
+  'hall-radiance.webp',
   'coin-blanc.png',
   'coin-noir.png',
   'coin-sisters.webp',
@@ -186,7 +187,7 @@ try {
     coin,
   )
   assert.ok(before.some((p) => p.endsWith('.sdp')))
-  console.log('Coin Rush: eight textures, no unrelated environment files')
+  console.log('Coin Rush: nine textures, no unrelated environment files')
   rmSync(dist + changed)
   copyFileSync(dist + '/environment/coin-noir.png', dist + changed)
   const savedInstallation = await context.storageState()

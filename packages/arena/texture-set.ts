@@ -16,9 +16,9 @@ export function environmentUrl(file: string, half: boolean) {
 
 // Estimate RGBA8 storage for the map-owned textures, including generated atlases.
 // Count every mip level, except for textures like the baked lightmap with mipmaps off.
-export function textureProfile(textures: Set<Texture>, half: boolean) {
+export function textureProfile(textures: Set<Texture>, half: boolean, radiance?: Texture | null) {
   let bytes = 0
-  for (const texture of textures) {
+  for (const texture of radiance ? [...textures, radiance] : textures) {
     let { width, height } = texture.image as { width: number; height: number }
     while (width && height) {
       bytes += width * height * 4

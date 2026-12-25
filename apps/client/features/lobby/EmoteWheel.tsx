@@ -12,6 +12,13 @@ import {
 } from 'lucide-react'
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { emotes, findEmote } from '../../../../packages/characters/emotes'
+import {
+  type GamepadFamily,
+  gamepadGlyph,
+  PAD_BUTTON,
+  pickActiveGamepad,
+  stickToEmoteSlot,
+} from '../../../../packages/engine/gamepad'
 import { defaults, emoteSlotCount } from '../../../../packages/progression'
 import { EmoteGlyph } from './EmoteGlyph'
 import { getEmoteVisual, isEmoteFavorited } from './locker-data'
@@ -52,13 +59,20 @@ export function EmoteWheel({
   slots,
   close,
   play,
+  pad = false,
+  padFamily = 'xbox',
 }: {
   slots: readonly (string | null)[]
   close: () => void
   play: (id: string) => void
+  pad?: boolean
+  padFamily?: GamepadFamily
 }) {
   const dialog = useRef<HTMLDivElement>(null)
   const actions = useRef({ close, play, slots })
+  const [selected, setSelected] = useState<number>(-1)
+  const selectedRef = useRef(-1)
+  selectedRef.current = selected
   actions.current = { close, play, slots }
   useEffect(() => {
     const previous = document.activeElement
@@ -81,7 +95,47 @@ export function EmoteWheel({
       }
     }
     window.addEventListener('keydown', key, true)
+
+    // Controller radial selection (LS/RS points to wedge, D-pad Left/Right steps, A plays, B/D-pad Up closes)
+    let raf = 0
+    const prevBtn = new Array<boolean>(16).fill(true)
+    const pollPad = () => {
+      raf = requestAnimationFrame(pollPad)
+      const g = pickActiveGamepad()
+      if (!g) return
+      const pressed = (i: number) => !!g.buttons[i]?.pressed
+      const edge = (i: number) => pressed(i) && !prevBtn[i]
+
+      const rSlot = stickToEmoteSlot(g.axes[2] ?? 0, g.axes[3] ?? 0, 0.35)
+      const lSlot = stickToEmoteSlot(g.axes[0] ?? 0, g.axes[1] ?? 0, 0.35)
+      const pointed = rSlot >= 0 ? rSlot : lSlot
+      if (pointed >= 0 && pointed !== selectedRef.current) {
+        setSelected(pointed)
+      } else if (edge(PAD_BUTTON.dpadRight) || edge(PAD_BUTTON.rb)) {
+        setSelected((s) => (s < 0 ? 0 : (s + 1) % emoteSlotCount))
+      } else if (edge(PAD_BUTTON.dpadLeft) || edge(PAD_BUTTON.lb)) {
+        setSelected((s) => (s < 0 ? emoteSlotCount - 1 : (s - 1 + emoteSlotCount) % emoteSlotCount))
+      }
+
+      if (edge(PAD_BUTTON.south)) {
+        const idx = selectedRef.current
+        const entry = idx >= 0 ? findEmote(actions.current.slots[idx] ?? '') : undefined
+        if (entry) {
+          actions.current.close()
+          actions.current.play(entry.id)
+          return
+        }
+      }
+      if (edge(PAD_BUTTON.east) || edge(PAD_BUTTON.dpadUp) || edge(PAD_BUTTON.menu)) {
+        actions.current.close()
+        return
+      }
+      for (let i = 0; i < Math.min(16, g.buttons.length); i++) prevBtn[i] = pressed(i)
+    }
+    raf = requestAnimationFrame(pollPad)
+
     return () => {
+      cancelAnimationFrame(raf)
       window.removeEventListener('keydown', key, true)
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus()
     }
@@ -118,7 +172,7 @@ export function EmoteWheel({
           return (
             <button
               key={i}
-              className="emote-segment"
+              className={'emote-segment' + (selected === i ? ' is-pad-selected' : '')}
               disabled={!entry}
               title={entry?.label ?? 'Assign this slot in the Locker'}
               style={{ left: 50 + 36 * Math.sin(angle) + '%', top: 50 - 36 * Math.cos(angle) + '%' }}
@@ -137,7 +191,11 @@ export function EmoteWheel({
         })}
         <button className="emote-center" onClick={close} aria-label="Close emote wheel">
           <X size={18} />
-          <span>Emotes</span>
+          <span>
+            {pad
+              ? `${gamepadGlyph('confirm', padFamily)} Play · ${gamepadGlyph('back', padFamily)}`
+              : 'Emotes'}
+          </span>
         </button>
       </div>
     </div>

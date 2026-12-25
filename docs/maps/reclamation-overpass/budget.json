@@ -1,0 +1,142 @@
+{
+  "quality": "High",
+  "textures": "full map ~146.2 MiB",
+  "peakCalls": 16,
+  "peakTris": 217608,
+  "views": [
+    {
+      "name": "0-sunset",
+      "calls": 15,
+      "triangles": 217584
+    },
+    {
+      "name": "10-south-lane",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "11-northwest",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "12-northeast",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "13-southwest",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "14-southeast",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "8-highway-sun",
+      "calls": 15,
+      "triangles": 217584
+    },
+    {
+      "name": "9-pavement",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "1-west-elysion-spawn",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "2-east-missilis-spawn",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "3-mid-goddess-monument",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "4-north-highway-cqc",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "5-south-transit-plaza",
+      "calls": 16,
+      "triangles": 217608
+    },
+    {
+      "name": "6-aerial-overview",
+      "calls": 16,
+      "triangles": 217608
+    }
+  ],
+  "walked": {
+    "checkpoints": 32,
+    "ticks": 2255,
+    "distance": 209.7,
+    "zones": [
+      "Elysion Forward Post",
+      "Collapsed Highway",
+      "Missilis Salvage Rig",
+      "Service Plaza",
+      "Fallen Goddess Mid"
+    ]
+  },
+  "matches": [
+    {
+      "score": [
+        5,
+        2
+      ],
+      "ticks": 1649,
+      "firstExit": 30,
+      "longest": 0
+    },
+    {
+      "score": [
+        5,
+        1
+      ],
+      "ticks": 1334,
+      "firstExit": 30,
+      "longest": 0
+    },
+    {
+      "score": [
+        2,
+        5
+      ],
+      "ticks": 1741,
+      "firstExit": 28,
+      "longest": 0
+    },
+    {
+      "score": [
+        2,
+        5
+      ],
+      "ticks": 1841,
+      "firstExit": 31,
+      "longest": 0
+    }
+  ],
+  "zones": [
+    {
+      "Elysion Forward Post": 151,
+      "Collapsed Highway": 45,
+      "Service Plaza": 50,
+      "Fallen Goddess Mid": 70
+    },
+    {
+      "Missilis Salvage Rig": 144,
+      "Fallen Goddess Mid": 160,
+      "Collapsed Highway": 9,
+      "Service Plaza": 3
+    }
+  ]
+}

@@ -8,6 +8,13 @@ export const rules = {
     players: 4,
     maps: zombieMapNames,
   },
+  duel: {
+    name: '1v1 Duel',
+    seconds: 60,
+    target: 5,
+    players: 2,
+    maps: ['Reclamation Overpass'],
+  },
 }
 export type Mode = keyof typeof rules
 export interface MatchOptions {

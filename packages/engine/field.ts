@@ -8,6 +8,7 @@ import type { MatchEmote } from '../networking/protocol'
 import type { Profile } from '../progression'
 import { Impacts } from '../rendering/impacts'
 import { MuzzleLights } from '../rendering/lighting'
+import { WorldPost } from '../rendering/world-post'
 import { clear, sight } from '../simulation/arena'
 import { isCoin } from '../simulation/coin'
 import { theaterLane } from '../simulation/entrance'
@@ -21,7 +22,6 @@ import { FieldActors } from './field-actors'
 import { FieldEffects } from './field-effects'
 import { FieldMarkers } from './field-markers'
 import type { Controls } from './input'
-import { fieldLight } from './lighting'
 import type { Perf } from './perf'
 import { cosmetic, disposeTree } from './stage'
 import { station } from './stations'
@@ -32,9 +32,9 @@ const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
 export class Field {
   scene = new T.Scene()
   cam = new T.PerspectiveCamera(43, 1, 0.15, 500)
-  private sun: T.DirectionalLight
   private mapTextures = ''
   private readonly environment: ReturnType<typeof createArena>
+  private readonly post = new WorldPost()
   private readonly view = new Viewmodel()
   private readonly muzzle = new T.Vector3()
   private readonly actors: FieldActors
@@ -57,24 +57,18 @@ export class Field {
     private prefs: Profile,
     private controls: Controls,
   ) {
-    this.sun = fieldLight(this.scene, prefs)
     this.drops = dropDisplay(this.scene)
     paintAmmo(this.scene, s)
     this.impacts = new Impacts(prefs.quality < 2 ? 64 : 160)
     this.lights = new MuzzleLights(this.scene, slot, this.impacts, s.map)
     this.scene.add(this.impacts.batch)
-    this.environment = createArena(this.scene, s, prefs.quality, this.lights)
+    this.environment = createArena(this.scene, s, prefs.quality, this.lights, prefs)
     this.actors = new FieldActors(this.scene)
     this.markers = new FieldMarkers(this.scene)
     this.effects = new FieldEffects(this.scene)
-    this.scene.add(this.sun.target, this.shots.pool)
+    this.scene.add(this.shots.pool)
     this.fx = cosmetic(prefs)
     this.scene.add(this.fx)
-    const a = this.sun.shadow.camera
-    a.left = a.bottom = -16
-    a.right = a.top = 16
-    a.far = 60
-    a.updateProjectionMatrix()
     for (const [index, q] of s.stations.entries()) {
       if (isCoin(s) || q.chalkHeight) continue
       if (isKino(s) && (q.kind === 'kino' || q.kind === 'door' || q.kind === 'bench')) continue
@@ -83,6 +77,11 @@ export class Field {
       this.stations.push({ index, detail })
       this.scene.add(detail.group)
     }
+  }
+
+  setGraphics(prefs: Profile) {
+    this.prefs = prefs
+    this.environment.setGraphics(prefs)
   }
 
   actor(id: number, character: string, infected: boolean) {
@@ -325,8 +324,6 @@ export class Field {
     )
     this.environment.update(this.prefs.motion ? t : 0, this.cam, s)
     this.actors.syncFirstPersonHidden(me.id, fp, this.cam)
-    this.sun.position.set(me.x + 8, 16 + me.deck, me.z + 9)
-    this.sun.target.position.set(me.x, me.deck, me.z)
     this.fx.position.set(me.x, h, me.z)
     this.fx.visible = me.hp > 0 && !fp
     for (const p of s.players) {
@@ -350,28 +347,12 @@ export class Field {
         a.root.position.x += p.aimX * lean
         a.root.position.z += p.aimZ * lean
       }
-      const infected = p.team > 0
-      const attacking = infected ? p.interacting > 0 || p.cooldown > 0.82 : p.cooldown > 0.04
-      const pace = Math.hypot(p.vx, p.vz)
-      const walking = inbound || p.crouching || p.walking || pace < 2.6
-      if (!actorEmoting)
-        a.play(
-          p.hp <= 0 ? 'death' : attacking ? 'shot' : pace > 0.15 ? (walking ? 'walk' : 'run') : 'idle',
-        )
-      if (!infected)
-        a.setTimeScale(
-          attacking || p.hp <= 0 || pace <= 0.15
-            ? 1
-            : T.MathUtils.clamp(pace / (walking ? 2.4 : 5.6), 0.78, 1.4),
-        )
-      a.update(dt)
-      this.actors.updateEquipment(p.id)
+      this.actors.animate(p, a, dt, Boolean(inbound), actorEmoting)
     }
     this.actors.updateRemoteFlashes(
       s,
       me.id,
       fp,
-      dt,
       this.cam,
       this.prefs.reducedFlashes || !this.prefs.motion,
     )
@@ -403,7 +384,7 @@ export class Field {
     }
     try {
       perf?.beginDraw()
-      r.render(this.scene, this.cam)
+      this.post.render(r, this.scene, this.cam, this.prefs, dt)
       if (showWeapon && !posing) this.view.render(r)
       if (import.meta.env?.DEV && r.domElement.dataset.mapTextures !== this.mapTextures)
         r.domElement.dataset.mapTextures = this.mapTextures
@@ -417,6 +398,7 @@ export class Field {
     this.stopEmote()
     for (const slot of this.sharedEmotes.keys()) this.clearSharedEmote(slot)
     this.disposed = true
+    this.post.dispose()
     this.view.dispose()
     this.lights.dispose()
     this.environment.dispose()

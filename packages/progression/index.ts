@@ -1,9 +1,10 @@
 import { defaultZombieMap, isZombieMap } from '../simulation/maps'
 import type { Mode } from '../simulation/types'
+import { graphicsPreset, sanitizeGraphics } from './graphics'
 import { type HudLayout, sanitizeHudLayout } from './layout'
 
+export * from './graphics'
 export * from './layout'
-export const qualities = ['Performance', 'Low', 'Medium', 'High', 'Ultra', 'Custom']
 export const bindings = {
   left: 'KeyA',
   right: 'KeyD',
@@ -47,9 +48,7 @@ export const defaults = {
   owned: ['None', 'Starlight'],
   claimed: [] as string[],
   adaptive: true,
-  quality: 3,
-  resolution: 1,
-  shadows: true,
+  ...graphicsPreset(3),
   motion: true,
   shake: true,
   reducedFlashes: false,
@@ -63,6 +62,12 @@ export const defaults = {
   bindings,
   hudLayout: {} as HudLayout,
   sensitivity: 1,
+  gamepadSensitivity: 1,
+  gamepadDeadzone: 0.14,
+  gamepadVibration: true,
+  gamepadLayout: 'default' as 'default' | 'tactical',
+  gamepadPrompts: 'auto' as 'auto' | 'xbox' | 'playstation' | 'nintendo',
+  gamepadAimAssist: true,
   fov: 74,
   bob: true,
   invert: false,
@@ -91,9 +96,9 @@ export function sanitizeProfile(data: unknown): Profile {
         return typeof id === 'string' && /^[a-z0-9_-]{1,100}$/i.test(id) ? id : null
       })
     : defaultEmoteSlots.slice()
-  const mode: Mode = 'zombies'
+  const mode: Mode = raw.mode === 'duel' ? 'duel' : 'zombies'
   const rawMap = mode === 'zombies' && merged.map === 5 ? 1 : merged.map
-  const map = isZombieMap(rawMap) ? rawMap : defaultZombieMap
+  const map = mode === 'duel' ? 0 : isZombieMap(rawMap) ? rawMap : defaultZombieMap
   const uniq = (list: unknown) =>
     Array.isArray(list) ? [...new Set(list.filter((v): v is string => typeof v === 'string'))] : []
   const owned = [...new Set([...defaults.owned, ...uniq(raw.owned)])]
@@ -119,10 +124,30 @@ export function sanitizeProfile(data: unknown): Profile {
   const brightness = Number.isFinite(raw.brightness)
     ? Math.min(1.6, Math.max(0.75, merged.brightness))
     : 1
+  const gamepadSensitivity = Number.isFinite(raw.gamepadSensitivity)
+    ? Math.min(2.5, Math.max(0.25, merged.gamepadSensitivity))
+    : defaults.gamepadSensitivity
+  const gamepadDeadzone = Number.isFinite(raw.gamepadDeadzone)
+    ? Math.min(0.35, Math.max(0.05, merged.gamepadDeadzone))
+    : defaults.gamepadDeadzone
+  const gamepadLayout = raw.gamepadLayout === 'tactical' ? 'tactical' : 'default'
+  const gamepadPrompts =
+    raw.gamepadPrompts === 'xbox' ||
+    raw.gamepadPrompts === 'playstation' ||
+    raw.gamepadPrompts === 'nintendo'
+      ? raw.gamepadPrompts
+      : 'auto'
   return {
     ...merged,
+    ...sanitizeGraphics(raw),
     emoteSlots,
     brightness,
+    gamepadSensitivity,
+    gamepadDeadzone,
+    gamepadVibration: raw.gamepadVibration !== false,
+    gamepadLayout,
+    gamepadPrompts,
+    gamepadAimAssist: raw.gamepadAimAssist !== false,
     reducedFlashes: raw.reducedFlashes === true,
     mode,
     map,
@@ -179,7 +204,7 @@ export function isTouchDevice() {
   )
 }
 export function deviceDefaults(touch = isTouchDevice()): Profile {
-  return touch ? { ...defaults, quality: 1, resolution: 0.68, shadows: false } : defaults
+  return touch ? { ...defaults, ...graphicsPreset(1) } : defaults
 }
 export function read(): Profile {
   const fallback = deviceDefaults()

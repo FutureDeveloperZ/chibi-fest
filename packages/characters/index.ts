@@ -1,7 +1,9 @@
 import type { AnimationClip } from 'three'
 import { type AnimationAction, AnimationMixer, Box3, Group, LoopOnce, Mesh } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { aimHead, movingShot } from './moving-shot'
 import { readPack, releaseSkeleton } from './pack'
+import { riflePose } from './rifle-pose'
 import { bindSharedSkeleton } from './shared-skeleton'
 
 export { default as roster } from './roster.json'
@@ -44,12 +46,20 @@ function instantiate(id: string, source: Source, release: () => void) {
     talk_1: 'talk_2',
     talk_2: 'talk_1',
   }
+  let rifle: ReturnType<typeof riflePose> | null
+  let gaze: ReturnType<typeof aimHead> | undefined
+  let upper: ReturnType<typeof movingShot> | undefined
   let action: AnimationAction | undefined
   let activeMotion = idle
   let activeName = 'idle'
   let defaultWeaponHidden = false
   let target = 0
   let disposed = false
+  function restorePose() {
+    gaze?.restore()
+    rifle?.restore()
+    upper?.restore()
+  }
   function applyVisibility() {
     const hidePropForClip =
       activeName.startsWith('talk') || activeName === 'portrait' || activeName === 'dance'
@@ -71,6 +81,7 @@ function instantiate(id: string, source: Source, release: () => void) {
       }
       return
     }
+    restorePose()
     const next = mixer.clipAction(motion.clip).reset()
     if (name === 'death' && motion !== idle) {
       next.setLoop(LoopOnce, 1)
@@ -92,6 +103,15 @@ function instantiate(id: string, source: Source, release: () => void) {
   rig.traverseVisible((node) => {
     if (node instanceof Mesh) bounds.expandByObject(node, true)
   })
+  // Some idle clips park a prop far below the feet, even inside a merged
+  // skin. The Bip001 floor is y=0. A parked prop must not shrink the actor.
+  if (bounds.min.y < -0.25 && sharedSkeleton.leftFoot && sharedSkeleton.rightFoot) {
+    const floor = Math.min(
+      sharedSkeleton.leftFoot.node.matrixWorld.elements[13],
+      sharedSkeleton.rightFoot.node.matrixWorld.elements[13],
+    )
+    if (Math.abs(floor) < 0.4) bounds.min.y = 0
+  }
   const height = bounds.max.y - bounds.min.y
   if (!(height > 0)) throw Error('Invalid character bounds')
   const scale = 2 / height
@@ -117,14 +137,29 @@ function instantiate(id: string, source: Source, release: () => void) {
       if (disposed) return
       mixer.timeScale = scale
     },
-    update(dt: number) {
+    update(dt: number, shotAge = Infinity, aimPitch?: number, riflePitch?: number) {
       if (disposed) return
+      restorePose()
       const delta = target - rig.rotation.y
       rig.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-22 * dt))
       mixer.update(dt)
+      if (shotAge < 0.45 && !upper && sharedSkeleton.spine) {
+        const shot = source.motion('shot') ?? source.motion('cover_shot')
+        if (shot) upper = movingShot(rig, sharedSkeleton.spine.node, shot)
+      }
+      upper?.apply(shotAge, dt)
+      if (riflePitch !== undefined) {
+        if (rifle === undefined) rifle = riflePose(root, sharedSkeleton) ?? null
+        rifle?.apply(riflePitch)
+      }
+      if (aimPitch !== undefined && sharedSkeleton.head) {
+        gaze ??= aimHead(root, sharedSkeleton.head.node)
+        gaze.apply(aimPitch)
+      }
     },
     playDance(clip: AnimationClip, elapsed = 0) {
       if (disposed) return
+      restorePose()
       const next = mixer.clipAction(clip).reset()
       next.setLoop(LoopOnce, 1)
       next.time = Math.min(elapsed, clip.duration)

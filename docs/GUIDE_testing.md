@@ -12,6 +12,9 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 | `npm run test:multiplayer` | Loopback rooms, co-op revives and network playback |
 | `node --import tsx tools/party-check.ts` | Two real browser clients join a loopback room (preview on port 5188), down/revive a teammate and verify cleanup |
 | `npm run test:textures` | Full vs half environment texture requests and VRAM estimates (desktop + touch) |
+| `npm run test:lighting` | Live shader, shadow, fog, HDRI, reflection, tone-mapping, bloom and motion-blur checks across all three maps (`tools/testing/world-graphics.mjs`) |
+| `npx tsx tools/duel/check.mjs` | Reclamation Overpass GLB probes (`tools/duel/probes.mjs`), bot routes (`tools/duel/routes.mjs`), built plan and 14-view High photo sweep |
+| `node tools/testing/rifle-grid.mjs` | AR running-fire comparison across the roster in Chromium. Add `--video` to record each page with FFmpeg. |
 | `npm run test:visual` | Fixed camera spawn, wall, flash and recovery in Chromium |
 | `npm run test:e2e` | Lobby, solo practice and visual suites |
 | `node tools/check.mjs --budget` | Low phone-size draw-call (`≤ 500`) and triangle (`≤ 230k`) sweep |
@@ -33,6 +36,7 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 - `tools/testing/routes.ts` writes per-floor breach density SVGs and timing JSON under `.cache/rewrite/routes/`, verifying zombie chase routes and reversible 0.5 m survivor grid walks with doors open.
 - `tools/testing/views.mjs` compares fixed views against saved PNGs (mean absolute RGB error < 7), verifies reduced flash intensity, settled bullet-mark pixel visibility (`≥ 8` changed pixels in 160×160 center crop), production floor-mask intersections and the Sports Book diagonal view.
 - `tests/character-visuals.test.ts` loads Rapi's Red Flavor outfit and checks custom emotes preserve lobby idle mesh visibility including hidden props.
+- `tools/testing/rifle-grid.js` (`pageGrid`) compares each outfit against a separate runner at the same speed for 72 simulation ticks. Open the generated index page in `artifacts/rifle-grid/` to search the side-by-side sheets. Mark tiles as Odd and filter to compare those outfits together. Hip travel is peak to peak in centimeters. The check also tests barrel direction, muzzle position, gaze and grip where the rig has those joints. Mechanical rigs without the shared chest are marked MECH.
 - `npm run test:weapons` covers panel-corner decal bounds, competing surfaces, clock-reset expiry, close-wall muzzle flash placement, PCM clips, Vorbis take headers and repeat prevention.
 
 ## Room tour (`npm run test:tour`)

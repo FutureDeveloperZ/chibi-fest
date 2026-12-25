@@ -56,12 +56,12 @@
   width: 1.35em;
   height: 1.35em;
 }
-.emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible) {
+.emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible, .is-pad-selected) {
   background: #65dcee;
   color: #071b30;
   outline: 2px solid white;
 }
-.emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible) kbd {
+.emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible, .is-pad-selected) kbd {
   color: inherit;
 }
 .emote-overlay .emote-center {

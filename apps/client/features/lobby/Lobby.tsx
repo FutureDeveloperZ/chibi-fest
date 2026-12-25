@@ -28,6 +28,7 @@ import {
 import { useEffect, useState } from 'react'
 import { versionedAsset } from '../../../../packages/assets/version'
 import { roster } from '../../../../packages/characters'
+import { type GamepadFamily, gamepadGlyph } from '../../../../packages/engine/gamepad'
 import type { Room } from '../../../../packages/networking'
 import { lineup } from '../../../../packages/plaza/layout'
 import { rules } from '../../../../packages/simulation/types'
@@ -58,23 +59,26 @@ export type LobbyProps = MenuProps & {
   inActivity?: boolean
   loginDiscord?: () => void
   logoutDiscord?: () => void
+  pad?: boolean
+  padFamily?: GamepadFamily
 }
 
-function PopupMenu({
-  pop,
-  page,
-  open,
-  p,
-  patch,
-  go,
-  status,
-  emote,
-  cloud,
-  syncState,
-  inActivity,
-  loginDiscord,
-  logoutDiscord,
-}: LobbyProps) {
+function PopupMenu(props: LobbyProps) {
+  const {
+    pop,
+    page,
+    open,
+    p,
+    patch,
+    go,
+    status,
+    emote,
+    cloud,
+    syncState,
+    inActivity,
+    loginDiscord,
+    logoutDiscord,
+  } = props
   useEffect(() => {
     if (!pop || pop === 'emotes') return
     const outside = (e: PointerEvent) => {
@@ -83,7 +87,16 @@ function PopupMenu({
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
   }, [pop, open])
-  if (pop === 'emotes') return <EmoteWheel slots={p.emoteSlots} close={() => open('')} play={emote} />
+  if (pop === 'emotes')
+    return (
+      <EmoteWheel
+        slots={p.emoteSlots}
+        close={() => open('')}
+        play={emote}
+        pad={!!props.pad}
+        padFamily={props.padFamily}
+      />
+    )
   if (!pop) return null
   return (
     <div className={'popup pop-' + pop} role="dialog" aria-label={pop}>
@@ -202,6 +215,7 @@ export function LobbyHeader(props: LobbyProps) {
           </i>
         </button>
         <nav aria-label="Main navigation">
+          {props.pad && <kbd className="nav-bumper">{gamepadGlyph('prevTab', props.padFamily)}</kbd>}
           {tabs.map(([n, Icon]) => (
             <button
               className={page === n ? 'selected' : ''}
@@ -213,6 +227,7 @@ export function LobbyHeader(props: LobbyProps) {
               {n}
             </button>
           ))}
+          {props.pad && <kbd className="nav-bumper">{gamepadGlyph('nextTab', props.padFamily)}</kbd>}
         </nav>
         <div className="tools">
           <button
@@ -493,7 +508,7 @@ function Queue({ p, room, patch, go, play, ready, leave }: LobbyProps) {
 // The six starter outfits are included with the offline game.
 const starters = roster.filter((c) => /^c0(10|11|12|13|20|22)_00$/.test(c.id))
 const outfits = [...starters, ...roster.filter((c) => !starters.includes(c) && !/^C\d+$/.test(c.name))]
-function Operator({ p, patch, open, pop, go, room }: LobbyProps) {
+function Operator({ p, patch, open, pop, go, room, pad, padFamily }: LobbyProps) {
   const hero = getChar(room?.players.find((m) => m.slot === room.self)?.character ?? p.character)
   const rotate = (step: number) => {
     const list = navigator.onLine ? outfits : starters
@@ -528,7 +543,7 @@ function Operator({ p, patch, open, pop, go, room }: LobbyProps) {
           onClick={() => open(pop === 'emotes' ? '' : 'emotes')}
         >
           <Smile />
-          Emote<kbd>B</kbd>
+          Emote<kbd>{pad ? gamepadGlyph('skill', padFamily) : 'B'}</kbd>
         </button>
         <button title="Party members" onClick={() => go('Social')}>
           <Users />

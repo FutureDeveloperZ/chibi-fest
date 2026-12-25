@@ -11,20 +11,23 @@ import {
   Skull,
   Sparkles,
   Star,
+  Swords,
   Timer,
   Zap,
 } from 'lucide-react'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { versionedAsset } from '../../../../packages/assets/version'
+import { type GamepadFamily, gamepadGlyph } from '../../../../packages/engine/gamepad'
 import { type HudLayout, hudBindings } from '../../../../packages/progression/layout'
 import { coinFloor, isCoin } from '../../../../packages/simulation/coin'
 import { chips, coinPrompt } from '../../../../packages/simulation/coin-actions'
+import { duelWeaponNames } from '../../../../packages/simulation/duel'
 import { powerName } from '../../../../packages/simulation/kino'
 import { devicePrompt } from '../../../../packages/simulation/kino-actions'
 import { riding } from '../../../../packages/simulation/lift'
 import { rescue, reviveTarget, reviveTime } from '../../../../packages/simulation/revive'
 import { maxUpgradeTier, reloadTime, upgradeLevel } from '../../../../packages/simulation/roster'
-import type { Match, Player, Station } from '../../../../packages/simulation/types'
+import { type Match, type Player, rules, type Station } from '../../../../packages/simulation/types'
 import { nearStation, stationCost, waveSize } from '../../../../packages/simulation/zombies'
 import { getChar } from '../lobby/menu'
 import { bearing, location, Radar } from './TacticalMap'
@@ -39,6 +42,7 @@ type HUDProps = {
   reloadKey: string
   swapKey: string
   pad: boolean
+  padFamily?: GamepadFamily
   toggle: () => void
   pause: () => void
   onInteract?: (active: boolean) => void
@@ -96,11 +100,50 @@ function Round({ round }: { round: number }) {
 }
 
 export function matchTime(s: Match) {
-  const seconds = Math.floor(s.tick / 60)
+  const seconds = s.mode === 'duel' ? Math.max(0, Math.ceil(s.time)) : Math.floor(s.tick / 60)
   return [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':')
 }
 const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+function DuelScoreboard({ s, me, layout }: Pick<HUDProps, 's' | 'me' | 'layout'>) {
+  const myTeam = me.team === 1 ? 1 : 0
+  const oppTeam = myTeam === 1 ? 0 : 1
+  const myScore = s.scores[myTeam] ?? 0
+  const oppScore = s.scores[oppTeam] ?? 0
+  const target = rules.duel.target
+  const weaponLabel = duelWeaponNames[me.weapon] ?? me.weapon
+  return (
+    <div className="z-navigation duel-nav" {...hudBindings(layout, 'nav')}>
+      <div className="duel-scoreboard" role="status" aria-label="1v1 Duel scoreboard">
+        <div className="duel-side duel-side-me">
+          <span className="duel-tag">YOU</span>
+          <div className="duel-pips" aria-hidden="true">
+            {Array.from({ length: target }, (_, i) => (
+              <i key={i} className={i < myScore ? 'won' : ''} />
+            ))}
+          </div>
+          <b className="duel-score">{myScore}</b>
+        </div>
+        <div className="duel-center">
+          <small>
+            <Swords size={12} /> ROUND {s.round}
+          </small>
+          <span className="duel-weapon-pill">{weaponLabel}</span>
+        </div>
+        <div className="duel-side duel-side-opp">
+          <b className="duel-score">{oppScore}</b>
+          <div className="duel-pips" aria-hidden="true">
+            {Array.from({ length: target }, (_, i) => (
+              <i key={i} className={i < oppScore ? 'won' : ''} />
+            ))}
+          </div>
+          <span className="duel-tag">OPP</span>
+        </div>
+      </div>
+    </div>
+  )
+}
 function Heading({ s, me, layout }: Pick<HUDProps, 's' | 'me' | 'layout'>) {
+  if (s.mode === 'duel') return <DuelScoreboard s={s} me={me} layout={layout} />
   const degrees = bearing(me)
   const center = Math.round(degrees / 15)
   const total = waveSize(s)
@@ -155,7 +198,15 @@ function Heading({ s, me, layout }: Pick<HUDProps, 's' | 'me' | 'layout'>) {
   )
 }
 
-function SquadMember({ player, local }: { player: Player; local: boolean }) {
+function SquadMember({
+  player,
+  local,
+  showPoints = true,
+}: {
+  player: Player
+  local: boolean
+  showPoints?: boolean
+}) {
   const points = player.points
   const last = useRef(points)
   const [delta, showDelta] = useState(0)
@@ -190,18 +241,20 @@ function SquadMember({ player, local }: { player: Player; local: boolean }) {
       </span>
       <div className="z-readout">
         <div className="z-score">
-          <span className="z-points" aria-label={points + ' points'}>
-            <svg viewBox="0 0 26 26" aria-hidden="true">
-              <path
-                d="M16 1 25 12 16 24H8L1 14 9 1Z"
-                fill="#281e17"
-                stroke="#ffde81"
-                strokeWidth="1.5"
-              />
-              <path d="M17 0 5 15H12L9 26 21 10H14Z" fill="currentColor" />
-            </svg>
-            {points}
-          </span>
+          {showPoints && (
+            <span className="z-points" aria-label={points + ' points'}>
+              <svg viewBox="0 0 26 26" aria-hidden="true">
+                <path
+                  d="M16 1 25 12 16 24H8L1 14 9 1Z"
+                  fill="#281e17"
+                  stroke="#ffde81"
+                  strokeWidth="1.5"
+                />
+                <path d="M17 0 5 15H12L9 26 21 10H14Z" fill="currentColor" />
+              </svg>
+              {points}
+            </span>
+          )}
           {local ? (
             <span className="z-kills" aria-label={player.kills + ' eliminations'}>
               <Skull />
@@ -236,7 +289,7 @@ function SquadMember({ player, local }: { player: Player; local: boolean }) {
           </div>
         )}
       </div>
-      {!!delta && (
+      {showPoints && !!delta && (
         <span className={'z-change' + (delta < 0 ? ' spend' : '')} key={points}>
           {delta > 0 ? '+' : ''}
           {delta}
@@ -247,9 +300,10 @@ function SquadMember({ player, local }: { player: Player; local: boolean }) {
 }
 
 function Vitals({ s, me, layout }: Pick<HUDProps, 's' | 'me' | 'layout'>) {
+  const duel = s.mode === 'duel'
   return (
     <div className="z-vitals health" {...hudBindings(layout, 'vitals')}>
-      {s.humans > 1 && (
+      {!duel && s.humans > 1 && (
         <div className="z-squad" {...hudBindings(layout, 'squad')}>
           {s.players
             .slice(0, s.humans)
@@ -259,7 +313,7 @@ function Vitals({ s, me, layout }: Pick<HUDProps, 's' | 'me' | 'layout'>) {
             ))}
         </div>
       )}
-      <SquadMember player={me} local />
+      <SquadMember player={me} local showPoints={!duel} />
     </div>
   )
 }
@@ -561,11 +615,13 @@ function ReviveRing({ progress }: { progress: number }) {
 }
 
 export function ZombieHUD(props: HUDProps) {
-  const { s, me, pad, toggle, pause, layout } = props
-  const travel = s.lift?.trip && riding(s, me.id)
-  const helper = me.downed
-    ? s.players.slice(0, s.humans).find((p) => p.reviveTarget === me.id && p.reviveTicks > 0)
-    : undefined
+  const { s, me, pad, padFamily = 'xbox', toggle, pause, layout } = props
+  const duel = s.mode === 'duel'
+  const travel = !duel && s.lift?.trip && riding(s, me.id)
+  const helper =
+    !duel && me.downed
+      ? s.players.slice(0, s.humans).find((p) => p.reviveTarget === me.id && p.reviveTicks > 0)
+      : undefined
   const objective = me.downed
     ? 'Downed · ' + Math.ceil(me.downed) + 's to bleed out'
     : me.boothUntil
@@ -573,11 +629,13 @@ export function ZombieHUD(props: HUDProps) {
       : travel
         ? 'Lift · ' + coinFloor(s.lift!.trip!.to)
         : s.phase === 'break'
-          ? 'Round ' + s.round + ' in ' + Math.ceil(s.time) + 's'
+          ? duel
+            ? 'Next round starting...'
+            : 'Round ' + s.round + ' in ' + Math.ceil(s.time) + 's'
           : null
   return (
     <>
-      <Radar s={s} me={me} pad={pad} toggle={toggle} layout={layout} />
+      <Radar s={s} me={me} pad={pad} padFamily={padFamily} toggle={toggle} layout={layout} />
       <Heading s={s} me={me} layout={layout} />
       <div className="z-tools" {...hudBindings(layout, 'tools')}>
         <div className="z-clock">
@@ -585,15 +643,15 @@ export function ZombieHUD(props: HUDProps) {
           <time>{matchTime(s)}</time>
           <button aria-label="Pause" title="Pause" className="pause" onClick={pause}>
             <Pause fill="currentColor" />
-            <kbd>{pad ? 'Menu' : 'Esc'}</kbd>
+            <kbd>{pad ? gamepadGlyph('pause', padFamily) : 'Esc'}</kbd>
           </button>
         </div>
-        <Round round={s.round} />
+        {!duel && <Round round={s.round} />}
       </div>
       <Vitals s={s} me={me} layout={layout} />
       <Loadout {...props} />
-      <Effects s={s} me={me} layout={layout} />
-      <Prompt {...props} />
+      {!duel && <Effects s={s} me={me} layout={layout} />}
+      {!duel && <Prompt {...props} />}
       {objective && (
         <div className={'objective z-status' + (me.downed ? ' z-bleedout' : '')} role="status">
           {objective}

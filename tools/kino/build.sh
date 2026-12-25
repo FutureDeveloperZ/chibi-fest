@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+if [[ "${1:-}" == "--overpass-probes" ]]; then
+    node tools/lighting/materials.mjs --overpass-probes
+    exit
+fi
+if [[ "${1:-}" == "--materials-only" ]]; then
+    node tools/lighting/materials.mjs
+    exit
+fi
 if [[ " $* " == *" --export-only "* ]]; then
     blender -b artifacts/kino/Kino.blend --python-exit-code 1 -P tools/kino/build.py -- --export-only
 else

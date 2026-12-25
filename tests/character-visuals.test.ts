@@ -10,6 +10,8 @@ import {
 import { type Character, isDefaultWeaponMesh, loadCharacter } from '../packages/characters/index'
 import { bindSharedSkeleton } from '../packages/characters/shared-skeleton'
 import { isMassProducedVariant, withZombieShuffle } from '../packages/characters/zombie-shuffle'
+import { FieldActors } from '../packages/engine/field-actors'
+import { createMatch } from '../packages/simulation/index'
 import type { Weapon } from '../packages/simulation/types'
 import { massProduced } from '../packages/simulation/zombies'
 
@@ -607,17 +609,20 @@ test('shared joint bindings resolve original rig names and preserve the rest pos
   hips.name = 'Bip001 Pelvis'
   rig.add(hips)
   hips.add(arm)
+  const head = new T.Group()
+  head.name = 'Bone_Head' // K - Undercover
+  hips.add(head)
 
   const joints = bindSharedSkeleton(rig)
   assert.equal(joints.leftUpperArm?.node, arm)
   assert.equal(joints.hips?.node, hips)
+  assert.equal(joints.head?.node, head)
   assert.equal(joints.leftThigh, undefined)
   arm.rotation.z = 0.5
   assert.deepEqual(joints.leftUpperArm?.restRotation.toArray(), rest.toArray())
 })
 
-test("custom emotes preserve the lobby outfit's mesh visibility", async (t) => {
-  const id = 'c016_01'
+async function loadTestActor(t: test.TestContext, id: string) {
   // Geometry and clip metadata are real. Textures only need a bitmap stub in Node.
   t.mock.method(
     globalThis,
@@ -635,6 +640,11 @@ test("custom emotes preserve the lobby outfit's mesh visibility", async (t) => {
 
   const actor = await loadCharacter(id)
   t.after(() => actor.dispose())
+  return actor
+}
+
+test("custom emotes preserve the lobby outfit's mesh visibility", async (t) => {
+  const actor = await loadTestActor(t, 'c016_01')
   const visibility = () => {
     const meshes: Record<string, boolean> = {}
     actor.rig.traverse((node) => {
@@ -671,3 +681,206 @@ test('pistol lowers the support arm and a rifle swap restores its animated pose'
   cache.dispose()
   actor.dispose()
 })
+
+test('a burst layers the shot over the same running stride and releases cleanly', async (t) => {
+  const actor = await loadTestActor(t, 'c010_00')
+  const reference = await loadCharacter(actor.id)
+  const actors = new FieldActors(new T.Scene())
+  t.after(() => {
+    actors.dispose()
+    reference.dispose()
+  })
+  const p = createMatch().players[0]
+  p.vz = 5.6
+  const dt = 1 / 60
+  for (let frame = 0; frame < 90; frame++) {
+    p.cooldown = frame >= 15 && frame < 60 ? (15 - (frame % 15)) * dt : 0
+    if (p.cooldown === 0.25) p.ammo--
+    actors.animate(p, actor, dt, false, false)
+    reference.play('run')
+    reference.update(dt)
+    assert.equal(actor.currentClip(), 'run')
+    for (const key of ['leftFoot', 'rightFoot'] as const) {
+      const foot = actor.sharedSkeleton[key]!.node.getWorldPosition(new T.Vector3())
+      const expected = reference.sharedSkeleton[key]!.node.getWorldPosition(new T.Vector3())
+      assert.ok(foot.distanceTo(expected) < 1e-5)
+    }
+    const upper = actor.sharedSkeleton.chest!.node.getWorldPosition(new T.Vector3())
+    const baseline = reference.sharedSkeleton.chest!.node.getWorldPosition(new T.Vector3())
+    if (frame === 22) assert.ok(upper.distanceTo(baseline) > 0.04)
+    if (frame === 89) assert.ok(upper.distanceTo(baseline) < 1e-5)
+  }
+  p.vz = 0
+  p.cooldown = 0.25
+  actors.animate(p, actor, dt, false, false)
+  assert.equal(actor.currentClip(), 'shot')
+  actor.play('talk_idle')
+  actors.animate(p, actor, dt, false, true)
+  assert.equal(actor.currentClip(), 'talk_idle')
+})
+
+test('a running pistol grip follows the palm, recoils and swings the free arm opposite the leg', async (t) => {
+  const actor = await loadTestActor(t, 'c010_00')
+  const cache = new WeaponPropCache(async (w) => makeWeaponScene(w).group)
+  const eq = createEquippedItem(actor, cache)
+  t.after(() => {
+    eq.dispose()
+    cache.dispose()
+  })
+  eq.sync({ weapon: 'HG' })
+  await cache.acquire('HG').then((asset) => asset.release())
+  actor.play('run')
+  actor.root.rotation.y = 1.3
+  actor.root.scale.setScalar(0.82)
+  const joints = actor.sharedSkeleton
+  const local = (bone: T.Object3D) => actor.root.worldToLocal(bone.getWorldPosition(new T.Vector3()))
+  const mount = actor.root.getObjectByName('equipped_weapon_mount')!
+  const reach: number[] = []
+  const pitch: number[] = []
+  for (let i = 0; i < 66; i++) {
+    eq.sync({ weapon: 'HG' })
+    const age = (i % 15) / 60
+    actor.update(1 / 60, age)
+    eq.update(age)
+    if (i < 20) continue
+    const wrist = local(joints.rightHand!.node)
+    const forward = new T.Vector3(0, 0, -1).applyQuaternion(mount.quaternion)
+    assert.ok(wrist.x < -0.04 && wrist.z > local(joints.rightUpperArm!.node).z + 0.26)
+    assert.ok(forward.z > 0.97)
+    assert.ok(mount.position.clone().sub(wrist).dot(forward) > 0.035)
+    const finger = new T.Vector3(1, 0, 0)
+      .applyQuaternion(joints.rightHand!.node.getWorldQuaternion(new T.Quaternion()))
+      .applyQuaternion(actor.root.quaternion.clone().invert())
+    assert.ok(finger.dot(forward) > 0.999)
+    const muzzle = new T.Vector3()
+    assert.ok(eq.getMuzzleWorldPosition(muzzle))
+    const tip = actor.root.worldToLocal(muzzle).sub(mount.position)
+    assert.ok(tip.dot(forward) > 0.36)
+    pitch.push(forward.y)
+    const step = local(joints.rightFoot!.node).z - local(joints.leftFoot!.node).z
+    const swing = local(joints.leftHand!.node).z - local(joints.leftUpperArm!.node).z
+    if (Math.abs(step) > 0.55) reach.push(Math.sign(step) * swing)
+  }
+  assert.ok(reach.length > 10 && Math.min(...reach) > 0.05)
+  assert.ok(Math.max(...pitch) - Math.min(...pitch) > 0.05)
+  eq.sync({ weapon: 'HG' })
+  actor.update(1 / 60, 0)
+  eq.update(0, 0.3)
+  const aimed = new T.Vector3(0, 0, -1).applyQuaternion(mount.quaternion)
+  assert.ok(Math.abs(aimed.y - Math.sin(0.3)) < 1e-5)
+  eq.sync({ weapon: null, visible: false })
+  assert.equal(mount.parent, null)
+})
+
+test('survivor gaze stays down the firing line throughout moving and standing bursts', async (t) => {
+  const actor = await loadTestActor(t, 'c010_00')
+  const actors = new FieldActors(new T.Scene())
+  t.after(() => actors.dispose())
+  const p = createMatch().players[0]
+  const head = actor.sharedSkeleton.head!.node
+  const left = head.getObjectByName('eyeL_bone01')!
+  const right = head.getObjectByName('eyeR_bone01')!
+  for (let i = 0; i < 92; i++) {
+    actor.root.rotation.y = 1.4 + i / 50
+    p.vz = i < 57 ? 5.6 : 0
+    p.pitch = 0.18 * Math.sin(i / 20)
+    p.cooldown = i < 15 ? 0 : (15 - (i % 15)) / 60
+    actors.animate(p, actor, 1 / 60, false, false)
+    if (i < 15) continue
+    const eyes = left.getWorldPosition(new T.Vector3()).sub(right.getWorldPosition(new T.Vector3()))
+    const facing = eyes.cross(new T.Vector3(0, 1, 0)).normalize()
+    assert.ok(
+      facing.dot(actor.root.getWorldDirection(new T.Vector3())) > 0.999,
+      'head turned on frame ' + i,
+    )
+  }
+  const reference = await loadCharacter(actor.id)
+  t.after(() => reference.dispose())
+  reference.play('talk_idle')
+  reference.update(0.5)
+  actor.play('talk_idle')
+  actors.animate(p, actor, 0.5, false, true)
+  assert.ok(head.quaternion.angleTo(reference.sharedSkeleton.head!.node.quaternion) < 0.001)
+})
+
+test('AR firing preserves the running gait, supports the barrel and follows aim through recoil', async (t) => {
+  const actor = await loadTestActor(t, 'c010_00')
+  const reference = await loadCharacter(actor.id)
+  const actors = new FieldActors(new T.Scene())
+  const p = createMatch().players[0]
+  Object.assign(p, { weapon: 'AR', vz: 5.6, pitch: 0.24 })
+  t.after(() => {
+    actors.dispose()
+    reference.dispose()
+  })
+  t.mock.method(WeaponPropCache.prototype, 'acquire', async () => ({
+    scene: new T.Group(),
+    release() {},
+  }))
+  actors.syncEquipment(p, actor, true)
+  await Promise.resolve()
+  const item = actors.getEquipment(p.id)!
+  assert.equal(item.mountedWeapon, 'AR')
+  const mount = actor.root.getObjectByName('equipped_weapon_mount')!
+  actor.root.rotation.y = 1.1
+  const joint = (node: T.Object3D) => actor.root.worldToLocal(node.getWorldPosition(new T.Vector3()))
+  const { leftHand, rightHand, head, hips } = actor.sharedSkeleton
+  const forward = new T.Vector3()
+  const muzzle = new T.Vector3()
+  for (let i = 0; i < 90; i++) {
+    p.cooldown = i >= 15 && i < 48 ? (11 - ((i - 15) % 11)) / 60 : 0
+    actors.syncEquipment(p, actor, true)
+    actors.animate(p, actor, 1 / 60, false, false)
+    reference.play('run')
+    reference.update(1 / 60)
+    assert.ok(
+      joint(hips!.node).distanceTo(
+        reference.sharedSkeleton.hips!.node.getWorldPosition(new T.Vector3()),
+      ) < 1e-5,
+    )
+    forward.set(0, 0, -1).applyQuaternion(mount.quaternion)
+    assert.ok(Math.abs(forward.x) < 1e-6)
+    assert.ok(joint(rightHand!.node).distanceTo(mount.position) < 1e-5)
+    const support = joint(leftHand!.node).sub(mount.position)
+    assert.ok(support.dot(forward) > 0.2)
+    assert.ok(support.cross(forward).length() < 0.13)
+    const gaze = new T.Vector3(0, 1, 0).applyQuaternion(
+      head!.node.getWorldQuaternion(new T.Quaternion()),
+    )
+    assert.ok(gaze.dot(actor.root.getWorldDirection(new T.Vector3())) > 0.97)
+    if (i === 15) {
+      assert.ok(Math.abs(forward.y - Math.sin(p.pitch)) < 1e-5)
+      assert.ok(item.getMuzzleWorldPosition(muzzle))
+      assert.ok(actor.root.worldToLocal(muzzle).sub(mount.position).dot(forward) > 0.6)
+    }
+    if (i === 17) assert.ok(forward.y > Math.sin(p.pitch) + 0.035)
+    if (i === 89) assert.ok(forward.y < -0.3)
+  }
+  p.ads = true
+  p.vz = 0
+  actors.animate(p, actor, 1 / 60, false, false)
+  assert.ok(
+    Math.abs(forward.set(0, 0, -1).applyQuaternion(mount.quaternion).y - Math.sin(p.pitch)) < 1e-5,
+  )
+  actor.play('talk_idle')
+  reference.play('talk_idle')
+  actors.animate(p, actor, 0.5, false, true)
+  reference.update(0.5)
+  for (const key of ['leftHand', 'rightHand', 'chest', 'head'] as const)
+    assert.ok(
+      actor.sharedSkeleton[key]!.node.quaternion.angleTo(
+        reference.sharedSkeleton[key]!.node.quaternion,
+      ) < 0.001,
+    )
+})
+
+for (const id of ['c191_01', 'c511_03', 'c082_01']) {
+  test(id + ' parked props do not shrink the running body or its rifle grip', async (t) => {
+    const actor = await loadTestActor(t, id)
+    const { head, leftFoot, rightFoot } = actor.sharedSkeleton
+    const y = (node: T.Object3D) => node.getWorldPosition(new T.Vector3()).y
+    const floor = Math.min(y(leftFoot!.node), y(rightFoot!.node))
+    assert.ok(Math.abs(floor) < 0.35) // Floating outfits can hover in idle.
+    assert.ok(y(head!.node) - floor > 0.8)
+  })
+}

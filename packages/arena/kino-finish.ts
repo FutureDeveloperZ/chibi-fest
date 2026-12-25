@@ -1,5 +1,8 @@
 import * as T from 'three'
 import { lightShader, MuzzleLights } from '../rendering/lighting'
+import { surfaceShader } from '../rendering/surface'
+import type { WorldUniforms } from '../rendering/world-light'
+import { worldOutput } from '../rendering/world-post'
 
 /** One draw per theater assembly. The Blender baker stores linear diffuse
  * irradiance in UV charts for the architecture and in vertex colors for trim.
@@ -12,11 +15,13 @@ export function theaterFinish(
   industry: T.Texture,
   tracks: T.Texture,
   quality: number,
-  lights?: MuzzleLights,
+  lights: MuzzleLights | undefined,
+  world: WorldUniforms,
 ) {
   return new T.ShaderMaterial({
     uniforms: {
       ...(lights ?? new MuzzleLights()).uniforms,
+      ...world,
       surface: { value: surface },
       bake: { value: light },
       grit: { value: grit },
@@ -45,6 +50,7 @@ export function theaterFinish(
       }`,
     fragmentShader: `
       ${lightShader}
+      ${surfaceShader}
       uniform sampler2D surface,bake,grit,cloth,industry,tracks;
       uniform float time;
       uniform float power;
@@ -81,8 +87,8 @@ export function theaterFinish(
           patina*=1.-.61*smoothstep(.51,.67,wear.b);
         #endif
         // Water marks, exposed substrate, and ragged patches in the threadbare runner.
-        float erosion=smoothstep(.718,.79,flake);
-        c*=detail*detail*1.26*patina;
+        float erosion=surfaceDetail*smoothstep(.718,.79,flake);
+        c*=mix(vec3(.76),detail*detail*1.26*patina,surfaceDetail);
         if(finish==8.||finish==0.||finish==15.){
           vec2 brick=p/3.1;
           vec3 masonry=textureGrad(surface,vec2(.25,.25)+(.002+.996*fract(brick))*.25,dFdx(brick)*.25,dFdy(brick)*.25).rgb;
@@ -100,7 +106,7 @@ export function theaterFinish(
           float a=max(0.,dot(reflection,normalize(vec3(.33,.8,-.45))));
           float b=max(0.,dot(reflection,normalize(vec3(-.67,.42,.64))));
           float glint=(pow(a,16.)+.48*pow(b,26.)+.33*edge*edge);
-          c+=glint*(finish==3.?vec3(.38,.245,.128):vec3(.083,.089,.102))*(.18+dust);
+          c+=glossyReflections*glint*(finish==3.?vec3(.38,.245,.128):vec3(.083,.089,.102))*(.18+dust);
         }
         if(up && n.y>.92 && (abs(site.y)<.04||abs(site.y-3.2)<.04)){
           float trail=texture2D(tracks,site.xz/64.+.5).r;
@@ -125,11 +131,13 @@ export function theaterFinish(
             c=ink*scan*(.76+.27*power)+vec3(.016,.002,.026);
           }
         }
-        if(finish==16.)c=albedo*(.85+.18*power);
-        float fog=1.-exp(-.00069*d*d);
+        if(finish==16.)c=albedo*(1.08+.38*power);
+        float gloss=finish==3.?.85:finish==1.||finish==11.?.58:finish==4.||finish==10.||finish==14.?.38:0.;
+        if(finish<16.)c=roomSurface(c,site,n,gloss,chips.g);
+        float fog=worldFog*(1.-exp(-.00069*d*d));
         c=mix(c,vec3(.038,.053,.069),fog);
         gl_FragColor=vec4(illuminate(c,site,n,mix(vec3(.71,.65,.76),vec3(.83,.76,.82),power),float(finish==16.)),1.);
-        #include <colorspace_fragment>
+        ${worldOutput}
       }`,
   })
 }

@@ -1,16 +1,26 @@
-import { Clock, Heart, Search, Star, Trophy, Users } from 'lucide-react'
+import { Clock, Gamepad2, Heart, Search, Star, Trophy, Users } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { roster } from '../../../../packages/characters'
-import { type Profile, qualities, quests } from '../../../../packages/progression'
+import {
+  type GamepadLayout,
+  type GamepadPromptStyle,
+  gamepadBindingsGuide,
+  triggerHaptic,
+} from '../../../../packages/engine/gamepad'
+import { type Profile, quests } from '../../../../packages/progression'
 import { type Mode, rules } from '../../../../packages/simulation/types'
+import type { GamepadStatus } from '../gamepad/useGamepad'
+import { GraphicsSettings } from './GraphicsSettings'
 
 export { Locker } from './Locker'
 export { rosterUnitCode } from './locker-data'
 export const titles: Record<Mode, string> = {
   zombies: 'Survive the waves. Hold interact to repair barriers, unlock doors and buy upgrades.',
+  duel: 'First to 5 round wins. Symmetrical rotating weapons every round in the Duel Court.',
 }
 export const legacyModeNames: Record<string, string> = {
   zombies: rules.zombies.name,
+  duel: rules.duel.name,
   cube_chase: 'Cube Chase',
   skirmish: '3v3 Skirmish',
   ffa: 'Free-for-All',
@@ -20,10 +30,10 @@ export const legacyModeNames: Record<string, string> = {
   royale: 'Wings of Victory',
 }
 export const modeLabel = (mode: string) => legacyModeNames[mode] ?? mode
-export const modes: Mode[] = ['zombies']
-const activeModes: Mode[] = ['zombies']
-export function Art({ children }: { mode?: Mode; children?: ReactNode }) {
-  return <div className="art art-zombies">{children}</div>
+export const modes: Mode[] = ['zombies', 'duel']
+const activeModes: Mode[] = ['zombies', 'duel']
+export function Art({ mode = 'zombies', children }: { mode?: Mode; children?: ReactNode }) {
+  return <div className={'art art-' + mode}>{children}</div>
 }
 export const getChar = (id: string) => roster.find((c) => c.id === id) ?? roster[0]
 export type MenuProps = {
@@ -299,104 +309,40 @@ export function Extras({ page, p, patch, go }: MenuProps & { page: string }) {
     </main>
   )
 }
-export function Settings({ p, patch, openHudEditor }: MenuProps & { openHudEditor?: () => void }) {
+export function Settings({
+  p,
+  patch,
+  openHudEditor,
+  gamepad,
+}: MenuProps & { openHudEditor?: () => void; gamepad?: GamepadStatus }) {
   const [key, set] = useState<keyof Profile['bindings']>()
+  const padFamily = gamepad?.family ?? (p.gamepadPrompts === 'auto' ? 'xbox' : p.gamepadPrompts)
+  const padGuide = gamepadBindingsGuide(padFamily, p.gamepadLayout)
   return (
     <main className="panel">
       <h1>Settings</h1>
-      <div className="line">
-        Graphics
-        <select
-          aria-label="Graphics"
-          value={p.quality}
-          onChange={(e) => {
-            const n = +e.target.value
-            patch({
-              quality: n,
-              ...(n < 5 ? { resolution: [0.5, 0.68, 0.85, 1, 1.25][n], shadows: n >= 2 } : {}),
-            })
-          }}
-        >
-          {qualities.map((s, i) => (
-            <option key={s} value={i}>
-              {s}
-            </option>
-          ))}
-        </select>
-      </div>
-      {(['resolution', 'scale', 'sensitivity', 'volume', 'music', 'sfx', 'voice', 'ui'] as const).map(
-        (k, i) => (
-          <label className="line" key={k}>
-            {
-              [
-                'Resolution',
-                'UI scale',
-                'Sensitivity',
-                'Master',
-                'Music',
-                'Effects',
-                'Squad voices',
-                'Interface',
-              ][i]
-            }
-            <input
-              type="range"
-              min={[0.5, 0.8, 0.25][i] || 0}
-              max={[1.5, 1.25, 2][i] || 100}
-              step={i < 3 ? 0.05 : 1}
-              value={p[k]}
-              onChange={(e) =>
-                patch({ [k]: +e.target.value, ...(k === 'resolution' ? { quality: 5 } : {}) })
-              }
-            />
-            {Math.round(p[k] * (i < 3 ? 100 : 1))}%
-          </label>
-        ),
-      )}
-      {(
-        [
-          'shadows',
-          'motion',
-          'shake',
-          'invert',
-          'contrast',
-          'adaptive',
-          'bob',
-          'reducedFlashes',
-        ] as const
-      ).map((k, i) => (
+      <GraphicsSettings p={p} patch={patch} />
+      <h2>General</h2>
+      {(['scale', 'sensitivity', 'volume', 'music', 'sfx', 'voice', 'ui'] as const).map((k, i) => (
         <label className="line" key={k}>
-          {
-            [
-              'Dynamic shadows',
-              'Menu motion',
-              'Screen shake',
-              'Invert vertical aim',
-              'High contrast teams',
-              'Adaptive resolution',
-              'Head bob',
-              'Reduce flashes',
-            ][i]
-          }
+          {['UI scale', 'Sensitivity', 'Master', 'Music', 'Effects', 'Squad voices', 'Interface'][i]}
           <input
-            type="checkbox"
-            checked={p[k]}
-            onChange={() => patch({ [k]: !p[k], ...(k === 'shadows' ? { quality: 5 } : {}) })}
+            type="range"
+            min={[0.8, 0.25][i] ?? 0}
+            max={[1.25, 2][i] ?? 100}
+            step={i < 2 ? 0.05 : 1}
+            value={p[k]}
+            onChange={(e) => patch({ [k]: +e.target.value })}
           />
+          {Math.round(p[k] * (i < 2 ? 100 : 1))}%
         </label>
       ))}
-      <label className="line">
-        Map brightness
-        <input
-          type="range"
-          min=".75"
-          max="1.6"
-          step=".05"
-          value={p.brightness}
-          onChange={(e) => patch({ brightness: +e.target.value })}
-        />
-        {Math.round(p.brightness * 100)}%
-      </label>
+      {(['shake', 'invert', 'contrast', 'bob'] as const).map((k, i) => (
+        <label className="line" key={k}>
+          {['Screen shake', 'Invert vertical aim', 'High contrast teams', 'Head bob'][i]}
+          <input type="checkbox" checked={p[k]} onChange={() => patch({ [k]: !p[k] })} />
+        </label>
+      ))}
       <label className="line">
         First-person FOV
         <input
@@ -409,6 +355,98 @@ export function Settings({ p, patch, openHudEditor }: MenuProps & { openHudEdito
         />
         {p.fov}°
       </label>
+      <h2>Controller</h2>
+      <div className="line pad-status">
+        <span>
+          <Gamepad2 />
+          {gamepad?.connected
+            ? `Connected · ${gamepad.name} (${padFamily === 'playstation' ? 'PlayStation' : padFamily === 'nintendo' ? 'Nintendo' : 'Xbox'})`
+            : 'No controller detected — press any button on a connected gamepad'}
+        </span>
+        {gamepad?.connected && (
+          <button
+            type="button"
+            onClick={() => triggerHaptic('bash', true)}
+            title="Test controller vibration"
+          >
+            Test rumble
+          </button>
+        )}
+      </div>
+      <div className="line">
+        Button layout
+        <select
+          aria-label="Controller button layout"
+          value={p.gamepadLayout}
+          onChange={(e) => patch({ gamepadLayout: e.target.value as GamepadLayout })}
+        >
+          <option value="default">Default (R3 Crouch · D-pad ↓ Bash)</option>
+          <option value="tactical">Tactical (R3 Bash · D-pad ↓ Crouch)</option>
+        </select>
+      </div>
+      <div className="line">
+        Button prompts
+        <select
+          aria-label="Controller button prompts"
+          value={p.gamepadPrompts}
+          onChange={(e) => patch({ gamepadPrompts: e.target.value as GamepadPromptStyle })}
+        >
+          <option value="auto">Auto-detect</option>
+          <option value="xbox">Xbox (A / B / X / Y)</option>
+          <option value="playstation">PlayStation (✕ / ○ / □ / △)</option>
+          <option value="nintendo">Nintendo (B / A / Y / X)</option>
+        </select>
+      </div>
+      <label className="line">
+        Controller look sensitivity
+        <input
+          type="range"
+          min="0.25"
+          max="2.5"
+          step="0.05"
+          value={p.gamepadSensitivity}
+          onChange={(e) => patch({ gamepadSensitivity: +e.target.value })}
+        />
+        {Math.round(p.gamepadSensitivity * 100)}%
+      </label>
+      <label className="line">
+        Stick deadzone
+        <input
+          type="range"
+          min="0.05"
+          max="0.35"
+          step="0.01"
+          value={p.gamepadDeadzone}
+          onChange={(e) => patch({ gamepadDeadzone: +e.target.value })}
+        />
+        {Math.round(p.gamepadDeadzone * 100)}%
+      </label>
+      <label className="line">
+        Controller vibration
+        <input
+          type="checkbox"
+          checked={p.gamepadVibration}
+          onChange={() => patch({ gamepadVibration: !p.gamepadVibration })}
+        />
+      </label>
+      <label className="line">
+        Controller aim slowdown
+        <input
+          type="checkbox"
+          checked={p.gamepadAimAssist}
+          onChange={() => patch({ gamepadAimAssist: !p.gamepadAimAssist })}
+        />
+      </label>
+      <dl className="pad-map-grid">
+        {padGuide.map(([glyph, action]) => (
+          <div key={action}>
+            <dt>{action}</dt>
+            <dd>
+              <kbd>{glyph}</kbd>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <h2>Controls</h2>
       {openHudEditor && (
         <div className="line">

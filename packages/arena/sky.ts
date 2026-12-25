@@ -1,8 +1,10 @@
 import * as T from 'three'
+import type { WorldUniforms } from '../rendering/world-light'
+import { worldOutput } from '../rendering/world-post'
 import type { Match } from '../simulation/types'
 
 /** Camera-centred horizon. The dome draws only where the field left the depth buffer untouched. */
-export function sky(scene: T.Scene, s: Match, group: T.Group) {
+export function sky(scene: T.Scene, s: Match, group: T.Group, world: WorldUniforms) {
   const casino = s.map === 2
   const horizon = casino ? 0x884765 : 0x8b7b99
   const high = casino ? 0x150d39 : 0x101438
@@ -13,6 +15,8 @@ export function sky(scene: T.Scene, s: Match, group: T.Group) {
       defines: casino ? { MOONLIT: 1, CASINO: 1 } : { MOONLIT: 1 },
       uniforms: {
         wind: { value: 0 },
+        keyStrength: world.keyStrength,
+        worldFog: world.worldFog,
         upper: { value: new T.Color(high) },
         lower: { value: new T.Color(horizon) },
         clouds: { value: new T.Color(0x978cd2) },
@@ -28,7 +32,7 @@ export function sky(scene: T.Scene, s: Match, group: T.Group) {
       fragmentShader: `
     varying vec3 ray;
     uniform vec3 upper,lower,clouds;
-    uniform float wind;
+    uniform float wind, keyStrength, worldFog;
     float hash(vec2 p){
       vec3 h=fract(vec3(p.xyx)*.1031);
       h+=dot(h,h.yzx+33.33);
@@ -67,7 +71,7 @@ export function sky(scene: T.Scene, s: Match, group: T.Group) {
       #endif
       float sun=clamp(dot(d,moon),0.,1.);
       float radius=length(d-moon);
-      float moonlight=.21*pow(sun,13.)+.47*pow(sun,92.)+.32*pow(sun,340.);
+      float moonlight=keyStrength*(.21*pow(sun,13.)+.47*pow(sun,92.)+.32*pow(sun,340.));
       col*=.47;
       col+=vec3(.19,.38,.82)*moonlight;
       vec2 starUV=d.xz/(el+1.)*320.;
@@ -90,7 +94,7 @@ export function sky(scene: T.Scene, s: Match, group: T.Group) {
       storm+=vec3(.051,.073,.14)*edge*(.5+moonlight*3.45);
       col=mix(col,storm,sheet);
       // Faint illuminated mist along the apron, strongest above the horizon.
-      col+=vec3(.047,.062,.073)*exp(-13.*el);
+      col+=worldFog*vec3(.047,.062,.073)*exp(-13.*el);
       #else
       float n=noise(p)*.54+noise(p*2.2)*.24+noise(p*4.8)*.12+noise(p*11.)*.1;
       col=mix(col,clouds,smoothstep(.5,.67,n)*smoothstep(.027,.21,el)*.87);
@@ -98,7 +102,7 @@ export function sky(scene: T.Scene, s: Match, group: T.Group) {
       col+=clouds*(.38*pow(max(0.,sun),12.)+.9*smoothstep(.996,.997,sun));
       #endif
       gl_FragColor=vec4(col,1.);
-      #include <colorspace_fragment>
+      ${worldOutput}
     }`,
     }),
   )

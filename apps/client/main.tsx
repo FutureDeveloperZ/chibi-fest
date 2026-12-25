@@ -12,10 +12,12 @@ import '@fontsource/kanit/latin-900-italic.css'
 import '@fontsource/kanit/latin-800.css'
 import './style.css'
 import { Sound } from '../../packages/audio'
+import { gamepadGlyph } from '../../packages/engine/gamepad'
 import { Stage } from '../../packages/engine/stage'
 import { connect, type OnlineSession, type RequestRoom, type Room } from '../../packages/networking'
 import { award, mergeProfiles, type Profile, type Result, read, save } from '../../packages/progression'
 import type { Match } from '../../packages/simulation/types'
+import { useGamepadNav, useGamepadStatus } from './features/gamepad/useGamepad'
 import { Lobby, LobbyHeader, type Popup } from './features/lobby/Lobby'
 import { Career, Discover, Locker, modeLabel, Settings } from './features/lobby/menu'
 import {
@@ -72,6 +74,8 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
   }
   const [destination, returnTo] = useState('Play')
   const level = 1 + Math.floor(p.xp / 500)
+  const gamepad = useGamepadStatus(p.gamepadPrompts)
+  const navTabs = ['Play', 'Discover', 'Locker', 'Career'] as const
   function go(s: string) {
     if (s === 'Discover' && page !== 'Discover') returnTo(page === 'Social' ? 'Social' : 'Play')
     open('')
@@ -258,6 +262,63 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
   useEffect(() => {
     stage.party(room?.players.filter((m) => m.slot !== room.self).map((m) => m.character) ?? [])
   }, [room])
+  useGamepadNav({
+    enabled: !game && !editingHud,
+    vibration: p.gamepadVibration,
+    onActivate: () => sound.unlock(),
+    onBack: () => {
+      if (pop) {
+        open('')
+        return
+      }
+      const modal = document.querySelector<HTMLElement>('.discover .veil[role="dialog"]')
+      if (modal) {
+        const backBtn = Array.from(modal.querySelectorAll('button')).find((b) =>
+          /back|close/i.test(b.textContent ?? ''),
+        )
+        if (backBtn) {
+          backBtn.click()
+          return
+        }
+      }
+      const lockerBack = document.querySelector<HTMLElement>(
+        '.emote-picker-back, .locker-style-back, .locker-popover, .emote-popover',
+      )
+      if (lockerBack) {
+        if (lockerBack.matches('button')) lockerBack.click()
+        else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }))
+        return
+      }
+      if (result) {
+        go('Play')
+        return
+      }
+      if (page !== 'Play') go('Play')
+    },
+    onTabStep: (step) => {
+      if (pop || result) return
+      const idx = navTabs.indexOf(page as (typeof navTabs)[number])
+      const next = idx < 0 ? 0 : (idx + step + navTabs.length) % navTabs.length
+      go(navTabs[next])
+    },
+    onStart: () => {
+      if (pop) return
+      if (result) {
+        if (result.online) go('Social')
+        else play()
+        return
+      }
+      if (page === 'Play') {
+        if (room) session?.ready(!room.players.find((m) => m.slot === room.self)?.ready)
+        else play()
+      }
+    },
+    onQuickEmote: () => {
+      if (!result && (page === 'Play' || page === 'Social')) {
+        open(pop === 'emotes' ? '' : 'emotes')
+      }
+    },
+  })
   const props = { p, patch, go, play, emote: stage.emote }
   const hub = {
     ...props,
@@ -269,6 +330,8 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
     open,
     status,
     leave,
+    pad: gamepad.active,
+    padFamily: gamepad.family,
     ready: () => session?.ready(!room?.players.find((m) => m.slot === room.self)?.ready),
     cloud,
     syncState,
@@ -314,7 +377,9 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       )}
       {page === 'Discover' && <Discover {...props} destination={destination} />}
       {page === 'Career' && <Career {...props} />}
-      {page === 'Settings' && <Settings {...props} openHudEditor={() => setEditingHud(true)} />}
+      {page === 'Settings' && (
+        <Settings {...props} gamepad={gamepad} openHudEditor={() => setEditingHud(true)} />
+      )}
       {page === 'Social' && (
         <PartyLobby
           {...hub}
@@ -407,6 +472,32 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
         ) : (
           buildUpdate.applied && <UpdatedNotice dismiss={buildUpdate.dismiss} />
         ))}
+      {gamepad.active && !editingHud && (
+        <div className="pad-bar" aria-hidden="true">
+          <span>
+            <kbd>{gamepadGlyph('confirm', gamepad.family)}</kbd> Select
+          </span>
+          <span>
+            <kbd>{gamepadGlyph('back', gamepad.family)}</kbd> Back
+          </span>
+          {!pop && !result && (
+            <span>
+              <kbd>{gamepadGlyph('prevTab', gamepad.family)}</kbd>
+              <kbd>{gamepadGlyph('nextTab', gamepad.family)}</kbd> Tabs
+            </span>
+          )}
+          {(page === 'Play' || page === 'Social') && !pop && !result && (
+            <span>
+              <kbd>{gamepadGlyph('skill', gamepad.family)}</kbd> Emotes
+            </span>
+          )}
+          {page === 'Play' && !pop && !result && (
+            <span>
+              <kbd>{gamepadGlyph('pause', gamepad.family)}</kbd> {room ? 'Ready' : 'Play'}
+            </span>
+          )}
+        </div>
+      )}
       <MobileGuard />
     </div>
   )

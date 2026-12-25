@@ -1,8 +1,15 @@
 import { ArrowLeft, ChevronRight, MapPin, Navigation2 } from 'lucide-react'
-import { type CSSProperties, memo, useState } from 'react'
+import { type CSSProperties, memo, useEffect, useState } from 'react'
+import {
+  type GamepadFamily,
+  gamepadGlyph,
+  PAD_BUTTON,
+  pickActiveGamepad,
+} from '../../../../packages/engine/gamepad'
 import { type HudLayout, hudBindings } from '../../../../packages/progression/layout'
 import { B, coinBand, coinFloor, coinLocation, isCoin, U } from '../../../../packages/simulation/coin'
 import { coinGuide } from '../../../../packages/simulation/coin-actions'
+import { duelZone, isDuel } from '../../../../packages/simulation/duel'
 import { galleryView, isKino, onGallery, powerName, rooms } from '../../../../packages/simulation/kino'
 import {
   type Cover,
@@ -18,15 +25,17 @@ type Pilot = { s: Match; me: Player }
 export const bearing = (p: Player) => ((Math.atan2(p.aimX, -p.aimZ) * 180) / Math.PI + 360) % 360
 
 export function location(s: Match, p: Player) {
+  if (isDuel(s)) return duelZone(p)
   if (isCoin(s)) return coinLocation(p)
   if (isKino(s)) {
     const room = rooms.find((r) => Math.abs(p.x - r.x) <= r.w / 2 && Math.abs(p.z - r.z) <= r.d / 2)
     return room?.name === 'Lobby' && onGallery(p) ? 'Balcony' : (room?.name ?? 'Theater')
   }
-  return rules.zombies.maps[s.map]
+  return rules[s.mode].maps[s.map]
 }
 
 function guidance(s: Match, me: Player) {
+  if (isDuel(s)) return 'First to 5 round wins. Symmetrical rotating weapons every round.'
   if (isCoin(s)) return coinGuide(s)
   if (isKino(s)) {
     if (!s.stations.find((q) => q.name === powerName)?.open)
@@ -109,6 +118,42 @@ const kinoLabels = rooms.map(
 // A single compound path per surface keeps the moving map cheap on mobile.
 const pathOf = (c: Cover) =>
   'M' + (c.x - c.w / 2) + ' ' + (c.z - c.d / 2) + 'h' + c.w + 'v' + c.d + 'h-' + c.w + 'Z'
+const DuelGround = memo(function DuelGround({
+  width,
+  depth,
+  cover,
+}: {
+  width: number
+  depth: number
+  cover: Cover[]
+}) {
+  const hw = width / 2
+  const hd = depth / 2
+  return (
+    <g>
+      <rect
+        x={-hw}
+        y={-hd}
+        width={width}
+        height={depth}
+        fill="#142338"
+        stroke="#6ecfff88"
+        strokeWidth="0.35"
+      />
+      <line
+        x1="0"
+        y1={-hd}
+        x2="0"
+        y2={hd}
+        stroke="#ffd47288"
+        strokeWidth="0.25"
+        strokeDasharray="1 0.8"
+      />
+      <path d={cover.map(pathOf).join('')} fill="#2c496e" stroke="#8ce6ffaa" strokeWidth="0.2" />
+    </g>
+  )
+})
+
 const Ground = memo(function Ground({ cover, mini }: { cover: Cover[]; mini: boolean }) {
   const area = rooms.map(pathOf).join('')
   const pieces = cover.filter(
@@ -162,7 +207,13 @@ function Blueprint({ s, me, mini = false, viewFloor }: { mini?: boolean; viewFlo
       <g
         transform={mini ? 'rotate(' + -heading + ') translate(' + -me.x + ' ' + -me.z + ')' : undefined}
       >
-        {coin ? <CoinPlan deck={deck} mini={mini} /> : <Ground cover={cover} mini={mini} />}
+        {coin ? (
+          <CoinPlan deck={deck} mini={mini} />
+        ) : isDuel(s) ? (
+          <DuelGround width={s.width} depth={s.depth} cover={cover} />
+        ) : (
+          <Ground cover={cover} mini={mini} />
+        )}
         {!mini &&
           labels.map(([name, x, z]) => (
             <text
@@ -298,8 +349,14 @@ export function Radar({
   me,
   toggle,
   pad,
+  padFamily = 'xbox',
   layout,
-}: { toggle: () => void; pad: boolean; layout?: HudLayout } & Pilot) {
+}: {
+  toggle: () => void
+  pad: boolean
+  padFamily?: GamepadFamily
+  layout?: HudLayout
+} & Pilot) {
   return (
     <button
       type="button"
@@ -315,18 +372,59 @@ export function Radar({
       <span className="north" style={{ '--north': -bearing(me) + 'deg' } as CSSProperties}>
         <span>N</span>
       </span>
-      <kbd>{pad ? 'View' : 'M'}</kbd>
+      <kbd>{pad ? gamepadGlyph('map', padFamily) : 'M'}</kbd>
     </button>
   )
 }
 
-export function TacticalMap({ s, me, close }: Pilot & { close: () => void }) {
+export function TacticalMap({
+  s,
+  me,
+  close,
+  pad = false,
+  padFamily = 'xbox',
+}: Pilot & { close: () => void; pad?: boolean; padFamily?: GamepadFamily }) {
   const coin = isCoin(s)
   const [floor, setFloor] = useState<number>()
   const deck = floor ?? coinBand(me.deck)
+  const decks = [B, 0, U]
+
+  useEffect(() => {
+    if (!coin) return
+    let raf = 0
+    let prevLb = true
+    let prevRb = true
+    const poll = () => {
+      raf = requestAnimationFrame(poll)
+      const g = pickActiveGamepad()
+      if (!g) {
+        prevLb = prevRb = false
+        return
+      }
+      const lb = !!g.buttons[PAD_BUTTON.lb]?.pressed
+      const rb = !!g.buttons[PAD_BUTTON.rb]?.pressed
+      if (lb && !prevLb) {
+        setFloor((cur) => {
+          const idx = decks.indexOf(cur ?? coinBand(me.deck))
+          return decks[(idx - 1 + decks.length) % decks.length]
+        })
+      } else if (rb && !prevRb) {
+        setFloor((cur) => {
+          const idx = decks.indexOf(cur ?? coinBand(me.deck))
+          return decks[(idx + 1) % decks.length]
+        })
+      }
+      prevLb = lb
+      prevRb = rb
+    }
+    raf = requestAnimationFrame(poll)
+    return () => cancelAnimationFrame(raf)
+  }, [coin, me.deck])
+
   const legend = (Object.keys(icons) as Mark[]).filter((k) =>
     s.stations.some((q) => q.kind !== 'window' && mark(q) === k),
   )
+  const mapTitle = rules[s.mode]?.maps[s.map] ?? rules.zombies.maps[s.map]
   return (
     <div
       className={'veil fieldmap tactical' + (coin ? ' casino-plan' : '')}
@@ -347,10 +445,10 @@ export function TacticalMap({ s, me, close }: Pilot & { close: () => void }) {
             {coin ? coinFloor(coinBand(me.deck)).slice(0, 2) + ' · ' : ''}
             {location(s, me)}
           </span>
-          <h2>{rules.zombies.maps[s.map]}</h2>
+          <h2>{mapTitle}</h2>
           {coin && (
             <div className="casino-floors" role="group" aria-label="View floor">
-              {[B, 0, U].map((y) => (
+              {decks.map((y) => (
                 <button key={y} onClick={() => setFloor(y)} aria-pressed={deck === y}>
                   <b>{coinFloor(y).slice(0, 2)}</b>
                   <span>{coinFloor(y).slice(3)}</span>
@@ -358,7 +456,12 @@ export function TacticalMap({ s, me, close }: Pilot & { close: () => void }) {
               ))}
             </div>
           )}
-          <p>{guidance(s, me)}</p>
+          <p>
+            {guidance(s, me)}
+            {coin && pad
+              ? ` (${gamepadGlyph('prevTab', padFamily)} / ${gamepadGlyph('nextTab', padFamily)} switch floor)`
+              : ''}
+          </p>
           {coin && (
             <div className="stair-key">
               <b>A</b> Bar <b>B</b> Arcade <b>C / D</b> Vault
@@ -392,7 +495,7 @@ export function TacticalMap({ s, me, close }: Pilot & { close: () => void }) {
           </div>
           <button onClick={close} autoFocus>
             <ArrowLeft />
-            Close map
+            Close map{pad ? ` (${gamepadGlyph('back', padFamily)})` : ''}
             <ChevronRight />
           </button>
         </div>
