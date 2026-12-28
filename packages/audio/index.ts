@@ -153,9 +153,13 @@ export class Sound {
       )
       return
     }
-    if (e.type === 'hit' && e.head && e.id === slot) {
-      this.note(1380, 0.085, 0.24, 'sfx', 1840, pan)
-      this.note(920, 0.055, 0.16, 'sfx', 1240, pan)
+    if (e.type === 'hit' && e.id === slot) {
+      if (e.head) {
+        this.note(1380, 0.085, 0.24, 'sfx', 1840, pan)
+        this.note(920, 0.055, 0.16, 'sfx', 1240, pan)
+      } else {
+        this.note(1040, 0.042, 0.16, 'sfx', 720, 0)
+      }
       return
     }
     if (distance < 18) this.cue(e.type, pan)

@@ -1,5 +1,8 @@
 import type { GameEvent, Match, Mode, Player, Station } from '../simulation/types'
 
+/** Time from match start notification to live play, including map preparation. */
+export const matchIntroMs = 5000
+
 export interface RequestRoom {
   kind: 'public' | 'create' | 'join' | 'activity'
   name: string

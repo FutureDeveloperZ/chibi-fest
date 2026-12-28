@@ -15,6 +15,7 @@ Solo sessions never call `connect` (`packages/networking/index.ts`). The optiona
 Rooms live in memory in a single process; restarts clear active rooms. Practice history remains local (or synced via the optional cloud profile endpoints in `apps/client/features/party/cloud.ts` and `apps/server/auth.ts`).
 
 ## Match lifecycle and authority
+- When everyone is ready, `Party.ready` in `apps/server/room.ts` announces the match and schedules the first tick. The default five-second window in `serve` (`apps/server/service.ts`) and the client intro share `matchIntroMs` in `packages/networking/protocol.ts`. Loading clients catch up on the first live snapshot.
 - The room creator leads; if the leader leaves, the first remaining connected player takes over. Leaving during play cancels the match for the party.
 - On unexpected disconnect, the server halts movement and reserves the seat for 15 seconds (`grace`). The same tab retries with an in-memory reconnect ticket; all sockets dropping stops simulation immediately.
 - The server runs `step` from `packages/simulation/index.ts` at 60 Hz against a fixed clock and broadcasts a delta frame every two ticks (30 Hz), coalescing catch-up ticks while preserving one-shot events. Inputs expire after 300 ms. Clients never submit scores, kills or rewards.

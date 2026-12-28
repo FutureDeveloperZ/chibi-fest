@@ -1,4 +1,10 @@
 export const gunBash = { recovery: 0.65, reach: 1.8, minDot: 0.8, damage: 150 }
+export const heavyBrace = {
+  weapon: 'RL' as const,
+  minCooldown: 0.35,
+  speedScale: 0.25,
+  sprintScale: 0.82,
+}
 
 export interface WeaponDefinition {
   ammo: number
@@ -77,7 +83,7 @@ export const weapons = {
     range: 28,
     damage: 72,
     zombies: { damage: 1100, headMultiplier: 1 },
-    move: 0.94,
+    move: 0.78,
     pellets: 1,
     spread: 0,
     pierce: 1,

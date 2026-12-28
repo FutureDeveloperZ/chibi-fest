@@ -1,4 +1,4 @@
-import { ChevronLeft, Star } from 'lucide-react'
+import { ArrowLeft, RotateCcw, Star } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DefaultLoadingManager } from 'three'
@@ -10,6 +10,7 @@ import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow/latin-800.css'
 import '@fontsource/kanit/latin-900-italic.css'
 import '@fontsource/kanit/latin-800.css'
+import './menu-theme.css'
 import './style.css'
 import { Sound } from '../../packages/audio'
 import { gamepadGlyph } from '../../packages/engine/gamepad'
@@ -52,7 +53,7 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
     [status, statusChange] = useState('Local play'),
     [code, enter] = useState(invite),
     [room, update] = useState<Room>(),
-    [game, start] = useState<{ match?: Match; slot: number }>(),
+    [game, start] = useState<{ match?: Match; slot: number; devRange?: boolean }>(),
     [result, finish] = useState<Result>(),
     [pop, open] = useState<Popup>(''),
     [muted, mute] = useState(false),
@@ -96,11 +97,20 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
     open('')
     start({ slot: 0 })
   }
-  function complete(s: Match, slot: number) {
+  function launchDevRange() {
+    if (!import.meta.env.DEV) return
+    if (matchMedia('(pointer: coarse)').matches) void enterMobileFullscreen()
+    leave()
+    finish(undefined)
+    open('')
+    patch({ mode: 'zombies' })
+    start({ slot: 0, devRange: true })
+  }
+  function buildResult(s: Match, slot: number): Result {
     const me = s.players[slot],
       win = s.winner === me.team
     const score = s.round
-    const r = {
+    return {
       mode: s.mode,
       win,
       score,
@@ -110,13 +120,20 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       xp: 40 + Math.min(100, me.kills * 4) + (win ? 60 : 0),
       online: !!session,
     }
+  }
+  function record(s: Match, slot: number) {
+    const r = buildResult(s, slot)
+    set((old) => award(old, r))
+  }
+  function complete(s: Match, slot: number) {
+    const r = buildResult(s, slot)
     set((old) => award(old, r))
     start(undefined)
     finish(r)
     show('Results')
     sound.track = 'Play'
-    sound.finish(win)
-    stage.emote(win ? 'talk_2' : 'death')
+    sound.finish(r.win)
+    stage.emote(r.win ? 'talk_2' : 'death')
   }
   function join(
     kind: RequestRoom['kind'],
@@ -330,6 +347,7 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
     open,
     status,
     leave,
+    devRange: import.meta.env.DEV ? launchDevRange : undefined,
     pad: gamepad.active,
     padFamily: gamepad.family,
     ready: () => session?.ready(!room?.players.find((m) => m.slot === room.self)?.ready),
@@ -352,6 +370,7 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       <>
         <Battle
           {...props}
+          devRange={game.devRange}
           stage={stage}
           sound={sound}
           online={game.match ? session : undefined}
@@ -359,11 +378,12 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
           initial={game.match}
           slot={game.slot}
           complete={complete}
+          record={record}
           exit={() => {
             leave()
             go('Play')
           }}
-          restart={() => start({ slot: 0 })}
+          restart={() => start({ slot: 0, devRange: game.devRange })}
         />
         <MobileGuard />
       </>
@@ -390,34 +410,78 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
           join={join}
         />
       )}
-      {result && (
-        <main className="panel">
-          <small>{modeLabel(result.mode)}</small>
-          <h1>{result.win ? 'Victory!' : 'Match over'}</h1>
-          <h2>
-            Score {result.score} • {result.kills} KOs
-          </h2>
-          {p.history.slice(1).every((h) => h.mode !== result.mode || h.score < result.score) && (
-            <p>
-              <Star /> Personal best
-            </p>
-          )}
-          <h2 className="reward">+{result.xp} XP</h2>
-          <progress value={p.xp % 500} max={500} />
-          <p>Level {level}</p>
-          <div className="row">
-            <button onClick={() => go('Play')}>Lobby</button>
-            <button className="primary" onClick={() => (result.online ? go('Social') : play())}>
-              {result.online ? 'Party' : 'Replay'}
-            </button>
-          </div>
-        </main>
-      )}
-      {page !== 'Play' && page !== 'Social' && !result && (
-        <button className="back" onClick={() => go('Play')}>
-          <ChevronLeft /> Lobby
-        </button>
-      )}
+      {result &&
+        (() => {
+          const isBest = p.history
+            .slice(1)
+            .every((h) => h.mode !== result.mode || h.score < result.score)
+          const mins = Math.floor(result.seconds / 60)
+          const secs = String(result.seconds % 60).padStart(2, '0')
+          const xpInLevel = p.xp % 500
+          const xpPct = Math.min(100, Math.round((xpInLevel / 500) * 100))
+          const heading =
+            result.mode === 'zombies'
+              ? result.win
+                ? 'Survived!'
+                : 'Infected'
+              : result.win
+                ? 'Victory!'
+                : 'Defeat'
+          return (
+            <main className={'panel results-card ' + (result.win ? 'win' : 'loss')}>
+              <div className="results-banner">
+                <div className="results-top">
+                  <small>{modeLabel(result.mode)}</small>
+                  {isBest && (
+                    <span className="pb-badge">
+                      <Star fill="currentColor" /> Personal best
+                    </span>
+                  )}
+                </div>
+                <h1>{heading}</h1>
+              </div>
+              <div className="results-stats">
+                <div>
+                  <span>{result.mode === 'duel' ? 'Score' : 'Round'}</span>
+                  <b>{result.score}</b>
+                </div>
+                <div>
+                  <span>{result.mode === 'duel' ? 'KOs' : 'Kills'}</span>
+                  <b>{result.kills}</b>
+                </div>
+                <div>
+                  <span>Time</span>
+                  <b>
+                    {mins}:{secs}
+                  </b>
+                </div>
+              </div>
+              <div className="results-xp">
+                <div className="results-xp-head">
+                  <span className="results-level">Level {level}</span>
+                  <span className="reward">+{result.xp} XP</span>
+                </div>
+                <div
+                  className="results-xp-track"
+                  role="progressbar"
+                  aria-valuenow={xpInLevel}
+                  aria-valuemax={500}
+                >
+                  <i style={{ width: xpPct + '%' }} />
+                </div>
+                <div className="results-xp-sub">{xpInLevel} / 500 XP to next level</div>
+              </div>
+              <div className="row results-actions">
+                <button onClick={() => go('Play')}>
+                  <ArrowLeft /> Lobby
+                </button>
+                <button className="primary" onClick={() => (result.online ? go('Social') : play())}>
+                  <RotateCcw /> {result.online ? 'Party' : 'Replay'}
+                </button>
+              </div>
+            </main>
+          )
+        })()}
       {error && (
         <button
           className="error"
@@ -437,12 +501,7 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
         />
       )}
       {!cloud.authenticated && cloud.configured && !dismissedLogin && !isDiscordActivity() && (
-        <div
-          className="popup pop-account"
-          role="dialog"
-          aria-label="Discord sign in"
-          style={{ position: 'fixed', inset: 'auto auto 24px 24px', zIndex: 40, maxWidth: 320 }}
-        >
+        <div className="popup pop-account sync-prompt" role="dialog" aria-label="Discord sign in">
           <div className="pop-title">Sync with Discord</div>
           <p>Sign in with Discord to sync your Enikk inventory, gems, and loadouts.</p>
           <button

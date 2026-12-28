@@ -1,10 +1,11 @@
 import type { AnimationClip } from 'three'
-import { type AnimationAction, AnimationMixer, Box3, Group, LoopOnce, Mesh } from 'three'
+import { type AnimationAction, AnimationMixer, Box3, Group, LoopOnce, Mesh, Vector3 } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { aimHead, movingShot } from './moving-shot'
 import { readPack, releaseSkeleton } from './pack'
 import { riflePose } from './rifle-pose'
 import { bindSharedSkeleton } from './shared-skeleton'
+import { hasWeaponPose, weaponPose } from './weapon-pose'
 
 export { default as roster } from './roster.json'
 
@@ -23,6 +24,9 @@ export function isDefaultWeaponMesh(node: Pick<Mesh, 'name' | 'userData'>) {
   const role = typeof node.userData?.role === 'string' ? node.userData.role : ''
   return weaponMeshPattern.test(role) || weaponMeshPattern.test(node.name)
 }
+
+const CHARACTER_SCALE = 0.9
+const REI_SCALE = 1.15
 
 type Source = Awaited<ReturnType<typeof readPack>>
 const sources = new Map<string, { data: Promise<Source>; users: number }>()
@@ -47,6 +51,7 @@ function instantiate(id: string, source: Source, release: () => void) {
     talk_2: 'talk_1',
   }
   let rifle: ReturnType<typeof riflePose> | null
+  let customWeapon: ReturnType<typeof weaponPose> | null | undefined
   let gaze: ReturnType<typeof aimHead> | undefined
   let upper: ReturnType<typeof movingShot> | undefined
   let action: AnimationAction | undefined
@@ -57,6 +62,7 @@ function instantiate(id: string, source: Source, release: () => void) {
   let disposed = false
   function restorePose() {
     gaze?.restore()
+    customWeapon?.restore()
     rifle?.restore()
     upper?.restore()
   }
@@ -100,23 +106,29 @@ function instantiate(id: string, source: Source, release: () => void) {
   mixer.update(0)
   rig.updateMatrixWorld(true)
   const bounds = new Box3()
+  const meshBounds = new Box3()
+  const meshCenter = new Vector3()
   rig.traverseVisible((node) => {
-    if (node instanceof Mesh) bounds.expandByObject(node, true)
+    if (!(node instanceof Mesh) || isDefaultWeaponMesh(node)) return
+    meshBounds.makeEmpty().expandByObject(node, true)
+    if (meshBounds.isEmpty()) return
+    if (meshBounds.getCenter(meshCenter).length() > 10) return
+    bounds.union(meshBounds)
   })
-  // Some idle clips park a prop far below the feet, even inside a merged
-  // skin. The Bip001 floor is y=0. A parked prop must not shrink the actor.
-  if (bounds.min.y < -0.25 && sharedSkeleton.leftFoot && sharedSkeleton.rightFoot) {
+  let minY = bounds.isEmpty() ? 0 : bounds.min.y
+  // Some idle clips park a prop far below y=0 inside a merged skin, while
+  // hovering or seated idles lift above y=0 even though talk_idle stands on y=0.
+  if (sharedSkeleton.leftFoot && sharedSkeleton.rightFoot) {
     const floor = Math.min(
       sharedSkeleton.leftFoot.node.matrixWorld.elements[13],
       sharedSkeleton.rightFoot.node.matrixWorld.elements[13],
     )
-    if (Math.abs(floor) < 0.4) bounds.min.y = 0
+    if (minY < -0.25 && Math.abs(floor) < 0.4) minY = 0
+    else if (minY > 0.15 && floor > 0.25) minY = 0
   }
-  const height = bounds.max.y - bounds.min.y
-  if (!(height > 0)) throw Error('Invalid character bounds')
-  const scale = 2 / height
+  const scale = id === 'c392_00' ? REI_SCALE : CHARACTER_SCALE
   rig.scale.setScalar(scale)
-  rig.position.y = -bounds.min.y * scale
+  rig.position.y = -minY * scale
   rig.updateMatrixWorld(true)
   return {
     id,
@@ -137,20 +149,33 @@ function instantiate(id: string, source: Source, release: () => void) {
       if (disposed) return
       mixer.timeScale = scale
     },
-    update(dt: number, shotAge = Infinity, aimPitch?: number, riflePitch?: number) {
+    update(
+      dt: number,
+      shotAge = Infinity,
+      aimPitch?: number,
+      riflePitch?: number,
+      weaponVariantId?: string,
+    ) {
       if (disposed) return
       restorePose()
       const delta = target - rig.rotation.y
       rig.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-22 * dt))
       mixer.update(dt)
-      if (shotAge < 0.45 && !upper && sharedSkeleton.spine) {
-        const shot = source.motion('shot') ?? source.motion('cover_shot')
-        if (shot) upper = movingShot(rig, sharedSkeleton.spine.node, shot)
+      let usedWeaponPose = false
+      if (weaponVariantId && hasWeaponPose(weaponVariantId)) {
+        if (customWeapon === undefined) customWeapon = weaponPose(root, sharedSkeleton)
+        if (customWeapon) usedWeaponPose = customWeapon.apply(weaponVariantId, aimPitch ?? 0, shotAge)
       }
-      upper?.apply(shotAge, dt)
-      if (riflePitch !== undefined) {
-        if (rifle === undefined) rifle = riflePose(root, sharedSkeleton) ?? null
-        rifle?.apply(riflePitch)
+      if (!usedWeaponPose) {
+        if (shotAge < 0.45 && !upper && sharedSkeleton.spine) {
+          const shot = source.motion('shot') ?? source.motion('cover_shot')
+          if (shot) upper = movingShot(rig, sharedSkeleton.spine.node, shot)
+        }
+        upper?.apply(shotAge, dt)
+        if (riflePitch !== undefined) {
+          if (rifle === undefined) rifle = riflePose(root, sharedSkeleton) ?? null
+          rifle?.apply(riflePitch)
+        }
       }
       if (aimPitch !== undefined && sharedSkeleton.head) {
         gaze ??= aimHead(root, sharedSkeleton.head.node)
@@ -185,7 +210,7 @@ function instantiate(id: string, source: Source, release: () => void) {
   }
 }
 
-/** A two-unit-tall actor looking down +Z. Dispose when removed, including stale loads. */
+/** A grounded actor looking down +Z. Dispose when removed, including stale loads. */
 export async function loadCharacter(id: string) {
   const entry = sources.get(id) ?? { data: readPack(packUrl(id)), users: 0 }
   sources.set(id, entry)

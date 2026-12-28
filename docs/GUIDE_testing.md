@@ -16,6 +16,8 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 | `npx tsx tools/duel/check.mjs` | Reclamation Overpass GLB probes (`tools/duel/probes.mjs`), bot routes (`tools/duel/routes.mjs`), built plan and 14-view High photo sweep |
 | `node tools/testing/rifle-grid.mjs` | AR running-fire comparison across the roster in Chromium. Add `--video` to record each page with FFmpeg. |
 | `npm run test:visual` | Fixed camera spawn, wall, flash and recovery in Chromium |
+| `node tools/ui/lobby.mjs` | Lobby bounds at three UI scales, featured map selection, outfits, emotes and desktop and touch menu navigation |
+| `node --import tsx tools/ui/squad.ts` | Four-player room and lineup at nine viewport sizes using the production build, including outfit synchronization and guest departure |
 | `npm run test:e2e` | Lobby, solo practice and visual suites |
 | `node tools/check.mjs --budget` | Low phone-size draw-call (`≤ 500`) and triangle (`≤ 230k`) sweep |
 | `npm run test:stress` | Deterministic 4-player simulations and 5,000 decal contacts |
@@ -32,6 +34,9 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 - `TEST_TIMEOUT_MS` configures subprocess timeout (default 180 s; 600 s for `tour`). `SIM_BUDGET_MS` controls the headless 900-tick budget.
 - After an approved map layout change, refresh measured snapshots with `node --import tsx tools/testing/plans.ts --write` and inspect the diff.
 
+## Match entry checks
+- `tools/testing/lobby.mjs` checks the Discover cards and Duel badge, responsive Locker grid, weapon and HUD settings navigation, match reveal, countdown and HUD entry on both Zombies maps and 1v1 Duel, including replay, restart and pause navigation. `tools/ui/run.mjs` captures the countdown and pause menu. Add `--touch` to exercise the phone layout.
+
 ## Route, visual and weapon checks
 - `tools/testing/routes.ts` writes per-floor breach density SVGs and timing JSON under `.cache/rewrite/routes/`, verifying zombie chase routes and reversible 0.5 m survivor grid walks with doors open.
 - `tools/testing/views.mjs` compares fixed views against saved PNGs (mean absolute RGB error < 7), verifies reduced flash intensity, settled bullet-mark pixel visibility (`≥ 8` changed pixels in 160×160 center crop), production floor-mask intersections and the Sports Book diagonal view.
@@ -44,3 +49,6 @@ Sweeps all 43 rooms (`docs/maps/nino-theater/cameras.json` and `docs/maps/coin-r
 
 ## Weapon audio
 Run `node tools/testing/practice.mjs` for the stereo rocket blast and four simultaneous shooters in Chromium. It compares the attack and decay of the same AR take across five room types and checks a remote shot below the listener. It uses the simulation to time bursts, including MG spin-up, and checks the offline Web Audio output and voice cleanup. For future changes, compare single shots and bursts at matched loudness and test a full match on hardware.
+
+## Dev Gun & Aim Workbench
+In development (`npm run dev`), click **Dev Gun Range** above the lobby outfit selector (the crosshair button in portrait) (or open `/?debug`) to launch the `apps/client/features/dev/practice.ts` workbench. Use `Tab`/`F1` to toggle cursor lock, `[` / `]` or the catalog list to live-swap all 22 weapon models (15 custom 1:1 NIKKE guns + 7 classic originals), switch Pack-a-Punch tiers `0–3`, toggle God Mode / Infinite Ammo / Freeze AI, and spawn a stationary Target Dummy ahead of the player while inspecting live ADS mode, FOV, and movement speed.

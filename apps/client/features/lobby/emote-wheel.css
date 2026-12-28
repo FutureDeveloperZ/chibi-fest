@@ -14,7 +14,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   outline: none;
-  background: repeating-conic-gradient(from -22.5deg, #214765f4 0deg 43.5deg, #87d0e285 44deg 45deg);
+  background: repeating-conic-gradient(from -22.5deg, #155faddd 0deg 43.5deg, #87d0e285 44deg 45deg);
   border: 2px solid #9cdee8a0;
   box-shadow:
     0 0 0 0.42rem #102b46,
@@ -38,7 +38,7 @@
   padding: 0.16em;
   border: 1px solid #94d7e65e;
   border-radius: 0.45rem;
-  background: #112740;
+  background: #0a396a;
   overflow: hidden;
 }
 .emote-segment span {
@@ -57,7 +57,7 @@
   height: 1.35em;
 }
 .emote-overlay .emote-segment:not(:disabled):is(:hover, :focus-visible, .is-pad-selected) {
-  background: #65dcee;
+  background: var(--menu-gold);
   color: #071b30;
   outline: 2px solid white;
 }
@@ -97,7 +97,7 @@
 .emote-loadout-head small {
   display: block;
   font-size: 0.74em;
-  color: #a6d7ff;
+  color: var(--menu-blue);
   letter-spacing: 0.1em;
 }
 
@@ -134,7 +134,8 @@
   gap: 0.68em;
   padding: 0.55em 0.45em 0.72em;
   border-radius: 0.78rem;
-  background: radial-gradient(circle at 50% 42%, #1d57a855, #0a1b3896 72%);
+  background: radial-gradient(circle at 50% 42%, #1a70b7, #0c284c 72%);
+  color: white;
   border: 1px solid #7ecbff2e;
 }
 
@@ -314,7 +315,7 @@
 }
 
 .panel.locker .emote-slot-actions .emote-edit-btn {
-  background: #46c8e838;
+  background: var(--menu-tile);
   border-color: #71f5ff80;
   color: #eefaff;
 }
@@ -322,14 +323,22 @@
 /* Dedicated Emote Picker view (sticky controls — zero scrolling back to the wheel) */
 .emote-picker-sticky {
   position: sticky;
-  top: -0.32em;
+  top: var(--heading-height);
   z-index: 18;
   display: flex;
   flex-direction: column;
   gap: 0.52em;
   padding: 0.45em 0.1em 0.58em;
-  background: linear-gradient(180deg, #091525fa 86%, #09152500);
+  background: var(--menu-panel);
+  color: var(--menu-text);
   backdrop-filter: blur(8px);
+}
+
+@media (max-height: 580px) {
+  .emote-picker-sticky {
+    position: relative;
+    top: auto;
+  }
 }
 
 .emote-picker-head {
@@ -356,7 +365,7 @@
 .emote-picker-title small {
   display: block;
   font-size: 0.7em;
-  color: #8eeeff;
+  color: var(--menu-blue);
 }
 
 .emote-picker-title h2 {

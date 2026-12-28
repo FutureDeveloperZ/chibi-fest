@@ -61,6 +61,10 @@ try {
     }, profile)
     await page.goto(server.resolvedUrls.local[0])
     await page.locator('.queue').waitFor()
+    if (touch && (await page.locator('.guard-cta').isVisible())) {
+      await page.locator('.guard-cta').tap()
+      await page.locator('.mobile-guard').waitFor({ state: 'hidden' })
+    }
     await page.waitForTimeout(850)
     if (!touch) await shot('lobby')
     for (const [w, h] of touch
@@ -139,20 +143,20 @@ try {
       await page.evaluate(() => document.documentElement.style.setProperty('--scale', '1'))
     }
     if (!process.argv.includes('--quick')) {
-      await page.setViewportSize(touch ? { width: 390, height: 844 } : { width: 1366, height: 768 })
+      await page.setViewportSize(touch ? { width: 844, height: 390 } : { width: 1366, height: 768 })
       const click = (name) => page.getByRole('button', { name, exact: true }).first().click()
       if (!touch) {
         await click('Next featured map')
         await page.locator('.feature').click()
-        assert.equal(await page.locator('.launch-options select').first().inputValue(), '0')
+        assert.equal(await page.locator('.launch-options select').first().inputValue(), '1')
         await click('Next featured map')
         await page.locator('.feature').click()
-        assert.equal(await page.locator('.launch-options select').first().inputValue(), '5')
+        assert.equal(await page.locator('.launch-options select').first().inputValue(), '2')
         await click('Next outfit')
         await page.locator('.operator-profile').getByText('Neon').waitFor()
         await click('Previous outfit')
         await page.keyboard.press('b')
-        await click('Hello')
+        await page.getByTitle('Hello', { exact: true }).click()
         await click('Lobby scene')
         await click('Lantern Pier')
         await page.reload()
@@ -173,6 +177,7 @@ try {
       await page.locator('.party-lobby .room-map select').waitFor()
       await click('Close party panel')
       for (const panel of ['Locker', 'Career', 'Settings', 'Discover']) {
+        if (touch && panel !== 'Settings') await click('Menu')
         await click(panel)
         if (panel === 'Locker') await page.waitForTimeout(480)
         await shot(panel.toLowerCase())

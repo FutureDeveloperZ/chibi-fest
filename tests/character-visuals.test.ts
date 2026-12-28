@@ -884,3 +884,102 @@ for (const id of ['c191_01', 'c511_03', 'c082_01']) {
     assert.ok(y(head!.node) - floor > 0.8)
   })
 }
+
+async function loadTestActors(t: test.TestContext, ids: readonly string[]) {
+  t.mock.method(globalThis, 'fetch', async (input: string | URL | Request) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+    const clean = url.split('?')[0].replace(/^\//, '')
+    return new Response(readFileSync(`public/${clean}`))
+  })
+  Object.defineProperties(globalThis, {
+    self: { configurable: true, value: globalThis },
+    createImageBitmap: { configurable: true, value: async () => ({ width: 1, height: 1 }) },
+  })
+  t.after(() => {
+    Reflect.deleteProperty(globalThis, 'self')
+    Reflect.deleteProperty(globalThis, 'createImageBitmap')
+  })
+
+  const actors: Character[] = []
+  for (const id of ids) {
+    const actor = await loadCharacter(id)
+    t.after(() => actor.dispose())
+    actors.push(actor)
+  }
+  return actors
+}
+
+test('character instantiation uses a uniform body scale (except c392_00) so hats and halos do not shrink faces', async (t) => {
+  const lineup = ['c010_00', 'c521_00', 'c223_00', 'c233_00', 'c233_01', 'c233_02'] as const
+  const actors = await loadTestActors(t, [...lineup, 'c392_00'])
+  const [rapi, crust, nayuta, dorothy0, dorothy1, dorothy2, rei] = actors
+
+  for (const actor of [rapi, crust, nayuta, dorothy0, dorothy1, dorothy2]) {
+    assert.ok(
+      Math.abs(actor.rig.scale.x - 0.9) < 1e-6 &&
+        Math.abs(actor.rig.scale.y - 0.9) < 1e-6 &&
+        Math.abs(actor.rig.scale.z - 0.9) < 1e-6,
+      `${actor.id} should use uniform 0.9 scale, got ${actor.rig.scale.x}`,
+    )
+  }
+  assert.ok(
+    Math.abs(rei.rig.scale.x - 1.15) < 1e-6,
+    `c392_00 should use 1.15 scale, got ${rei.rig.scale.x}`,
+  )
+
+  const headY = (actor: Character) => {
+    actor.root.updateMatrixWorld(true)
+    return actor.sharedSkeleton.head!.node.getWorldPosition(new T.Vector3()).y
+  }
+  const rapiIdleHead = headY(rapi)
+  // Chef hat (c521_00) and halo (c223_00) must not squash face height relative to Rapi.
+  assert.ok(
+    Math.abs(headY(crust) - rapiIdleHead) < 0.2,
+    `c521_00 idle head (${headY(crust).toFixed(3)}) drifted from c010_00 (${rapiIdleHead.toFixed(3)})`,
+  )
+  assert.ok(
+    Math.abs(headY(nayuta) - rapiIdleHead) < 0.08,
+    `c223_00 idle head (${headY(nayuta).toFixed(3)}) drifted from c010_00 (${rapiIdleHead.toFixed(3)})`,
+  )
+
+  // In talk_idle all six standing outfits share closely matched face heights.
+  const talkHeads = [rapi, crust, nayuta, dorothy0, dorothy1, dorothy2].map((actor) => {
+    actor.play('talk_idle')
+    actor.update(0.25)
+    return headY(actor)
+  })
+  const spread = Math.max(...talkHeads) - Math.min(...talkHeads)
+  assert.ok(spread < 0.1, `talk_idle head height spread should stay tight, got ${spread.toFixed(3)}`)
+})
+
+test('floor grounding ignores weapon meshes, far props (>10u), merged-skin parked props and hovering idles', async (t) => {
+  const ids = [
+    'c010_00',
+    'c521_00',
+    'c223_00',
+    'c191_01',
+    'c200_01',
+    'c082_01',
+    'c023_00',
+    'c511_03',
+    'c513_00',
+  ] as const
+  const actors = await loadTestActors(t, ids)
+  const y = (node: T.Object3D) => node.getWorldPosition(new T.Vector3()).y
+
+  for (const actor of actors) {
+    assert.ok(
+      actor.rig.position.y > -0.1 && actor.rig.position.y < 0.2,
+      `${actor.id} rig.position.y out of grounded range: ${actor.rig.position.y}`,
+    )
+    actor.play('talk_idle')
+    actor.update(0.25)
+    actor.root.updateMatrixWorld(true)
+    const { leftFoot, rightFoot } = actor.sharedSkeleton
+    const footY = Math.min(y(leftFoot!.node), y(rightFoot!.node))
+    assert.ok(
+      footY > 0.01 && footY < 0.18,
+      `${actor.id} talk_idle foot should touch the floor without sinking, got ${footY.toFixed(3)}`,
+    )
+  }
+})

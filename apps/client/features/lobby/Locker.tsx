@@ -6,6 +6,7 @@ import {
   Palette,
   Plus,
   Save,
+  Shirt,
   Shuffle,
   Sparkles,
 } from 'lucide-react'
@@ -25,6 +26,7 @@ import {
   toggleEmoteFavorite,
   toggleGroupFavorite,
 } from './locker-data'
+import { MenuHeading } from './MenuHeading'
 import type { MenuProps } from './menu'
 import './locker.css'
 
@@ -34,6 +36,7 @@ export function Locker({
   p,
   patch,
   emote,
+  go,
   inventory,
 }: MenuProps & { inventory?: SyncedInventory | null }) {
   const [tab, setTab] = useState('Character')
@@ -117,11 +120,12 @@ export function Locker({
   return (
     <>
       <main className="panel locker" ref={panelRef}>
-        <h1>Locker</h1>
+        <MenuHeading title="Locker" icon={Shirt} close={() => go('Play')} />
         <div className="row tabs">
           {['Character', 'Style', 'Emotes', 'Presets'].map((t) => (
             <button
               key={t}
+              aria-pressed={tab === t}
               className={tab === t ? 'on' : ''}
               onClick={() => {
                 setTab(t)
@@ -197,7 +201,8 @@ export function Locker({
               <div className="row">
                 <input
                   type="search"
-                  placeholder="Search characters or styles"
+                  aria-label="Search characters or styles"
+                  placeholder="Find an outfit"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -225,7 +230,7 @@ export function Locker({
                     : 'No characters found.'}
                 </p>
               )}
-              <div className="grid character-grid">
+              <div className="character-grid">
                 {visibleGroups.map((group) => {
                   const isEquipped = group.styles.some((s) => s.id === p.character)
                   const display = activeStyleForGroup(group, p.character)
@@ -374,6 +379,7 @@ export function Locker({
             <button onClick={() => patch({ loadouts: [outfit, ...p.loadouts].slice(0, 10) })}>
               <Save /> Save current look
             </button>
+            {!p.loadouts.length && <p>Save an outfit here to equip it again later.</p>}
             {p.loadouts.map((s, i) => (
               <div key={i} className="line">
                 <button onClick={() => patch(s)}>

@@ -45,6 +45,8 @@ try {
   })
   const url = app.resolvedUrls!.local[0]
   await page.goto(url)
+  const fullscreen = page.getByRole('button', { name: 'Enter fullscreen' })
+  if (await fullscreen.isVisible()) await fullscreen.tap()
   await page.getByTitle('Social', { exact: true }).click()
   await page.getByText('Private room').click()
   const code = (await page.locator('.room-code').innerText()).trim()
@@ -63,7 +65,9 @@ try {
   await page.locator('.member-line .ready').nth(2).waitFor()
   assert.equal(room.seats.length, 4)
   await page.waitForFunction(
-    () => performance.getEntriesByType('resource').filter((e) => e.name.endsWith('.sdp')).length >= 4,
+    () =>
+      performance.getEntriesByType('resource').filter((e) => new URL(e.name).pathname.endsWith('.sdp'))
+        .length >= 4,
   )
   await page.waitForTimeout(500)
   const sizes = [
@@ -78,7 +82,10 @@ try {
     [320, 568],
   ]
   for (const panel of [true, false]) {
-    if (!panel) await page.getByTitle('Close party panel').click()
+    if (!panel) {
+      await page.setViewportSize({ width: 1366, height: 768 })
+      await page.getByTitle('Close party panel').click()
+    }
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height })
       const mode = panel ? 'squad-room' : 'squad-lineup'
@@ -112,7 +119,7 @@ try {
   }
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.getByTitle('View character').click()
-  await page.locator('.grid button').nth(1).click()
+  await page.locator('.character-grid .tile-select').nth(1).click()
   await page.getByRole('button', { name: 'Lobby', exact: true }).click()
   await page.getByTitle('Social', { exact: true }).click()
   await page.locator('.member-line').first().waitFor()

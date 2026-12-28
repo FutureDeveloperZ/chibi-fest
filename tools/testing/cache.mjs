@@ -12,6 +12,7 @@ import {
   rmSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
 import { preview, build as viteBuild } from 'vite'
@@ -35,6 +36,16 @@ const coin = [
 ]
   .map((f) => '/environment/' + f)
   .sort()
+// Playwright's waitForFunction treats a pending Promise as a truthy result.
+// Await each Cache Storage check before deciding whether to poll again.
+async function waitForCache(description, check) {
+  const deadline = performance.now() + 30_000
+  while (!(await check())) {
+    assert.ok(performance.now() < deadline, 'Timed out waiting for ' + description)
+    await delay(100)
+  }
+}
+
 let server, browser
 try {
   // Validate the actual production files, including odd source dimensions.
@@ -157,7 +168,6 @@ try {
   console.log('Fast 4G menu: zero environment downloads')
   await menu.selectOption('2')
   await page.locator('button.primary.big').click()
-  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.locator('.magazine b').waitFor({ timeout: 90000 })
   const cached = () =>
     page.evaluate(async () =>
@@ -170,16 +180,19 @@ try {
         .sort(),
     )
   assert.deepEqual(environment(), coin)
+  // FieldActors.warm staggers the two first-wave packs. Reloading before the
+  // second cache write makes a normal preload look like a migration change.
+  await waitForCache(
+    'both first-wave characters',
+    async () =>
+      (await cached()).filter((path) => /^\/characters\/c30\d_00\/.*\.sdp$/.test(path)).length >= 2,
+  )
   // The initial menu can fetch the selected avatar before the first worker
   // takes control. Revisit it under that worker before comparing deployments.
   await page.reload()
   await menu.waitFor()
-  await page.waitForFunction(async () =>
-    (
-      await (
-        await caches.open((await caches.keys()).find((name) => name.startsWith('fest-assets-')))
-      ).keys()
-    ).some((r) => new URL(r.url).pathname === '/characters/c010_00/c010_00.sdp'),
+  await waitForCache('selected avatar', async () =>
+    (await cached()).includes('/characters/c010_00/c010_00.sdp'),
   )
   const before = await cached()
   assert.deepEqual(
@@ -192,7 +205,6 @@ try {
   copyFileSync(dist + '/environment/coin-noir.png', dist + changed)
   const savedInstallation = await context.storageState()
   await page.locator('button.primary.big').click()
-  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.locator('.magazine b').waitFor({ timeout: 90_000 })
   for (const file of [
     'index.html',
@@ -206,16 +218,14 @@ try {
   requests.length = 0
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => true))
   try {
-    await page.waitForFunction(
-      async (version) => {
+    await waitForCache('new worker activation', () =>
+      page.evaluate(async (version) => {
         const keys = await caches.keys()
         return (
           navigator.serviceWorker.controller?.state === 'activated' &&
           keys.includes('fest-shell-' + version)
         )
-      },
-      version,
-      { timeout: 30_000 },
+      }, version),
     )
   } catch (error) {
     const workerState = await page.evaluate(async () => ({

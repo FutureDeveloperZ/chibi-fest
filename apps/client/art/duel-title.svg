@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 712 270" fill-rule="evenodd">
+  <defs>
+    <path id="type" d="M0 14 32 0H62V188H18V46L0 54Z
+      M70 0H113L124 120 137 0H180L150 188H95Z
+      M184 14 216 0H246V188H202V46L184 54Z
+      M274 0H355L376 22V164L351 188H274ZM317 37V151H332V37Z
+      M384 0H427V151H444V0H486V166L463 188H407L384 166Z
+      M495 0H579V37H538V74H572V110H538V151H580V188H495Z
+      M588 0H632V151H672V188H588Z"/>
+    <clipPath id="letters"><use href="#type"/></clipPath>
+  </defs>
+  <g transform="translate(36 47) skewY(-4) skewX(-9)">
+    <use href="#type" x="6" y="14" fill="#064b90" stroke="#061733" stroke-width="8"/>
+    <use href="#type" y="11" fill="#088dd4"/>
+    <use href="#type" fill="#fff4d6"/>
+    <g clip-path="url(#letters)" fill="#16538e">
+      <path d="M-2 131 48 111 9 136ZM76 22 103 46 94 23ZM96 180 132 155 97 168ZM120 102 177 78 119 113ZM184 65 234 51 194 76ZM222 196 227 163 236 196ZM268 110 307 96 280 114ZM301 -5 316 26 311 0ZM345 144 394 116 372 136ZM400 15 414 37 409 13ZM378 90 405 65 371 85ZM457 180 469 140 470 183ZM483 53 536 26 477 46ZM531 105 558 79 557 89ZM555 194 571 155 548 194ZM580 99 609 85 585 107ZM610 -2 602 24 604 -4ZM641 181 682 154 644 174Z"/>
+      <path opacity=".55" d="m35 78 4-2-2 6zm70 8 5-3-3 7zm38 51 6-7-3 7zm67-18 9 3-11 3zm99-90 6-8 2 6zm44 68 5-8 1 7zm46 50 6-3-5 6zm49-59 6-5-1 10zm57 33 10-3-7 6zm44-98 12-2-8 6zm64 30 6-5-4 10zm-7 91 10-5-8 10z"/>
+    </g>
+    <path fill="#39dfff" d="M-6 224Q252 192 681 199L616 210 661 213 307 219 409 213Z"/>
+  </g>
+</svg>

@@ -8,7 +8,7 @@
   background: radial-gradient(circle at 50% 35%, rgba(16, 34, 62, 0.97), rgba(5, 11, 24, 0.99));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: #f2f9ff;
+  color: var(--menu-text);
   text-align: center;
 }
 .mobile-guard-card {
@@ -18,23 +18,21 @@
   align-items: center;
   gap: 14px;
   padding: 26px 22px;
-  border-radius: 14px;
-  background: linear-gradient(155deg, rgba(12, 26, 48, 0.92), rgba(7, 16, 32, 0.92));
-  border: 1px solid rgba(102, 226, 255, 0.42);
-  box-shadow:
-    0 18px 46px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: var(--menu-panel);
+  border: var(--menu-edge);
+  border-top: 5px solid #2094e5;
+  box-shadow: var(--menu-shadow);
+  color: var(--menu-text);
 }
 .guard-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 5px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 35% 30%, rgba(90, 228, 255, 0.28), rgba(14, 44, 72, 0.78));
-  border: 1.5px solid rgba(114, 236, 255, 0.65);
-  color: #7ef2ff;
-  box-shadow: 0 0 24px rgba(90, 228, 255, 0.32);
+  background: var(--menu-stripe);
+  color: white;
 }
 .guard-icon svg {
   width: 30px;
@@ -69,35 +67,35 @@
     sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #fff;
+  color: var(--menu-text);
 }
 .mobile-guard p {
   margin: 0;
   font:
     600 0.96rem / 1.4 Barlow,
     sans-serif;
-  color: #b8d4ee;
+  color: var(--menu-muted);
   max-width: 30ch;
 }
 .guard-cta {
   margin-top: 4px;
   min-height: 46px;
   padding: 0 22px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #4ae6ff, #1ca4e0);
-  color: #041526;
+  border-radius: 5px;
+  background: var(--menu-gold);
+  box-shadow: var(--menu-commit);
+  color: var(--menu-on-gold);
   font:
-    900 0.95rem / 1 "Barlow Condensed",
+    italic 900 1em / 1 Kanit,
     sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border: 1px solid #a8f6ff;
-  box-shadow: 0 6px 20px rgba(48, 210, 255, 0.35);
 }
-.guard-cta:hover:not(:disabled) {
-  background: linear-gradient(135deg, #78f0ff, #32bbf0);
-  color: #041526;
+.guard-cta:hover:not(:disabled),
+.guard-cta:focus-visible {
+  background: #ffe97e;
+  color: var(--menu-on-gold);
   transform: none;
+  outline: 2px solid var(--menu-blue);
 }
 .guard-cta svg {
   width: 18px;
@@ -131,7 +129,7 @@
   box-sizing: border-box;
   padding: 12px;
   gap: 6px;
-  color: #f2f9ff;
+  color: var(--menu-text);
   text-align: center;
 }
 .graphics-advisory h2 {
@@ -142,8 +140,17 @@
   margin: 0;
   font-size: 0.85rem;
 }
-.site-warning .guard-cta:focus-visible {
-  background: linear-gradient(135deg, #78f0ff, #32bbf0);
-  color: #041526;
-  transform: none;
+
+@media (max-height: 380px) {
+  .mobile-guard {
+    padding: 10px;
+  }
+  .mobile-guard-card {
+    gap: 9px;
+    padding: 14px;
+  }
+  .guard-icon {
+    height: 42px;
+    width: 42px;
+  }
 }

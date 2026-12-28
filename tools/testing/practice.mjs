@@ -152,7 +152,6 @@ try {
   assert.equal(bursts.active + bursts.shots, 0)
   console.log('Four-player gunfire', bursts)
   await page.locator('button.primary.big').click()
-  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await page.locator('.magazine b').waitFor()
   const tactical = page.getByRole('dialog', { name: 'Tactical map' })
   await page.keyboard.press('m')

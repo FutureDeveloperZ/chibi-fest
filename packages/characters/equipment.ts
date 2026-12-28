@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Weapon } from '../simulation/types'
-import { artwork } from '../viewmodel'
+import { artwork, resolveWeaponVariant } from '../viewmodel'
 import type { Character } from './index'
 import { pistolPose } from './pistol-pose'
+import { getWeaponMountFrame, hasWeaponPose } from './weapon-pose'
 
 export interface WeaponPlacement {
   /** Character-normalized scale (character height = 2.0 in actor.root space). */
@@ -32,7 +33,7 @@ export const WEAPON_PLACEMENTS: Record<Weapon, WeaponPlacement> = {
 const NORMAL_TINT = 0xffffff
 const UPGRADED_TINT = 0xf698ff
 
-export type WeaponLoader = (weapon: Weapon) => Promise<T.Group>
+export type WeaponLoader = (weapon: Weapon, variantId?: string) => Promise<T.Group>
 
 function disposeSourceScene(root: T.Object3D) {
   const textures = new Set<T.Texture>()
@@ -74,7 +75,7 @@ export interface WeaponPropCacheOptions {
 
 /** Reference-counted cache of weapon GLB source scenes. Never mutates shared assets. */
 export class WeaponPropCache {
-  private entries = new Map<Weapon, CacheEntry>()
+  private entries = new Map<string, CacheEntry>()
   private gltf?: GLTFLoader
   private readonly loadFn?: WeaponLoader
   private readonly maxRetained: number
@@ -91,16 +92,24 @@ export class WeaponPropCache {
     }
   }
 
-  private loadWeapon(weapon: Weapon): Promise<T.Group> {
-    if (this.loadFn) return this.loadFn(weapon)
+  private cacheKey(weapon: Weapon, variantId?: string) {
+    return variantId ?? weapon
+  }
+
+  private loadWeapon(weapon: Weapon, variantId?: string): Promise<T.Group> {
+    if (this.loadFn) return this.loadFn(weapon, variantId)
     this.gltf ??= new GLTFLoader()
-    return this.gltf.loadAsync('/viewmodel/' + artwork[weapon] + '.glb').then((res) => res.scene)
+    const url = variantId
+      ? resolveWeaponVariant(weapon, { [weapon]: variantId }).modelUrl
+      : '/viewmodel/' + artwork[weapon] + '.glb'
+    return this.gltf.loadAsync(url).then((res) => res.scene)
   }
 
   /** Synchronously acquire if already loaded, otherwise return null. */
-  acquireSync(weapon: Weapon): AcquiredWeapon | null {
+  acquireSync(weapon: Weapon, variantId?: string): AcquiredWeapon | null {
     if (this.disposed) return null
-    const entry = this.entries.get(weapon)
+    const key = this.cacheKey(weapon, variantId)
+    const entry = this.entries.get(key)
     if (!entry?.scene) return null
     entry.users++
     entry.lastUsed = ++this.clock
@@ -110,20 +119,21 @@ export class WeaponPropCache {
       release: () => {
         if (released) return
         released = true
-        this.releaseEntry(weapon, entry)
+        this.releaseEntry(key, entry)
       },
     }
   }
 
-  async acquire(weapon: Weapon): Promise<AcquiredWeapon> {
+  async acquire(weapon: Weapon, variantId?: string): Promise<AcquiredWeapon> {
     if (this.disposed) throw Error('WeaponPropCache disposed')
-    const sync = this.acquireSync(weapon)
+    const sync = this.acquireSync(weapon, variantId)
     if (sync) return sync
 
-    let entry = this.entries.get(weapon)
+    const key = this.cacheKey(weapon, variantId)
+    let entry = this.entries.get(key)
     if (!entry) {
       const created: CacheEntry = {
-        data: this.loadWeapon(weapon).then((scene) => {
+        data: this.loadWeapon(weapon, variantId).then((scene) => {
           if (this.disposed || created.disposed) {
             disposeSourceScene(scene)
             throw Error('WeaponPropCache disposed')
@@ -136,7 +146,7 @@ export class WeaponPropCache {
         disposed: false,
       }
       entry = created
-      this.entries.set(weapon, entry)
+      this.entries.set(key, entry)
     }
     entry.users++
     entry.lastUsed = ++this.clock
@@ -144,7 +154,7 @@ export class WeaponPropCache {
     const release = () => {
       if (released) return
       released = true
-      this.releaseEntry(weapon, entry!)
+      this.releaseEntry(key, entry!)
     }
     try {
       const scene = await entry.data
@@ -155,9 +165,9 @@ export class WeaponPropCache {
     }
   }
 
-  private evictEntry(weapon: Weapon, entry: CacheEntry) {
+  private evictEntry(key: string, entry: CacheEntry) {
     entry.disposed = true
-    if (this.entries.get(weapon) === entry) this.entries.delete(weapon)
+    if (this.entries.get(key) === entry) this.entries.delete(key)
     if (entry.scene) {
       disposeSourceScene(entry.scene)
       entry.scene = undefined
@@ -166,7 +176,7 @@ export class WeaponPropCache {
 
   private trimRetained() {
     if (this.maxRetained <= 0) return
-    const idle: [Weapon, CacheEntry][] = []
+    const idle: [string, CacheEntry][] = []
     for (const pair of this.entries) {
       if (pair[1].users <= 0 && pair[1].scene) idle.push(pair)
     }
@@ -178,13 +188,13 @@ export class WeaponPropCache {
     }
   }
 
-  private releaseEntry(weapon: Weapon, entry: CacheEntry) {
+  private releaseEntry(key: string, entry: CacheEntry) {
     entry.users--
     if (entry.users <= 0) {
       entry.users = 0
       entry.lastUsed = ++this.clock
       if (this.disposed || this.maxRetained === 0 || !entry.scene) {
-        this.evictEntry(weapon, entry)
+        this.evictEntry(key, entry)
       } else {
         this.trimRetained()
       }
@@ -194,8 +204,8 @@ export class WeaponPropCache {
   dispose() {
     if (this.disposed) return
     this.disposed = true
-    for (const [weapon, entry] of [...this.entries]) {
-      this.evictEntry(weapon, entry)
+    for (const [key, entry] of [...this.entries]) {
+      this.evictEntry(key, entry)
     }
     this.entries.clear()
   }
@@ -204,8 +214,8 @@ export class WeaponPropCache {
     return this.entries.size
   }
 
-  users(weapon: Weapon) {
-    return this.entries.get(weapon)?.users ?? 0
+  users(weapon: Weapon, variantId?: string) {
+    return this.entries.get(this.cacheKey(weapon, variantId))?.users ?? 0
   }
 }
 
@@ -217,7 +227,10 @@ export function getWeaponPropCache() {
 
 interface MountedProp {
   weapon: Weapon
+  variantId?: string
+  spineMounted: boolean
   group: T.Group
+  kick: T.Group
   materials: T.Material[]
   upgraded: boolean
   setUpgraded(upgraded: boolean): void
@@ -229,9 +242,12 @@ function instantiateWeaponProp(
   weapon: Weapon,
   acquired: AcquiredWeapon,
   upgraded: boolean,
+  variantId?: string,
+  spineMounted = false,
 ): MountedProp {
   const wrapper = new T.Group()
-  wrapper.name = 'equipped_weapon_' + weapon
+  wrapper.name = 'equipped_weapon_' + (variantId ?? weapon)
+  const kick = new T.Group()
   const clone = acquired.scene.clone(true)
   const materials: T.Material[] = []
 
@@ -253,11 +269,23 @@ function instantiateWeaponProp(
     node.material = cloned
   })
 
-  // Position the weapon in mount space (-Z forward, +Y up, +X right) so its
-  // pistol grip sits directly at the mount origin, inside the posed hand.
+  // Position the weapon in mount space (-Z forward, +Y up, +X right).
+  // Spine-mounted weapon-owned poses normalize the GLB to length 1.0 centered at origin;
+  // hand-anchored fallback seats the pistol grip directly at the mount origin.
   const placement = WEAPON_PLACEMENTS[weapon]
   let currentBodyScale = 0
   function setBodyScale(bodyScale: number) {
+    if (spineMounted) {
+      if (currentBodyScale !== 0) return
+      currentBodyScale = 1
+      const bb = new T.Box3().setFromObject(clone)
+      const size = bb.getSize(new T.Vector3())
+      const center = bb.getCenter(new T.Vector3())
+      const s = size.z > 1e-4 ? 1 / size.z : 1
+      clone.scale.setScalar(s)
+      clone.position.copy(center).multiplyScalar(-s)
+      return
+    }
     if (Math.abs(currentBodyScale - bodyScale) < 1e-4) return
     currentBodyScale = bodyScale
     const s = placement.scale * bodyScale
@@ -266,7 +294,8 @@ function instantiateWeaponProp(
   }
   setBodyScale(1)
 
-  wrapper.add(clone)
+  kick.add(clone)
+  wrapper.add(kick)
 
   let currentUpgraded = !upgraded
   function setUpgraded(next: boolean) {
@@ -284,7 +313,10 @@ function instantiateWeaponProp(
   let disposed = false
   return {
     weapon,
+    variantId,
+    spineMounted,
     group: wrapper,
+    kick,
     materials,
     get upgraded() {
       return currentUpgraded
@@ -548,6 +580,8 @@ export interface EquippedItemState {
   posePistol?: boolean
   /** False hides and detaches the 3P prop (e.g. for local first-person camera / shadowOnly). */
   visible?: boolean
+  /** Optional custom weapon variant ID (e.g. 'rl_laplace', 'ar_rapi') for variant mesh & spine mount. */
+  variantId?: string
   /**
    * When true, if the character's native model already matches the unupgraded weapon
    * (e.g. Rapi c010_00 holding unupgraded AR), display the native default mesh instead of
@@ -581,14 +615,17 @@ export function createEquippedItem(
   cache: WeaponPropCache = defaultCache,
 ): EquippedItemController {
   const anchor = createAnchor(actor)
+  const spineNode = actor.sharedSkeleton.spine?.node ?? null
+  const spineMount = new T.Group()
+  spineMount.name = 'weapon_spine_mount'
   const arms = pistolPose(actor)
   let posePistol = true
   let mounted: MountedProp | null = null
   let desiredWeapon: Weapon | null = null
   let desiredUpgraded = false
   let desiredVisible = true
-  let loadingWeapon: Weapon | null = null
-  let failedWeapon: Weapon | null = null
+  let loadingKey: string | null = null
+  let failedKey: string | null = null
   let defaultHidden = false
   let requestId = 0
   let disposed = false
@@ -607,16 +644,39 @@ export function createEquippedItem(
     if (anchor.mount.parent) {
       anchor.mount.removeFromParent()
     }
+    if (spineMount.parent) {
+      spineMount.removeFromParent()
+    }
   }
 
-  function mountAcquired(weapon: Weapon, acquired: AcquiredWeapon) {
+  function applySpineTransform(variantId: string, shotAge = Infinity) {
+    const frame = getWeaponMountFrame(variantId, shotAge)
+    if (!frame || !mounted) return
+    spineMount.position.fromArray(frame.gunPos)
+    spineMount.quaternion.fromArray(frame.gunQuat).normalize()
+    spineMount.scale.setScalar(frame.gunScale)
+    const kickDur = mounted.weapon === 'RL' ? 0.18 : 0.09
+    mounted.kick.position.z =
+      shotAge < kickDur
+        ? Math.sin((1 - shotAge / kickDur) * Math.PI * 0.5) * (mounted.weapon === 'RL' ? 0.09 : 0.035)
+        : 0
+  }
+
+  function mountAcquired(weapon: Weapon, acquired: AcquiredWeapon, variantId?: string) {
     unmountProp()
-    if (!anchor.mount.parent) anchor.parent.add(anchor.mount)
-    mounted = instantiateWeaponProp(weapon, acquired, desiredUpgraded)
-    mounted.setBodyScale(anchor.bodyScale)
-    anchor.mount.add(mounted.group)
+    const useSpine = Boolean(spineNode && variantId && hasWeaponPose(variantId))
+    mounted = instantiateWeaponProp(weapon, acquired, desiredUpgraded, variantId, useSpine)
+    if (useSpine && spineNode && variantId) {
+      if (!spineMount.parent) spineNode.add(spineMount)
+      spineMount.add(mounted.group)
+      applySpineTransform(variantId)
+    } else {
+      if (!anchor.mount.parent) anchor.parent.add(anchor.mount)
+      mounted.setBodyScale(anchor.bodyScale)
+      anchor.mount.add(mounted.group)
+      anchor.update(weapon === 'HG')
+    }
     setDefaultHidden(true)
-    anchor.update(weapon === 'HG')
   }
 
   function sync(state: EquippedItemState) {
@@ -624,6 +684,7 @@ export function createEquippedItem(
     arms?.restore()
     posePistol = state.posePistol ?? true
     const weapon = state.weapon
+    const variantId = state.variantId
     const upgraded = Boolean(state.upgraded)
     const visible = state.visible ?? true
     const keepNative = state.keepNativeIfMatch ?? true
@@ -634,8 +695,8 @@ export function createEquippedItem(
 
     if (!visible) {
       requestId++
-      loadingWeapon = null
-      failedWeapon = null
+      loadingKey = null
+      failedKey = null
       unmountProp()
       setDefaultHidden(false)
       return
@@ -643,60 +704,61 @@ export function createEquippedItem(
 
     if (!weapon || (keepNative && isNativeWeaponMatch(actor.id, weapon, upgraded))) {
       requestId++
-      loadingWeapon = null
-      failedWeapon = null
+      loadingKey = null
+      failedKey = null
       unmountProp()
       setDefaultHidden(false)
       return
     }
 
-    if (failedWeapon !== null && failedWeapon !== weapon) {
-      failedWeapon = null
+    const reqKey = variantId ?? weapon
+    if (failedKey !== null && failedKey !== reqKey) {
+      failedKey = null
     }
 
     // Replacement prop is needed.
-    if (mounted && mounted.weapon === weapon) {
+    if (mounted && mounted.weapon === weapon && mounted.variantId === variantId) {
       // Cancel any superseded pending load if we switched back to the mounted weapon.
-      if (loadingWeapon !== null) {
+      if (loadingKey !== null) {
         requestId++
-        loadingWeapon = null
+        loadingKey = null
       }
       mounted.setUpgraded(upgraded)
       setDefaultHidden(true)
       return
     }
 
-    if (loadingWeapon === weapon || failedWeapon === weapon) {
+    if (loadingKey === reqKey || failedKey === reqKey) {
       // Already loading this exact weapon, or it failed and should not retry every frame.
       return
     }
 
     // Fast synchronous path if already resident in cache.
-    const syncHandle = cache.acquireSync(weapon)
+    const syncHandle = cache.acquireSync(weapon, variantId)
     if (syncHandle) {
       requestId++
-      loadingWeapon = null
-      mountAcquired(weapon, syncHandle)
+      loadingKey = null
+      mountAcquired(weapon, syncHandle, variantId)
       return
     }
 
     const myRequest = ++requestId
-    loadingWeapon = weapon
+    loadingKey = reqKey
     void cache
-      .acquire(weapon)
+      .acquire(weapon, variantId)
       .then((handle) => {
         if (disposed || myRequest !== requestId || !desiredVisible) {
           handle.release()
           return
         }
-        loadingWeapon = null
-        failedWeapon = null
-        mountAcquired(weapon, handle)
+        loadingKey = null
+        failedKey = null
+        mountAcquired(weapon, handle, variantId)
       })
       .catch(() => {
         if (disposed || myRequest !== requestId) return
-        loadingWeapon = null
-        failedWeapon = weapon
+        loadingKey = null
+        failedKey = reqKey
         // Avoid leaving a wrong stale prop attached if replacement failed.
         unmountProp()
         setDefaultHidden(false)
@@ -707,13 +769,24 @@ export function createEquippedItem(
     sync,
     update(shotAge = Infinity, aimPitch = 0, riflePitch?: number) {
       if (disposed || !mounted || !desiredVisible) return
+      if (mounted.spineMounted && mounted.variantId) {
+        applySpineTransform(mounted.variantId, shotAge)
+        return
+      }
       const pistol = mounted.weapon === 'HG'
       const pitch =
         pistol && posePistol && desiredWeapon === 'HG' ? arms?.apply(shotAge, aimPitch) : undefined
       anchor.update(pistol, mounted.weapon === 'AR' ? riflePitch : pitch)
     },
     getMuzzleWorldPosition(out: T.Vector3) {
-      if (disposed || !mounted || !desiredVisible || !anchor.mount.parent) return false
+      if (disposed || !mounted || !desiredVisible) return false
+      if (mounted.spineMounted) {
+        if (!spineMount.parent) return false
+        spineMount.updateWorldMatrix(true, false)
+        out.set(0, 0.03, -0.5).applyMatrix4(spineMount.matrixWorld)
+        return true
+      }
+      if (!anchor.mount.parent) return false
       anchor.mount.updateWorldMatrix(true, false)
       if (mounted.weapon === 'HG') {
         // Soline's barrel center in normalized GLB coordinates, relative to the grip.
@@ -735,8 +808,8 @@ export function createEquippedItem(
       disposed = true
       arms?.restore()
       requestId++
-      loadingWeapon = null
-      failedWeapon = null
+      loadingKey = null
+      failedKey = null
       unmountProp()
       setDefaultHidden(false)
     },

@@ -2,6 +2,7 @@ import { clamp, slide } from './arena.ts'
 import { rescue } from './revive.ts'
 import { stats } from './roster.ts'
 import { dt, emit, type Input, type Match, type Player } from './types.ts'
+import { heavyBrace } from './weapons.ts'
 
 export const movement = { acceleration: 39, brake: 60, reverse: 72, run: 5.6, sprint: 9.6 }
 const axis = (v: number) => (Number.isFinite(v) ? clamp(v, -1, 1) : 0)
@@ -14,8 +15,10 @@ function endurance(
   seconds: number,
   predict: boolean,
 ) {
+  const braced = p.weapon === heavyBrace.weapon && p.cooldown > heavyBrace.minCooldown
   const running = Boolean(
     !p.downed &&
+      !braced &&
       input.dash &&
       moving &&
       !p.ads &&
@@ -69,7 +72,10 @@ export function move(s: Match, p: Player, i: Input, previewSeconds?: number) {
     (p.slow ? 0.72 : 1) *
     (p.overclock ? 1.18 : 1) *
     (s.chains[p.team].active ? 1.14 : 1)
-  if (p.sprinting) speed = movement.sprint
+  if (p.sprinting)
+    speed = movement.sprint * (p.weapon === heavyBrace.weapon ? heavyBrace.sprintScale : 1)
+  if (p.weapon === heavyBrace.weapon && p.cooldown > heavyBrace.minCooldown && !p.downed)
+    speed *= heavyBrace.speedScale
   if (p.perks?.includes('Stamin-Up')) speed *= 1.08
   if (p.ads && !p.downed) speed *= 0.62
   if (p.downed) speed *= rescue.crawlScale

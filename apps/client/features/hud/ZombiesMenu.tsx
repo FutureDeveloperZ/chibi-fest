@@ -1,16 +1,21 @@
 import {
   ArrowLeft,
-  ChevronRight,
+  ChevronsRight,
+  Crosshair,
   Gamepad2,
-  Keyboard,
+  House,
+  type LucideIcon,
   Monitor,
+  Pause,
   RotateCcw,
   Skull,
   SlidersHorizontal,
+  Swords,
   Timer,
   Users,
   X,
 } from 'lucide-react'
+import { versionedAsset } from '../../../../packages/assets/version'
 import {
   type GamepadFamily,
   gamepadBindingsGuide,
@@ -21,23 +26,26 @@ import { isCoin } from '../../../../packages/simulation/coin'
 import { coinGuide } from '../../../../packages/simulation/coin-actions'
 import { isKino, powerName } from '../../../../packages/simulation/kino'
 import { type Match, rules } from '../../../../packages/simulation/types'
+import { getChar } from '../lobby/menu'
 import { matchTime } from './ZombieHUD'
 import '../play/briefing.css'
 
 type Props = {
-  phase: 'Intro' | 'Loading' | 'Paused' | 'Failed'
+  phase: 'Controls' | 'Loading' | 'Paused' | 'Failed' | 'Over'
   s?: Match
   slot: number
   p: Profile
   pad: boolean
   padFamily?: GamepadFamily
   exit: () => void
-  start: () => void
+  resume: () => void
+  guide: () => void
+  back: () => void
   restart: () => void
   online: boolean
   cancel?: () => void
-  customize?: () => void
-  graphics?: () => void
+  customize: () => void
+  graphics: () => void
 }
 
 export function keyTitle(value: string) {
@@ -63,9 +71,9 @@ function Guide({ p, pad, padFamily }: { p: Profile; pad: boolean; padFamily: Gam
       ]
   return (
     <>
-      <div className="pc-guide">
+      <div className={pad ? 'pc-guide pad-guide' : 'pc-guide'}>
         <div className="guide-heading">
-          {pad ? <Gamepad2 /> : <Keyboard />} Controls
+          {pad ? 'Controller' : 'Keyboard & mouse'}
           {pad && p.gamepadLayout === 'tactical' ? ' · Tactical' : ''}
         </div>
         <dl>
@@ -94,7 +102,7 @@ function Guide({ p, pad, padFamily }: { p: Profile; pad: boolean; padFamily: Gam
 
 function objective(s: Match) {
   if (s.mode === 'duel')
-    return 'First to 5 round wins. Weapons rotate symmetrically every round across all 3 lanes.'
+    return `Win ${rules.duel.target} rounds to take the duel. Weapons change each round.`
   if (isCoin(s)) return coinGuide(s)
   if (isKino(s)) {
     if (!s.stations.find((q) => q.name === powerName)?.open)
@@ -106,6 +114,24 @@ function objective(s: Match) {
   }
   return 'Open gates to reach new rooms and upgrade your gear. Watch the barriers between rounds.'
 }
+function MenuTile({
+  icon: Icon,
+  label,
+  action,
+}: {
+  icon: LucideIcon
+  label: string
+  action: () => void
+}) {
+  return (
+    <button className="menu-tile" onClick={action}>
+      <Icon aria-hidden="true" />
+      {label}
+      <Icon className="watermark" aria-hidden="true" />
+    </button>
+  )
+}
+
 export function ZombiesMenu({
   phase,
   s,
@@ -114,102 +140,203 @@ export function ZombiesMenu({
   pad,
   padFamily = 'xbox',
   exit,
-  start,
+  resume,
+  back,
+  guide,
   restart,
   online,
   cancel,
   customize,
   graphics,
 }: Props) {
-  const paused = phase === 'Paused',
-    loading = phase === 'Loading',
-    failed = phase === 'Failed'
+  const loading = phase === 'Loading',
+    failed = phase === 'Failed',
+    over = phase === 'Over'
   const mode = s?.mode ?? p.mode
   const duel = mode === 'duel'
-  const name = rules[mode].maps[s?.map ?? p.map] ?? rules.zombies.maps[0]
+  const name = rules[mode].maps[s?.map ?? p.map]
   const me = s?.players[slot]
+  const win = over && !!s && !!me && s.winner === me.team
+  const session = duel ? (online ? 'PvP' : 'Bot') : online ? 'Co-op' : 'Solo'
+  const ModeIcon = duel ? Swords : Skull
+  if ((phase === 'Paused' || phase === 'Controls') && s && me) {
+    const controls = phase === 'Controls'
+    const team = me.team === 1 ? 1 : 0
+    return (
+      <div
+        className={'veil pause-menu' + (p.motion ? '' : ' still')}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pause-title"
+      >
+        <article>
+          <div className="pause-heading">
+            <h2 id="pause-title">
+              {controls ? <Gamepad2 /> : <Pause fill="currentColor" />}
+              {controls ? 'Controls' : online ? 'Match menu' : 'Paused'}
+            </h2>
+            <button
+              aria-label={controls ? 'Close controls' : 'Close menu'}
+              onClick={controls ? back : resume}
+            >
+              <X />
+            </button>
+          </div>
+          <div className="pause-sheet">
+            {controls ? (
+              <div className="pause-guide">
+                <Guide p={p} pad={pad} padFamily={padFamily} />
+                <button className="pause-secondary" autoFocus onClick={back}>
+                  <ArrowLeft /> Back
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="pause-summary">
+                  <div className="pause-banner">
+                    <img src={versionedAsset(getChar(me.character).portrait)} alt="" />
+                    <div className="pause-mode">
+                      <ModeIcon /> {rules[mode].name} <span>{session}</span>
+                    </div>
+                    <h3>{name}</h3>
+                    <div className="pause-stats">
+                      <span>Round {s.round}</span>
+                      <span>
+                        {duel
+                          ? `Score ${s.scores[team]}–${s.scores[1 - team]}`
+                          : me.kills === 1
+                            ? '1 kill'
+                            : `${me.kills} kills`}
+                      </span>
+                      <span>
+                        <Timer /> {matchTime(s)}
+                      </span>
+                    </div>
+                  </div>
+                  {online && <p className="pause-live">Your match is still running.</p>}
+                  <p className="pause-goal">
+                    <Crosshair />
+                    {objective(s)}
+                  </p>
+                </div>
+                <div className="pause-actions">
+                  <button className="primary go" autoFocus onClick={resume}>
+                    Resume <ChevronsRight />
+                  </button>
+                  <MenuTile icon={Monitor} label="Graphics" action={graphics} />
+                  <MenuTile icon={SlidersHorizontal} label="Layout" action={customize} />
+                  <MenuTile icon={Gamepad2} label="Controls" action={guide} />
+                  {!online && <MenuTile icon={RotateCcw} label="Restart" action={restart} />}
+                  <button
+                    className={online ? 'pause-secondary' : 'pause-secondary solo-exit'}
+                    onClick={exit}
+                  >
+                    <House /> Lobby
+                  </button>
+                  {cancel && (
+                    <button className="pause-secondary cancel" onClick={cancel}>
+                      <X /> Cancel match
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </article>
+      </div>
+    )
+  }
+  if (loading)
+    return (
+      <div className="veil match-loading">
+        <div className="load-stage" role="status">
+          Preparing {name}
+          <i />
+        </div>
+        <button onClick={exit}>
+          <ArrowLeft /> Lobby
+        </button>
+      </div>
+    )
+  const title = over
+    ? duel
+      ? win
+        ? 'YOU WIN!'
+        : 'YOU LOSE!'
+      : win
+        ? 'YOU SURVIVED!'
+        : 'YOU GOT INFECTED'
+    : failed
+      ? 'Unable to load'
+      : name
   return (
-    <div className="veil briefing" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
+    <div
+      className={'veil briefing' + (over ? (win ? ' over-win' : ' over-loss') : '')}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="briefing-title"
+    >
       <article>
         <div className="deployment">
-          <Skull />
+          <ModeIcon />
           {rules[mode].name}
           <span />
           <Users />
-          {duel ? (online ? '1v1 PvP' : '1v1 Bot') : online ? 'Co-op' : 'Solo'}
+          {session}
         </div>
-        <h2 id="briefing-title">{paused ? 'Paused' : failed ? 'Unable to load' : name}</h2>
-        {loading ? (
-          <div className="load-stage" role="status">
-            Preparing map
-            <i />
-          </div>
-        ) : failed ? (
+        <h2 id="briefing-title">{title}</h2>
+        {failed ? (
           <p>Map or character data could not be loaded. Try again or return to the lobby.</p>
-        ) : (
-          s &&
-          me && (
-            <>
-              {paused ? (
-                <>
-                  <div className="run-stats">
-                    <b>{name}</b>
-                    <span>Round {s.round}</span>
-                    <span>
-                      <Timer />
-                      {matchTime(s)}
-                    </span>
-                  </div>
-                  {online && <p className="in-session">Your online match is still running.</p>}
-                </>
-              ) : (
-                <p>
-                  {duel
-                    ? 'Eliminate your opponent before the 60s timer runs out to claim the round.'
-                    : 'Survive each round. Hold Interact to rebuild barriers and earn points.'}
-                </p>
-              )}
-              <p className="goal">
-                <ChevronRight />
-                {objective(s)}
-              </p>
-              <Guide p={p} pad={pad} padFamily={padFamily} />
-            </>
-          )
-        )}
+        ) : over && s && me ? (
+          <>
+            <p className="over-subtitle">
+              {duel
+                ? win
+                  ? 'You claimed the duel.'
+                  : 'Your opponent took the match.'
+                : win
+                  ? 'You outlasted the horde.'
+                  : 'The horde overwhelmed you.'}
+            </p>
+            <div className="run-stats">
+              <b>{name}</b>
+              <span>{duel ? `Score ${s.round}` : `Round ${s.round}`}</span>
+              <span>{duel ? `${me.kills} KOs` : `${me.kills} Kills`}</span>
+              {!duel && <span>{me.points.toLocaleString()} pts</span>}
+              <span>
+                <Timer />
+                {matchTime(s)}
+              </span>
+            </div>
+          </>
+        ) : null}
         <div className="brief-buttons">
-          {!loading && !failed && (
-            <button className="primary go" autoFocus onClick={start}>
-              {paused ? 'Resume' : 'Start'} <ChevronRight />
-            </button>
-          )}
-          {paused && graphics && (
-            <button onClick={graphics}>
-              <Monitor />
-              Graphics
-            </button>
-          )}
-          {paused && customize && (
-            <button onClick={customize}>
-              <SlidersHorizontal />
-              Layout
-            </button>
-          )}
-          {!online && (paused || failed) && (
-            <button onClick={restart}>
-              <RotateCcw />
-              {failed ? 'Retry' : 'Restart'}
-            </button>
-          )}
-          <button onClick={exit}>
-            <ArrowLeft />
-            Lobby
-          </button>
-          {cancel && paused && (
-            <button onClick={cancel}>
-              <X />
-              Cancel match
-            </button>
+          {over ? (
+            <>
+              {!online && (
+                <button className="primary go" autoFocus onClick={restart}>
+                  <RotateCcw />
+                  Play Again
+                </button>
+              )}
+              <button autoFocus={online} onClick={exit}>
+                <ArrowLeft />
+                Return to Lobby
+              </button>
+            </>
+          ) : (
+            <>
+              {!online && failed && (
+                <button onClick={restart}>
+                  <RotateCcw />
+                  Retry
+                </button>
+              )}
+              <button onClick={exit}>
+                <ArrowLeft />
+                Lobby
+              </button>
+            </>
           )}
         </div>
       </article>

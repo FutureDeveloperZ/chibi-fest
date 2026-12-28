@@ -3,6 +3,7 @@ import type { Server } from 'node:http'
 import { WebSocketServer } from 'ws'
 import { emotes } from '../../packages/characters/emotes'
 import roster from '../../packages/characters/roster.json'
+import { matchIntroMs } from '../../packages/networking/protocol'
 import { type Input, type Mode, rules } from '../../packages/simulation/types'
 import { type Limits, Party, type Seat, send } from './room'
 
@@ -58,7 +59,7 @@ export function serve({
   server,
   players = 6,
   grace = 15000,
-  countdown = 3000,
+  countdown = matchIntroMs,
   maxRooms = 64,
   localEmotes = [],
 }: Options) {

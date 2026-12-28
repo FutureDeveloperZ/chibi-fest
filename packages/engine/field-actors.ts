@@ -8,6 +8,7 @@ import {
 import { rifleElevation } from '../characters/rifle-pose'
 import type { Match, Player, Weapon } from '../simulation/types'
 import { massProduced } from '../simulation/zombies'
+import { resolveWeaponVariant, type WeaponSkins } from '../viewmodel/catalog'
 import { corrupted } from './corruption'
 import { shadowOnly } from './lighting'
 
@@ -49,6 +50,11 @@ export class FieldActors {
   private actors = new Map<number, Character>()
   private equipment = new Map<number, EquippedItemController>()
   private weaponCache = new WeaponPropCache({ maxRetained: 4 })
+  private weaponSkins?: Partial<WeaponSkins>
+
+  setWeaponSkins(skins?: Partial<WeaponSkins>) {
+    this.weaponSkins = skins
+  }
   private pending = new Set<number>()
   private outfits = new Map<number, string>()
   private standby = new Map<string, Promise<Character>>()
@@ -96,7 +102,7 @@ export class FieldActors {
 
   /** Decode the next wave's actors during the approach, one at a time. */
   warm(s: Match, t: number) {
-    if (s.round !== 1 || t < this.nextWarm || this.standby.size >= 2) return
+    if (s.mode !== 'zombies' || s.round !== 1 || t < this.nextWarm || this.standby.size >= 2) return
     const first = s.players.length
     const count = s.phase === 'break' ? 6 : s.pending
     for (let i = 0; i < Math.min(count, 2); i++) {
@@ -144,7 +150,7 @@ export class FieldActors {
     }
   }
 
-  resolve(p: Player, show: boolean): Character | undefined {
+  resolve(p: Player, show: boolean, infected = p.team > 0): Character | undefined {
     let a = this.actors.get(p.id)
     if (a && this.outfits.get(p.id) !== p.character) {
       if (this.hidden === p.id) {
@@ -159,21 +165,24 @@ export class FieldActors {
       this.actors.delete(p.id)
       a = undefined
     }
-    if (!a && show && p.hp > 0) void this.load(p.id, p.character, p.team > 0).catch(() => {})
+    if (!a && show && p.hp > 0) void this.load(p.id, p.character, infected).catch(() => {})
     return a
   }
 
-  syncEquipment(p: Player, actor: Character, visible: boolean) {
-    if (p.team) return
+  syncEquipment(p: Player, actor: Character, visible: boolean, infected = p.team > 0) {
+    if (infected) return
     let eq = this.equipment.get(p.id)
     if (!eq) {
       eq = createEquippedItem(actor, this.weaponCache)
       this.equipment.set(p.id, eq)
     }
+    const variant =
+      this.weaponSkins && p.maxAmmo > 0 ? resolveWeaponVariant(p.weapon, this.weaponSkins) : null
     eq.sync({
       weapon: p.maxAmmo > 0 ? p.weapon : null,
+      variantId: variant && !variant.classic ? variant.id : undefined,
       upgraded: Boolean(p.upgraded),
-      keepNativeIfMatch: p.weapon !== 'AR',
+      keepNativeIfMatch: (!variant || Boolean(variant.classic)) && p.weapon !== 'AR',
       posePistol: p.hp > 0 && !p.downed,
       visible,
     })
@@ -206,22 +215,33 @@ export class FieldActors {
     return state.age
   }
 
-  animate(p: Player, actor: Character, dt: number, inbound: boolean, emoting: boolean) {
-    const infected = p.team > 0
+  animate(
+    p: Player,
+    actor: Character,
+    dt: number,
+    inbound: boolean,
+    emoting: boolean,
+    infected = p.team > 0,
+  ) {
     const age = infected ? Infinity : this.shotAge(p, dt)
     const pace = Math.hypot(p.vx, p.vz)
     const walking = inbound || p.crouching || p.walking || pace < 2.6
     const moving = pace > 0.15 && p.hp > 0
     const aiming = !infected && !p.downed && !emoting && p.hp > 0 && p.maxAmmo > 0
     const equipment = this.equipment.get(p.id)
+    const variant = this.weaponSkins && aiming ? resolveWeaponVariant(p.weapon, this.weaponSkins) : null
+    const weaponVariantId =
+      aiming && variant && !variant.classic && equipment?.mountedWeapon === p.weapon
+        ? variant.id
+        : undefined
     const riflePitch =
-      aiming && p.weapon === 'AR' && equipment?.mountedWeapon === 'AR'
+      aiming && !weaponVariantId && p.weapon === 'AR' && equipment?.mountedWeapon === 'AR'
         ? rifleElevation(age, p.pitch, p.ads, actor.root.scale)
         : undefined
     const movingSurvivor = moving && aiming
     const attacking = infected
       ? p.interacting > 0 || p.cooldown > 0.82
-      : !movingSurvivor && riflePitch === undefined && p.cooldown > 0.04
+      : !movingSurvivor && !weaponVariantId && riflePitch === undefined && p.cooldown > 0.04
     if (!emoting)
       actor.play(p.hp <= 0 ? 'death' : attacking ? 'shot' : moving ? (walking ? 'walk' : 'run') : 'idle')
     if (!infected)
@@ -230,18 +250,20 @@ export class FieldActors {
       )
     actor.update(
       dt,
-      movingSurvivor && riflePitch === undefined ? age : Infinity,
+      weaponVariantId ? age : movingSurvivor && riflePitch === undefined ? age : Infinity,
       aiming ? p.pitch : undefined,
       riflePitch,
+      weaponVariantId,
     )
     equipment?.update(age, p.pitch, riflePitch)
   }
 
-  /** Track third-person muzzle flashes for all visible armed survivors other than the first-person eye. */
+  /** Track third-person muzzle flashes for all visible armed actors other than the first-person eye. */
   updateRemoteFlashes(s: Match, localId: number, fp: boolean, cam: T.Camera, reduced: boolean) {
     let count = 0
     for (const p of s.players) {
-      if (p.team || (fp && p.id === localId)) continue
+      const infected = s.mode === 'zombies' && p.team > 0
+      if (infected || (fp && p.id === localId)) continue
       const state = this.flashStates.get(p.id)
       if (!state) continue
       if (state.age >= 0.075 || p.hp <= 0 || count >= 32) continue

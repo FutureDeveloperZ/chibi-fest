@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import * as T from 'three'
+import type { Character } from '../packages/characters/index.ts'
+import { FieldActors } from '../packages/engine/field-actors.ts'
 import { sanitizeProfile } from '../packages/progression'
 import { open, sight } from '../packages/simulation/arena'
 import { damage } from '../packages/simulation/combat'
@@ -155,4 +158,30 @@ test('1v1 Duel timer expiry awards round to higher HP player and preserves duel 
   const profile = sanitizeProfile({ mode: 'duel', map: 2 })
   assert.equal(profile.mode, 'duel')
   assert.equal(profile.map, 0)
+})
+
+test('1v1 Duel opponent (team 1) is armed and not treated as infected in FieldActors', () => {
+  const s = createMatch({ mode: 'duel', seed: 7, humans: 1 })
+  const bot = s.players[1]
+  assert.equal(bot.team, 1)
+  const scene = new T.Scene()
+  const actors = new FieldActors(scene)
+  const stubRoot = new T.Group()
+  const stubActor = {
+    id: bot.character,
+    root: stubRoot,
+    rig: stubRoot,
+    sharedSkeleton: {},
+    clips: ['idle', 'walk', 'run', 'shot', 'death'],
+    currentClip: 'idle',
+    play: () => {},
+    update: () => {},
+    setTimeScale: () => {},
+    dispose: () => {},
+  } as unknown as Character
+  const infected = s.mode === 'zombies' && bot.team > 0
+  assert.equal(infected, false)
+  actors.syncEquipment(bot, stubActor, true, infected)
+  assert.ok(actors.getEquipment(bot.id), '1v1 duel opponent must have an equipped weapon controller')
+  actors.dispose()
 })

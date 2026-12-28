@@ -75,9 +75,8 @@ try {
   await page.waitForTimeout(1500)
   await shot('lobby')
   await page.locator('.big').click()
-  await page.getByRole('button', { name: 'Start', exact: true }).waitFor()
-  await shot('briefing')
-  await click('Start')
+  await page.waitForSelector('.z-launch')
+  await shot('countdown')
   await page.waitForSelector('.health')
   await page
     .locator('.z-portrait img')

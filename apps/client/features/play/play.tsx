@@ -14,8 +14,10 @@ import { Controls } from '../../../../packages/engine/input'
 import type { Stage } from '../../../../packages/engine/stage'
 import type { OnlineSession } from '../../../../packages/networking'
 import { interruptsEmote } from '../../../../packages/networking/emotes'
+import { matchIntroMs } from '../../../../packages/networking/protocol'
 import { LocalShotClock } from '../../../../packages/networking/shot-clock'
 import type { Match } from '../../../../packages/simulation/types'
+import { resolveWeaponVariant } from '../../../../packages/viewmodel/catalog'
 import type { BenchmarkMatch } from '../dev/benchmark'
 import { useGamepadNav } from '../gamepad/useGamepad'
 import type { MenuProps } from '../lobby/menu'
@@ -29,9 +31,11 @@ import { PauseGraphics } from '../lobby/GraphicsSettings'
 import { HudEditor } from '../touch/LazyHudEditor'
 import { enterMobileFullscreen, isFullscreenActive, isFullscreenSupported } from '../touch/MobileGuard'
 import { TouchControls } from '../touch/TouchControls'
+import { ScopeOverlay } from './ScopeOverlay'
 
 type Props = MenuProps & {
   benchmark?: BenchmarkMatch
+  devRange?: boolean
   initial?: Match
   online?: OnlineSession
   leader: boolean
@@ -39,15 +43,19 @@ type Props = MenuProps & {
   stage: Stage
   sound: Sound
   complete: (s: Match, i: number) => void
+  record?: (s: Match, i: number) => void
   exit: () => void
   restart: () => void
 }
-type Phase = 'Loading' | 'Intro' | 'Countdown' | 'Play' | 'Paused' | 'Graphics' | 'Failed'
+type Phase =
+  'Loading' | 'Countdown' | 'Play' | 'Paused' | 'Controls' | 'Layout' | 'Graphics' | 'Failed' | 'Over'
 
-const paused = (phase: Phase) => phase === 'Paused' || phase === 'Graphics'
+const submenu = (phase: Phase) => phase === 'Controls' || phase === 'Graphics' || phase === 'Layout'
+const paused = (phase: Phase) => phase === 'Paused' || submenu(phase) || phase === 'Over'
 export function Battle({
   p,
   patch,
+  devRange,
   initial,
   online,
   leader,
@@ -55,18 +63,20 @@ export function Battle({
   stage,
   sound,
   complete,
+  record,
   exit,
   benchmark,
 }: Props) {
   const [flash, mark] = useState(0),
     [headFlash, markHead] = useState(0),
+    [hitSeq, bumpHit] = useState(0),
     [callout, say] = useState(''),
     [hurt, damage] = useState(0)
   const [phase, set] = useState<Phase>('Loading'),
-    [count, tick] = useState(3),
+    [count, tick] = useState(0),
+    [revealMs, setRevealMs] = useState(0),
     [match, paint] = useState<Match>(),
-    [run, retry] = useState(0),
-    [editingHud, setEditingHud] = useState(false)
+    [run, retry] = useState(0)
   const mode = initial?.mode ?? p.mode,
     controls = useRef<Controls | null>(null),
     state = useRef<Phase>('Loading')
@@ -74,7 +84,10 @@ export function Battle({
   const [device, setDevice] = useState<InputDevice>('kbm')
   const [padFamily, setPadFamily] = useState<GamepadFamily>(() => resolveGamepadFamily(p.gamepadPrompts))
   const wheelOpen = useRef(false),
-    fieldRef = useRef<Field | null>(null)
+    fieldRef = useRef<Field | null>(null),
+    endedRef = useRef<{ match: Match; slot: number } | null>(null),
+    profileRef = useRef(p)
+  profileRef.current = p
   function openWheel() {
     const c = controls.current
     if (!c || state.current !== 'Play' || wheelOpen.current || c.map) return
@@ -107,12 +120,13 @@ export function Battle({
       online?.emote(null)
     }
     c.map = false
-    if (next !== 'Play') c.clear()
-    else if (!benchmark) c.lock()
+    if (next === 'Play') {
+      if (!benchmark) c.lock()
+    } else if (next !== 'Countdown') c.clear()
   }
   function pause() {
     if (benchmark) return
-    if (state.current === 'Play' || state.current === 'Graphics') show('Paused')
+    if (state.current === 'Play' || submenu(state.current)) show('Paused')
     else if (state.current === 'Paused') show('Play')
   }
   useEffect(() => {
@@ -136,8 +150,13 @@ export function Battle({
     setDevice(c.inputMode)
     setPadFamily(c.padFamily)
     controls.current = c
+    endedRef.current = null
     stage.stopEmote()
+    const introEnd = performance.now() + matchIntroMs
     show('Loading')
+    // Capture the mouse while the lobby click is still a user gesture. A cold load
+    // plus the countdown can outlast browser activation. Input stays inactive.
+    if (!benchmark && !online) c.lock()
     say('')
     mark(0)
     markHead(0)
@@ -205,11 +224,19 @@ export function Battle({
       await field.prepare(s, !!benchmark)
       if (dead) return
       const debug =
-        import.meta.env.DEV && !benchmark && !online && new URLSearchParams(location.search).has('debug')
+        import.meta.env.DEV &&
+        !benchmark &&
+        !online &&
+        (devRange || new URLSearchParams(location.search).has('debug'))
           ? await import('../dev/practice')
           : undefined
       if (dead) return
-      const panel = debug?.practice(s, field, stage.renderer)
+      const panel = debug?.practice(s, field, stage.renderer, {
+        getProfile: () => profileRef.current,
+        patch,
+        controls: c,
+        range: !!devRange,
+      })
       cleanup = () => {
         if (benchmark && perf) perf.onSample = undefined
         panel?.dispose()
@@ -220,11 +247,19 @@ export function Battle({
           if (benchmark.sample(sample)) stage.match = undefined
         }
       field.draw(stage.renderer, s, 0)
-      show(benchmark ? 'Play' : online || run ? 'Countdown' : 'Intro')
-      paint({ ...s })
-      tick(3)
-      let remaining = 3,
-        acc = 0,
+      // Count map preparation toward the intro. Keep all three digits on slow solo loads.
+      const preparedAt = performance.now()
+      const duration = Math.max(online ? 0 : 3000, introEnd - preparedAt)
+      const playAt = preparedAt + duration
+      let remaining = Math.ceil(duration / 1000)
+      // Commit the overlay before the next WebGL draw so the fade and clock start together.
+      flushSync(() => {
+        paint({ ...s })
+        show(benchmark || devRange || !duration || (online && s.tick > 0) ? 'Play' : 'Countdown')
+        setRevealMs(duration)
+        tick(remaining)
+      })
+      let acc = 0,
         cool = 0,
         until = 0
       const shotClock = online ? new LocalShotClock() : undefined
@@ -234,8 +269,15 @@ export function Battle({
           const feedback = field.event(e, s)
           if (e.type === 'hit' && e.id === slot) {
             const now = performance.now()
-            mark(now + 190)
-            if (e.head) markHead(now + 230)
+            mark(now + 185)
+            bumpHit((n) => n + 1)
+            if (e.head) markHead(now + 240)
+          }
+          if (e.type === 'death' && e.id === slot) {
+            const now = performance.now()
+            mark(now + 240)
+            markHead(now + 240)
+            bumpHit((n) => n + 1)
           }
           if (e.type === 'hit' && e.target === slot) {
             damage(performance.now() + 240)
@@ -275,10 +317,15 @@ export function Battle({
           until = 0
         }
         if (state.current === 'Countdown') {
-          remaining -= dt
-          if (Math.ceil(remaining) !== Math.ceil(remaining + dt)) sound.cue('score')
-          tick(Math.max(1, Math.ceil(remaining)))
-          if (remaining <= 0) show('Play')
+          const secondsLeft = Math.ceil((playAt - performance.now()) / 1000)
+          if (secondsLeft !== remaining) {
+            remaining = secondsLeft
+            if (remaining < 3) sound.cue('score')
+            flushSync(() => {
+              if (remaining <= 0) show('Play')
+              else tick(remaining)
+            })
+          }
         }
         if (online) {
           const started = perf?.start()
@@ -317,17 +364,29 @@ export function Battle({
               me.protection = 1
               if (me.points < 999999) me.points = 999999
             }
+            panel?.beforeStep?.()
             step(s, [input()])
+            panel?.afterStep?.()
             events()
             acc -= 1 / 60
           }
           perf?.end('sim', simStarted, s.tick - tickBefore)
           if (s.over) {
             perf?.endDraw(false)
-            stage.match = undefined
-            if (benchmark) benchmark.fail()
-            else if (panel) exit()
-            else complete(s, slot)
+            if (benchmark) {
+              stage.match = undefined
+              benchmark.fail()
+              return
+            }
+            if (panel) {
+              stage.match = undefined
+              exit()
+              return
+            }
+            endedRef.current = { match: s, slot }
+            paint({ ...s })
+            sound.finish(s.winner === s.players[slot].team)
+            show('Over')
             return
           }
         }
@@ -390,19 +449,30 @@ export function Battle({
   }, [p, mode])
 
   useGamepadNav({
-    enabled: !benchmark && !editingHud && (phase === 'Intro' || paused(phase) || phase === 'Failed'),
+    enabled: !benchmark && (paused(phase) || phase === 'Failed'),
     vibration: p.gamepadVibration,
     onActivate: () => sound.unlock(),
     onStart: () => {
-      if (phase === 'Intro' || phase === 'Paused') {
+      if (phase === 'Over') {
+        if (!online) {
+          if (endedRef.current) record?.(endedRef.current.match, endedRef.current.slot)
+          endedRef.current = null
+          retry((r) => r + 1)
+        }
+        return
+      }
+      if (phase === 'Paused') {
         if (matchMedia('(pointer: coarse)').matches) void enterMobileFullscreen()
-        show(phase === 'Intro' ? 'Countdown' : 'Play')
+        show('Play')
       }
     },
     onBack: () => {
-      if (phase === 'Graphics') show('Paused')
+      if (phase === 'Over') {
+        if (endedRef.current) complete(endedRef.current.match, endedRef.current.slot)
+        else exit()
+      } else if (submenu(phase)) show('Paused')
       else if (phase === 'Paused') show('Play')
-      else if (phase === 'Intro' || phase === 'Failed') exit()
+      else if (phase === 'Failed') exit()
     },
   })
 
@@ -469,32 +539,64 @@ export function Battle({
               else controls.current?.keys.delete(binds.interact)
             }}
           />
-          {!fieldRef.current?.emoting && me.hp > 0 && (
-            <>
-              <div
-                className={
-                  'reticle ' +
-                  (me.ads ? 'aiming ' : '') +
-                  (flash > performance.now() ? 'hit ' : '') +
-                  (headFlash > performance.now() ? 'head-hit' : '')
-                }
-                data-ads={me.ads}
-                data-hits={me.damageDealt}
-                style={{
-                  width:
-                    2 * (me.ads ? 4 : 8) +
-                    (me.cooldown > 0 ? 9 : 0) +
-                    Math.min(10, Math.hypot(me.vx, me.vz)) +
-                    (me.weapon === 'SG' ? 14 : 0),
-                }}
-              >
-                {[0, 90, 180, 270].map((n) => (
-                  <i key={n} style={{ transform: 'rotate(' + n + 'deg)' }} />
-                ))}
-              </div>
-              {hurt > performance.now() && <div className="hurt" />}
-            </>
-          )}
+          {!fieldRef.current?.emoting &&
+            me.hp > 0 &&
+            (() => {
+              const variant = resolveWeaponVariant(me.weapon, p.weaponSkins)
+              const scoped =
+                me.ads &&
+                !me.reload &&
+                (variant.adsMode === 'scope_sniper' || variant.adsMode === 'scope_acog')
+              const now = performance.now()
+              const hitActive = flash > now
+              const headActive = headFlash > now
+              return (
+                <>
+                  {scoped ? (
+                    <ScopeOverlay variant={variant} hit={hitActive} headHit={headActive} />
+                  ) : (
+                    <div
+                      className={'reticle ' + (me.ads && variant.adsMode !== 'brace' ? 'aiming ' : '')}
+                      data-ads={me.ads}
+                      data-hits={me.damageDealt}
+                      style={{
+                        width:
+                          2 * (me.ads ? 4 : 8) +
+                          (me.cooldown > 0 ? 9 : 0) +
+                          Math.min(10, Math.hypot(me.vx, me.vz)) +
+                          (me.weapon === 'SG' ? 14 : 0),
+                      }}
+                    >
+                      {[0, 90, 180, 270].map((n) => (
+                        <i key={n} style={{ transform: 'rotate(' + n + 'deg)' }} />
+                      ))}
+                    </div>
+                  )}
+                  {!scoped && hitActive && (
+                    <svg
+                      key={hitSeq}
+                      className={'hitmarker' + (headActive ? ' head' : '')}
+                      viewBox="0 0 44 44"
+                      aria-hidden="true"
+                    >
+                      <g className="hm-outline">
+                        <line x1="7" y1="7" x2="16" y2="16" />
+                        <line x1="37" y1="7" x2="28" y2="16" />
+                        <line x1="7" y1="37" x2="16" y2="28" />
+                        <line x1="37" y1="37" x2="28" y2="28" />
+                      </g>
+                      <g className="hm-ticks">
+                        <line x1="7" y1="7" x2="16" y2="16" />
+                        <line x1="37" y1="7" x2="28" y2="16" />
+                        <line x1="7" y1="37" x2="16" y2="28" />
+                        <line x1="37" y1="37" x2="28" y2="28" />
+                      </g>
+                    </svg>
+                  )}
+                  {hurt > now && <div className="hurt" />}
+                </>
+              )
+            })()}
           {callout && <div className="callout">{callout}</div>}
           {me.hp <= 0 && (
             <h1 className="respawn">
@@ -552,18 +654,27 @@ export function Battle({
         </div>
       )}
       {phase === 'Countdown' ? (
-        <h1 className={'count z-launch' + (p.motion ? '' : ' no-motion')} key={count}>
-          {count}
-        </h1>
+        <>
+          <div
+            aria-hidden="true"
+            className={'match-reveal' + (p.motion ? '' : ' still')}
+            style={{ animationDuration: revealMs + 'ms' }}
+          />
+          {count <= 3 && (
+            <h1 className={'z-launch' + (p.motion ? '' : ' no-motion')} key={count}>
+              {count}
+            </h1>
+          )}
+        </>
       ) : (
         phase !== 'Play' &&
-        (editingHud ? (
+        (phase === 'Layout' ? (
           <HudEditor
             p={p}
             match={match}
             slot={slot}
             onSave={(hudLayout) => patch({ hudLayout })}
-            onClose={() => setEditingHud(false)}
+            onClose={() => show('Paused')}
           />
         ) : phase === 'Graphics' ? (
           <PauseGraphics p={p} patch={patch} online={!!online} back={() => show('Paused')} />
@@ -575,16 +686,32 @@ export function Battle({
             p={p}
             pad={pad}
             padFamily={family}
-            exit={exit}
+            exit={() => {
+              if (phase === 'Over' && endedRef.current) {
+                const ended = endedRef.current
+                endedRef.current = null
+                complete(ended.match, ended.slot)
+                return
+              }
+              exit()
+            }}
             online={!!online}
             cancel={online && leader ? () => online.cancel() : undefined}
-            customize={() => setEditingHud(true)}
+            customize={() => show('Layout')}
             graphics={() => show('Graphics')}
-            start={() => {
+            guide={() => show('Controls')}
+            back={() => show('Paused')}
+            resume={() => {
               if (matchMedia('(pointer: coarse)').matches) void enterMobileFullscreen()
-              show(phase === 'Intro' ? 'Countdown' : 'Play')
+              show('Play')
             }}
-            restart={() => retry((r) => r + 1)}
+            restart={() => {
+              if (phase === 'Over' && endedRef.current) {
+                record?.(endedRef.current.match, endedRef.current.slot)
+                endedRef.current = null
+              }
+              retry((r) => r + 1)
+            }}
           />
         ))
       )}

@@ -772,25 +772,9 @@
   height: 2px;
   background: linear-gradient(to left, white 0 6px, transparent 6px);
 }
-.zombies .reticle.aiming:before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 3.4em;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #b1e7ff6b;
-  border-right: 2px solid #f8c475;
-  border-left: 2px solid #f8c475;
-}
 .zombies .reticle.hit i {
   background: linear-gradient(to left, #ffb755 0 10px, transparent 10px);
   height: 2px;
-}
-.zombies .reticle.hit:before {
-  display: none;
 }
 .zombies .reticle:after {
   height: 2px;

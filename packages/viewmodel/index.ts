@@ -2,6 +2,9 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Player, Weapon } from '../simulation/types'
 import { gunBash, weapons } from '../simulation/weapons'
+import { resolveWeaponVariant, type WeaponSkins, type WeaponVariant } from './catalog'
+
+export * from './catalog'
 
 export const artwork: Record<Weapon, string> = {
   HG: 'c071_00',
@@ -79,9 +82,11 @@ export class Viewmodel {
   private pivot = new T.Group()
   private flash = glint()
   private loader = new GLTFLoader()
-  private assets = new Map<Weapon, T.Group>()
-  private pending = new Map<Weapon, Promise<void>>()
-  private current?: Weapon
+  private assets = new Map<string, T.Group>()
+  private pending = new Map<string, Promise<void>>()
+  private skins?: Partial<WeaponSkins>
+  private current?: string
+  private activeVariant?: WeaponVariant
   private active?: T.Group
   private live = true
   private disposed = false
@@ -102,6 +107,7 @@ export class Viewmodel {
   private duration = 0
   private size = new T.Vector2()
   private x = 0
+  private adsX = 0
   private turn = 0
   private tinted?: number
   constructor() {
@@ -109,24 +115,29 @@ export class Viewmodel {
     this.pivot.add(this.flash)
     this.flash.visible = false
   }
-  private show(key: Weapon) {
-    const cached = this.assets.get(key)
+  setSkins(skins?: Partial<WeaponSkins>) {
+    this.skins = skins
+  }
+  private show(variant: WeaponVariant) {
+    const cached = this.assets.get(variant.id)
     this.active?.removeFromParent()
     this.active = cached
+    this.activeVariant = variant
     this.tinted = undefined
     if (cached) {
       this.pivot.add(cached)
       this.ease = 1
       return
     }
-    return this.prepare(key)
+    return this.prepare(variant.weapon)
   }
   prepare(key: Weapon) {
-    if (this.assets.has(key)) return
-    const existing = this.pending.get(key)
+    const variant = resolveWeaponVariant(key, this.skins)
+    if (this.assets.has(variant.id)) return
+    const existing = this.pending.get(variant.id)
     if (existing) return existing
     const task = this.loader
-      .loadAsync('/viewmodel/' + artwork[key] + '.glb')
+      .loadAsync(variant.modelUrl)
       .then(({ scene }) => {
         if (this.disposed) {
           free(scene)
@@ -134,12 +145,12 @@ export class Viewmodel {
         }
 
         if (key === 'HG') scene.scale.setScalar(0.64)
-        this.assets.set(key, scene)
-        if (this.current === key) this.show(key)
+        this.assets.set(variant.id, scene)
+        if (this.current === variant.id) this.show(variant)
       })
-      .catch(() => console.warn('Viewmodel artwork unavailable:', key))
-      .finally(() => this.pending.delete(key))
-    this.pending.set(key, task)
+      .catch(() => console.warn('Viewmodel artwork unavailable:', variant.id))
+      .finally(() => this.pending.delete(variant.id))
+    this.pending.set(variant.id, task)
     return task
   }
   triggerShot(weapon: Weapon, _upgraded: number, motion: boolean, reducedFlashes = false) {
@@ -159,9 +170,10 @@ export class Viewmodel {
       this.lastAmmo = p.ammo
       return
     }
-    if (this.current !== p.weapon) {
-      this.current = p.weapon
-      this.show(p.weapon)
+    const variant = resolveWeaponVariant(p.weapon, this.skins)
+    if (this.current !== variant.id) {
+      this.current = variant.id
+      this.show(variant)
       this.lastCooldown = p.cooldown
       this.lastAmmo = p.ammo
       this.impulse = this.duration = 0
@@ -190,13 +202,23 @@ export class Viewmodel {
     this.duration = p.reload ? Math.max(this.duration, p.reload) : 0
     const refresh = this.duration ? Math.sin((Math.PI * p.reload) / this.duration) : 0
     const f = 1 - this.focus
+    const brace = variant.adsMode === 'brace'
     const s = motion ? this.sprint * f : 0
     const swing = motion && bob ? move * (0.1 + 0.9 * f) * (1 + 0.45 * s) : 0
     const sway = swing * 0.018 * Math.sin(this.cycle)
     const breathing =
       motion && bob ? 0.005 * Math.sin(this.time * 2.2) + 0.013 * swing * Math.cos(2 * this.cycle) : 0
-    this.x = 0.21 * f - 0.065 * s + sway + 0.08 * refresh
-    this.turn = 0.045 * f + 0.46 * s + sway * 0.5
+    const scale = p.weapon === 'HG' ? 0.64 : 1
+    if (brace) {
+      // Sightless heavy weapons pull into a tight side-brace instead of blocking center screen.
+      this.x = 0.21 - 0.065 * this.focus - 0.065 * s + sway * (1 - 0.7 * this.focus) + 0.08 * refresh
+      this.adsX = 0
+      this.turn = 0.045 * (1 - 0.55 * this.focus) + 0.46 * s + sway * 0.35
+    } else {
+      this.x = 0.21 * f - 0.065 * s + sway + 0.08 * refresh
+      this.adsX = -(variant.sightX ?? 0) * scale * this.focus
+      this.turn = 0.045 * f + 0.46 * s + sway * 0.5
+    }
     const crop =
       p.weapon === 'SMG'
         ? 0.13
@@ -207,7 +229,7 @@ export class Viewmodel {
             : p.weapon === 'SG'
               ? -0.03
               : 0
-    this.pivot.position.y =
+    const hipY =
       -0.255 -
       crop +
       (p.weapon === 'HG' ? 0.055 : 0) +
@@ -216,11 +238,20 @@ export class Viewmodel {
       0.26 * this.ease -
       (motion ? 0.15 : 0.045) * refresh +
       0.009 * this.impulse
-    this.pivot.position.z = -0.69 + 0.045 * this.impulse - 0.04 * s - 0.1 * this.ease - 0.12 * refresh
+    const hipZ = -0.69 + 0.045 * this.impulse - 0.04 * s - 0.1 * this.ease - 0.12 * refresh
+    const adsY = brace
+      ? hipY + 0.032 + 0.006 * this.impulse
+      : -variant.sightY * scale + 0.006 * this.impulse
+    const adsZ = brace ? hipZ + 0.055 + 0.032 * this.impulse : variant.adsZ + 0.032 * this.impulse
+    this.pivot.position.y = hipY + (adsY - hipY) * this.focus
+    this.pivot.position.z = hipZ + (adsZ - hipZ) * this.focus
+    const rotBlend = brace ? 1 - 0.65 * this.focus : f
     this.pivot.rotation.set(
-      0.025 + 0.072 * this.impulse - 0.15 * s - 0.32 * this.ease + (motion ? 0.29 : 0) * refresh,
+      (0.025 + 0.072 * this.impulse - 0.15 * s - 0.32 * this.ease + (motion ? 0.29 : 0) * refresh) *
+        rotBlend +
+        0.042 * this.impulse * this.focus,
       0,
-      -0.02 * f + 0.18 * s - 0.47 * this.ease - (motion ? 0.89 : 0) * refresh + sway,
+      (-0.02 * rotBlend + 0.18 * s - 0.47 * this.ease - (motion ? 0.89 : 0) * refresh + sway) * rotBlend,
     )
     if (p.bash > 0) {
       const progress = 1 - p.bash / gunBash.recovery
@@ -253,7 +284,7 @@ export class Viewmodel {
       this.camera.updateProjectionMatrix()
     }
     const factor = Math.min(1, aspect * 0.75)
-    this.pivot.position.x = this.x * factor
+    this.pivot.position.x = this.x * factor + this.adsX
     this.pivot.rotation.y = this.turn * factor
   }
   /** Project the cosmetic glint using the same overlay transform as the draw pass. */
@@ -264,6 +295,11 @@ export class Viewmodel {
   }
   render(renderer: T.WebGLRenderer) {
     if (!this.active || !this.live || this.disposed) return
+    // Hide the 3D gun once fully scoped into a CS:GO-style full-screen sniper/ACOG lens.
+    const scoped =
+      (this.activeVariant?.adsMode === 'scope_sniper' || this.activeVariant?.adsMode === 'scope_acog') &&
+      this.focus > 0.72
+    if (scoped) return
     renderer.getSize(this.size)
     this.layout(this.size.x / Math.max(1, this.size.y))
     const previous = renderer.autoClear

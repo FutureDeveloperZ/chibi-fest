@@ -64,6 +64,8 @@ export class Field {
     this.scene.add(this.impacts.batch)
     this.environment = createArena(this.scene, s, prefs.quality, this.lights, prefs)
     this.actors = new FieldActors(this.scene)
+    this.view.setSkins(prefs.weaponSkins)
+    this.actors.setWeaponSkins(prefs.weaponSkins)
     this.markers = new FieldMarkers(this.scene)
     this.effects = new FieldEffects(this.scene)
     this.scene.add(this.shots.pool)
@@ -81,6 +83,8 @@ export class Field {
 
   setGraphics(prefs: Profile) {
     this.prefs = prefs
+    this.view.setSkins(prefs.weaponSkins)
+    this.actors.setWeaponSkins(prefs.weaponSkins)
     this.environment.setGraphics(prefs)
   }
 
@@ -92,7 +96,7 @@ export class Field {
     await Promise.all([
       this.environment.ready,
       preloadViewmodel ? this.view.prepare(s.players[this.slot].weapon) : undefined,
-      ...s.players.map((p) => this.actor(p.id, p.character, p.team > 0)),
+      ...s.players.map((p) => this.actor(p.id, p.character, s.mode === 'zombies' && p.team > 0)),
     ])
     if (!this.disposed) this.impacts.bind(this.scene)
     if (import.meta.env?.DEV && !this.disposed && 'textureProfile' in this.environment)
@@ -327,14 +331,15 @@ export class Field {
     this.fx.position.set(me.x, h, me.z)
     this.fx.visible = me.hp > 0 && !fp
     for (const p of s.players) {
+      const infected = s.mode === 'zombies' && p.team > 0
       const show = p === me || distance(p, me) < 65
       this.markers.updateDowned(p, Boolean(p.downed && p !== me && p.team === self.team))
-      const a = this.actors.resolve(p, show)
+      const a = this.actors.resolve(p, show, infected)
       if (!a) continue
       this.markers.updateActorMark(s, p, me, this.slot, show, fp, this.prefs.contrast, this.cam)
       a.root.visible = show && p.hp > 0
       const actorEmoting = (p === self && posing) || this.sharedPlaying(p.id)
-      this.actors.syncEquipment(p, a, a.root.visible && !actorEmoting && !(fp && p === me))
+      this.actors.syncEquipment(p, a, a.root.visible && !actorEmoting && !(fp && p === me), infected)
       if (!a.root.visible) continue
       a.root.position.set(p.x, p.deck + p.jumpHeight, p.z)
       a.root.scale.y = p.downed ? 0.34 : p.crouching ? 0.58 : 0.82
@@ -347,7 +352,7 @@ export class Field {
         a.root.position.x += p.aimX * lean
         a.root.position.z += p.aimZ * lean
       }
-      this.actors.animate(p, a, dt, Boolean(inbound), actorEmoting)
+      this.actors.animate(p, a, dt, Boolean(inbound), actorEmoting, infected)
     }
     this.actors.updateRemoteFlashes(
       s,

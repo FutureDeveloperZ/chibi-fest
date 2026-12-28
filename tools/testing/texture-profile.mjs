@@ -59,7 +59,6 @@ try {
     await page.goto(server.resolvedUrls.local[0] + '?profile')
     if (map !== 0) await page.getByRole('combobox', { name: 'Map' }).selectOption(String(map))
     await page.locator('button.primary.big').click()
-    await page.getByRole('button', { name: 'Start', exact: true }).click()
     await page.locator('.magazine b').waitFor()
     const half = phone || quality === 1
     const bases =

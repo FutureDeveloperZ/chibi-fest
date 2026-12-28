@@ -300,8 +300,9 @@ export function useGamepadNav(options: GamepadNavOptions) {
       const ry = g.axes[3] ?? 0
       if (Math.abs(ry) > 0.25) {
         const scroller =
-          document.querySelector<HTMLElement>('main.panel, main.discover, .emote-grid, .locker-grid') ??
-          document.scrollingElement
+          document.querySelector<HTMLElement>(
+            '.settings-body, main.panel:not(.settings-panel), main.discover, .party-scroll, .pause-graphics article, .pause-menu article',
+          ) ?? document.scrollingElement
         if (scroller) scroller.scrollTop += ry * 680 * dt
       }
 

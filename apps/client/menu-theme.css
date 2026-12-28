@@ -1,0 +1,39 @@
+/* Shared menu surfaces. Keep the stage and combat HUD independent of the menu palette. */
+:root {
+  --menu-text: #edf6ff;
+  --menu-muted: #acc4dc;
+  --menu-line: #314563;
+  --menu-panel: #101d32;
+  --menu-control: #203955;
+  --menu-input: #0a1629;
+  --menu-active: #096cb2;
+  --menu-on-gold: #101827;
+  --menu-blue: #66d7ff;
+  --menu-edge: 1px solid #395775;
+  --menu-shadow: 0 3px 0 #1a365458, 0 10px 24px #0718334d;
+  --menu-stripe:
+    linear-gradient(132deg, transparent 34%, #ffffff10 34% 49%, transparent 49%),
+    linear-gradient(48deg, transparent 54%, #07448730 54% 70%, transparent 70%),
+    linear-gradient(110deg, #104da0, #157bd5 62%, #1054ac);
+  --menu-tile: linear-gradient(110deg, #008cd0, #056cae 28% 72%, #048bd0);
+  --menu-gold: linear-gradient(108deg, #ffe780, #ffda43 48%, #ffd035);
+  --menu-commit: inset 0 -0.12em #f4a124, 0 2px 4px #193d5c38;
+  --menu-navy:
+    linear-gradient(110deg, #0c1d32 15%, #123969 66%, transparent 66%),
+    repeating-linear-gradient(110deg, #ffffff26 0 2px, transparent 2px 6px), #208cdc;
+}
+:where(.panel, .discover, .popup, .party-lobby, .pause-graphics, .pause-sheet, .mobile-guard-card) {
+  color-scheme: dark;
+  color: var(--menu-text);
+  accent-color: var(--menu-blue);
+  scrollbar-color: #89abc4 transparent;
+}
+:where(.panel, .discover, .popup, .party-lobby, .pause-graphics, .pause-sheet, .mobile-guard-card)
+  :focus-visible {
+  outline: 2px solid #89e5ff;
+  outline-offset: 2px;
+}
+:where(.panel, .discover, .party-lobby) input::placeholder {
+  color: var(--menu-muted);
+  opacity: 1;
+}

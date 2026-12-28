@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Profile } from '../progression'
 import { rescue } from '../simulation/revive'
 import type { Input, Mode, Player } from '../simulation/types'
+import { resolveWeaponVariant } from '../viewmodel/catalog'
 import { relative } from './perspective'
 
 export interface Rig {
@@ -52,7 +53,14 @@ export class FirstPersonRig implements Rig {
     const eye = p.deck + p.jumpHeight + (p.downed ? rescue.eye : 1.42 - this.crouch)
     c.position.set(p.x, eye + bob, p.z)
     c.rotation.set(pitch, -yaw, shake * 0.045, 'YXZ')
-    c.fov = this.prefs.fov * (1 - 0.32 * this.aim) + (this.prefs.motion ? 7 * this.sprint : 0)
+    // True optical magnification on ADS (2x for sights/scopes, 1.25x for braced sightless weapons).
+    const variant = resolveWeaponVariant(p.weapon, this.prefs.weaponSkins)
+    const zoom = Math.max(1, variant.zoom)
+    const zoomedFov = (2 * Math.atan(Math.tan((this.prefs.fov * Math.PI) / 360) / zoom) * 180) / Math.PI
+    c.fov =
+      this.prefs.fov +
+      (zoomedFov - this.prefs.fov) * this.aim +
+      (this.prefs.motion ? 7 * this.sprint : 0)
   }
 }
 

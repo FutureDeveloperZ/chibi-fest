@@ -48,6 +48,7 @@ Gun bash (`V` on desktop, D-pad down, or the movable `BASH` touch button) resolv
 
 ## Movement, melee and co-op revives
 - Survivors share the same exponential acceleration, braking and reversal curves (`packages/simulation/mobility.ts` `movement`) across solo, authority and client prediction.
+- Rocket launchers (`RL`) use heavy carry speed (`weapons.RL.move` = `0.78`), reduced sprint (`heavyBrace.sprintScale` in `packages/simulation/weapons.ts`), and brace on fire (`heavyBrace.speedScale` = `0.25` while `cooldown > heavyBrace.minCooldown`, cancelling sprint during recoil recovery in `packages/simulation/mobility.ts`).
 - Zombies telegraph melee strikes with a 12-tick windup and check reach and cover before dealing damage.
 - **Co-op downed & revive** (`packages/simulation/revive.ts`): Lethal damage with `humans > 1` puts a survivor into a 30-second last stand at `1 HP` (perks cleared, 20% crawl speed, equipped weapon still fires). A standing teammate within `1.5 m` holds Interact for `240` ticks (`120` ticks with Quick Revive), unable to fire during the hold. Completion restores `100 HP` and 2 s protection. Bleed-out counts as a death and respawns the survivor at the next round break. Squad wipe occurs as soon as every human is downed or dead. Solo Quick Revive self-revives once as before.
 

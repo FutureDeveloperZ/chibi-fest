@@ -1,13 +1,16 @@
 /* Character Locker tiles, Fortnite-style ••• overflow menu, and Edit Style view */
 
 .panel.locker {
+  container-type: inline-size;
   overflow-y: auto;
   overflow-x: visible;
 }
 
 .character-grid {
-  gap: 0.6em;
-  padding: 0.28em 0.28em 5.2em;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(5px, 1.25cqw, 10px);
+  padding: 0.25em 0.25em 7em;
 }
 
 .locker-tile {
@@ -26,9 +29,9 @@
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: 0.48rem;
+  border-radius: 5px;
   border: 1.5px solid #96d8ff3b;
-  background: linear-gradient(155deg, #25486e, #112440);
+  background: linear-gradient(145deg, #269ed9, #14548f 64%, #093870);
   transition:
     transform 0.14s ease,
     border-color 0.14s ease,
@@ -48,10 +51,8 @@
 }
 
 .character-grid .tile-select.equipped {
-  border-color: #71f5ff;
-  box-shadow:
-    0 0 0 2px #71f5ff,
-    0 0 18px #71f5ff59;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px #efad1f;
   outline: none;
 }
 
@@ -59,6 +60,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 32%;
   display: block;
 }
 
@@ -108,19 +110,19 @@
 }
 
 .tile-check {
-  top: 5px;
+  bottom: 5px;
   right: 5px;
   width: 1.35em;
   height: 1.35em;
   border-radius: 999px;
-  background: var(--cyan, #71f5ff);
+  background: var(--gold);
   color: #06182c;
   box-shadow: 0 2px 6px #0007;
 }
 
 .tile-style-plus {
   right: 6px;
-  bottom: 7px;
+  top: 5px;
   width: 1.2em;
   height: 1.2em;
   border-radius: 999px;
@@ -134,30 +136,26 @@
 .tile-name {
   position: absolute;
   inset: auto 0 4px;
-  padding: 0.9em 0.35em 0.22em;
+  padding: 1.1em 0.46em 0.4em;
   background: linear-gradient(0deg, #040d1ce8 18%, transparent);
   color: #f3f9ff;
   font:
-    700 0.72em / 1.05 Barlow,
+    800 max(11px, 0.8em) / 1.05 Barlow,
     sans-serif;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.14s ease;
-}
-
-.locker-tile:is(:hover, :focus-within, .is-equipped, .menu-open) .tile-name {
   opacity: 1;
+  text-shadow: 0 1px 2px #0c1e32;
 }
 
 /* Fortnite-style corner ••• pill */
 .panel.locker .tile-more {
   position: absolute;
   right: 5px;
-  bottom: 7px;
+  top: 5px;
   z-index: 4;
   min-height: 0;
   width: 1.85em;
@@ -165,8 +163,8 @@
   padding: 0;
   border-radius: 0.42rem;
   border: 1px solid #ffffffa8;
-  background: #d7ecffeb;
-  color: #0a1f3d;
+  background: #071c38e6;
+  color: #eaf8ff;
   box-shadow: 0 3px 10px #020a18a8;
   opacity: 0;
   pointer-events: none;
@@ -209,7 +207,7 @@
   right: 0;
   top: calc(100% + 5px);
   z-index: 30;
-  min-width: 10.6em;
+  min-width: min(10.6em, 54cqw);
   padding: 0.34em;
   display: grid;
   gap: 0.24em;
@@ -220,17 +218,27 @@
   backdrop-filter: blur(10px);
 }
 
-.character-grid .locker-tile:nth-child(5n + 1) .tile-menu {
-  left: 0;
-  right: auto;
-}
-
-@media (max-width: 1080px) {
-  .character-grid .locker-tile:nth-child(5n + 1) .tile-menu {
-    left: auto;
-    right: 0;
+/* Anchor overflow menus inward on the first two columns at every density. */
+@container (width >= 460px) {
+  .character-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .character-grid .locker-tile:nth-child(4n + 1) .tile-menu {
+  .locker-tile:is(:nth-child(6n + 1), :nth-child(6n + 2)) .tile-menu {
+    left: 0;
+    right: auto;
+  }
+}
+@container (330px <= width < 460px) {
+  .character-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .locker-tile:is(:nth-child(5n + 1), :nth-child(5n + 2)) .tile-menu {
+    left: 0;
+    right: auto;
+  }
+}
+@container (width < 330px) {
+  .locker-tile:is(:nth-child(4n + 1), :nth-child(4n + 2)) .tile-menu {
     left: 0;
     right: auto;
   }
@@ -325,7 +333,7 @@
 .style-editor-hint {
   margin: 0;
   font-size: 0.92em;
-  color: #b9d7f2;
+  color: var(--menu-muted);
 }
 
 .style-grid {
@@ -375,6 +383,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 32%;
   display: block;
 }
 
@@ -426,7 +435,7 @@
 
 .identity .identity-style-btn {
   border-color: #71f5ff85;
-  background: #123659eb;
+  background: var(--menu-tile);
   color: #eefaff;
 }
 
@@ -437,7 +446,22 @@
     pointer-events: auto;
     transform: scale(1);
     min-height: 28px;
-    min-width: 34px;
+    min-width: 32px;
+    top: 0;
+    right: 0;
+    align-items: start;
+    justify-content: end;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .panel.locker .tile-more svg {
+    margin: 2px;
+    width: 24px;
+    height: 18px;
+    border-radius: 4px;
+    background: #071c38df;
+    color: var(--menu-text);
   }
 
   .locker-tile .tile-style-plus {
@@ -457,4 +481,14 @@
   .style-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.style-editor-title small {
+  color: var(--menu-blue);
+}
+.locker-tile.is-equipped .tile-name {
+  padding-right: 2.25em;
+}
+.locker .style-card {
+  color: white;
 }

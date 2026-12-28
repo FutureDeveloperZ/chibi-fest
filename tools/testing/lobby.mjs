@@ -54,7 +54,44 @@ try {
   assert.equal(await select.inputValue(), '1')
   assert.deepEqual(await select.locator('option').allTextContents(), ['Nino Theater', 'Coin Rush'])
   const button = (name) => page.getByRole('button', { name, exact: true })
+  await page.setViewportSize({ width: 844, height: 390 })
+  const checkMenuTheme = async (selector) => {
+    const scheme = await page.locator(selector).evaluate((el) => getComputedStyle(el).colorScheme)
+    assert.equal(scheme, 'dark', selector + ' must use dark native controls')
+  }
+  await checkMenuTheme('.queue')
+  await page.locator('.choice').click()
+  await checkMenuTheme('.discover')
+  const modes = page.locator('.cards button')
+  assert.equal(await modes.count(), 2)
+  assert.equal(await modes.filter({ hasText: 'Experimental' }).count(), 1)
+  assert.match(await modes.filter({ hasText: '1v1 Duel' }).innerText(), /2 slots.*experimental/is)
+
+  assert.ok(
+    await modes.evaluateAll((items) =>
+      items.every(
+        (item) =>
+          item.getBoundingClientRect().bottom <= item.closest('main').getBoundingClientRect().bottom + 1,
+      ),
+    ),
+    'Both modes fit on a landscape phone',
+  )
+  await button('Lobby').click()
+  await page.setViewportSize({ width: 1120, height: 680 })
   await button('Locker').click()
+  for (const [width, height, columns] of [
+    [1120, 680, 6],
+    [844, 390, 5],
+  ]) {
+    await page.setViewportSize({ width, height })
+    assert.equal(
+      await page
+        .locator('.character-grid')
+        .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length),
+      columns,
+    )
+  }
+  await page.setViewportSize({ width: 1120, height: 680 })
   await button('Emotes').click()
   await page.getByRole('group', { name: 'Wheel slots' }).getByRole('button').nth(4).click()
   await page.getByRole('button', { name: 'Assign Cheer to slot 5' }).click()
@@ -80,23 +117,43 @@ try {
   await instantWheel.evaluate((style) => style.remove())
   await page.keyboard.press('Escape')
   await wheel.waitFor({ state: 'detached' })
+  async function autoStart() {
+    const reveal = page.locator('.match-reveal')
+    await reveal.waitFor({ timeout: 90000 })
+    const opening = await reveal.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        duration: parseFloat(style.animationDuration),
+        filter: style.backdropFilter,
+        color: style.backgroundColor,
+      }
+    })
+    assert.ok(opening.duration > 0 && opening.duration <= 5)
+    assert.match(opening.filter, /blur/)
+    assert.match(opening.color, /^rgba?\(0, 0, 0/)
+    // Each digit remounts. Read its style in the same frame that finds it.
+    const countdown = await page.waitForFunction(() => {
+      const digit = document.querySelector('.z-launch')
+      if (digit) return { decoration: getComputedStyle(digit, '::before').content }
+    })
+    assert.equal((await countdown.jsonValue()).decoration, 'none')
+    assert.equal(await button('Start').count(), 0, 'Play goes directly into the countdown')
+    await page.locator('.magazine b').waitFor({ timeout: 90000 })
+    assert.equal(await reveal.count(), 0)
+  }
+  async function pauseMatch(name) {
+    await page.keyboard.press('Escape')
+    await button('Resume').waitFor()
+    await page.getByRole('dialog', { name: 'Paused' }).getByText(name, { exact: true }).waitFor()
+  }
   for (const [id, name] of [
     ['1', 'Nino Theater'],
     ['2', 'Coin Rush'],
   ]) {
     await select.selectOption(id)
     await page.locator('button.primary.big').click()
-    await button('Start').waitFor()
-    assert.equal(
-      await page
-        .locator('#briefing-title')
-        .innerText()
-        .then((s) => s.toLowerCase()),
-      name.toLowerCase(),
-    )
+    await autoStart()
     if (id === '1') {
-      await button('Start').click()
-      await page.locator('.magazine b').waitFor({ timeout: 90000 })
       await page.keyboard.press('b')
       wheel = page.getByRole('dialog', { name: 'Emote wheel' })
       await wheel.getByRole('button', { name: '5 Cheer' }).click()
@@ -109,6 +166,9 @@ try {
         ammo,
       )
       await page.mouse.up()
+      await pauseMatch(name)
+      await button('Controls').click()
+      await page.getByText('Gun bash', { exact: true }).waitFor()
       await page.keyboard.press('Escape')
       await button('Resume').waitFor()
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('festival')).xp), 777)
@@ -116,10 +176,15 @@ try {
         window.accelerateIdle = true
       })
       await button('Resume').click()
-      await button('Replay').waitFor({ timeout: 90000 })
+      await button('Return to Lobby').waitFor({ timeout: 90000 })
+      await page.screenshot({ path: dir + '/over.png', animations: 'disabled' })
+      assert.equal(await page.locator('#briefing-title').textContent(), 'YOU GOT INFECTED')
       await page.evaluate(() => {
         window.accelerateIdle = false
       })
+      await button('Return to Lobby').click()
+      await button('Replay').waitFor({ timeout: 90000 })
+      await page.screenshot({ path: dir + '/results.png', animations: 'disabled' })
       const xp = Number((await page.locator('.reward').innerText()).match(/\d+/)[0])
       assert.ok(xp >= 40)
       await page.waitForFunction(
@@ -127,14 +192,32 @@ try {
         xp,
       )
       await button('Replay').click()
-      await button('Start').waitFor()
-      assert.equal(await page.locator('#briefing-title').textContent(), name)
+      await autoStart()
     }
+    await pauseMatch(name)
     await button('Lobby').click()
     assert.equal(await select.inputValue(), id)
   }
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('festival')).history.length), 1)
+  await page.locator('.choice').click()
+  await page.locator('.cards button').filter({ hasText: '1v1 Duel' }).first().click()
+  await button('Play solo').click()
+  await autoStart()
+  await pauseMatch('Reclamation Overpass')
+  await button('Layout').click()
+  await page.getByRole('dialog', { name: 'Customize mobile HUD and controls' }).waitFor()
+  await page.keyboard.press('Escape')
+  await button('Graphics').click()
+  await button('Back').click()
+  await button('Restart').click()
+  await autoStart()
+  await pauseMatch('Reclamation Overpass')
+  await button('Lobby').click()
   await page.locator('button[title="Settings"]').click()
+  await checkMenuTheme('.settings-panel')
+  await button('Weapons').click()
+  assert.equal(await page.locator('select[aria-label$="weapon model"]').count(), 7)
+  await button('Controls').click()
   await button('Customize Layout').click()
   const editor = page.getByRole('dialog', { name: 'Customize mobile HUD and controls' })
   await editor.getByRole('button', { name: 'Cancel' }).click()

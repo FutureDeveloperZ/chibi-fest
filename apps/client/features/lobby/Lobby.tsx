@@ -6,6 +6,7 @@ import {
   ChevronsRight,
   Cloud,
   Compass,
+  Crosshair,
   Crown,
   Gamepad2,
   Gauge,
@@ -54,6 +55,7 @@ export type LobbyProps = MenuProps & {
   open: (s: Popup) => void
   ready: () => void
   leave: () => void
+  devRange?: () => void
   cloud?: CloudSession
   syncState?: 'idle' | 'syncing' | 'synced' | 'error'
   inActivity?: boolean
@@ -255,7 +257,12 @@ export function LobbyHeader(props: LobbyProps) {
             <Users />
             {!!room?.social.incoming.length && <b>{room.social.incoming.length}</b>}
           </button>
-          <button className="icon" title="Settings" onClick={() => go('Settings')}>
+          <button
+            className="icon"
+            title="Settings"
+            aria-pressed={page === 'Settings'}
+            onClick={() => go('Settings')}
+          >
             <Settings />
           </button>
           <button
@@ -337,7 +344,7 @@ function Spotlight({ patch, p }: MenuProps) {
                 Selected
               </>
             ) : (
-              'Zombies'
+              'Featured map'
             )}
           </span>
           <b>{rules.zombies.maps[target.id]}</b>
@@ -508,7 +515,7 @@ function Queue({ p, room, patch, go, play, ready, leave }: LobbyProps) {
 // The six starter outfits are included with the offline game.
 const starters = roster.filter((c) => /^c0(10|11|12|13|20|22)_00$/.test(c.id))
 const outfits = [...starters, ...roster.filter((c) => !starters.includes(c) && !/^C\d+$/.test(c.name))]
-function Operator({ p, patch, open, pop, go, room, pad, padFamily }: LobbyProps) {
+function Operator({ p, patch, open, pop, go, room, pad, padFamily, devRange }: LobbyProps) {
   const hero = getChar(room?.players.find((m) => m.slot === room.self)?.character ?? p.character)
   const rotate = (step: number) => {
     const list = navigator.onLine ? outfits : starters
@@ -517,6 +524,12 @@ function Operator({ p, patch, open, pop, go, room, pad, padFamily }: LobbyProps)
   }
   return (
     <div className="operator">
+      {import.meta.env.DEV && !room && devRange && (
+        <button className="dev-range" onClick={devRange}>
+          <Crosshair />
+          Dev Gun Range
+        </button>
+      )}
       <div className="operator-select">
         {!room && (
           <button aria-label="Previous outfit" onClick={() => rotate(-1)}>

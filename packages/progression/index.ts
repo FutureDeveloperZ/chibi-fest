@@ -1,5 +1,6 @@
 import { defaultZombieMap, isZombieMap } from '../simulation/maps'
 import type { Mode } from '../simulation/types'
+import { defaultWeaponSkins, sanitizeWeaponSkins } from '../viewmodel/catalog'
 import { graphicsPreset, sanitizeGraphics } from './graphics'
 import { type HudLayout, sanitizeHudLayout } from './layout'
 
@@ -37,6 +38,7 @@ export const defaults = {
   backdrop: 'Operations' as 'Operations' | 'Lantern Pier',
   name: 'Commander',
   character: 'c010_00',
+  weaponSkins: defaultWeaponSkins,
   effect: 'None',
   pet: false,
   loadouts: [] as { character: string; effect: string; pet: boolean }[],
@@ -87,6 +89,7 @@ export function sanitizeProfile(data: unknown): Profile {
     ...defaults,
     ...raw,
     version: 2,
+    weaponSkins: sanitizeWeaponSkins(raw.weaponSkins),
     bindings: { ...bindings, ...raw.bindings },
     hudLayout: sanitizeHudLayout(raw.hudLayout),
   }
