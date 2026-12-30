@@ -1,0 +1,42 @@
+tests/character-visuals.test.ts
+  s_48421e09b4ff85::t_2f04583d52ffc6 1140,1148,1151-1152,1160-1161,1182-1184,1201,1220,1222-1223,1244-1280
+  s_48421e09b4ff85::t_598f42c1c23059 16,19,1122-1139,1141-1147,1149-1150,1153-1159,1162-1181,1185-1200,1202-1219,1221,1224-1243
+docs/ARCH_client-and-simulation.md
+  s_48421e09b4ff85::t_52649a3c9adad8 60
+  s_48421e09b4ff85::t_631990a751991f 58-59,61-62
+packages/characters/index.ts
+  s_48421e09b4ff85::t_52649a3c9adad8 190
+  s_48421e09b4ff85::t_d35f70e47c1453 4,78-86,88-91,94-95,171,175-177,189,192
+packages/characters/moving-shot.ts
+  s_48421e09b4ff85::t_52649a3c9adad8 3,7,11,14-73,76-84,90-91,102-114,122,128,130-139,141-152,154-159,164-166,169-172,180-184,187,194-204,209,212-220,223-241
+CHANGELOG.md
+  s_48421e09b4ff85::t_8cffd67db97bcd 12
+packages/engine/survival/pose.ts
+  s_02813910e83d36::t_1ac1d4ea827e2e 1-62
+packages/engine/survival/view.ts
+  s_02813910e83d36::t_a957d8e5f4e398 17,99,807
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7cc5139cc8a22fdc33b88a1dc9d4cd8c147df19d",
+  "prompts": {},
+  "sessions": {
+    "s_02813910e83d36": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c4fd-f756-7130-a567-124398b81bb0",
+        "model": "unknown"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_48421e09b4ff85": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7a79fb40-e2e1-47c7-a96c-86c129b380f8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
