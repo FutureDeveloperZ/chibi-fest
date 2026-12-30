@@ -8,7 +8,7 @@ Green is walkable, red is solid and amber is too tight for the largest rapture. 
 
 ## Decisions
 - The delegated brief ordered this build and left the choice of zones open. **The layout has not had the separate plan approval that the map guide asks for.** Review the built plan before treating it as final.
-- The Blacksmith needs wide turns, so walkable ground keeps 1.35 m of clearance (`CLEAR`) and passages narrower than that are closed.
+- Chatterbox and Black Smith need wide turns, so walkable ground keeps 1.35 m of clearance (`CLEAR`) and passages narrower than that are closed.
 - Buildings stay full height for the skyline. The camera view cuts them open instead (see Rendering).
 
 ## Zones
@@ -45,6 +45,6 @@ One source unit is 1.8 m. Game x is `(sx + 34) * 1.8` and game z is `-(sy + 8) *
 | Worst draws, Low 844×390 | 56 | 500 |
 | Worst triangles, Low 844×390 | 221,655 | 230,000 |
 
-The sweep visits 307 streets with 140 striders, two elites and the Blacksmith all in view ([budget data](budget.json)). Run `node tools/survival/shots.mjs` to repeat it and the captures below. Physical phones are not measured.
+The sweep visits 307 streets with 140 striders, two elites and Chatterbox all in view ([budget data](budget.json)). Run `node tools/survival/shots.mjs` to repeat it and the captures below. Physical phones are not measured.
 
-[City](tour/city.webp) · [skyline](tour/skyline.webp) · [blade and aura](tour/swarm.webp) · [missiles and thunder](tour/storm.webp) · [Blacksmith](tour/boss.webp) · [level-up](tour/levelup.webp) · [phone](tour/phone.webp) · [phone level-up](tour/phone-levelup.webp) · [phone pause](tour/phone-pause.webp) · [phone result](tour/phone-over.webp)
+[City](tour/city.webp) · [skyline](tour/skyline.webp) · [blade and aura](tour/swarm.webp) · [missiles and thunder](tour/storm.webp) · [Chatterbox](tour/boss.webp) · [level-up](tour/levelup.webp) · [phone](tour/phone.webp) · [phone level-up](tour/phone-levelup.webp) · [phone pause](tour/phone-pause.webp) · [phone result](tour/phone-over.webp)

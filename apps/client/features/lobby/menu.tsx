@@ -1,4 +1,5 @@
 import {
+  Archive,
   ChevronRight,
   Clock,
   Settings as Cog,
@@ -20,6 +21,12 @@ import {
   triggerHaptic,
 } from '../../../../packages/engine/gamepad'
 import { type Profile, quests } from '../../../../packages/progression'
+import { getMpdSummary } from '../../../../packages/progression/minigames'
+import {
+  type OfficialMinigameEntry,
+  type OfficialMinigameId,
+  officialMinigames,
+} from '../../../../packages/simulation/minigames/catalog'
 import { type Mode, rules } from '../../../../packages/simulation/types'
 import type { GamepadStatus } from '../gamepad/useGamepad'
 import { GraphicsSettings } from './GraphicsSettings'
@@ -31,7 +38,7 @@ export const titles: Record<Mode, string> = {
   zombies: 'Survive the waves. Hold interact to repair barriers, unlock doors and buy upgrades.',
   duel: `Win ${rules.duel.target} rounds on Reclamation Overpass. Both players get the same weapon each round.`,
   survival:
-    'Outlast the raptures for ten minutes. You steer and your weapons fire on their own. Collect cores to level up, then beat the Blacksmith.',
+    'Outlast the raptures for ten minutes. You steer and your weapons fire on their own. Collect cores to level up, then beat Black Smith and Chatterbox.',
 }
 export const legacyModeNames: Record<string, string> = {
   zombies: rules.zombies.name,
@@ -82,18 +89,23 @@ export function Options({ p, patch }: MenuProps) {
     </div>
   )
 }
-export function Discover(props: MenuProps & { destination: string }) {
-  const { p, patch, play, go } = props
+export function Discover(
+  props: MenuProps & { destination: string; playMinigame?: (id: OfficialMinigameId) => void },
+) {
+  const { p, patch, play, go, playMinigame } = props
+  const isSocial = props.destination === 'Social'
   // A party picks from room modes only.
-  const activeModes = props.destination === 'Social' ? modes.filter((m) => rules[m].players > 1) : modes
+  const activeModes = isSocial ? modes.filter((m) => rules[m].players > 1) : modes
   const [q, search] = useState(''),
     [tab, filter] = useState('All games'),
-    [detail, show] = useState(false)
+    [detail, show] = useState(false),
+    [selectedMinigame, setSelectedMinigame] = useState<OfficialMinigameEntry | null>(null)
   const recent = [
     ...new Set(p.history.map((r) => r.mode).filter((m): m is Mode => activeModes.includes(m as Mode))),
   ]
   const groups: Record<string, Mode[]> = {
     'All games': activeModes,
+    ...(!isSocial ? { NPP: [] } : {}),
     Recent: recent,
     Favorites: activeModes.filter((m) => p.stars.includes(m)),
     Solo: activeModes,
@@ -102,7 +114,58 @@ export function Discover(props: MenuProps & { destination: string }) {
     Survival: activeModes.filter((m) => m !== 'duel'),
   }
   const best = p.history.filter((h) => h.mode === p.mode).map((h) => h.score)
-  const list = groups[tab].filter((m) => rules[m].name.toLowerCase().includes(q.toLowerCase()))
+  const ql = q.trim().toLowerCase()
+  const list = (groups[tab] ?? []).filter((m) => rules[m].name.toLowerCase().includes(ql))
+  const nppList = isSocial
+    ? []
+    : officialMinigames.filter(
+        (g) =>
+          !ql ||
+          g.name.toLowerCase().includes(ql) ||
+          g.event.toLowerCase().includes(ql) ||
+          g.tagline.toLowerCase().includes(ql) ||
+          'npp'.includes(ql) ||
+          'nikke preservation program'.includes(ql),
+      )
+  const showNpp =
+    !isSocial && nppList.length > 0 && (tab === 'NPP' || tab === 'All games' || tab === 'Solo')
+  const nppSummary = getMpdSummary()
+  const nppShelf = (
+    <section className="npp-shelf">
+      <div className="npp-head">
+        <h2>NIKKE Preservation Program</h2>
+        <span className="npp-pill">
+          <Archive /> NPP
+        </span>
+      </div>
+      <p className="npp-intro">
+        Limited-time official NIKKE event minigames preserved to play anytime inside Chibi Fest.
+      </p>
+      <div className="cards">
+        {nppList.map((game) => (
+          <button key={game.id} className="npp-card" onClick={() => setSelectedMinigame(game)}>
+            <div
+              className="art art-npp"
+              style={{ backgroundImage: `url("${versionedAsset(game.artwork)}")` }}
+            >
+              <img className="npp-logo" src={versionedAsset(game.logo)} alt={game.name} />
+            </div>
+            <span className="mode-slots">
+              <Archive /> NPP
+              <span className="npp-event">{game.event}</span>
+            </span>
+            <span className="mode-caption">
+              <span>
+                {game.tagline}
+                {nppSummary.bestScore > 0 && ` • Best ${nppSummary.bestScore.toLocaleString()}`}
+              </span>
+              <ChevronRight />
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
   const shelf = (name: string, items: Mode[]) => (
     <section>
       <h2>{name}</h2>
@@ -156,15 +219,62 @@ export function Discover(props: MenuProps & { destination: string }) {
           </button>
         ))}
       </div>
-      {!list.length ? (
+      {!list.length && !showNpp ? (
         <p>No games in this selection.</p>
+      ) : tab === 'NPP' ? (
+        nppShelf
       ) : tab === 'All games' && !q ? (
         <>
           {shelf('Available modes', list)}
+          {showNpp && nppShelf}
           {recent.length > 0 && shelf('Jump back in', recent)}
         </>
       ) : (
-        shelf(tab, list)
+        <>
+          {list.length > 0 && shelf(tab, list)}
+          {showNpp && nppShelf}
+        </>
+      )}
+      {selectedMinigame && (
+        <div
+          className="veil"
+          role="dialog"
+          aria-label={selectedMinigame.name}
+          onClick={() => setSelectedMinigame(null)}
+        >
+          <article onClick={(e) => e.stopPropagation()}>
+            <div
+              className="art art-npp"
+              style={{ backgroundImage: `url("${versionedAsset(selectedMinigame.artwork)}")` }}
+            >
+              <img
+                className="npp-logo"
+                src={versionedAsset(selectedMinigame.logo)}
+                alt={selectedMinigame.name}
+              />
+            </div>
+            <p className="npp-meta">
+              <Archive /> NPP • {selectedMinigame.event} • Solo arcade
+              {nppSummary.bestScore > 0 && ` • Best ${nppSummary.bestScore.toLocaleString()}`}
+              {nppSummary.runs > 0 && ` • Album ${nppSummary.unlockedAlbum}/${nppSummary.totalAlbum}`}
+            </p>
+            <p>{selectedMinigame.description}</p>
+            <p>{selectedMinigame.controls}</p>
+            <div className="row">
+              <button onClick={() => setSelectedMinigame(null)}>Back</button>
+              <button
+                className="primary"
+                onClick={() => {
+                  const id = selectedMinigame.id
+                  setSelectedMinigame(null)
+                  playMinigame?.(id)
+                }}
+              >
+                Play
+              </button>
+            </div>
+          </article>
+        </div>
       )}
       {detail && (
         <div className="veil" role="dialog" aria-label={rules[p.mode].name} onClick={() => show(false)}>

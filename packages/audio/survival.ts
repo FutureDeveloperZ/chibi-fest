@@ -1,6 +1,6 @@
 import { versionedAsset } from '../assets/version'
 import type { SurvivalEvent } from '../simulation/survival'
-import type { Fire } from '../simulation/survival-data'
+import { type Fire, isBoss } from '../simulation/survival-data'
 import type { Point } from '../simulation/types'
 
 // Survivors with their own recorded shot. Everyone else borrows one from their weapon class.
@@ -145,7 +145,7 @@ export class SurvivalAudio {
         this.play('missile-hit', 0.4, 0.09, at)
         break
       case 'death':
-        if (e.kind === 'boss') this.play('boss-dead', 1, 1)
+        if (e.kind && isBoss(e.kind)) this.play('boss-dead', 1, 1)
         else if (e.kind === 'elite') this.play('elite-dead', 0.9, 0.2)
         else this.play('rapture-dead-' + ((turn % 3) + 1), 0.24, 0.1, at)
         break

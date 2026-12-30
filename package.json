@@ -49,6 +49,7 @@
   },
   "dependencies": {
     "@discord/embedded-app-sdk": "^2.5.0",
+    "@esotericsoftware/spine-core": "~4.1.0",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/kanit": "^5.3.1",

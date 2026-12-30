@@ -1,5 +1,5 @@
 import { ArrowLeft, RotateCcw, Star } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { DefaultLoadingManager } from 'three'
 import { versionedAsset } from '../../packages/assets/version'
@@ -18,6 +18,7 @@ import { Stage } from '../../packages/engine/stage'
 import { connect, type OnlineSession, type RequestRoom, type Room } from '../../packages/networking'
 import { award, mergeProfiles, type Profile, type Result, read, save } from '../../packages/progression'
 import { defaultZombieMap } from '../../packages/simulation/maps'
+import type { OfficialMinigameId } from '../../packages/simulation/minigames/catalog'
 import type { Survival as SurvivalState } from '../../packages/simulation/survival'
 import { type Match, rules } from '../../packages/simulation/types'
 import { useGamepadNav, useGamepadStatus } from './features/gamepad/useGamepad'
@@ -36,6 +37,8 @@ import { Battle } from './features/play/play'
 import { Survival, survivalResult } from './features/survival/Survival'
 import { HudEditor } from './features/touch/LazyHudEditor'
 import { enterMobileFullscreen, MobileGuard } from './features/touch/MobileGuard'
+
+const MechaPatrolDriftView = lazy(() => import('./features/minigames/mecha-patrol-drift'))
 
 DefaultLoadingManager.setURLModifier(versionedAsset)
 document.documentElement.style.setProperty('--mode-art', `url("${versionedAsset('/modes.webp')}")`)
@@ -66,6 +69,7 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       slot: number
       devRange?: boolean
     }>(),
+    [minigame, setMinigame] = useState<OfficialMinigameId>(),
     [result, finish] = useState<Result>(),
     [pop, open] = useState<Popup>(''),
     [muted, mute] = useState(false),
@@ -107,9 +111,17 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
   function play() {
     if (matchMedia('(pointer: coarse)').matches) void enterMobileFullscreen()
     leave()
+    setMinigame(undefined)
     finish(undefined)
     open('')
     start({ slot: 0 })
+  }
+  function playMinigame(id: OfficialMinigameId) {
+    leave()
+    finish(undefined)
+    open('')
+    sound.track = ''
+    setMinigame(id)
   }
   function launchDevRange() {
     if (!import.meta.env.DEV) return
@@ -269,7 +281,7 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       warn('Local storage is full. Changes are temporary.')
     }
     stage.set(p, page)
-    sound.prefs = muted ? { ...p, volume: 0 } : p
+    sound.prefs = muted || minigame ? { ...p, volume: 0 } : p
     document.documentElement.style.setProperty('--scale', String(p.scale))
     if (!cloud.authenticated || !cloudReady.current) return
     setSyncState('syncing')
@@ -284,12 +296,13 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       })
     }, 600)
     return () => clearTimeout(timer)
-  }, [p, page, muted, cloud.authenticated])
+  }, [p, page, muted, minigame, cloud.authenticated])
 
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
         game ||
+        minigame ||
         (e.target instanceof Element && e.target.closest('dialog')) ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLSelectElement
@@ -304,12 +317,12 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
-  }, [game, pop, page])
+  }, [game, minigame, pop, page])
   useEffect(() => {
     stage.party(room?.players.filter((m) => m.slot !== room.self).map((m) => m.character) ?? [])
   }, [room])
   useGamepadNav({
-    enabled: !game && !editingHud,
+    enabled: !game && !minigame && !editingHud,
     vibration: p.gamepadVibration,
     onActivate: () => sound.unlock(),
     onBack: () => {
@@ -394,6 +407,19 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       })
     },
   }
+  if (minigame === 'mecha-patrol-drift')
+    return (
+      <Suspense fallback={<div className="mpd-loading">Loading Mecha Patrol Drift…</div>}>
+        <MechaPatrolDriftView
+          muted={muted}
+          onExit={() => {
+            setMinigame(undefined)
+            sound.track = 'Play'
+            show('Discover')
+          }}
+        />
+      </Suspense>
+    )
   if (game && !game.match && !game.devRange && (game.survival || p.mode === 'survival'))
     return (
       <>
@@ -446,7 +472,9 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       {page === 'Locker' && (
         <Locker {...props} inventory={cloud.authenticated ? cloud.inventory : undefined} />
       )}
-      {page === 'Discover' && <Discover {...props} destination={destination} />}
+      {page === 'Discover' && (
+        <Discover {...props} destination={destination} playMinigame={playMinigame} />
+      )}
       {page === 'Career' && <Career {...props} />}
       {page === 'Settings' && (
         <Settings {...props} gamepad={gamepad} openHudEditor={() => setEditingHud(true)} />

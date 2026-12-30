@@ -33,6 +33,7 @@ const assets = revisions([
   ...files('dances'),
   ...files('raptures'),
   ...files('survival'),
+  ...files('minigames'),
 ])
 writeFileSync(
   'dist/sw.js',

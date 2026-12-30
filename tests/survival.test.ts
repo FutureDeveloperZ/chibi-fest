@@ -31,6 +31,7 @@ import {
   type Fire,
   fireOf,
   fireStyles,
+  isBoss,
   maxLevel,
   passiveIds,
   survivalRules,
@@ -377,7 +378,7 @@ test('waves grow, stay under the cap and arrive outside the view', () => {
   assert.ok(new Set(s.enemies.map((e) => e.kind)).size >= 4)
 })
 
-test('elites and the Blacksmith arrive on schedule and drop a shower of cores', () => {
+test('elites and Chatterbox arrive on schedule and drop a shower of cores', () => {
   const s = quiet()
   s.xpNext = Infinity
   for (const seconds of [survivalRules.elitesAt[0], survivalRules.bossAt]) {
@@ -400,7 +401,7 @@ test('elites and the Blacksmith arrive on schedule and drop a shower of cores', 
   }
 })
 
-test('the Blacksmith telegraphs a slam that can be walked out of', () => {
+test('Chatterbox telegraphs a slam that can be walked out of', () => {
   const fight = (dodge: boolean) => {
     const s = quiet()
     s.weapons = []
@@ -416,7 +417,7 @@ test('the Blacksmith telegraphs a slam that can be walked out of', () => {
   assert.equal(fight(true).hero.hp, 100)
 })
 
-test('surviving wins only once the Blacksmith has fallen', () => {
+test('surviving wins only once Chatterbox has fallen', () => {
   const s = quiet()
   s.weapons = []
   s.tick = survivalRules.seconds * 60 - 2
@@ -603,7 +604,7 @@ test('survival leaves other saves alone and createMatch stays zombies/duel only'
   assert.equal(sanitizeProfile(award(saved, result)).history[0].mode, 'survival')
 })
 
-test('survival endless mode continues past 10:00 with recurring elites and scaled Blacksmith bosses', () => {
+test('survival endless mode continues past 10:00 with recurring elites and scaled bosses', () => {
   const s = createSurvival({ seed: 11, endless: true })
   s.xpNext = Infinity
   s.spawnAt = Infinity
@@ -621,16 +622,16 @@ test('survival endless mode continues past 10:00 with recurring elites and scale
     'recurring elite spawns past 10:00',
   )
 
-  // Recurring Blacksmith spawns at bossAt + endlessBossEvery (12:00) with scaled HP > base boss HP.
+  // Recurring boss spawns at bossAt + endlessBossEvery (12:00) with scaled HP > base HP.
   s.enemies = []
   s.tick = (survivalRules.bossAt + survivalRules.endlessBossEvery) * 60 - 1
   const bossEvents = run(s, 1)
   assert.ok(
     bossEvents.some((e) => e.type === 'boss'),
-    'recurring Blacksmith spawns at 12:00',
+    'recurring boss spawns at 12:00',
   )
-  const boss = s.enemies.find((e) => e.kind === 'boss')
-  assert.ok(boss && boss.maxHp > enemies.boss.hp, 'endless Blacksmith scales HP over time')
+  const boss = s.enemies.find((e) => isBoss(e.kind))
+  assert.ok(boss && boss.maxHp > enemies[boss.kind].hp, 'endless boss scales HP over time')
 
   // Serialization preserves endless flag cleanly for online co-op rooms.
   const hydrated = hydrateSurvival(serializeSurvival(s), 0)
@@ -639,7 +640,7 @@ test('survival endless mode continues past 10:00 with recurring elites and scale
 
 test('packed survival assets exist inside the download budget', () => {
   assert.ok(statSync('public/environment/megacity.glb').size < 8e6)
-  for (const id of ['mmg001', 'mmg004', 'bmg001', 'mma001', 'mcg001', 'bbg002'])
+  for (const id of ['mmg001', 'mmg004', 'bmg001', 'mma001', 'mcg001', 'bbg002', 'bbg003'])
     assert.equal(readFileSync(`public/raptures/${id}.glb`).toString('latin1', 0, 4), 'glTF')
-  assert.equal(enemyKinds.length, 6)
+  assert.equal(enemyKinds.length, 7)
 })

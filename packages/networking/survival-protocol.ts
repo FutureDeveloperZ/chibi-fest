@@ -10,8 +10,18 @@ import type {
 } from '../simulation/survival.ts'
 import type { EnemyKind } from '../simulation/survival-data.ts'
 import { createFlow } from '../simulation/survival-map.ts'
+import { dt } from '../simulation/types.ts'
 
-const enemyKinds: readonly EnemyKind[] = ['strider', 'biter', 'crawler', 'flyer', 'elite', 'boss']
+/** Wire order. Append only, so a cached client still reads the kinds it knows. */
+const enemyKinds: readonly EnemyKind[] = [
+  'strider',
+  'biter',
+  'crawler',
+  'flyer',
+  'elite',
+  'boss',
+  'blacksmith',
+]
 const shotKinds: readonly Shot['kind'][] = ['bullet', 'rocket', 'missile', 'wave']
 
 const q = (n: number) => Math.round(n * 100) / 100
@@ -190,8 +200,9 @@ export function applySurvivalFrame(target: Survival, frame: SurvivalFrame, local
   target.xpNext = frame.xpNext
   target.kills = frame.kills
   target.damage = frame.damage
-  target.heroes = frame.heroes
-  const mine = frame.heroes[localSlot] ?? frame.heroes[0]
+  // Playback moves these copies and keeps the frame as received.
+  target.heroes = frame.heroes.map((h) => ({ ...h }))
+  const mine = target.heroes[localSlot] ?? target.heroes[0]
   target.hero = mine
   target.weapons = mine.weapons
   target.passives = mine.passives
@@ -272,4 +283,102 @@ export function applySurvivalFrame(target: Survival, frame: SurvivalFrame, local
   )
   target.events = frame.events
   return target
+}
+
+const tickMs = dt * 1000
+/** Base delay of four ticks, plus up to two more for network jitter: 67 to 100 ms. */
+const delay = 4
+const jitterLimit = 2
+/** Farther than this between two frames is a recycle or respawn, not a step. */
+const teleport = 2
+interface Sample {
+  tick: number
+  heroes: readonly Survivor[]
+  enemies: Map<number, EnemyTuple>
+}
+
+/** Draws survivors and raptures slightly behind the newest frame on a continuous clock.
+ * Only transforms wait. Health, attacks, events and the HUD use the newest frame. */
+export class SurvivalPlayback {
+  private samples: Sample[] = []
+  private clock = -Infinity
+  private origin = Infinity
+  private jitter = 0
+  private last?: number
+
+  receive(frame: SurvivalFrame, now: number) {
+    const newest = this.samples.at(-1)
+    if (newest && frame.tick <= newest.tick) return
+    this.samples.push({
+      tick: frame.tick,
+      heroes: frame.heroes,
+      enemies: new Map(frame.enemies.map((e) => [e[0], e])),
+    })
+    if (this.samples.length > 12) this.samples.shift()
+    // The earliest arrivals track the server clock. Drift slowly to absorb clock skew.
+    const origin = now - frame.tick * tickMs
+    this.origin = Math.min(origin, this.origin + 0.2)
+    this.jitter = Math.max(this.jitter * 0.93, origin - this.origin)
+  }
+
+  /** Move the survivors and raptures in `target` to where they were at the playback clock. */
+  sample(target: Survival, now: number) {
+    const ticks = Math.max(0, Math.min(100, now - (this.last ?? now))) / tickMs
+    this.last = now
+    const newest = this.samples.at(-1)
+    if (!newest) return
+    const wanted = (now - this.origin) / tickMs - delay - Math.min(jitterLimit, this.jitter / tickMs)
+    if (!Number.isFinite(this.clock) || Math.abs(wanted - this.clock) > 12) this.clock = wanted
+    else this.clock += ticks * Math.max(0.94, Math.min(1.06, 1 + (wanted - this.clock - ticks) * 0.025))
+    this.clock = Math.min(this.clock, newest.tick)
+    while (this.samples.length > 2 && this.samples[1].tick <= this.clock) this.samples.shift()
+    const from = this.samples[0],
+      to = this.samples[1] ?? from
+    const gap = to.tick - from.tick
+    const alpha = gap ? Math.max(0, Math.min(1, (this.clock - from.tick) / gap)) : 1
+    const lerp = (a: number, b: number) => a + (b - a) * alpha
+    const arc = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * alpha
+
+    for (const [i, h] of target.heroes.entries()) {
+      const a = from.heroes[i],
+        b = to.heroes[i]
+      if (!a || !b) continue
+      if (Math.hypot(b.x - a.x, b.z - a.z) > teleport) {
+        const at = alpha < 1 ? a : b
+        h.x = at.x
+        h.z = at.z
+        continue
+      }
+      h.x = lerp(a.x, b.x)
+      h.z = lerp(a.z, b.z)
+      h.vx = lerp(a.vx, b.vx)
+      h.vz = lerp(a.vz, b.vz)
+      const aim = arc(Math.atan2(a.aimX, a.aimZ), Math.atan2(b.aimX, b.aimZ))
+      h.aimX = Math.sin(aim)
+      h.aimZ = Math.cos(aim)
+    }
+    for (const e of target.enemies) {
+      const a = from.enemies.get(e.id),
+        b = to.enemies.get(e.id)
+      e.vx = e.vz = 0
+      if (a && b && Math.hypot(b[2] - a[2], b[3] - a[3]) <= teleport) {
+        e.x = lerp(a[2], b[2])
+        e.z = lerp(a[3], b[3])
+        e.yaw = arc(a[4], b[4])
+        if (gap) {
+          e.vx = (b[2] - a[2]) / (gap * dt)
+          e.vz = (b[3] - a[3]) / (gap * dt)
+        }
+        continue
+      }
+      // Recycled raptures stay put until the clock reaches the far side. New ones wait
+      // where they first appeared.
+      const at =
+        (a && alpha < 1 ? a : b) ?? this.samples.find((s) => s.enemies.has(e.id))?.enemies.get(e.id)
+      if (!at) continue
+      e.x = at[2]
+      e.z = at[3]
+      e.yaw = at[4]
+    }
+  }
 }

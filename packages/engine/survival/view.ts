@@ -11,7 +11,7 @@ import {
   slipperAngle,
   weaponLevel,
 } from '../../simulation/survival'
-import { enemies as enemyStats, type Fire, secondary } from '../../simulation/survival-data'
+import { enemies as enemyStats, type Fire, isBoss, secondary } from '../../simulation/survival-data'
 import { createEffects } from './effects'
 import { createHorde, enemyLift } from './horde'
 import { createSurvivorPose } from './pose'
@@ -144,7 +144,7 @@ export async function createSurvivalView(
     const hStyle = styles[h.fire]
     const heading = Math.atan2(e.dx ?? 0, e.dz ?? 1)
     if (!sees(x, z, 3) && e.type !== 'boss') return
-    const lift = e.kind ? enemyLift(e.kind) + (e.kind === 'boss' ? 1.2 : 0.55) : 0.6
+    const lift = e.kind ? enemyLift(e.kind) + (isBoss(e.kind) ? 1.2 : 0.55) : 0.6
     switch (e.type) {
       case 'fire': {
         const mx = x + Math.sin(heading) * 0.85,
@@ -253,7 +253,8 @@ export async function createSurvivalView(
         break
       }
       case 'death': {
-        const large = e.kind === 'boss' ? 9 : e.kind === 'elite' ? 5.5 : 2.3
+        const boss = e.kind !== undefined && isBoss(e.kind)
+        const large = boss ? 9 : e.kind === 'elite' ? 5.5 : 2.3
         effects.spawn({
           x,
           y: lift,
@@ -295,7 +296,7 @@ export async function createSurvivalView(
             life: 0.6,
             color: 0x9be8ff,
           })
-          shake = Math.max(shake, e.kind === 'boss' ? 0.7 : 0.35)
+          shake = Math.max(shake, boss ? 0.7 : 0.35)
         }
         break
       }
@@ -543,7 +544,7 @@ export async function createSurvivalView(
     }
   }
 
-  function shadows(lead: number) {
+  function shadows() {
     const dark = { flat: true, shape: 'disc', color: 0x05080d, add: 0 } as const
     for (const a of actors)
       effects.draw({
@@ -554,16 +555,18 @@ export async function createSurvivalView(
         w: 1.5,
         alpha: 0.55,
       })
-    for (const e of s.enemies)
-      if (sees(e.x, e.z, 2))
+    for (const e of s.enemies) {
+      const { x, z } = pack.at(e.id) ?? e
+      if (sees(x, z, 2))
         effects.draw({
           ...dark,
-          x: e.x + (e.vx + e.px) * lead,
+          x,
           y: 0.05,
-          z: e.z + (e.vz + e.pz) * lead,
+          z,
           w: enemyStats[e.kind].radius * 3.1,
           alpha: enemyStats[e.kind].flies ? 0.36 : 0.52,
         })
+    }
   }
   function telegraphs() {
     for (let i = 0; i < s.heroes.length; i++) {
@@ -806,9 +809,10 @@ export async function createSurvivalView(
       hits = 0
       for (const h of s.heroes) poses[h.slot]?.(s, h, dt, lead)
       follow(dt)
-      pack.update(s.enemies, s.tick, lead, sees)
+      // Nothing walks on the spot behind the level-up cards or the result.
+      pack.update(s.enemies, s.tick, s.phase === 'live' ? dt : 0, lead, sees)
       effects.begin()
-      shadows(lead)
+      shadows()
       telegraphs()
       projectiles(lead)
       props(lead)

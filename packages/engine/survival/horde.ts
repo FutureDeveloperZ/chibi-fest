@@ -2,26 +2,131 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { Enemy } from '../../simulation/survival'
-import { type EnemyKind, enemyKinds, survivalRules } from '../../simulation/survival-data'
+import {
+  type EnemyKind,
+  enemyKinds,
+  enemies as enemyStats,
+  isBoss,
+  survivalRules,
+} from '../../simulation/survival-data'
+import { slide } from '../../simulation/survival-map'
 
 /** Size, flight height and stride length for each packed rapture. */
 const looks: Record<
   EnemyKind,
-  { id: string; scale: number; lift: number; stride: number; tile: number; gain: number }
+  {
+    id: string
+    scale: number
+    lift: number
+    stride: number
+    tile: number
+    gain: number
+    /** Seconds dropped from the start of the attack clip. */
+    trim?: number
+  }
 > = {
   strider: { id: 'mmg001', scale: 0.56, lift: 0, stride: 2.6, tile: 256, gain: 1.05 },
   crawler: { id: 'mmg004', scale: 0.62, lift: 0, stride: 2.3, tile: 256, gain: 1.2 },
   biter: { id: 'bmg001', scale: 0.55, lift: 0, stride: 3.2, tile: 256, gain: 1.35 },
   flyer: { id: 'mma001', scale: 0.62, lift: 1.25, stride: 5, tile: 256, gain: 1.15 },
   elite: { id: 'mcg001', scale: 0.52, lift: 0, stride: 3.4, tile: 256, gain: 1.15 },
-  boss: { id: 'bbg002', scale: 0.4, lift: 0, stride: 5, tile: 1024, gain: 1.35 },
+  // The source attack opens in mid-air and only settles into its stance after 0.1 s.
+  boss: { id: 'bbg002', scale: 0.4, lift: 0, stride: 5, tile: 1024, gain: 1.35, trim: 0.1 },
+  blacksmith: { id: 'bbg003', scale: 0.3, lift: 0, stride: 5, tile: 1024, gain: 1.35 },
 }
 const clipNames = ['move', 'attack', 'dash'] as const
 type ClipName = (typeof clipNames)[number]
-interface Clip {
+export interface Clip {
   start: number
   frames: number
   seconds: number
+}
+type Clips = Partial<Record<ClipName, Clip>>
+
+/** Crossfade between clips, in seconds. */
+const fade = 0.12
+interface Gait {
+  kind: EnemyKind
+  clip: ClipName
+  /** Walk cycle position from 0 to 1. */
+  phase: number
+  rate: number
+  /** Seconds into the current clip, and how long one pass of it takes. */
+  age: number
+  span: number
+  /** Frame held from the previous clip while it fades out. */
+  from: number
+  x: number
+  z: number
+  /** Bone texture rows to mix. */
+  a: number
+  b: number
+  blend: number
+  seen: number
+}
+
+/** Per-enemy clip clocks. Each advances by elapsed time, so a change of speed
+ * alters the pace from here on and never rescales the time already walked. */
+export function createGaits() {
+  const gaits = new Map<number, Gait>()
+  let pass = 0
+  function advance(e: Enemy, tick: number, dt: number, lead: number, clips: Clips) {
+    const clip: ClipName =
+      e.move?.type === 'dash' && tick >= e.move.at && clips.dash
+        ? 'dash'
+        : tick < e.attackUntil && clips.attack
+          ? 'attack'
+          : 'move'
+    const { frames, seconds, start } = clips[clip]!
+    const pace = Math.min(2, Math.max(0.55, Math.hypot(e.vx, e.vz) / looks[e.kind].stride))
+    let g = gaits.get(e.id)
+    const fresh = !g || g.kind !== e.kind
+    if (!g || fresh) {
+      const phase = (e.id * 0.37) % 1
+      g = { kind: e.kind, clip, phase, rate: pace, age: 0, span: seconds, from: -1 } as Gait
+      gaits.set(e.id, g)
+    }
+    if (fresh || g.clip !== clip) {
+      if (!fresh) g.from = g.blend < 0.5 ? g.a : g.b
+      g.clip = clip
+      g.age = 0
+      // Short recoil clips play once across the attack window.
+      g.span = clip === 'attack' && !isBoss(e.kind) ? Math.max(1, e.attackUntil - tick) / 60 : seconds
+    } else g.age += dt
+    let at: number
+    if (clip === 'move') {
+      g.rate += (pace - g.rate) * (1 - Math.exp(-dt * 8))
+      g.phase = (g.phase + (dt * g.rate) / seconds) % 1
+      at = g.phase * frames
+    } else at = Math.min(frames - 1, (g.age / g.span) * frames)
+    const frame = Math.min(frames - 1, Math.floor(at))
+    // Only the walk loops. Attacks and dashes hold their last frame instead of wrapping.
+    const next = clip === 'move' ? (frame + 1) % frames : Math.min(frames - 1, frame + 1)
+    if (g.from >= 0 && g.age < fade) {
+      g.a = g.from
+      g.b = start + (at - frame < 0.5 ? frame : next)
+      g.blend = g.age / fade
+    } else {
+      g.from = -1
+      g.a = start + frame
+      g.b = start + next
+      g.blend = at - frame
+    }
+    g.x = e.x
+    g.z = e.z
+    // Extrapolate under the same wall rule as the simulation, so nothing pokes in and snaps back.
+    if (lead) slide(g, (e.vx + e.px) * lead, (e.vz + e.pz) * lead, enemyStats[e.kind].radius)
+    g.seen = pass
+  }
+  return {
+    size: () => gaits.size,
+    at: (id: number) => gaits.get(id),
+    update(list: Enemy[], tick: number, dt: number, lead: number, clipsOf: (kind: EnemyKind) => Clips) {
+      pass++
+      for (const e of list) advance(e, tick, dt, lead, clipsOf(e.kind))
+      for (const [id, g] of gaits) if (g.seen !== pass) gaits.delete(id)
+    },
+  }
 }
 
 const vertex = /* glsl */ `
@@ -193,13 +298,15 @@ async function bake(kind: EnemyKind, half: boolean) {
     block += count
   }
 
-  const clips: Partial<Record<ClipName, Clip>> = {}
+  const clips: Clips = {}
+  const trim = (name: ClipName) => (name === 'attack' ? (look.trim ?? 0) : 0)
   let frames = 0
   for (const name of clipNames) {
     const clip = gltf.animations.find((c) => c.name === name)
     if (!clip) continue
-    const count = Math.min(36, Math.max(6, Math.ceil(clip.duration * 16)))
-    clips[name] = { start: frames, frames: count, seconds: clip.duration }
+    const seconds = clip.duration - trim(name)
+    const count = Math.min(36, Math.max(6, Math.ceil(seconds * 16)))
+    clips[name] = { start: frames, frames: count, seconds }
     frames += count
   }
   const data = new Float32Array(joints * 3 * frames * 4)
@@ -213,7 +320,7 @@ async function bake(kind: EnemyKind, half: boolean) {
     const action = mixer.clipAction(gltf.animations.find((c) => c.name === name)!).play()
     // Clip roots may travel. The simulation owns position, so pin every frame to the first.
     for (let f = 0; f < span.frames; f++) {
-      action.time = (span.seconds * f) / span.frames
+      action.time = trim(name) + (span.seconds * f) / span.frames
       mixer.update(0)
       root.updateMatrixWorld(true)
       let column = 0
@@ -243,7 +350,7 @@ async function bake(kind: EnemyKind, half: boolean) {
   geometry.setAttribute('tile', new T.BufferAttribute(tile, 4))
   geometry.setAttribute('glow', new T.BufferAttribute(glow, 1))
   geometry.setIndex(new T.BufferAttribute(index, 1))
-  const capacity = kind === 'boss' ? 2 : kind === 'elite' ? 8 : survivalRules.maxEnemies
+  const capacity = isBoss(kind) ? 2 : kind === 'elite' ? 8 : survivalRules.maxEnemies
   const place = new T.InstancedBufferAttribute(new Float32Array(capacity * 4), 4)
   const pose = new T.InstancedBufferAttribute(new Float32Array(capacity * 4), 4)
   place.setUsage(T.DynamicDrawUsage)
@@ -314,6 +421,8 @@ export async function createHorde(scene: T.Scene, half: boolean) {
     throw failed.reason
   }
   for (const breed of Object.values(breeds)) scene.add(breed.mesh)
+  const gaits = createGaits()
+  const clipsOf = (kind: EnemyKind) => breeds[kind].clips
   return {
     setGraphics(flashes: number, brightness: number) {
       for (const kind of enemyKinds) {
@@ -322,45 +431,33 @@ export async function createHorde(scene: T.Scene, half: boolean) {
         uniforms.gain.value = looks[kind].gain * brightness
       }
     },
-    /** `lead` extrapolates sub-tick motion for displays faster than 60 Hz. */
+    /** Drawn ground position after wall clearance, shared by the body and its shadow. */
+    at: (id: number) => gaits.at(id),
+    /** `dt` drives the clips and is 0 while held. `lead` extrapolates sub-tick motion for
+     * displays faster than 60 Hz. */
     update(
       list: Enemy[],
       tick: number,
+      dt: number,
       lead: number,
       sees: (x: number, z: number, r: number) => boolean,
     ) {
       const counts = {} as Record<EnemyKind, number>
       for (const kind of enemyKinds) counts[kind] = 0
       const now = tick / 60 + lead
+      gaits.update(list, tick, dt, lead, clipsOf)
       for (const e of list) {
         const breed = breeds[e.kind],
-          look = looks[e.kind]
+          look = looks[e.kind],
+          boss = isBoss(e.kind)
         const i = counts[e.kind]
-        const x = e.x + (e.vx + e.px) * lead,
-          z = e.z + (e.vz + e.pz) * lead
-        if (i >= breed.capacity || !sees(x, z, e.kind === 'boss' ? 5 : 2)) continue
+        const { x, z, a, b, blend } = gaits.at(e.id)!
+        if (i >= breed.capacity || !sees(x, z, boss ? 5 : 2)) continue
         counts[e.kind]++
-        const dashing = e.move?.type === 'dash' && tick >= e.move.at && breed.clips.dash
-        const attacking = tick < e.attackUntil && breed.clips.attack
-        const clip = dashing || attacking || breed.clips.move!
-        const pace = Math.hypot(e.vx, e.vz) / look.stride
-        const time =
-          clip === breed.clips.attack && e.kind !== 'boss'
-            ? // Short recoil clips play once across the attack window.
-              clip.seconds * (1 - Math.min(1, (e.attackUntil - tick) / 26))
-            : now * (clip === breed.clips.move ? Math.max(0.55, pace) : 1) + e.id * 0.37
-        const at = ((time / clip.seconds) * clip.frames) % clip.frames
-        const frame = Math.floor(at)
         const hover = look.lift ? look.lift + Math.sin(now * 2.6 + e.id) * 0.14 : 0
         // The packed raptures look down -Z.
         breed.place.setXYZW(i, x, hover, z, e.yaw + Math.PI)
-        breed.pose.setXYZW(
-          i,
-          clip.start + frame,
-          clip.start + ((frame + 1) % clip.frames),
-          at - frame,
-          Math.max(0, 1 - (tick - e.hitAt) / 7) * (e.kind === 'boss' ? 0.35 : 0.8),
-        )
+        breed.pose.setXYZW(i, a, b, blend, Math.max(0, 1 - (tick - e.hitAt) / 7) * (boss ? 0.35 : 0.8))
       }
       for (const kind of enemyKinds) {
         const breed = breeds[kind]

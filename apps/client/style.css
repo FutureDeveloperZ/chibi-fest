@@ -822,6 +822,98 @@ output {
 .discover .veil .row {
   flex-wrap: wrap;
 }
+.npp-shelf {
+  margin-top: 1.5em;
+}
+.npp-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  flex-wrap: wrap;
+}
+.npp-head h2 {
+  margin-bottom: 0;
+}
+.npp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.24em 0.65em;
+  border-radius: 999px;
+  background: #0d2b52;
+  color: var(--gold);
+  border: 1px solid #ffd54f66;
+  font:
+    800 0.78em / 1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.npp-pill svg {
+  width: 1em;
+  height: 1em;
+}
+.npp-intro {
+  margin: 0.35em 0 0.9em;
+  opacity: 0.86;
+  font-size: 0.94em;
+}
+.art.art-npp {
+  background-size: cover;
+  background-position: center 22%;
+  display: grid;
+  place-items: end start;
+  padding: 0.9em;
+}
+.art.art-npp::before {
+  background: linear-gradient(180deg, #06132645 0%, #07193399 55%, #07172fe6 100%);
+}
+.npp-logo {
+  position: relative;
+  z-index: 1;
+  max-width: min(64%, 15em);
+  max-height: 56%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px #000a);
+}
+.mode-slots .npp-event {
+  margin-left: 0.25em;
+  padding-left: 0.55em;
+  border-left: 1px solid #ffffff55;
+  color: #bfe6ff;
+  font:
+    700 0.9em / 1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.npp-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  flex-wrap: wrap;
+  color: var(--menu-blue);
+  font-weight: 700;
+}
+.npp-meta svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+.mpd-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: #081326;
+  color: #eaf6ff;
+  font:
+    800 1.2rem / 1 "Kanit",
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 .feed .line {
   justify-content: start;
   flex-wrap: wrap;

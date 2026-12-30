@@ -21,5 +21,6 @@ pack bmg001 0.55 256 move=move_front attack=shot_01 & pids+=($!)
 pack mma001 1 256 move=move_front attack=shot_01 & pids+=($!)
 pack mcg001 0.45 256 move=move_front attack=shot_02 dead=dead_01 & pids+=($!)
 pack bbg002 0.6 1024 move=move_front_01 attack=skill_fire_03 dead=dead dash=front_dash_loop_01 & pids+=($!)
+pack bbg003 0.6 1024 move=move_front_01 attack=skill_fire_03 dead=dead dash=jump_loop_01 & pids+=($!)
 for pid in "${pids[@]}"; do wait "$pid"; done
 ls -l public/raptures

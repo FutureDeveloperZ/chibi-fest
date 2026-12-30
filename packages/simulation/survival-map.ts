@@ -103,11 +103,13 @@ export function clearance(x: number, z: number) {
 export function slide(p: Point, dx: number, dz: number, radius: number) {
   const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (cell * 0.8)))
   for (let i = 0; i < steps; i++) {
+    const x = p.x,
+      z = p.z
     p.x += dx / steps
     p.z += dz / steps
     for (let n = 0; n < 4; n++) {
       const gap = radius - clearance(p.x, p.z)
-      if (gap <= 0.001) break
+      if (gap <= 0) break
       const e = cell / 2
       let nx = clearance(p.x + e, p.z) - clearance(p.x - e, p.z),
         nz = clearance(p.x, p.z + e) - clearance(p.x, p.z - e)
@@ -115,8 +117,13 @@ export function slide(p: Point, dx: number, dz: number, radius: number) {
       if (length < 1e-6) break
       nx /= length
       nz /= length
-      p.x += nx * Math.min(gap, cell)
-      p.z += nz * Math.min(gap, cell)
+      p.x += nx * Math.min(gap + 0.0001, cell)
+      p.z += nz * Math.min(gap + 0.0001, cell)
+    }
+    if (clearance(p.x, p.z) < radius) {
+      p.x = x
+      p.z = z
+      break
     }
   }
 }
@@ -129,9 +136,9 @@ export function clearLine(a: Point, b: Point, radius = 0.1) {
   for (let t = 0; t < length; ) {
     const gap = clearance(a.x + (dx * t) / length, a.z + (dz * t) / length)
     if (gap < radius) return false
-    t += Math.max(0.2, gap - radius)
+    t += Math.max(0.08, (gap - radius) * 0.7)
   }
-  return true
+  return clearance(b.x, b.z) >= radius
 }
 
 const step = 1
@@ -143,10 +150,18 @@ export const flowReach = reach * step
 export interface Flow {
   x: number
   z: number
+  targets: Point[]
+  layers: Map<number, Flow>
   cost: Uint16Array
 }
 export function createFlow(): Flow {
-  return { x: 0, z: 0, cost: new Uint16Array(side * side).fill(unreachable) }
+  return {
+    x: 0,
+    z: 0,
+    targets: [],
+    layers: new Map(),
+    cost: new Uint16Array(side * side).fill(unreachable),
+  }
 }
 const around = [
   [1, 0, 5],
@@ -159,7 +174,29 @@ const around = [
   [-1, -1, 7],
 ] as const
 export function updateFlow(flow: Flow, target: Point | readonly Point[]) {
-  const targets = Array.isArray(target) ? target : [target]
+  const targets: readonly Point[] = Array.isArray(target) ? target : [target]
+  buildLayer(flow, targets, 0.5)
+}
+function layer(flow: Flow, radius: number) {
+  if (radius === 0.5) return flow
+  let field = flow.layers.get(radius)
+  if (!field) {
+    field = createFlow()
+    flow.layers.set(radius, field)
+  }
+  buildLayer(field, flow.targets, radius)
+  return field
+}
+function buildLayer(flow: Flow, targets: readonly Point[], radius: number) {
+  if (
+    flow.targets.length === targets.length &&
+    targets.every(
+      (p, i) => Math.round(p.x) === flow.targets[i].x && Math.round(p.z) === flow.targets[i].z,
+    )
+  )
+    return
+  flow.targets = targets.map((p) => ({ x: Math.round(p.x), z: Math.round(p.z) }))
+  targets = flow.targets
   if (!targets.length) return
   let cx = 0,
     cz = 0
@@ -179,7 +216,17 @@ export function updateFlow(flow: Flow, target: Point | readonly Point[]) {
   for (const p of targets) {
     const sx = Math.max(0, Math.min(side - 1, Math.round(p.x) - flow.x))
     const sz = Math.max(0, Math.min(side - 1, Math.round(p.z) - flow.z))
-    const start = sz * side + sx
+    let start = -1,
+      best = Infinity
+    for (let j = Math.max(0, sz - 2); j <= Math.min(side - 1, sz + 2); j++)
+      for (let i = Math.max(0, sx - 2); i <= Math.min(side - 1, sx + 2); i++) {
+        const distance = (i - sx) ** 2 + (j - sz) ** 2
+        if (distance < best && clearance(flow.x + i, flow.z + j) >= radius) {
+          start = j * side + i
+          best = distance
+        }
+      }
+    if (start < 0) continue
     if (cost[start] !== 0) {
       cost[start] = 0
       buckets[0].push(start)
@@ -198,7 +245,14 @@ export function updateFlow(flow: Flow, target: Point | readonly Point[]) {
           z = j + b
         if (x < 0 || z < 0 || x >= side || z >= side) continue
         const n = z * side + x
-        if (cost[n] <= d + w || clearance(flow.x + x, flow.z + z) < 0.5) continue
+        if (cost[n] <= d + w || clearance(flow.x + x, flow.z + z) < radius) continue
+        const mx = flow.x + i + a / 2,
+          mz = flow.z + j + b / 2
+        if (
+          clearance(mx, mz) < radius + 1 &&
+          !clearLine({ x: flow.x + i, z: flow.z + j }, { x: flow.x + x, z: flow.z + z }, radius)
+        )
+          continue
         cost[n] = d + w
         buckets[(d + w) % 8].push(n)
         pending++
@@ -207,28 +261,39 @@ export function updateFlow(flow: Flow, target: Point | readonly Point[]) {
     bucket.length = 0
   }
 }
-export function reachable(flow: Flow, p: Point) {
+export function reachable(root: Flow, p: Point, radius = 0.5) {
+  const flow = layer(root, radius)
   const i = Math.round(p.x) - flow.x,
     j = Math.round(p.z) - flow.z
-  return i >= 0 && j >= 0 && i < side && j < side && cost(flow, i, j) < unreachable
+  return (
+    i >= 0 &&
+    j >= 0 &&
+    i < side &&
+    j < side &&
+    cost(flow, i, j) < unreachable &&
+    clearLine(p, { x: flow.x + i, z: flow.z + j }, radius)
+  )
 }
 function cost(flow: Flow, i: number, j: number) {
   return i < 0 || j < 0 || i >= side || j >= side ? unreachable : flow.cost[j * side + i]
 }
 /** Unit heading down the travel field, or undefined when the window has no route. */
-export function flowHeading(flow: Flow, p: Point): Point | undefined {
+export function flowHeading(root: Flow, p: Point, radius = 0.5): Point | undefined {
+  const flow = layer(root, radius)
   const i = Math.round(p.x) - flow.x,
     j = Math.round(p.z) - flow.z
   let best = cost(flow, i, j),
-    x = 0,
-    z = 0
+    x = flow.x + i - p.x,
+    z = flow.z + j - p.z
   for (const [a, b] of around) {
     const value = cost(flow, i + a, j + b)
-    if (value >= best) continue
+    if (value >= best || !clearLine(p, { x: flow.x + i + a, z: flow.z + j + b }, radius)) continue
     best = value
     x = flow.x + i + a - p.x
     z = flow.z + j + b - p.z
   }
   const length = Math.hypot(x, z)
-  return length > 1e-6 ? { x: x / length, z: z / length } : undefined
+  return length > 1e-6 && best < unreachable && clearLine(p, { x: p.x + x, z: p.z + z }, radius)
+    ? { x: x / length, z: z / length }
+    : undefined
 }

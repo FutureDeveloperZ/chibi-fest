@@ -45,7 +45,9 @@ for (const path of [
   assert.ok(existsSync('public/environment/' + path), path)
 }
 for (const path of [
-  ...['mmg001', 'mmg004', 'bmg001', 'mma001', 'mcg001', 'bbg002'].map((id) => `raptures/${id}.glb`),
+  ...['mmg001', 'mmg004', 'bmg001', 'mma001', 'mcg001', 'bbg002', 'bbg003'].map(
+    (id) => `raptures/${id}.glb`,
+  ),
   'survival/levelup.ogg',
 ])
   assert.ok(existsSync('public/' + path), path)

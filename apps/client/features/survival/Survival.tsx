@@ -25,7 +25,13 @@ import type { Stage } from '../../../../packages/engine/stage'
 import type { OnlineSession, Room } from '../../../../packages/networking'
 import type { Profile, Result } from '../../../../packages/progression'
 import type { Survival as Run } from '../../../../packages/simulation/survival'
-import { isWeapon, maxLevel, survivalRules } from '../../../../packages/simulation/survival-data'
+import {
+  bossName,
+  isBoss,
+  isWeapon,
+  maxLevel,
+  survivalRules,
+} from '../../../../packages/simulation/survival-data'
 import { rules } from '../../../../packages/simulation/types'
 import { useGamepadNav } from '../gamepad/useGamepad'
 import { PauseGraphics } from '../lobby/GraphicsSettings'
@@ -56,6 +62,24 @@ type Phase = 'Loading' | 'Play' | 'Paused' | 'Graphics' | 'Failed' | 'Over'
 
 const clock = (seconds: number) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+
+const standingBosses = (s: Run) => s.enemies.filter((e) => isBoss(e.kind))
+const namesOf = (bosses: Run['enemies']) =>
+  [...new Set(bosses.map((e) => bossName(e.kind)))].join(' and ')
+const finalBoss = bossName('boss'),
+  midBoss = bossName('blacksmith')
+
+function goal(s: Run, seconds: number) {
+  const names = namesOf(standingBosses(s))
+  if (s.endless) return `Survive as long as you can. Elites, ${midBoss} and ${finalBoss} keep returning.`
+  if (seconds >= survivalRules.seconds) return `Destroy ${names || finalBoss} to secure the city.`
+  const task = names ? `Destroy ${names} and hold out until extraction.` : 'Hold out until extraction.'
+  if (seconds >= survivalRules.bossAt) return task
+  const next = `${finalBoss} arrives at ${clock(survivalRules.bossAt)}.`
+  return seconds >= survivalRules.midBossAt
+    ? `${task} ${next}`
+    : `${task} ${midBoss} arrives at ${clock(survivalRules.midBossAt)} and ${next}`
+}
 
 export function survivalResult(s: Run, at = Date.now(), online = false, slot = 0): Result {
   const win = s.phase === 'won'
@@ -217,7 +241,7 @@ export function Survival({
           else if (e.type === 'elite')
             announce({ tag: 'Warning', text: 'Elite rapture', tone: 'boss' }, 2.6)
           else if (e.type === 'boss')
-            announce({ tag: 'Boss rapture', text: 'Blacksmith', tone: 'boss' }, 3.4)
+            announce({ tag: 'Boss rapture', text: bossName(e.kind ?? 'boss'), tone: 'boss' }, 3.4)
           else if (e.type === 'down')
             announce({ tag: 'Squad', text: `${labelOf(e.slot)} is down`, tone: 'boss' }, 2.6)
           else if (e.type === 'revive')
@@ -386,7 +410,7 @@ export function Survival({
   const seconds = s ? s.tick / 60 : 0
   const endless = s ? s.endless : p.map === 1
   const mapName = rules.survival.maps[endless ? 1 : 0]
-  const boss = s?.enemies.find((e) => e.kind === 'boss') ?? s?.enemies.find((e) => e.kind === 'elite')
+  const boss = s?.enemies.find((e) => isBoss(e.kind)) ?? s?.enemies.find((e) => e.kind === 'elite')
   return (
     <div className={'survival' + (p.motion ? '' : ' still')}>
       <div className="sv-zone" ref={zone} />
@@ -423,12 +447,12 @@ export function Survival({
         <div
           className="sv-boss"
           role="progressbar"
-          aria-label={boss.kind === 'boss' ? 'Blacksmith health' : 'Elite rapture health'}
+          aria-label={(isBoss(boss.kind) ? bossName(boss.kind) : 'Elite rapture') + ' health'}
           aria-valuenow={Math.round((Math.max(0, boss.hp) / boss.maxHp) * 100)}
         >
           <b>
             <Skull aria-hidden="true" />
-            {boss.kind === 'boss' ? 'Blacksmith' : 'Elite rapture'}
+            {isBoss(boss.kind) ? bossName(boss.kind) : 'Elite rapture'}
             <small>{Math.ceil((Math.max(0, boss.hp) / boss.maxHp) * 100)}%</small>
           </b>
           <span className="sv-track">
@@ -509,13 +533,7 @@ export function Survival({
                     ? s.endless
                       ? 'Online endless run continues while paused. Stay near downed teammates to revive them.'
                       : 'Online match continues while paused. Stay near downed teammates to revive them.'
-                    : s.endless
-                      ? 'Survive as long as you can. Elites and Blacksmith bosses keep returning.'
-                      : seconds >= survivalRules.seconds
-                        ? 'Destroy the Blacksmith to secure the city.'
-                        : seconds >= survivalRules.bossAt
-                          ? 'Destroy the Blacksmith and hold out until extraction.'
-                          : `Hold out until extraction. The Blacksmith arrives at ${clock(survivalRules.bossAt)}.`}
+                    : goal(s, seconds)}
                 </p>
               </div>
               <div className="pause-actions">
@@ -581,11 +599,11 @@ export function Survival({
                   <h2 id="sv-over-title">{s.phase === 'won' ? 'CITY SECURED' : 'OVERRUN'}</h2>
                   <p>
                     {s.phase === 'won'
-                      ? 'You outlasted the raptures and the Blacksmith is down.'
+                      ? `You outlasted the raptures. ${midBoss} and ${finalBoss} are down.`
                       : s.endless
                         ? `You held the city for ${clock(seconds)} against the endless swarm.`
                         : seconds >= survivalRules.seconds
-                          ? 'You reached extraction, but the Blacksmith still stands.'
+                          ? `You reached extraction, but ${namesOf(standingBosses(s)) || finalBoss} still held the city.`
                           : `The raptures caught you ${clock(survivalRules.seconds - seconds)} short of extraction.`}
                   </p>
                 </div>
@@ -765,6 +783,8 @@ function Hud({
   const teammates = s.heroes.filter((h) => h.slot !== hero.slot)
   const health = Math.max(0, hero.hp / hero.maxHp)
   const late = !s.endless && seconds >= survivalRules.seconds
+  const bosses = standingBosses(s),
+    kinds = new Set(bosses.map((e) => e.kind))
   return (
     <div className="sv-hud" aria-hidden={!playing}>
       <div className="sv-left">
@@ -841,7 +861,7 @@ function Hud({
           {s.endless
             ? clock(seconds)
             : late
-              ? 'Beat the Blacksmith'
+              ? `Beat ${kinds.size > 1 ? 'both bosses' : namesOf(bosses) || finalBoss}`
               : clock(survivalRules.seconds - seconds)}
         </b>
       </div>

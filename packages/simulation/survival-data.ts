@@ -1,9 +1,11 @@
 /** Every Rapture Survival tuning number. Seconds are converted to ticks where they are used. */
 export const survivalRules = {
   seconds: 600,
-  /** The final Blacksmith arrives here. A run is won once time is up and no boss stands. */
+  /** Mid-run Black Smith boss arrives here (seconds). */
+  midBossAt: 300,
+  /** The final Chatterbox boss arrives here. A run is won once time is up and no boss stands. */
   bossAt: 480,
-  elitesAt: [120, 210, 300, 390, 450, 540],
+  elitesAt: [120, 210, 390, 450, 540],
   /** Recurring cadence after 10:00 in Endless mode (seconds). */
   endlessEliteEvery: 75,
   endlessBossEvery: 240,
@@ -119,8 +121,22 @@ export function fireOf(character: string): Fire {
   return fireByCode.get(character.split('_')[0]) ?? 'AR'
 }
 
-export const enemyKinds = ['strider', 'crawler', 'biter', 'flyer', 'elite', 'boss'] as const
+export const enemyKinds = [
+  'strider',
+  'crawler',
+  'biter',
+  'flyer',
+  'elite',
+  'boss',
+  'blacksmith',
+] as const
 export type EnemyKind = (typeof enemyKinds)[number]
+export function isBoss(kind: EnemyKind): boolean {
+  return kind === 'boss' || kind === 'blacksmith'
+}
+export function bossName(kind: EnemyKind): string {
+  return kind === 'blacksmith' ? 'Black Smith' : 'Chatterbox'
+}
 export const enemies: Record<
   EnemyKind,
   { hp: number; speed: number; damage: number; radius: number; xp: number; flies?: boolean }
@@ -131,6 +147,7 @@ export const enemies: Record<
   flyer: { hp: 22, speed: 3.3, damage: 8, radius: 0.5, xp: 2, flies: true },
   elite: { hp: 460, speed: 2.1, damage: 20, radius: 1.15, xp: 30 },
   boss: { hp: 7000, speed: 2.5, damage: 30, radius: 1.3, xp: 120 },
+  blacksmith: { hp: 4800, speed: 2.35, damage: 26, radius: 1.3, xp: 90 },
 }
 /** Spawn weights fade in by minute: [first minute, weight]. */
 export const mix: Record<'strider' | 'crawler' | 'biter' | 'flyer', [number, number]> = {

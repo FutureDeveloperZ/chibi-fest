@@ -2,7 +2,7 @@ import type { Survival, SurvivalEvent } from '../simulation/survival'
 import type { Input, Match } from '../simulation/types'
 import { Playback } from './playback'
 import { applyFrame, type MatchEmote, type Message, type RequestRoom, type Room } from './protocol'
-import { applySurvivalFrame, hydrateSurvival } from './survival-protocol'
+import { applySurvivalFrame, hydrateSurvival, SurvivalPlayback } from './survival-protocol'
 
 export type { RequestRoom, Room } from './protocol'
 
@@ -60,6 +60,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     seq = 0
   let lastFrameTick = -1
   let playback = new Playback()
+  let survivalPlayback = new SurvivalPlayback()
   function send(packet: unknown) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(packet))
   }
@@ -72,6 +73,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     matchEmotes = []
     command = undefined
     playback = new Playback()
+    survivalPlayback = new SurvivalPlayback()
     sent = -Infinity
   }
   function open() {
@@ -108,11 +110,13 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
           break
         }
         case 'survival_start': {
-          const resumed = !!currentSurvival
+          const previous = currentSurvival
           reset()
           slot = packet.slot
-          currentSurvival = hydrateSurvival(packet.survival, slot)
-          if (!resumed) cb.survivalStart?.(currentSurvival, packet.slot)
+          const next = hydrateSurvival(packet.survival, slot)
+          // The view holds this object for the whole run, so a reconnect refills it.
+          currentSurvival = previous ? Object.assign(previous, next) : next
+          if (!previous) cb.survivalStart?.(currentSurvival, packet.slot)
           break
         }
         case 'survival_frame':
@@ -120,6 +124,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
             if (packet.frame.tick <= lastFrameTick) break
             lastFrameTick = packet.frame.tick
             applySurvivalFrame(currentSurvival, packet.frame, slot)
+            survivalPlayback.receive(packet.frame, performance.now())
             survivalEvents.push(...packet.frame.events)
             if (survivalEvents.length > 256) survivalEvents.splice(0, survivalEvents.length - 256)
           }
@@ -247,6 +252,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
     },
     sampleSurvival() {
       if (!currentSurvival) return null
+      survivalPlayback.sample(currentSurvival, performance.now())
       currentSurvival.events = survivalEvents
       survivalEvents = []
       return currentSurvival

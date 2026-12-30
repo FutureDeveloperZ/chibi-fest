@@ -1,0 +1,1206 @@
+/* Every rule sits under a tripled .mpd-root. Chibi Fest styles bare buttons, headings and canvases, with
+   selectors as strong as button:hover:not(:disabled), and those must not reach the minigame. Class names carry
+   an mpd- prefix for the same reason. Image URLs arrive as custom properties so they can be versioned. */
+.mpd-root.mpd-root.mpd-root {
+  --ink: #2c3146;
+  --navy: #383c58;
+  --deep: #1d2036;
+  --paper: #e4eff9;
+  --gold: #ffc414;
+  --blue: #366e92;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font:
+    600 16px / 1.3 "Barlow",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  color-scheme: light;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    var(--mpd-ptn-dim) 0 0 / 220px,
+    #14162a;
+  background-blend-mode: soft-light;
+  :where(*) {
+    all: revert;
+    box-sizing: border-box;
+    margin: 0;
+  }
+  .mpd-fit {
+    position: absolute;
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    display: flex;
+    justify-content: center;
+  }
+  .mpd-column {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: #0d1a3a;
+    box-shadow:
+      0 0 0 4px #2c3150,
+      0 0 0 8px #0c0e1c;
+  }
+  .mpd-game {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .mpd-ui {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1080px;
+    transform-origin: 0 0;
+    font-size: 34px;
+    line-height: 1.3;
+  }
+  .mpd-screen,
+  .mpd-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .mpd-screen button,
+  .mpd-layer > * {
+    pointer-events: auto;
+  }
+  .mpd-fade {
+    position: absolute;
+    inset: 0;
+    background: #14162a;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .mpd-fade.mpd-on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  :where(img) {
+    display: block;
+  }
+  :where(button) {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.08s;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  :where(button:disabled) {
+    cursor: default;
+  }
+  button:focus-visible {
+    outline: 6px solid #fff;
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  .mpd-star {
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    vertical-align: -0.16em;
+    margin-right: 0.25em;
+    background: var(--gold);
+    object-position: -999px;
+    -webkit-mask: var(--mpd-icn-star) center / contain no-repeat;
+    mask: var(--mpd-icn-star) center / contain no-repeat;
+  }
+  .mpd-exit {
+    position: absolute;
+    top: 28px;
+    left: 28px;
+    height: 84px;
+    padding: 0 30px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: #fff;
+    background: #24273d;
+    border: 6px solid #12141f;
+    box-shadow: inset 0 4px #4a4e6e;
+    font-size: 34px;
+  }
+  .mpd-exit::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border: solid var(--gold);
+    border-width: 0 0 7px 7px;
+    transform: rotate(45deg);
+  }
+  .mpd-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 50px;
+    color: #cfe4ff;
+    background: #14162a;
+    text-align: center;
+    padding: 60px;
+    pointer-events: auto;
+  }
+  .mpd-loading .mpd-logo {
+    width: 760px;
+  }
+  .mpd-loading .mpd-bar {
+    width: 620px;
+    height: 34px;
+    border: 6px solid var(--navy);
+    background: #0d0f1e;
+  }
+  .mpd-loading .mpd-bar i {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+    transition: width 0.15s;
+  }
+
+  /* Title */
+  .mpd-title {
+    position: absolute;
+    inset: 0;
+  }
+  .mpd-title .mpd-logo {
+    position: absolute;
+    top: 130px;
+    left: 140px;
+    width: 800px;
+  }
+  .mpd-title .mpd-best {
+    position: absolute;
+    top: 660px;
+    left: 190px;
+    width: 700px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: #fff;
+    background: #24273d;
+    border: 6px solid #12141f;
+    box-shadow: inset 0 4px #4a4e6e;
+    font-size: 34px;
+  }
+  .mpd-title .mpd-best b {
+    font:
+      800 50px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    letter-spacing: 2px;
+    padding-top: 6px;
+  }
+  .mpd-title .mpd-best .mpd-star {
+    margin: 0;
+  }
+  .mpd-title .mpd-start {
+    position: absolute;
+    left: 226px;
+    bottom: 290px;
+    width: 628px;
+  }
+  .mpd-title .mpd-start > img:first-child {
+    width: 100%;
+    animation: mpd-breathe 1.6s ease-in-out infinite;
+  }
+  .mpd-title .mpd-s1,
+  .mpd-title .mpd-s2 {
+    position: absolute;
+    top: -26px;
+    left: 60px;
+    width: 168px;
+  }
+  .mpd-title .mpd-s2 {
+    left: 470px;
+    width: 110px;
+    top: -18px;
+  }
+
+  .mpd-title .mpd-side {
+    position: absolute;
+    bottom: 300px;
+    width: 160px;
+    color: #fff;
+    text-align: center;
+    font-size: 30px;
+    text-shadow:
+      0 0 6px #10132a,
+      0 3px 0 #10132a,
+      0 -2px 0 #10132a,
+      3px 0 0 #10132a,
+      -3px 0 0 #10132a;
+  }
+  .mpd-title .mpd-side img {
+    width: 144px;
+    margin: 0 auto 8px;
+  }
+  .mpd-title .mpd-mission {
+    left: 40px;
+  }
+  .mpd-title .mpd-album {
+    right: 40px;
+  }
+  .mpd-title .mpd-guide {
+    position: absolute;
+    left: 196px;
+    bottom: 480px;
+  }
+  .mpd-title .mpd-guide img {
+    width: 84px;
+  }
+  .mpd-dot {
+    position: absolute;
+    right: 2px;
+    top: -8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ff3b46;
+    border: 5px solid #fff;
+  }
+  .mpd-title .mpd-upgrade {
+    position: absolute;
+    left: 226px;
+    bottom: 120px;
+    width: 628px;
+    height: 118px;
+    border: 14px solid;
+    border-image: var(--mpd-btn-upgrade) 14 fill / 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    color: #563c12;
+    font-size: 42px;
+    font-weight: 800;
+  }
+  .mpd-title .mpd-upgrade b {
+    background: #4a3410;
+    color: #fff;
+    padding: 4px 24px;
+    font-size: 36px;
+  }
+
+  /* Popups */
+  .mpd-dim {
+    position: absolute;
+    inset: 0;
+    background: #0009;
+  }
+  .mpd-popup {
+    position: absolute;
+    left: 40px;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: min(1640px, calc(100% - 120px));
+    padding: 56px 24px 48px;
+    display: flex;
+    flex-direction: column;
+    background:
+      repeating-linear-gradient(-45deg, #e09a28 0 26px, #14162a 26px 52px) 0 18px / 100% 14px no-repeat,
+      repeating-linear-gradient(-45deg, #e09a28 0 26px, #14162a 26px 52px) 0 calc(100% - 18px) / 100%
+      14px no-repeat,
+      var(--navy);
+    border: 8px solid #20233a;
+    animation: mpd-pop 0.2s cubic-bezier(0.2, 1.3, 0.5, 1);
+  }
+
+  .mpd-popup .mpd-paper {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 44px 34px 40px;
+    background:
+      radial-gradient(#c9ddf0 3px, transparent 4px) 0 0 / 22px 22px,
+      var(--paper);
+    border-top: 8px solid #9dbfe2;
+  }
+  .mpd-popup .mpd-paper::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24px;
+    background: #9dbfe2;
+    -webkit-mask: var(--mpd-ptn-04) 0 0 / 60px 24px;
+    mask: var(--mpd-ptn-04) 0 0 / 60px 24px;
+  }
+  .mpd-popup h2 {
+    flex: none;
+    height: 100px;
+    margin: 0 100px;
+    color: #fff;
+    font-size: 44px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 100px;
+    background: var(--mpd-bg-title) left / 220px 100px no-repeat;
+    position: relative;
+  }
+  .mpd-popup h2::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--mpd-bg-title) left / 220px 100px no-repeat;
+    transform: scaleX(-1);
+  }
+  .mpd-popup h2::before {
+    content: "";
+    position: absolute;
+    inset: 0 215px;
+    background: #36568f;
+  }
+  .mpd-popup h2 span {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 4px 0 #1c3263;
+  }
+  .mpd-popup .mpd-desc {
+    flex: none;
+    text-align: center;
+    margin: 22px 0 20px;
+    font-size: 34px;
+  }
+  .mpd-popup .mpd-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mpd-popup .mpd-foot {
+    flex: none;
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    padding-top: 34px;
+  }
+  .mpd-x {
+    position: absolute;
+    right: -26px;
+    top: 24px;
+    width: 108px;
+  }
+  .mpd-x img {
+    width: 100%;
+  }
+  .mpd-btn {
+    min-width: 400px;
+    height: 116px;
+    padding: 0 30px 8px;
+    color: #fff;
+    font-size: 42px;
+    font-weight: 800;
+    text-shadow:
+      0 3px 0 #0006,
+      0 0 8px #0005;
+    border: 16px solid;
+    border-image: var(--mpd-btn-popup-01) 15 fill / 20px;
+  }
+  .mpd-btn.mpd-navy {
+    border-image-source: var(--mpd-btn-popup-02);
+  }
+  .mpd-btn.mpd-wide {
+    width: 100%;
+    margin-top: 30px;
+  }
+  .mpd-btn:disabled {
+    filter: grayscale(1) brightness(0.8);
+  }
+  .mpd-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+    padding: 6px 10px 30px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    scrollbar-width: thin;
+    scrollbar-color: #7893b5 transparent;
+  }
+
+  .mpd-wallet {
+    flex: none;
+    background: #96bbdf;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .mpd-wallet b {
+    display: inline-block;
+    background: #2f4a68;
+    color: #fff;
+    padding: 4px 34px;
+    font-size: 38px;
+  }
+  .mpd-slot {
+    flex: none;
+    display: grid;
+    grid-template-columns: 156px 1fr 190px;
+    gap: 0 20px;
+    align-items: center;
+    padding: 14px;
+    border: 12px solid;
+    border-image: var(--mpd-bg-slot) 14 / 14px;
+    background: #fff;
+  }
+  .mpd-slot .mpd-icon {
+    width: 156px;
+    height: 156px;
+    background: var(--mpd-bg-upgrade) center / 100%;
+    display: grid;
+    place-items: center;
+  }
+  .mpd-slot .mpd-icon img {
+    width: 118px;
+  }
+  .mpd-slot .mpd-icon.mpd-gear {
+    background: var(--mpd-bg-item) center / 100%;
+    color: #fff;
+    font:
+      800 48px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    align-content: center;
+  }
+  .mpd-slot .mpd-gear .mpd-star {
+    width: 74px;
+    height: 74px;
+    margin: 0;
+    object-position: -999px;
+  }
+  .mpd-slot header {
+    background: linear-gradient(90deg, #cde5f6 85%, transparent);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 27px;
+    margin-bottom: 8px;
+  }
+  .mpd-slot header b {
+    background: #366e92;
+    color: #fff;
+    padding: 4px 14px;
+    font:
+      800 32px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .mpd-slot p {
+    color: #4f7893;
+    font-size: 26px;
+    min-height: 68px;
+  }
+  .mpd-slot footer {
+    grid-column: 1 / -1;
+    border-top: 4px dashed #b9d2e8;
+    margin-top: 14px;
+    padding-top: 12px;
+    text-align: center;
+    font-size: 28px;
+  }
+  .mpd-slot.mpd-raised {
+    animation: mpd-raised 0.5s;
+  }
+  .mpd-buy {
+    height: 150px;
+    border: 14px solid;
+    border-image: var(--mpd-btn-buy) 14 fill / 18px;
+    color: #563c12;
+    font-size: 30px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mpd-buy b {
+    background: #4a3410;
+    color: #fff;
+    padding: 2px 24px;
+  }
+  .mpd-buy .mpd-poor {
+    color: #ff7b85;
+  }
+  .mpd-buy:disabled {
+    filter: grayscale(0.75);
+  }
+  .mpd-mission .mpd-buy {
+    height: 110px;
+  }
+  .mpd-mission .mpd-info strong {
+    font-size: 32px;
+  }
+  .mpd-mission.mpd-done {
+    opacity: 0.75;
+  }
+  .mpd-mission .mpd-clear {
+    width: 190px;
+  }
+  .mpd-progress {
+    position: relative;
+    height: 46px;
+    margin-top: 16px;
+    background: #2f3a52;
+    border: 5px solid #20233a;
+  }
+  .mpd-progress i {
+    display: block;
+    height: 100%;
+    background: #26a0e0;
+  }
+  .mpd-progress span {
+    position: absolute;
+    inset: -2px 0;
+    text-align: center;
+    color: #fff;
+    font:
+      800 32px / 42px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .mpd-turn,
+  .mpd-slide {
+    position: relative;
+  }
+  .mpd-turn {
+    flex: 1;
+    min-height: 300px;
+  }
+  .mpd-turn canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .mpd-arrow {
+    position: absolute;
+    top: 50%;
+    margin-top: -72px;
+    width: 96px;
+    z-index: 2;
+  }
+  .mpd-arrow img {
+    width: 100%;
+  }
+  .mpd-arrow.mpd-left {
+    left: -10px;
+  }
+  .mpd-arrow.mpd-right {
+    right: -10px;
+  }
+  .mpd-arrow.mpd-right img {
+    transform: scaleX(-1);
+  }
+  .mpd-plate {
+    flex: none;
+    align-self: center;
+    min-width: 700px;
+    text-align: center;
+    color: #fff;
+    font-size: 42px;
+    font-weight: 800;
+    padding: 8px 40px;
+    border: 14px solid;
+    border-width: 10px 48px;
+    border-image: var(--mpd-bg-subtitle) 10 42 fill / 10px 48px;
+  }
+  .mpd-nav {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin: 20px;
+  }
+  .mpd-nav i {
+    width: 36px;
+    height: 36px;
+    background: var(--mpd-icn-nav-01) center / contain;
+  }
+  .mpd-nav .mpd-on {
+    background-image: var(--mpd-icn-nav-02);
+  }
+  .mpd-card {
+    flex: none;
+    background: #fff;
+    border: 5px solid #2f4a68;
+    padding: 24px 40px;
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 14px;
+  }
+  .mpd-card h3 {
+    font-size: 36px;
+  }
+  .mpd-card ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 16px;
+    display: grid;
+    gap: 6px;
+  }
+  .mpd-card li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 28px;
+    color: #4f7893;
+  }
+  .mpd-card li i {
+    display: flex;
+    gap: 8px;
+  }
+  .mpd-card li b {
+    width: 68px;
+    height: 20px;
+    background: #cddcea;
+  }
+  .mpd-card li b.mpd-on {
+    background: #26a0e0;
+  }
+  .mpd-slide img {
+    width: 100%;
+  }
+  .mpd-slide {
+    margin: 30px 0;
+    border: 8px solid var(--navy);
+  }
+  .mpd-slide .mpd-arrow.mpd-left {
+    left: -60px;
+  }
+  .mpd-slide .mpd-arrow.mpd-right {
+    right: -60px;
+  }
+  .mpd-slide .mpd-arrow img {
+    width: 96px;
+  }
+  .mpd-guide-popup .mpd-text {
+    min-height: 270px;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+  }
+
+  .mpd-photos {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    padding: 6px 6px 30px;
+    align-content: start;
+  }
+  .mpd-photos h3 {
+    grid-column: 1 / -1;
+    font-size: 32px;
+    border-bottom: 4px dashed #b9d2e8;
+    padding-bottom: 8px;
+  }
+  .mpd-photo {
+    position: relative;
+    background: #fff;
+    border: 5px solid #20233a;
+    padding: 12px;
+    box-shadow: 8px 8px 0 #20233a33;
+  }
+  .mpd-photo .mpd-pic {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .mpd-photo .mpd-pin {
+    position: absolute;
+    width: 50px;
+    left: 50%;
+    top: -24px;
+    margin-left: -14px;
+    z-index: 1;
+  }
+  .mpd-locked {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #343854;
+    color: #cfe0f5;
+    font-size: 28px;
+  }
+  .mpd-locked img {
+    width: 86px;
+  }
+  .mpd-viewer {
+    position: absolute;
+    inset: 0;
+    background: var(--mpd-bg-album) center / 512px;
+    display: grid;
+    place-items: center;
+  }
+  .mpd-viewer .mpd-frame {
+    position: relative;
+    background: #fff;
+    padding: 34px 34px 40px;
+    width: 900px;
+    text-align: center;
+    box-shadow: 0 20px 50px #0008;
+    transform: rotate(-1deg);
+  }
+  .mpd-viewer .mpd-pic {
+    width: 100%;
+  }
+  .mpd-viewer .mpd-wreath {
+    position: absolute;
+    width: 230px;
+    top: -130px;
+    left: 335px;
+  }
+  .mpd-viewer h3 {
+    margin-top: 26px;
+    font-size: 42px;
+  }
+  .mpd-viewer .mpd-x {
+    right: 30px;
+    top: 40px;
+  }
+  .mpd-viewer .mpd-arrow.mpd-left {
+    left: 14px;
+  }
+  .mpd-viewer .mpd-arrow.mpd-right {
+    right: 14px;
+  }
+  .mpd-viewer small {
+    position: absolute;
+    bottom: 60px;
+    color: #fff;
+    font-size: 34px;
+  }
+
+  .mpd-score-box {
+    position: relative;
+    border: 6px solid #2c4675;
+    background: #fff;
+    text-align: center;
+  }
+  .mpd-score-box h3 {
+    background: #36568f;
+    padding: 8px;
+  }
+  .mpd-score-box h3 img {
+    margin: 0 auto;
+    height: 52px;
+  }
+  .mpd-score-box > b {
+    display: block;
+    font:
+      800 110px / 150px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    color: var(--blue);
+    letter-spacing: 2px;
+  }
+  .mpd-score-box .mpd-stamp {
+    position: absolute;
+    right: 24px;
+    top: 36px;
+    width: 170px;
+    animation: mpd-stamp 0.35s 0.9s backwards cubic-bezier(0.2, 1.6, 0.5, 1);
+  }
+
+  .mpd-pause {
+    height: auto;
+  }
+  .mpd-pause .mpd-paper {
+    padding-bottom: 70px;
+  }
+  .mpd-pause h2 {
+    margin-bottom: 40px;
+  }
+  .mpd-toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 34px;
+  }
+  .mpd-toggle {
+    background: #fff;
+    border: 5px solid #2f4a68;
+    padding: 24px;
+  }
+  .mpd-toggle b {
+    color: #26a0e0;
+  }
+  .mpd-toggle[aria-pressed="false"] b {
+    color: #a3454c;
+  }
+  .mpd-result .mpd-head {
+    position: absolute;
+    left: 50%;
+    top: -76px;
+    width: 520px;
+    margin-left: -260px;
+    z-index: 2;
+  }
+  .mpd-result .mpd-paper {
+    padding-top: 60px;
+  }
+  .mpd-result h2 {
+    margin-bottom: 26px;
+  }
+  .mpd-result .mpd-photo.mpd-big {
+    align-self: center;
+    flex: 0 1 560px;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  .mpd-photo.mpd-big .mpd-pic {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+  }
+  .mpd-photo.mpd-big em {
+    position: absolute;
+    right: -34px;
+    bottom: 30px;
+    background: #ff3b46;
+    color: #fff;
+    font-style: normal;
+    padding: 6px 24px;
+  }
+  .mpd-quote {
+    text-align: center;
+    margin: 20px 0;
+    flex: none;
+  }
+  .mpd-result .mpd-score-box {
+    flex: none;
+  }
+  .mpd-tally {
+    flex: none;
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+  }
+  .mpd-tally li {
+    background: #cde0f1;
+    padding: 10px 22px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 30px;
+  }
+  .mpd-tally .mpd-gain {
+    background: #2f4a68;
+    color: #fff;
+  }
+  .mpd-record {
+    text-align: center;
+    margin-top: 18px;
+    color: var(--blue);
+    flex: none;
+  }
+
+  /* Run */
+  .mpd-hud,
+  .mpd-vision,
+  .mpd-vignette {
+    position: absolute;
+    inset: 0;
+  }
+  .mpd-board {
+    position: absolute;
+    top: 36px;
+    left: 284px;
+    width: 512px;
+    height: 140px;
+    background: var(--mpd-bg-score) center / 100%;
+    color: #fff;
+    text-align: center;
+    font:
+      800 66px / 70px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    letter-spacing: 2px;
+    padding-top: 62px;
+  }
+  .mpd-fever {
+    position: absolute;
+    top: 200px;
+    left: 241px;
+    width: 598px;
+    height: 56px;
+  }
+  .mpd-fever > div {
+    height: 40px;
+    margin-top: 16px;
+    border: 8px solid #282c45;
+    background: #11131f;
+  }
+  .mpd-fever i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(#ffe94d, #ffc414);
+    transition: width 0.15s;
+  }
+  .mpd-fever span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    text-align: center;
+    color: #ffd200;
+    font:
+      800 50px / 50px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    letter-spacing: 1px;
+    -webkit-text-stroke: 10px #16182b;
+    paint-order: stroke fill;
+  }
+  .mpd-fevering .mpd-fever > div {
+    background: #7a2b6b;
+  }
+  .mpd-fevering .mpd-fever span {
+    color: #ff7ae0;
+  }
+  .mpd-full .mpd-fever > div {
+    animation: mpd-glow 0.4s infinite alternate;
+  }
+  .mpd-pause-btn {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    width: 124px;
+    height: 136px;
+  }
+  .mpd-pause-btn {
+    background: linear-gradient(#ef5d66 82%, #a8303b 82%);
+    border: 7px solid #62161e;
+  }
+  .mpd-pause-btn i {
+    display: inline-block;
+    width: 18px;
+    height: 60px;
+    background: #fff;
+    margin: 0 7px 8px;
+  }
+  .mpd-pause-btn small {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -26px;
+    background: #20233a;
+    color: #fff;
+    font:
+      800 28px "Barlow Condensed",
+      "Barlow",
+      sans-serif;
+    border: 4px solid #0e1020;
+  }
+  @media (pointer: coarse) {
+    .mpd-pause-btn small {
+      display: none;
+    }
+  }
+  .mpd-fuel {
+    position: absolute;
+    left: 435px;
+    top: calc(50% + 142px);
+    width: 210px;
+    height: 36px;
+    border: 7px solid #282c45;
+    background: #11131f;
+  }
+  .mpd-fuel i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: #269ae0;
+  }
+  .mpd-low .mpd-fuel i {
+    background: #e02628;
+    animation: mpd-blink 0.25s infinite alternate;
+  }
+  .mpd-vignette {
+    opacity: 0;
+    box-shadow: inset 0 0 180px 40px #e02628;
+  }
+  .mpd-low .mpd-vignette {
+    animation: mpd-warn 0.5s infinite alternate;
+  }
+  .mpd-ready {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% + 88px);
+    display: none;
+  }
+  .mpd-ready img {
+    margin: auto;
+    height: 38px;
+    filter: drop-shadow(0 0 4px #1b3a8a) drop-shadow(0 0 4px #1b3a8a);
+  }
+  .mpd-drift-ready .mpd-ready {
+    display: block;
+    animation: mpd-blink 0.3s infinite alternate;
+  }
+  .mpd-vision {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mpd-shout {
+    position: absolute;
+    top: calc(50% - 360px);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+  }
+  .mpd-shout img {
+    width: 560px;
+  }
+  .mpd-shout .mpd-l,
+  .mpd-shout .mpd-r {
+    width: 200px;
+    filter: brightness(0) saturate(100%) invert(28%) sepia(90%) saturate(3400%) hue-rotate(290deg);
+  }
+  .mpd-shout .mpd-r {
+    transform: scaleX(-1);
+  }
+  .mpd-shout.mpd-go {
+    animation: mpd-shout 1.5s;
+  }
+  .mpd-count {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+  }
+  .mpd-count.mpd-on {
+    opacity: 1;
+    background: #0d0f1e66;
+  }
+  .mpd-count img {
+    animation: mpd-stamp 0.25s;
+    height: 330px;
+  }
+  .mpd-count.mpd-banner {
+    background: none;
+  }
+  .mpd-count.mpd-banner img {
+    height: 150px;
+  }
+  .mpd-count.mpd-banner::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 190px;
+    margin-top: -95px;
+    background: repeating-conic-gradient(#d98a1c 0 25%, #1a1c30 0 50%) 0 0 / 64px 64px;
+    border: solid #d98a1c;
+    border-width: 8px 0;
+    opacity: 0.9;
+  }
+  .mpd-count.mpd-banner img {
+    position: relative;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01s !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+@keyframes mpd-breathe {
+  50% {
+    transform: scale(1.035);
+  }
+}
+@keyframes mpd-pop {
+  from {
+    transform: translateY(-50%) scale(0.92);
+    opacity: 0;
+  }
+}
+@keyframes mpd-raised {
+  0% {
+    background: #fff3b0;
+    transform: scale(1.02);
+  }
+}
+@keyframes mpd-stamp {
+  from {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes mpd-glow {
+  to {
+    box-shadow: 0 0 26px #ffd200;
+  }
+}
+@keyframes mpd-blink {
+  to {
+    filter: brightness(1.6);
+  }
+}
+@keyframes mpd-warn {
+  to {
+    opacity: 0.75;
+  }
+}
+@keyframes mpd-shout {
+  0% {
+    opacity: 0;
+    transform: translateX(-500px) skewX(-20deg);
+  }
+  18%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(500px) skewX(20deg);
+  }
+}

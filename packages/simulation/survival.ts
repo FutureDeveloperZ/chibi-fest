@@ -5,6 +5,7 @@ import {
   type Fire,
   fireOf,
   fireStyles,
+  isBoss,
   isWeapon,
   maxLevel,
   mix,
@@ -171,6 +172,8 @@ export interface Survival {
   nextId: number
   spawnAt: number
   swings: number
+  pendingSpecials?: EnemyKind[]
+  nextBoss?: 'boss' | 'blacksmith'
   flow: Flow
 }
 
@@ -451,7 +454,7 @@ function strike(s: Survival, e: Enemy, damage: number, from: Point, push = 0, qu
   if (h) h.damage += dealt
   e.hp -= damage
   e.hitAt = s.tick
-  const heavy = e.kind === 'boss' ? 0 : e.kind === 'elite' ? 0.15 : 1
+  const heavy = isBoss(e.kind) ? 0 : e.kind === 'elite' ? 0.15 : 1
   if (push && heavy) {
     const x = e.x - from.x,
       z = e.z - from.z,
@@ -508,13 +511,12 @@ function drop(s: Survival, p: Point, value: number, heal = false) {
 function addEnemy(s: Survival, kind: EnemyKind, p: Point) {
   const minutes = s.tick / 3600
   const stats = enemyStats[kind]
-  const toughness =
-    kind === 'boss'
-      ? s.endless
-        ? 1 + Math.max(0, minutes - 8) * 0.22
-        : 1
-      : 1 + minutes * 0.26 + minutes ** 2 * 0.045
-  const coopScale = 1 + (s.heroes.length - 1) * (kind === 'boss' ? 0.55 : 0.35)
+  const toughness = isBoss(kind)
+    ? s.endless
+      ? 1 + Math.max(0, minutes - 8) * 0.22
+      : 1
+    : 1 + minutes * 0.26 + minutes ** 2 * 0.045
+  const coopScale = 1 + (s.heroes.length - 1) * (isBoss(kind) ? 0.55 : 0.35)
   const hp = stats.hp * toughness * s.difficulty * coopScale
   const target = nearestAlive(s, p)
   const enemy: Enemy = {
@@ -541,7 +543,7 @@ function addEnemy(s: Survival, kind: EnemyKind, p: Point) {
   return enemy
 }
 /** A walkable point outside the camera that the travel field can lead home from. */
-export function spawnPoint(s: Survival, radius: number, flies = false, angle?: number) {
+export function spawnPoint(s: Survival, radius: number, _flies = false, angle?: number) {
   const alive = aliveHeroes(s)
   const pool = alive.length ? alive : s.heroes
   const anchor = pool[Math.floor(random(s) * pool.length)]
@@ -558,8 +560,7 @@ export function spawnPoint(s: Survival, radius: number, flies = false, angle?: n
         }
       if (tooClose) continue
     }
-    if (flies || (clearance(p.x, p.z) > radius + 0.1 && (pool.length > 1 || reachable(s.flow, p))))
-      return p
+    if (clearance(p.x, p.z) > radius + 0.1 && reachable(s.flow, p, radius)) return p
   }
 }
 function pickKind(s: Survival) {
@@ -573,28 +574,30 @@ function pickKind(s: Survival) {
 function spawn(s: Survival) {
   const now = s.tick / 60
   const at = (seconds: number) => s.tick === ticks(seconds)
-  const boss = s.enemies.some((e) => e.kind === 'boss')
-  const endlessBossTick =
-    s.endless &&
-    !boss &&
-    s.tick > ticks(rules.bossAt) &&
-    (s.tick - ticks(rules.bossAt)) % ticks(rules.endlessBossEvery) === 0
+  const boss = s.enemies.some((e) => isBoss(e.kind))
+  const pending = (s.pendingSpecials ??= [])
+  if (s.endless) {
+    if (!boss && !pending.some(isBoss) && s.tick % ticks(rules.endlessBossEvery) === 0)
+      pending.push(s.nextBoss ?? 'blacksmith')
+  } else {
+    if (at(rules.midBossAt)) pending.push('blacksmith')
+    if (at(rules.bossAt)) pending.push('boss')
+  }
   const endlessEliteTick =
     s.endless &&
     s.tick > ticks(rules.seconds) &&
     (s.tick - ticks(rules.seconds)) % ticks(rules.endlessEliteEvery) === 0
-  const special: EnemyKind | undefined =
-    at(rules.bossAt) || endlessBossTick
-      ? 'boss'
-      : rules.elitesAt.some(at) || endlessEliteTick
-        ? 'elite'
-        : undefined
+  if (rules.elitesAt.some(at) || endlessEliteTick) pending.push('elite')
+  const special = pending[0]
   if (special) {
-    const anchor = aliveHeroes(s)[0] ?? s.hero
-    const p = spawnPoint(s, enemyStats[special].radius) ?? { x: anchor.x, z: anchor.z }
-    const e = addEnemy(s, special, p)
-    e.thinkAt = s.tick + 150
-    emit(s, special === 'boss' ? 'boss' : 'elite', p, { kind: special })
+    const p = spawnPoint(s, enemyStats[special].radius)
+    if (p) {
+      pending.shift()
+      const e = addEnemy(s, special, p)
+      e.thinkAt = s.tick + 150
+      if (s.endless && isBoss(special)) s.nextBoss = special === 'boss' ? 'blacksmith' : 'boss'
+      emit(s, isBoss(special) ? 'boss' : 'elite', p, { kind: special })
+    }
   }
   if (now >= 30 && s.tick % ticks(rules.hordeEvery) === 0) {
     const count = Math.min(26, 9 + Math.floor(now / 28))
@@ -704,10 +707,12 @@ function bossThink(s: Survival, e: Enemy, focus: Survivor) {
     return
   }
   const at = s.tick + bossMoves.windup
-  if (turn === 0 && d > 4 && clearLine(e, focus, 1)) {
+  if (turn === 0 && d > 4) {
     const length = Math.min(15, d + 4)
     e.move = { type: 'dash', x: e.x + (x / d) * length, z: e.z + (z / d) * length, at, until: at + 42 }
-  } else e.move = { type: 'slam', x: focus.x, z: focus.z, at, until: at + 45 }
+    if (!clearLine(e, e.move, enemyStats[e.kind].radius)) e.move = undefined
+  }
+  if (!e.move) e.move = { type: 'slam', x: focus.x, z: focus.z, at, until: at + 45 }
   emit(s, 'windup', e, {
     dx: e.move.x - e.x,
     dz: e.move.z - e.z,
@@ -718,7 +723,33 @@ function bossThink(s: Survival, e: Enemy, focus: Survivor) {
 function moveEnemies(s: Survival, grid: Grid) {
   const alive = aliveHeroes(s)
   if (!alive.length) return
+  // Read every neighbour before moving or recycling any body.
+  const separation = s.enemies.map((e) => {
+    const stats = enemyStats[e.kind]
+    // Steer apart from neighbours so a pack surrounds instead of stacking.
+    let ax = 0,
+      az = 0
+    if (!isBoss(e.kind))
+      for (const other of grid.near(e, stats.radius)) {
+        if (other === e) continue
+        const ox = e.x - other.x,
+          oz = e.z - other.z,
+          od = Math.hypot(ox, oz)
+        const room = stats.radius + enemyStats[other.kind].radius
+        const nx = od > 1e-4 ? ox / od : Math.sin(e.id * 2.4),
+          nz = od > 1e-4 ? oz / od : Math.cos(e.id * 2.4)
+        const force = 1 - Math.min(1, od / room)
+        ax += nx * force
+        az += nz * force
+      }
+
+    const cap = Math.max(1, Math.hypot(ax, az))
+    return { x: ax / cap, z: az / cap }
+  })
+  let index = 0
   for (const e of s.enemies) {
+    const { x: ax, z: az } = separation[index++]
+
     const stats = enemyStats[e.kind]
     const focus = nearestAlive(s, e)
     let x = focus.x - e.x,
@@ -727,6 +758,12 @@ function moveEnemies(s: Survival, grid: Grid) {
     if (d > rules.recycleAt) {
       const p = spawnPoint(s, stats.radius, stats.flies)
       if (p) {
+        e.move = undefined
+        e.moves = e.attackUntil = e.slowUntil = 0
+        e.bitAt = -999
+        e.thinkAt = s.tick + 150
+        const target = nearestAlive(s, p)
+        e.yaw = Math.atan2(target.x - p.x, target.z - p.z)
         e.x = p.x
         e.z = p.z
         e.vx = e.vz = e.px = e.pz = 0
@@ -736,13 +773,14 @@ function moveEnemies(s: Survival, grid: Grid) {
     x /= d
     z /= d
     // Straight chase in the open, the shared travel field around buildings.
-    if (!stats.flies && d > 2 && !clearLine(e, focus, Math.min(0.5, stats.radius))) {
-      const heading = flowHeading(s.flow, e)
+    if (!clearLine(e, focus, stats.radius)) {
+      const heading = flowHeading(s.flow, e, stats.radius)
       if (heading) ({ x, z } = heading)
+      else if (d > stats.radius + heroRadius + 0.8) x = z = 0
     }
     let speed = stats.speed
     if (s.tick < e.slowUntil) speed *= secondary.aura(1).slow
-    if (e.kind === 'boss') {
+    if (isBoss(e.kind)) {
       bossThink(s, e, focus)
       if (e.move?.type === 'dash' && s.tick >= e.move.at) {
         const left = Math.hypot(e.move.x - e.x, e.move.z - e.z)
@@ -763,24 +801,9 @@ function moveEnemies(s: Survival, grid: Grid) {
         e.thinkAt = s.tick + 260
       }
     }
-    // Steer apart from neighbours so a pack surrounds instead of stacking.
-    let ax = 0,
-      az = 0
-    if (e.kind !== 'boss')
-      for (const other of grid.near(e, stats.radius * 0.9)) {
-        if (other === e) continue
-        const ox = e.x - other.x,
-          oz = e.z - other.z,
-          od = Math.hypot(ox, oz)
-        const room = stats.radius + enemyStats[other.kind].radius
-        const nx = od > 1e-4 ? ox / od : Math.sin(e.id * 2.4),
-          nz = od > 1e-4 ? oz / od : Math.cos(e.id * 2.4)
-        const force = 1 - Math.min(1, od / room)
-        ax += nx * force
-        az += nz * force
-      }
     const contact = d < stats.radius + heroRadius + 0.08
-    const drive = contact && e.kind !== 'boss' ? 0 : speed
+    const drive = contact && !e.move ? 0 : speed
+    if (isBoss(e.kind) && ((contact && !e.move) || speed === 0)) e.vx = e.vz = 0
     const ease = e.move?.type === 'dash' ? 0.6 : 0.16
     e.vx += (x * drive + ax * 3.4 - e.vx) * ease
     e.vz += (z * drive + az * 3.4 - e.vz) * ease
@@ -788,12 +811,26 @@ function moveEnemies(s: Survival, grid: Grid) {
       dz = (e.vz + e.pz) * dt
     e.px *= 0.86
     e.pz *= 0.86
-    if (stats.flies) {
-      e.x += dx
-      e.z += dz
-    } else slide(e, dx, dz, stats.radius)
-    const face = Math.atan2(x, z)
-    e.yaw += Math.atan2(Math.sin(face - e.yaw), Math.cos(face - e.yaw)) * 0.14
+    const beforeX = e.x,
+      beforeZ = e.z
+    slide(e, dx, dz, stats.radius)
+    const mx = e.x - beforeX,
+      mz = e.z - beforeZ
+    const bx = dx - mx,
+      bz = dz - mz,
+      blocked = bx * bx + bz * bz
+    if (blocked > 1e-12) {
+      const v = Math.max(0, (e.vx * bx + e.vz * bz) / blocked)
+      const k = Math.max(0, (e.px * bx + e.pz * bz) / blocked)
+      e.vx -= v * bx
+      e.vz -= v * bz
+      e.px -= k * bx
+      e.pz -= k * bz
+    }
+    if (mx * mx + mz * mz > 0.002 ** 2) {
+      const face = Math.atan2(mx, mz)
+      e.yaw += Math.atan2(Math.sin(face - e.yaw), Math.cos(face - e.yaw)) * 0.14
+    }
     if (s.tick - e.bitAt >= 48) {
       for (const h of alive) {
         if (Math.hypot(h.x - e.x, h.z - e.z) < stats.radius + heroRadius + 0.08) {
@@ -1138,7 +1175,12 @@ export function stepSurvival(s: Survival, input: Point | readonly Point[]) {
   moveShots(s, grid)
   s.enemies = s.enemies.filter((e) => e.hp > 0)
   if (s.phase !== 'live') return
-  if (!s.endless && s.tick >= ticks(rules.seconds) && !s.enemies.some((e) => e.kind === 'boss')) {
+  if (
+    !s.endless &&
+    s.tick >= ticks(rules.seconds) &&
+    !s.pendingSpecials?.some(isBoss) &&
+    !s.enemies.some((e) => isBoss(e.kind))
+  ) {
     end(s, 'won')
     return
   }
