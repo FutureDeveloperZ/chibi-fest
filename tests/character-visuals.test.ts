@@ -13,8 +13,10 @@ import { rifleElevation } from '../packages/characters/rifle-pose'
 import { bindSharedSkeleton } from '../packages/characters/shared-skeleton'
 import { isMassProducedVariant, withZombieShuffle } from '../packages/characters/zombie-shuffle'
 import { FieldActors } from '../packages/engine/field-actors'
+import { createSurvivorPose } from '../packages/engine/survival/pose'
 import { createMatch } from '../packages/simulation/index'
 import { equip } from '../packages/simulation/roster'
+import { createSurvival } from '../packages/simulation/survival'
 import type { Weapon } from '../packages/simulation/types'
 import { massProduced } from '../packages/simulation/zombies'
 import { defaultWeaponSkins, weaponClasses } from '../packages/viewmodel/catalog'
@@ -1114,6 +1116,165 @@ test('movingShot animates detached weapon rigs like Cinderella Glass Slippers wh
       pod.getWorldPosition(pos)
       refPod.getWorldPosition(refPos)
       assert.ok(pos.distanceTo(refPos) < 1e-4, 'detached Glass Slipper pod restored after firing')
+    }
+  }
+})
+
+test('Survival firing keeps the native barrel on target through a fast burst and a stop', async (t) => {
+  // Standard, cover-only, reversed, detached prop and pistol flourish clips.
+  const actors = await loadTestActors(t, [
+    'c270_00',
+    'c010_00',
+    'c082_01',
+    'c192_02',
+    'c812_00',
+    'c113_00',
+    'c390_00',
+    'c403_00',
+  ])
+  for (const actor of actors) {
+    actor.root.rotation.y = 1.2
+    const prop = actor.rig.getObjectByName('Bip001_Prop1')!
+    const forward = new T.Vector3(0, 0, 1).applyQuaternion(actor.root.quaternion)
+    const pitch: number[] = []
+    actor.play('run', 'forward')
+    for (let i = 0; i < 63; i++) {
+      if (i === 36) actor.play('shot', 'forward')
+      actor.update(1 / 60, (i % 9) / 60, 0, undefined, undefined, 0.55)
+      if (i < 18) continue
+      const barrel = new T.Vector3(0, 1, 0).applyQuaternion(prop.getWorldQuaternion(new T.Quaternion()))
+      assert.ok(barrel.dot(forward) > 0.97, `${actor.id} barrel off target at frame ${i}`)
+      if (i < 27) pitch.push(barrel.y)
+    }
+    if (actor.id === 'c270_00')
+      assert.ok(Math.max(...pitch) - Math.min(...pitch) > 0.05, 'Blanc recoils before the next shot')
+  }
+})
+
+test('running shots preserve leg motion and head accessories while the arms fire', async (t) => {
+  for (const actor of await loadTestActors(t, ['c270_00', 'c361_00', 'c610_00'])) {
+    const runner = await loadCharacter(actor.id)
+    t.after(() => runner.dispose())
+    actor.play('run')
+    runner.play('run')
+    for (let i = 0; i < 60; i++) {
+      actor.update(1 / 60, (i % 14) / 60, 0, undefined, undefined, 0.55)
+      runner.update(1 / 60)
+      for (const key of ['leftFoot', 'rightFoot'] as const) {
+        const foot = actor.sharedSkeleton[key]!.node.getWorldPosition(new T.Vector3())
+        const expected = runner.sharedSkeleton[key]!.node.getWorldPosition(new T.Vector3())
+        assert.ok(foot.distanceTo(expected) < 1e-5, `${actor.id} ${key} moved during shot`)
+      }
+      if (actor.id === 'c270_00') {
+        for (const name of ['Bone_Hair_01', 'Bone_Ear_01'])
+          assert.ok(
+            actor.rig
+              .getObjectByName(name)!
+              .quaternion.equals(runner.rig.getObjectByName(name)!.quaternion),
+            name,
+          )
+      }
+      if (i === 30) {
+        const hand = actor.sharedSkeleton.rightHand!.node.getWorldPosition(new T.Vector3())
+        const baseline = runner.sharedSkeleton.rightHand!.node.getWorldPosition(new T.Vector3())
+        assert.ok(hand.distanceTo(baseline) > 0.1, `${actor.id} needs a usable shot clip`)
+      }
+    }
+  }
+})
+
+test('Survival steers the stride independently of aim through strafing, retreat and stopping', async (t) => {
+  const actor = await loadTestActor(t, 'c270_00')
+  const pose = createSurvivorPose(actor)
+  const s = createSurvival({ character: actor.id })
+  const h = s.hero
+  h.aimX = 0
+  h.aimZ = 1
+  const prop = actor.rig.getObjectByName('Bip001_Prop1')!
+  for (const [vx, vz] of [
+    [0, 5],
+    [5, 0],
+    [-5, 0],
+    [0, -5],
+    [0, 0],
+    [0, 5],
+  ]) {
+    h.vx = vx
+    h.vz = vz
+    let planted = 0
+    const foot = actor.sharedSkeleton.leftFoot!.node
+    const last = new T.Vector3()
+    for (let i = 0; i < 72; i++) {
+      h.firedAt = s.tick - (i % 14)
+      pose(s, h, 1 / 60, 0)
+      s.tick++
+      const p = foot.getWorldPosition(new T.Vector3())
+      if (i > 18 && p.y < 0.1 && (p.x - last.x) * vx + (p.z - last.z) * vz < -0.1) planted++
+      last.copy(p)
+      if (i >= 18) {
+        const muzzle = new T.Vector3(0, 1, 0).applyQuaternion(
+          prop.getWorldQuaternion(new T.Quaternion()),
+        )
+        assert.ok(muzzle.z > 0.99, `aim drifted while moving ${vx}, ${vz}`)
+      }
+    }
+    if (vx || vz) assert.ok(planted >= 3, `feet slide while moving ${vx}, ${vz}`)
+  }
+})
+
+test('Survival backpedals from the first stride while the crossfade advances', async (t) => {
+  const actor = await loadTestActor(t, 'c270_00')
+  const reference = await loadCharacter(actor.id)
+  t.after(() => reference.dispose())
+  const pose = createSurvivorPose(actor)
+  const s = createSurvival({ character: actor.id })
+  const h = s.hero
+  h.x = h.z = h.aimX = 0
+  h.aimZ = 1
+  h.vz = -5
+  h.firedAt = 0
+  for (s.tick = 0; s.tick < 12; s.tick++) pose(s, h, 1 / 60, 0)
+  // Blanc's 22-frame stride at 30 Hz, sampled six frames before the loop end.
+  reference.play('run', 'forward')
+  reference.update((22 - 6) / 30)
+  for (const joint of ['leftFoot', 'rightFoot'] as const) {
+    const actual = actor.sharedSkeleton[joint]!.node.getWorldPosition(new T.Vector3())
+    const expected = reference.sharedSkeleton[joint]!.node.getWorldPosition(new T.Vector3())
+    assert.ok(actual.distanceTo(expected) < 0.015, joint)
+  }
+})
+
+test('running shots carry weapon meshes skinned to anonymous root bones', async (t) => {
+  // Little Mermaid's bubble and Dreaming Lake's shell hang from Dummy roots beside the pelvis.
+  for (const [id, bone] of [
+    ['c513_00', 'Dummy005'],
+    ['c513_01', 'Dummy005'],
+    ['c513_02', 'Dummy005'],
+    ['c513_03', 'Dummy005'],
+    ['c262_01', 'Dummy005'],
+  ]) {
+    const actor = await loadTestActor(t, id)
+    const reference = await loadCharacter(id)
+    t.after(() => reference.dispose())
+    const sample = (a: Character) => {
+      a.root.updateMatrixWorld(true)
+      const node = a.rig.getObjectByName(bone)!
+      const at = node.getWorldPosition(new T.Vector3())
+      at.sub(a.sharedSkeleton.spine!.node.getWorldPosition(new T.Vector3()))
+      return { at, size: node.getWorldScale(new T.Vector3()).x }
+    }
+    reference.play('shot', 'forward')
+    const authored = Array.from({ length: 160 }, () => {
+      reference.update(1 / 240)
+      return sample(reference)
+    })
+    actor.play('run', 'forward')
+    for (let i = 0; i < 60; i++) {
+      actor.update(1 / 60, (i % 14) / 60, 0, undefined, undefined, 0.55)
+      if (i < 30) continue
+      const { at, size } = sample(actor)
+      const gap = Math.min(...authored.map((k) => k.at.distanceTo(at) + Math.abs(k.size - size)))
+      assert.ok(gap < 0.12, `${id} weapon is ${gap.toFixed(2)} from its firing clip at frame ${i}`)
     }
   }
 })

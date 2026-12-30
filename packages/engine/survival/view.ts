@@ -5,7 +5,6 @@ import { type Character, loadCharacter } from '../../characters'
 import type { Profile } from '../../progression'
 import {
   bossMoves,
-  primaryStats,
   reviveRadius,
   type Survival,
   type SurvivalEvent,
@@ -15,6 +14,7 @@ import {
 import { enemies as enemyStats, type Fire, secondary } from '../../simulation/survival-data'
 import { createEffects } from './effects'
 import { createHorde, enemyLift } from './horde'
+import { createSurvivorPose } from './pose'
 import { createSlippers } from './slippers'
 
 type Look = Pick<Profile, 'shake' | 'reducedFlashes' | 'quality' | 'motion'> & SurvivalGraphics
@@ -96,7 +96,7 @@ export async function createSurvivalView(
     })
   }
   const localHero = () => s.heroes[localSlot] ?? s.hero
-  const animState = actors.map(() => ({ yaw: 0, posture: '', changed: 0 }))
+  const poses = actors.map(createSurvivorPose)
   const initialFocus = localHero()
   const focus = new T.Vector3(initialFocus.x, 0, initialFocus.z)
   const matrix = new T.Matrix4(),
@@ -136,14 +136,6 @@ export async function createSurvivalView(
       z - focus.z > -26 * span - r
     )
   }
-  function setPosture(index: number, name: string) {
-    const st = animState[index]
-    if (!st || st.posture === name) return
-    st.posture = name
-    st.changed = clock
-    actors[index]?.play(name)
-  }
-
   function event(e: SurvivalEvent) {
     const { x, z } = e
     const h = (e.slot !== undefined ? s.heroes[e.slot] : undefined) ?? localHero()
@@ -551,43 +543,6 @@ export async function createSurvivalView(
     }
   }
 
-  function pose(dt: number, lead: number) {
-    for (let i = 0; i < s.heroes.length; i++) {
-      const h = s.heroes[i]
-      const a = actors[i]
-      const st = animState[i]
-      if (!a || !st) continue
-      const speed = Math.hypot(h.vx, h.vz)
-      const age = (s.tick - h.firedAt) / 60 + lead
-      const primaryLevel = Math.max(1, weaponLevel(s, 'primary', h.slot))
-      const hold = Math.max(0.55, primaryStats(h.fire, primaryLevel).interval + 0.16)
-      const active = !h.downed && (s.phase === 'live' || s.phase === 'levelup')
-      const firing = active && age < hold
-      const moving = !h.downed && speed > 0.9
-      let wanted = st.yaw
-      if (firing) wanted = Math.atan2(h.aimX, h.aimZ)
-      else if (moving) wanted = Math.atan2(h.vx, h.vz)
-      const delta = Math.atan2(Math.sin(wanted - st.yaw), Math.cos(wanted - st.yaw))
-      st.yaw += delta * (1 - Math.exp(-dt * 16))
-      if (s.phase === 'lost' || h.downed) setPosture(i, 'death')
-      else if (s.phase === 'won') setPosture(i, 'talk_2')
-      else if (moving) setPosture(i, 'run')
-      else setPosture(i, firing ? 'shot' : 'idle')
-      // Fire over the shoulder while retreating: the run cycle plays backwards under the aimed torso.
-      const retreat = moving && firing && Math.cos(Math.atan2(h.vx, h.vz) - st.yaw) < -0.3
-      a.setTimeScale(
-        st.posture !== 'run' || clock - st.changed < 0.2
-          ? 1
-          : (retreat ? -1 : 1) * Math.max(0.7, speed / 5),
-      )
-      a.root.position.set(h.x + h.vx * lead, 0, h.z + h.vz * lead)
-      a.root.rotation.y = st.yaw
-      // Layer upper-body shot over continuous running legs, keeping head aligned with aim.
-      const runningShot = moving && active ? age : Infinity
-      a.update(dt, runningShot, firing ? 0 : undefined, undefined, undefined, hold)
-    }
-  }
-
   function shadows(lead: number) {
     const dark = { flat: true, shape: 'disc', color: 0x05080d, add: 0 } as const
     for (const a of actors)
@@ -849,7 +804,7 @@ export async function createSurvivalView(
     draw(renderer: T.WebGLRenderer, dt: number, lead: number) {
       clock += dt
       hits = 0
-      pose(dt, lead)
+      for (const h of s.heroes) poses[h.slot]?.(s, h, dt, lead)
       follow(dt)
       pack.update(s.enemies, s.tick, lead, sees)
       effects.begin()

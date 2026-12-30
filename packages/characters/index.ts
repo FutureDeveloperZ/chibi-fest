@@ -1,7 +1,7 @@
 import type { AnimationClip } from 'three'
 import { type AnimationAction, AnimationMixer, Box3, Group, LoopOnce, Mesh, Vector3 } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { aimHead, movingShot } from './moving-shot'
+import { aimHead, forwardYaw, movingShot } from './moving-shot'
 import { readPack, releaseSkeleton } from './pack'
 import { riflePose } from './rifle-pose'
 import { bindSharedSkeleton } from './shared-skeleton'
@@ -75,11 +75,24 @@ function instantiate(id: string, source: Source, release: () => void) {
       node.visible = !hiddenByMotion && !hideProp
     }
   }
-  function play(name: string) {
+  function nativeShot() {
+    const shot = source.motion('shot')
+    const spine = sharedSkeleton.spine?.node
+    // Some packs include a placeholder shot with no upper-body animation.
+    if (shot && (!spine || shot.clip.tracks.some((t) => t.name === spine.name + '.quaternion')))
+      return shot
+    return source.motion('cover_shot') ?? shot
+  }
+  function play(name: string, facing: 'clip' | 'forward' = 'clip') {
     if (disposed) return
-    const motion = source.motion(name) ?? source.motion(fallback[name]) ?? idle
+    const motion =
+      (facing === 'forward' && name === 'shot' ? nativeShot() : source.motion(name)) ??
+      source.motion(fallback[name]) ??
+      idle
 
     if (!motion) return
+    target =
+      facing === 'forward' ? forwardYaw(rig, sharedSkeleton.head?.node, motion) : Math.PI + motion.yaw
     if (action?.getClip() === motion.clip) {
       if (activeName !== name) {
         activeName = name
@@ -93,7 +106,6 @@ function instantiate(id: string, source: Source, release: () => void) {
       next.setLoop(LoopOnce, 1)
       next.clampWhenFinished = true
     }
-    target = Math.PI + motion.yaw
     if (action)
       next.crossFadeFrom(action, name === 'shot' ? 0.055 : name === 'death' ? 0.09 : 0.16, false)
     else rig.rotation.y = target
@@ -156,10 +168,13 @@ function instantiate(id: string, source: Source, release: () => void) {
       riflePitch?: number,
       weaponVariantId?: string,
       shotHold?: number,
+      stride?: { yaw: number; rate: number },
     ) {
       if (disposed) return
       restorePose()
-      const delta = target - rig.rotation.y
+      // Reverse only the locomotion action. Mixer time must advance through crossfades.
+      if (action && activeName === 'run') action.timeScale = stride?.rate ?? 1
+      const delta = target + (stride?.yaw ?? 0) - rig.rotation.y
       rig.rotation.y += Math.atan2(Math.sin(delta), Math.cos(delta)) * (1 - Math.exp(-22 * dt))
       mixer.update(dt)
       let usedWeaponPose = false
@@ -171,10 +186,10 @@ function instantiate(id: string, source: Source, release: () => void) {
         const aimHold = shotHold ?? 0.24
         const fadeEnd = shotHold !== undefined ? shotHold + 0.22 : 0.45
         if (shotAge < fadeEnd && !upper && sharedSkeleton.spine) {
-          const shot = source.motion('shot') ?? source.motion('cover_shot')
-          if (shot) upper = movingShot(rig, sharedSkeleton.spine.node, shot)
+          const shot = nativeShot()
+          if (shot) upper = movingShot(rig, sharedSkeleton, shot, ownMeshes.filter(isDefaultWeaponMesh))
         }
-        upper?.apply(shotAge, dt, aimHold, fadeEnd)
+        upper?.apply(shotAge, dt, aimHold, fadeEnd, defaultWeaponHidden)
         if (riflePitch !== undefined) {
           if (rifle === undefined) rifle = riflePose(root, sharedSkeleton) ?? null
           rifle?.apply(riflePitch)

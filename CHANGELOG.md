@@ -9,6 +9,7 @@ Player-facing milestones and notable updates.
 - 1v1 Duel no longer ends in one shot. Guns, headshots, gun bash and abilities now have their own damage there, so a full-health player survives any single hit. Gun bash now works for both players.
 - Shots no longer vanish at a fixed range in Zombies and 1v1 Duel. Guns reach across the map and lose damage with distance instead: shotguns the most, snipers only a little.
 - Added Rapture Survival, a solo ten-minute mode in the Ruined Mega-City. Steer with a thumb or keys, level up from three cards and beat the Blacksmith.
+- Running while shooting in Rapture Survival now looks right for every NIKKE. Weapons point at the target, recoil plays on each shot, legs follow your movement when strafing or retreating, and floating weapons such as Little Mermaid's bubbles follow the attack.
 - Every gun in Zombies and 1v1 Duel is now a handmade NIKKE weapon. The original models are gone from wall buys, the Mystery Box, bots and old saves, and Settings no longer has a Weapons tab.
 - Sniper scopes now magnify 4x and Rapi's ACOG 2.5x, with steadier aim to match. Bullet impacts throw soft dust, sparks and chips instead of flat shards.
 - Added heavier AR and MG recordings and room-dependent gunshot echoes on both Zombies maps.
