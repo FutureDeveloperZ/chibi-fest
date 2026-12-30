@@ -1,0 +1,83 @@
+packages/simulation/minigames/mecha-patrol-drift/tuning.ts
+  s_2bc4d512ed6424::t_7e526dc3c044e6 109-129,131,133
+  s_2bc4d512ed6424::t_a9a0e4e659544c 130
+  s_2bc4d512ed6424::t_6ef33dae1ec30a 132
+  s_2bc4d512ed6424::t_62bb9b5857de2a 134
+  s_7ad719e76f26ac::t_f8e2893a137661 136
+docs/ARCH_client-and-simulation.md
+  s_2bc4d512ed6424::t_6877fd45cbafef 78
+apps/client/features/minigames/mecha-patrol-drift/style.css
+  s_2bc4d512ed6424::t_6877fd45cbafef 1109,1119
+  s_2bc4d512ed6424::t_4a18c82586743c 1105,1193-1194
+packages/simulation/minigames/mecha-patrol-drift/sim.ts
+  s_2bc4d512ed6424::t_6877fd45cbafef 305-307
+  s_2bc4d512ed6424::t_7e526dc3c044e6 1,4,7,10,32-38,73-74,77-82,97-114,117-119,147-148,157,192-212,215-221,233-242,245-246,248-256,259,261,266-267,289-293,301-304,310-312,323-324,334,336,342,366,400-402,404-406,410-412,418-424,426-431,433-440
+  s_2bc4d512ed6424::t_d7345c93f89877 247
+  s_2bc4d512ed6424::t_5d98b9943be147 258,260,262-265
+  s_2bc4d512ed6424::t_d621de0236126f 243-244
+  s_2bc4d512ed6424::t_6c94cdcd84f649 145-146,149
+  s_2bc4d512ed6424::t_82682c4af9b4ee 154-156
+  s_2bc4d512ed6424::t_b2b9b296723809 257
+tests/minigame-mpd.test.ts
+  s_2bc4d512ed6424::t_4a18c82586743c 46
+  s_2bc4d512ed6424::t_d7345c93f89877 17-18,20,79-80,83,85,87-187,191-269,273-277,282-318,320-327
+  s_2bc4d512ed6424::t_5d98b9943be147 188-190
+  s_2bc4d512ed6424::t_d621de0236126f 355
+  s_2bc4d512ed6424::t_16e1a453d74756 270-272
+  s_2bc4d512ed6424::t_ef2800415d9a6f 278-281
+  s_2bc4d512ed6424::t_dea81381a1caa5 319
+apps/client/features/minigames/mecha-patrol-drift/world.ts
+  s_7ad719e76f26ac::t_b64105952d4198 73-74,87,542,544,786-793
+  s_2bc4d512ed6424::t_d7345c93f89877 554-570
+  s_7ad719e76f26ac::t_e9f49e34ed7ca7 24,27,34-72,75-86,88-90,184,216,218,240,362-368,370-390,392,394,396,501-502,531-538,543,548,550,553,573,575-577,579-596,610,651-653,781-782,784-785,794-796,806-812,871,873,881
+apps/client/features/minigames/mecha-patrol-drift/MechaPatrolDriftView.tsx
+  s_7ad719e76f26ac::t_e9f49e34ed7ca7 225,244
+  s_2bc4d512ed6424::t_6877fd45cbafef 234-236
+apps/client/features/minigames/mecha-patrol-drift/ui.ts
+  s_2bc4d512ed6424::t_d7345c93f89877 45,57
+  s_7ad719e76f26ac::t_e9f49e34ed7ca7 602-604
+packages/simulation/minigames/mecha-patrol-drift/track.ts
+  s_2bc4d512ed6424::t_7e526dc3c044e6 1,25-28,47-49,65-67,85-86,90,113,116,131,142,154,156-170,172-173,176-215,222-231,233-235,239-249,251-255,258-299,301,305-309,312-313,317-320,322-325,327-336,340-341,343-378,381-384,387-390,392,395-398,400,405-416,418-421,425,429,451,454-455,457
+  s_2bc4d512ed6424::t_6c94cdcd84f649 314-316,321,326,443,450
+  s_2bc4d512ed6424::t_2084ad0ae7e29b 88-89
+  s_2bc4d512ed6424::t_898be3f4591333 114-115
+  s_2bc4d512ed6424::t_9fb1f68526e79e 117-119
+  s_2bc4d512ed6424::t_237104e7c9e090 130
+  s_2bc4d512ed6424::t_827e28eb39e5aa 132-134,139-141
+  s_2bc4d512ed6424::t_394d86200c9e41 143-145
+  s_2bc4d512ed6424::t_c068875a261f3d 155
+  s_2bc4d512ed6424::t_9566b06248fd5b 237-238
+  s_2bc4d512ed6424::t_aa5f264cfda388 250
+  s_2bc4d512ed6424::t_5042f0e8758a12 256-257
+  s_2bc4d512ed6424::t_31694bbf7a19fa 302-304
+  s_2bc4d512ed6424::t_bde084e4133686 337-339
+  s_2bc4d512ed6424::t_6457cab2d60e2f 342
+  s_2bc4d512ed6424::t_1de46a10de84d7 426-428
+  s_2bc4d512ed6424::t_63620da3acf23b 430-432
+  s_2bc4d512ed6424::t_7cadd3bbb6a83b 452-453
+  s_2bc4d512ed6424::t_57bf3f3e25e6b8 456
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3eaefa91aa19452614df62d1c7a4471978e75852",
+  "prompts": {},
+  "sessions": {
+    "s_2bc4d512ed6424": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "78f80477-76dd-4a1a-839d-83593daf3daa",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    },
+    "s_7ad719e76f26ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fdc2eac3-e23a-457a-87d0-e86f48a679f2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Wolfkid200444 <32025746+Wolfkid200444@users.noreply.github.com>"
+    }
+  }
+}
