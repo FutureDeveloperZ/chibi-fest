@@ -175,9 +175,7 @@ function mount(root: HTMLElement, muted: boolean, exit: () => void) {
         break
       case 'revive':
         startCount()
-        reviveVision = 1
         warned = 0
-        held.clear()
         break
     }
   }
@@ -224,7 +222,7 @@ function mount(root: HTMLElement, muted: boolean, exit: () => void) {
       low,
       gauge: sim.gauge / GIFTS_PER_FEVER,
       fever: sim.phase === 'fever',
-      ready: sim.driftReady,
+      ready: (active && sim.driftReady) || (mode === 'count' && held.size > 0),
     })
     if (sim.phase === 'over') {
       mode = 'end'
@@ -233,7 +231,9 @@ function mount(root: HTMLElement, muted: boolean, exit: () => void) {
   }
 
   function drawVision(dt: number) {
-    if (mode === 'run') reviveVision = Math.max(0, reviveVision - dt * 2)
+    // The circle closes in on a fall that still has a life left. The countdown then shows the whole road.
+    const saved = (sim.phase === 'falling' || sim.phase === 'stopped') && sim.lives > 0
+    if (mode !== 'paused') reviveVision = saved ? 1 : Math.max(0, reviveVision - dt * 4)
     const storm = world.stormLevel
     if (reviveVision > 0.01)
       ui.vision({ ...world.project(0), size: 1 + (1 - reviveVision) * 3, alpha: 0.85, soft: false })
@@ -241,7 +241,7 @@ function mount(root: HTMLElement, muted: boolean, exit: () => void) {
       ui.vision({
         ...world.project(1.5),
         size: sim.stormVision * (1 + (1 - storm) * 1.5),
-        alpha: 0.78 * storm,
+        alpha: 0.8 * storm,
         soft: true,
       })
     else ui.vision(null)

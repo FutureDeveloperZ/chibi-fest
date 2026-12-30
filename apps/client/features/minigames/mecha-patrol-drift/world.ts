@@ -21,13 +21,71 @@ const STAMPS: Record<Surface, string[]> = {
   snow: ['stamp_snow_xmas_little_snowman', 'stamp_snow_xmas_wool_mitten'],
   storm: ['stamp_storm_xmas_crescent_moon', 'stamp_storm_xmas_snow_cloud'],
 }
-const MAX_TILES = 900
+const MAX_TILES = 900 // starting size, rebuildRoad() grows a layer that needs more
 const MAX_ITEMS = 900
 const SKIDS = 1400
+const STORM_FADE = 0.3 // seconds for the storm vision to close in or lift
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
 const hash = (x: number, z: number) => {
   const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453
   return h - Math.floor(h)
+}
+
+/** Pickup feedback. A gift rings the road under the sleigh, the others flash in front of it. */
+const PICKUPS: Record<
+  ItemKind,
+  {
+    ring: number
+    glow: number
+    size: number
+    seconds: number
+    core: THREE.Color
+    rim: THREE.Color
+    bits: number
+    life: number
+    colors: THREE.Color[]
+  }
+> = {
+  gift: {
+    ring: 1,
+    glow: 0.35,
+    size: 4.2,
+    seconds: 0.35,
+    core: raw(0xff8a3c),
+    rim: raw(0xf0141e),
+    bits: 16,
+    life: 0.5,
+    colors: [raw(0xff5a1f), raw(0xffa03c), raw(0xffe98a)],
+  },
+  fuel: {
+    ring: 0,
+    glow: 0.95,
+    size: 4,
+    seconds: 0.35,
+    core: raw(0x7dff9a),
+    rim: raw(0x35e6d8),
+    bits: 14,
+    life: 0.5,
+    colors: [raw(0x4dff7c), raw(0x4df0e6), raw(0xf4ffb0)],
+  },
+  coin: {
+    ring: 0,
+    glow: 0.95,
+    size: 2.8,
+    seconds: 0.22,
+    core: raw(0xfff0a0),
+    rim: raw(0xffc02e),
+    bits: 7,
+    life: 0.32,
+    colors: [raw(0xffd24a), raw(0xffa51f), raw(0xfff3b0)],
+  },
+}
+/** Puffs are pale, so they are shaded a little on the paler roads. */
+const PUFF_TINT: Record<Surface, THREE.Color> = {
+  normal: raw(0xffffff),
+  ice: raw(0xffffff),
+  snow: raw(0xdde3ec),
+  storm: raw(0xf2f2ff),
 }
 
 const FULLSCREEN =
@@ -123,7 +181,7 @@ class Particles {
       )
       const t = Math.max(0, q.life / q.max)
       this.data.setX(i, t > 0 ? q.size * (1 + q.grow * (1 - t)) : 0)
-      this.data.setY(i, Math.min(1, t * 2))
+      this.data.setY(i, Math.min(1, t * 3))
     }
     this.pos.needsUpdate = this.data.needsUpdate = true
   }
@@ -155,9 +213,9 @@ export class World {
   private readonly gate: THREE.Group
   private readonly magnetRing: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
   private readonly pulses: {
-    mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>
+    mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
     t: number
-    size: number
+    kind: ItemKind
   }[] = []
   private readonly smoke: Particles
   private readonly bits: Particles
@@ -179,6 +237,7 @@ export class World {
   private screenY: number = CAMERA.playY
   private lines = 0
   private storm = 0
+  private stormTime = 0
   private feverMix = 0
   private flashTime = -1
   private lean = 0
@@ -300,16 +359,41 @@ export class World {
     this.gate.position.set(-0.5, 0, 1.5)
     this.scene.add(this.gate)
 
-    const ring = () =>
-      new THREE.MeshBasicMaterial({ map: tex.ring, transparent: true, depthWrite: false, opacity: 0 })
-    this.magnetRing = add(new THREE.Mesh(flat, ring()), 6)
+    this.magnetRing = add(
+      new THREE.Mesh(
+        flat,
+        new THREE.MeshBasicMaterial({ map: tex.ring, transparent: true, depthWrite: false, opacity: 0 }),
+      ),
+      6,
+    )
     this.magnetRing.material.color.copy(raw(0xff3b46))
-    for (let i = 0; i < 8; i++)
-      this.pulses.push({
-        mesh: add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ring()), 24),
-        t: 1,
-        size: 1,
+    for (let i = 0; i < 8; i++) {
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        uniforms: {
+          map: { value: tex.ring },
+          core: { value: new THREE.Color() },
+          rim: { value: new THREE.Color() },
+          ring: { value: 0 },
+          glow: { value: 0 },
+          alpha: { value: 0 },
+        },
+        vertexShader:
+          'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        // The ring art peaks at 0.84 of the half width, and the halo sits on it.
+        fragmentShader: `uniform sampler2D map; uniform vec3 core; uniform vec3 rim; uniform float ring; uniform float glow; uniform float alpha; varying vec2 vUv;
+        void main() { float r = length(vUv - 0.5) * 2.0; float d = (r - 0.84) / 0.12; float line = texture2D(map, vUv).a * ring; float halo = exp(-d * d) * 0.45 * ring;
+          float disc = glow * (1.0 - smoothstep(0.1, 0.95, r)); float a = max(line, max(halo, disc)) * alpha; if (a < 0.01) discard;
+          gl_FragColor = vec4(mix(mix(core, rim, smoothstep(0.1, 0.75, r)), rim, line), a); }`,
       })
+      this.pulses.push({
+        mesh: add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material), 24),
+        t: 1,
+        kind: 'coin',
+      })
+    }
     this.smoke = new Particles(120, tex.smoke)
     this.bits = new Particles(220, null)
     this.scene.add(this.smoke.points, this.bits.points)
@@ -414,7 +498,8 @@ export class World {
     this.scene.add(this.rider)
     this.side = 'left'
     this.zoom = 1
-    this.lines = this.storm = this.feverMix = 0
+    this.lines = this.storm = this.stormTime = this.feverMix = 0
+    for (const p of this.pulses) p.t = 1
     this.flashTime = -1
     this.lean = this.spin = 0
     this.lastDistance = 0
@@ -442,41 +527,73 @@ export class World {
   }
 
   handle(e: SimEvent) {
-    const at = this.v
     if (e.type === 'item') {
-      at.set(-e.x, 0.4, e.z)
-      const color = raw(e.kind === 'coin' ? 0xffd24a : e.kind === 'fuel' ? 0xff4a3d : 0xff7ae0)
-      const n = this.sim?.phase === 'fever' ? 2 : e.kind === 'coin' ? 5 : 14
-      for (let i = 0; i < n; i++)
+      const sim = this.sim!,
+        look = PICKUPS[e.kind],
+        rush = sim.phase === 'fever' && e.kind === 'coin'
+      const at = this.v.set(-sim.x, 0.4, sim.z)
+      // The burst travels with the sleigh, or it would be left behind before it opens.
+      const vx = -Math.sin(sim.course) * sim.speed * 0.8,
+        vz = Math.cos(sim.course) * sim.speed * 0.8
+      for (let i = 0; i < (rush ? 2 : look.bits); i++)
         this.bits.emit(
           at,
           new THREE.Vector3(
-            (Math.random() - 0.5) * 5,
-            1.5 + Math.random() * 3,
-            (Math.random() - 0.5) * 5,
+            vx + (Math.random() - 0.5) * 9,
+            1.5 + Math.random() * 3.5,
+            vz + (Math.random() - 0.5) * 9,
           ),
           {
             size: 0.14 + Math.random() * 0.16,
-            life: 0.5,
+            life: look.life * (0.7 + Math.random() * 0.3),
             gravity: 7,
-            color: Math.random() < 0.4 ? new THREE.Color(0xffffff) : color,
+            color: look.colors[i % look.colors.length],
           },
         )
-      if (e.kind !== 'coin' || this.sim?.phase !== 'fever')
-        this.pulse(e.kind === 'coin' ? 1.5 : 3, color)
-    } else if (e.type === 'feverStart') this.flashTime = 0
-    else if (e.type === 'feverEnd') this.flashTime = CAMERA.dimIn
-    else if (e.type === 'revive') {
-      this.spin = 0
-      this.zoom = 1
-    }
+      if (!rush) this.pulse(e.kind)
+    } else if (e.type === 'feverStart') {
+      this.flashTime = 0
+      this.feverMix = 1 // the original cuts the sky, and only the zoom waits for the white
+    } else if (e.type === 'feverEnd') this.feverMix = 0
+    else if (e.type === 'revive') this.settle()
   }
 
-  private pulse(size: number, color: THREE.Color) {
+  /** Snaps the sleigh, rider and camera to the simulation, so a countdown shows exactly how the run resumes. */
+  private settle() {
+    this.spin = this.lean = 0
+    this.zoom = 1
+    this.skidTravel = 0
+    this.lastDistance = this.sim!.distance
+    this.skidInfo.array.fill(-99)
+    this.skidInfo.needsUpdate = true
+    this.side = this.sim!.heading > Math.PI / 4 ? 'right' : 'left'
+    this.rider.play(`${this.side}_idle`)
+  }
+
+  private pulse(kind: ItemKind) {
     const p = this.pulses.reduce((a, b) => (b.t > a.t ? b : a))
+    const look = PICKUPS[kind],
+      { material } = p.mesh,
+      u = material.uniforms
     p.t = 0
-    p.size = size
-    p.mesh.material.color.copy(color)
+    p.kind = kind
+    u.core.value.copy(look.core)
+    u.rim.value.copy(look.rim)
+    u.ring.value = look.ring
+    u.glow.value = look.glow
+    // The gift ring lies on the road below the sleigh. The flashes wash over the rider.
+    const flat = kind === 'gift'
+    material.depthTest = flat
+    p.mesh.renderOrder = flat ? 6 : 24
+    if (flat) p.mesh.rotation.set(-Math.PI / 2, 0, (Math.PI * 3) / 4)
+  }
+
+  /** Makes room for more instances. A dropped tile would be a hole in the road that the simulation does not have. */
+  private grow(mesh: THREE.InstancedMesh) {
+    const old = mesh.instanceMatrix
+    mesh.dispose() // frees the old buffer, and the mesh stays usable
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(old.array.length * 2), 16)
+    mesh.instanceMatrix.array.set(old.array)
   }
 
   private rebuildRoad(sim: Sim) {
@@ -490,7 +607,7 @@ export class World {
     for (const m of all) counts.set(m, 0)
     const put = (mesh: THREE.InstancedMesh, x: number, y: number, z: number, yaw: number, scale = 1) => {
       const n = counts.get(mesh)!
-      if (n >= mesh.instanceMatrix.count) return
+      if (n >= mesh.instanceMatrix.count) this.grow(mesh)
       this.m.compose(
         this.v.set(-(x + 0.5), y, z + 0.5),
         this.q.setFromAxisAngle(Y_AXIS, yaw),
@@ -531,6 +648,9 @@ export class World {
     }
     for (const [m, n] of counts) {
       m.count = n
+      if (!n) continue
+      m.instanceMatrix.clearUpdateRanges()
+      m.instanceMatrix.addUpdateRange(0, n * 16)
       m.instanceMatrix.needsUpdate = true
     }
 
@@ -623,7 +743,6 @@ export class World {
     const targetZoom =
       fever && covered ? CAMERA.feverScale : sim.phase === 'stopped' ? CAMERA.fuelOutScale : 1
     this.zoom += (targetZoom - this.zoom) * ease(fever ? 9 : 3)
-    if (covered) this.feverMix += ((fever ? 1 : 0) - this.feverMix) * ease(12)
     const narrow = Math.max(1, 9 / 16 / this.camera.aspect)
     const d = CAMERA.distance * this.zoom * narrow,
       pitch = THREE.MathUtils.degToRad(CAMERA.pitch),
@@ -659,14 +778,22 @@ export class World {
       this.magnetRing.material.opacity = 0.42
     }
     for (const p of this.pulses) {
-      p.t = Math.min(1, p.t + dt * 2.6)
+      const look = PICKUPS[p.kind]
+      p.t = Math.min(1, p.t + dt / look.seconds)
       p.mesh.visible = p.t < 1
-      if (p.mesh.visible) {
-        p.mesh.position.set(-sim.x, 0.3, sim.z)
-        p.mesh.quaternion.copy(this.camera.quaternion)
-        p.mesh.scale.setScalar(p.size * (0.35 + p.t * 0.8))
-        p.mesh.material.opacity = 1 - p.t
-      }
+      if (!p.mesh.visible) continue
+      const flat = p.kind === 'gift'
+      // The sleigh model sits a little ahead of the simulated point.
+      if (flat)
+        p.mesh.position.set(
+          -sim.x - Math.sin(sim.heading) * 0.35,
+          -0.484,
+          sim.z + Math.cos(sim.heading) * 0.35,
+        )
+      else p.mesh.position.set(-sim.x, 0.3, sim.z)
+      if (!flat) p.mesh.quaternion.copy(this.camera.quaternion)
+      p.mesh.scale.setScalar(look.size * (1 - 0.6 * (1 - p.t) ** 2))
+      p.mesh.material.uniforms.alpha.value = 1 - p.t * p.t
     }
     this.smoke.update(dt)
     this.bits.update(dt)
@@ -676,7 +803,13 @@ export class World {
       screenRight = (sim.x - sim.z) * h
     this.bg.uniforms.offset.value.set(screenRight * 0.01 * 0.6, screenUp * 0.1 * 0.16)
     this.bg.uniforms.mixer.value = this.feverMix
-    this.storm += ((sim.surface === 'storm' && !dead ? 1 : 0) - this.storm) * ease(4)
+    const fade = dt / STORM_FADE
+    this.stormTime = THREE.MathUtils.clamp(
+      this.stormTime + (sim.surface === 'storm' && !dead ? fade : -fade),
+      0,
+      1,
+    )
+    this.storm = THREE.MathUtils.smoothstep(this.stormTime, 0, 1)
     this.snow.uniforms.time.value = this.time
     this.snow.uniforms.storm.value = this.storm
     this.snow.uniforms.drift.value.set(screenRight * 0.02 + this.storm * 0.1, screenUp * 0.03)
@@ -735,9 +868,9 @@ export class World {
         this.smoke.emit(
           at,
           new THREE.Vector3(
-            (Math.random() - 0.5) * 1.2,
+            Math.sin(sim.heading) * 1.4 + (Math.random() - 0.5) * 1.2,
             0.8 + Math.random(),
-            (Math.random() - 0.5) * 1.2,
+            -Math.cos(sim.heading) * 1.4 + (Math.random() - 0.5) * 1.2,
           ),
           {
             size: 0.3 + Math.random() * 0.35,
@@ -745,6 +878,7 @@ export class World {
             grow: 0.5,
             gravity: 2,
             cell: Math.floor(Math.random() * 4),
+            color: PUFF_TINT[sim.surface],
           },
         )
       }

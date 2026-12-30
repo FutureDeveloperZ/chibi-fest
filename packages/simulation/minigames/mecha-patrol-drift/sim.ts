@@ -1,10 +1,13 @@
-import { type ItemKind, type Leg, Track } from './track.ts'
+import { type ItemKind, type Leg, middle, Track, within } from './track.ts'
 import {
   DRIVE,
+  FEVER,
   FUEL,
   GIFTS_PER_FEVER,
+  LAUNCH,
   type Levels,
   noUpgrades,
+  ROAD,
   SCORE,
   SLEIGHS,
   type Sleigh,
@@ -19,13 +22,19 @@ export type SimEvent =
   | { type: 'item'; kind: ItemKind; x: number; z: number; points: number }
   | { type: 'drift'; on: boolean; surface: Surface }
   | { type: 'surface'; surface: Surface }
-  | { type: 'feverFull' }
   | { type: 'feverStart'; leg: Leg }
   | { type: 'feverEnd' }
   | { type: 'stage'; stage: number }
   | { type: 'fall' }
   | { type: 'fuelOut' }
   | { type: 'revive' }
+
+/** Smooth 0 to 1. */
+const ease = (t: number) => t * t * (3 - 2 * t)
+const ramp = (time: number, seconds: number, from: number) =>
+  from + (1 - from) * ease(Math.min(1, time / seconds))
+/** Clear road a revived sleigh needs ahead of it before the next corner. */
+const RUNWAY = 8
 
 export type Phase = 'ready' | 'drive' | 'fever' | 'falling' | 'stopped' | 'over'
 
@@ -61,9 +70,16 @@ export class Sim {
   events: SimEvent[] = []
   endReason: 'fall' | 'fuel' | null = null
   private feverLeg: Leg | null = null
-  private feverQueued = false
+  private feverTime = 0
+  private feverTop = 0
   private drifting = false
   private armed = true
+  /** Seconds since the countdown ended. */
+  private launch = 0
+  /** Set while a press from the countdown is still down. It turns the sleigh once there is road to turn onto. */
+  private early = false
+  /** Speed the road allows. The launch ramp scales it. */
+  private pace = 0
   private vy = 0
   private timer = 0
   private legIndex: Leg | null = null
@@ -78,9 +94,29 @@ export class Sim {
   }
 
   start() {
-    if (this.phase === 'ready') this.phase = 'drive'
+    if (this.phase !== 'ready') return
+    this.phase = 'drive'
+    this.launch = this.cruise ? LAUNCH.seconds : 0
+    this.early = true
+    this.armed = true
+    this.pace = this.wantSpeed(this.track.tileAt(this.x, this.z)?.surface ?? 'normal')
   }
 
+  /** Cruising speed before surface effects. It grows with distance. */
+  get baseSpeed() {
+    return (
+      DRIVE.startSpeed +
+      (DRIVE.topSpeed - DRIVE.startSpeed) * (1 - Math.exp(-this.distance / DRIVE.speedRamp))
+    )
+  }
+  wantSpeed(surface: Surface) {
+    if (surface !== 'snow') return this.baseSpeed
+    return this.baseSpeed * (1 - (1 - DRIVE.snowSpeed) * (1 - this.up.snow_speed * 0.1))
+  }
+
+  get launching() {
+    return this.launch < LAUNCH.seconds
+  }
   get fuelRate() {
     return (FUEL.use + this.stage * FUEL.usePerStage) * this.sleigh.fuelUse
   }
@@ -106,16 +142,19 @@ export class Sim {
 
   leg() {
     // The newest leg containing the sleigh wins, so progress counts from the start of each corner.
-    for (let i = this.track.legs.length - 1; i >= 0; i--) {
-      const l = this.track.legs[i]
-      if (this.x >= l.x0 && this.x < l.x1 && this.z >= l.z0 && this.z < l.z1) return l
-    }
-    return null
+    const l = this.track.legAt(this.x, this.z)
+    if (!l?.branch) return l
+    // Both arms of a fork share the corner where they split. There the heading decides.
+    const dir = this.heading > Math.PI / 4 ? 'right' : 'left'
+    return this.track.legAt(this.x, this.z, (o) => o.dist === l.dist && o.dir === dir) ?? l
   }
 
   private take(kind: ItemKind, x: number, z: number) {
     const extra = kind === 'gift' ? 0 : this.up.bonus_point * 10
-    const points = Math.round((SCORE[kind] + extra) * this.sleigh.itemScore * (1 + this.sleigh.bonus))
+    const feverMult = this.phase === 'fever' && kind === 'coin' ? FEVER.coinBonus : 1
+    const points = Math.round(
+      (SCORE[kind] + extra) * feverMult * this.sleigh.itemScore * (1 + this.sleigh.bonus),
+    )
     this.score += points
     if (kind === 'coin') this.coins++
     if (kind === 'fuel') {
@@ -126,10 +165,6 @@ export class Sim {
       this.gifts++
       if (this.gauge < GIFTS_PER_FEVER && this.phase !== 'fever') {
         this.gauge++
-        if (this.gauge === GIFTS_PER_FEVER) {
-          this.feverQueued = true
-          this.events.push({ type: 'feverFull' })
-        }
       }
     }
     this.events.push({ type: 'item', kind, x, z, points })
@@ -154,17 +189,36 @@ export class Sim {
     )
   }
 
+  /**
+   * Nearest point with a clear run ahead on an up-left leg. Released is the neutral input and steers up-left,
+   * so a sleigh facing that way stays on the road whatever the player does during the countdown.
+   */
+  private respawn() {
+    let best = { x: this.x, z: this.z, cost: Infinity }
+    for (const l of this.track.legs) {
+      if (l.dir !== 'left' || l.fever) continue
+      const x = middle(l)
+      // An arm of a fork ends in the far corner, and a straight may carry on into the next leg.
+      let end = l.z0
+      while (this.track.solid(x, end + 0.5)) end++
+      const z = Math.max(l.z0 + 1.5, Math.min(this.z, end - RUNWAY - 1.5))
+      if (z >= l.z1) continue
+      const short = Math.max(0, RUNWAY - (end - 1.5 - z))
+      const cost = Math.abs(l.dist + z - l.z0 - this.drive) + short * 20
+      if (cost < best.cost) best = { x, z, cost }
+    }
+    return best
+  }
+
   /** Puts the sleigh back in the middle of the road after a lost life. */
   private revive() {
-    const l = this.legIndex ?? this.track.legs[0]
-    if (l.dir === 'left') {
-      this.x = (l.x0 + l.x1) / 2
-      this.z = Math.min(Math.max(this.z, l.z0 + 1), Math.max(l.z0 + 1, l.z1 - 7))
-    } else {
-      this.z = (l.z0 + l.z1) / 2
-      this.x = Math.min(Math.max(this.x, l.x0 + 1), Math.max(l.x0 + 1, l.x1 - 7))
-    }
-    this.heading = this.course = l.dir === 'left' ? 0 : Math.PI / 2
+    const { x, z } = this.respawn()
+    this.x = x
+    this.z = z
+    this.heading = this.course = 0
+    this.legIndex = this.leg()
+    this.surface = this.track.tileAt(x, z)?.surface ?? 'normal'
+    this.driftReady = false
     this.y = 0
     this.vy = 0
     this.speed = 0
@@ -174,6 +228,41 @@ export class Sim {
     this.endReason = null
     this.phase = 'ready'
     this.events.push({ type: 'revive' })
+  }
+
+  /** Drops the rainbow road in front of the sleigh and takes the wheel. */
+  private startFever() {
+    const from = this.legIndex ?? this.track.legs[0]
+    const roads = Math.round((this.baseSpeed * FEVER.pace * FEVER.seconds) / ROAD.feverLength)
+    const leg = this.track.startFever(
+      from,
+      this.x,
+      this.z,
+      this.drive,
+      Math.min(FEVER.maxRoads, Math.max(FEVER.minRoads, roads)),
+      // The extra units are what the sleigh covers while it slows down from fever speed.
+      this.baseSpeed * FEVER.runway + 3,
+    )
+    // Solve the top speed so the eased run covers the road in exactly FEVER.seconds.
+    this.feverTop = (leg.z1 - this.z) / (FEVER.seconds - (FEVER.ease * (1 - FEVER.easeFrom)) / 2)
+    this.feverTime = 0
+    this.feverLeg = leg
+    this.feverProgress = 0
+    this.fevers++
+    this.driftReady = false
+    this.phase = 'fever'
+    this.setDrift(false)
+    this.events.push({ type: 'feverStart', leg })
+  }
+
+  /** True when a turn up-right started now stays on the road and has road ahead of it. */
+  private canTurn() {
+    const { track } = this
+    let ok = true
+    const end = afterTurn(this, Math.PI / 2, (x, z) => (ok &&= track.solid(x, z)))
+    for (let ahead = 1; ok && ahead <= 4; ahead++)
+      ok = track.solid(end.x + ahead, end.z - 0.6) && track.solid(end.x + ahead, end.z + 0.6)
+    return ok
   }
 
   step(hold: boolean) {
@@ -196,31 +285,31 @@ export class Sim {
       return
     }
 
-    if (!hold) this.armed = true
-    const steer = hold && this.armed
     const fever = this.phase === 'fever'
+    if (!hold) {
+      this.armed = true
+      this.early = false
+    } else if (this.early && !fever && this.canTurn()) this.early = false
+    const steer = hold && this.armed && !this.early
     const surface = fever ? 'normal' : (this.track.tileAt(this.x, this.z)?.surface ?? this.surface)
     if (surface !== this.surface) {
       this.surface = surface
       this.events.push({ type: 'surface', surface })
     }
 
-    const base =
-      DRIVE.startSpeed +
-      (DRIVE.topSpeed - DRIVE.startSpeed) * (1 - Math.exp(-this.distance / DRIVE.speedRamp))
-    let want = base
-    if (fever) want = base * DRIVE.feverSpeed
-    else if (surface === 'snow')
-      want = base * (1 - (1 - DRIVE.snowSpeed) * (1 - this.up.snow_speed * 0.1))
-    this.speed += (want - this.speed) * Math.min(1, dt * (fever ? 3 : 5))
-
     if (fever) {
-      const mid = (this.feverLeg!.x0 + this.feverLeg!.x1) / 2
-      this.heading += (0 - this.heading) * Math.min(1, dt * 8)
-      this.course = this.heading
-      this.x += (mid - this.x) * Math.min(1, dt * 3)
+      this.feverTime += dt
+      this.speed = this.pace = this.feverTop * ramp(this.feverTime, FEVER.ease, FEVER.easeFrom)
+      this.launch = LAUNCH.seconds
+      this.heading += (0 - this.heading) * Math.min(1, dt * 10)
+      const aside = (middle(this.feverLeg!) - this.x) * Math.min(1, dt * 4)
+      this.x += aside
+      this.course = Math.atan2(aside, this.speed * dt)
       this.setDrift(false)
     } else {
+      this.launch += dt
+      this.pace += (this.wantSpeed(surface) - this.pace) * Math.min(1, dt * 5)
+      this.speed = this.pace * ramp(this.launch, LAUNCH.seconds, LAUNCH.from)
       const target = steer ? Math.PI / 2 : 0
       const { rate, grip } = this.handling(surface)
       const diff = target - this.heading
@@ -231,8 +320,8 @@ export class Sim {
     }
 
     const move = this.speed * dt
-    this.x += Math.sin(this.course) * move
-    this.z += Math.cos(this.course) * move
+    this.x += fever ? 0 : Math.sin(this.course) * move
+    this.z += fever ? move : Math.cos(this.course) * move
     this.distance += move
     this.score += move * SCORE.perUnit * (1 + this.sleigh.bonus)
 
@@ -242,20 +331,15 @@ export class Sim {
       const along = leg.dir === 'left' ? this.z - leg.z0 : this.x - leg.x0
       this.drive = Math.max(this.drive, leg.dist + Math.min(leg.length, along))
     }
-    if (!fever && leg?.fever) {
-      this.phase = 'fever'
-      this.feverLeg = leg
-      this.fevers++
-      this.feverProgress = 0
-      this.events.push({ type: 'feverStart', leg })
-    } else if (fever) {
+    if (fever) {
       const f = this.feverLeg!
-      this.feverProgress = Math.min(1, (this.z - f.z0) / f.length)
+      this.feverProgress = Math.min(1, this.feverTime / FEVER.seconds)
       this.gauge = GIFTS_PER_FEVER * (1 - this.feverProgress)
       if (this.z >= f.z1) {
         this.phase = 'drive'
         this.gauge = 0
         this.feverLeg = null
+        this.heading = this.course = 0
         this.driftReady = true
         this.armed = !hold // a finger still down from before does not turn the sleigh off the road
         this.events.push({ type: 'feverEnd' })
@@ -279,10 +363,7 @@ export class Sim {
       }
     }
 
-    if (this.feverQueued) {
-      this.feverQueued = false
-      this.track.addFever(DRIVE.feverRoads)
-    }
+    if (this.phase === 'drive' && this.gauge >= GIFTS_PER_FEVER) this.startFever()
     this.track.generateTo(this.drive + 62)
     this.track.prune(this.drive)
 
@@ -316,30 +397,45 @@ export class Sim {
 }
 
 /** Predicts where the sleigh ends up once a turn started now is finished, using the same physics. */
-function afterTurn(sim: Sim, target: number) {
-  let { x, z, heading, course } = sim
-  const dt = 1 / 60
+function afterTurn(sim: Sim, target: number, visit?: (x: number, z: number) => void) {
+  let { x, z, heading, course, speed } = sim
+  const dt = STEP
   for (let i = 0; i < 90; i++) {
-    const { rate, grip } = sim.handling(sim.track.tileAt(x, z)?.surface ?? sim.surface)
+    const surface = sim.track.tileAt(x, z)?.surface ?? sim.surface
+    const { rate, grip } = sim.handling(surface)
+    speed += (sim.wantSpeed(surface) - speed) * dt * (sim.launching ? 1.5 : 5)
     const diff = target - heading
     heading += Math.sign(diff) * Math.min(Math.abs(diff), rate * dt)
     course += (heading - course) * Math.min(1, grip * dt)
-    x += Math.sin(course) * sim.speed * dt
-    z += Math.cos(course) * sim.speed * dt
+    x += Math.sin(course) * speed * dt
+    z += Math.cos(course) * speed * dt
+    visit?.(x, z)
     if (Math.abs(target - course) < 0.03) break
   }
   return { x, z }
 }
 
-/** Steers down the middle of the road. Used by tests, the title scene and the browser check. */
-export function autopilot(sim: Sim): boolean {
-  const l = sim.leg()
+/**
+ * Steers down the middle of the road. Used by tests, the title scene and the browser check.
+ * At forks it takes the arms in turn, or always `prefer` when given.
+ */
+export function autopilot(sim: Sim, prefer?: 1 | 2): boolean {
+  const { track } = sim
+  let l = sim.leg()
   if (!l) return false
-  const next = sim.track.legs[sim.track.legs.indexOf(l) + 1]
-  if (l.dir === 'left') {
-    if (next?.dir === 'right') return afterTurn(sim, Math.PI / 2).z >= (next.z0 + next.z1) / 2
-    return false
+  const arm = (fork: number) => prefer ?? (fork % 2 ? 1 : 2)
+  // On the corner where a fork splits, both arms apply, so follow the chosen one.
+  if (l.branch) {
+    const { fork, dist } = l
+    const own = track.legs.find((o) => o.fork === fork && o.dist === dist && o.branch === arm(fork))
+    if (own && within(own, sim.x, sim.z)) l = own
   }
-  if (next?.dir === 'left') return afterTurn(sim, 0).x < (next.x0 + next.x1) / 2
-  return true
+  const split = track.legs.find((o) => o.branch && o.dist > l.dist)
+  const choice = arm(split?.fork ?? 0)
+  let next = track.after(l, choice)
+  while (next && next.dir === l.dir) next = track.after(next, choice)
+  if (!next) return l.dir === 'right'
+  return l.dir === 'left'
+    ? afterTurn(sim, Math.PI / 2).z >= middle(next)
+    : afterTurn(sim, 0).x < middle(next)
 }

@@ -103,13 +103,37 @@ export const DRIVE = {
   iceTurn: 0.72,
   snowSpeed: 0.62,
   footprint: 0.32,
-  feverSpeed: 2,
-  feverRoads: 4,
   feverMagnet: 2.6,
 }
 
+/** After a countdown the sleigh pulls away gently instead of snapping to full speed. */
+export const LAUNCH = { seconds: 1.5, from: 0.28 }
+
+/**
+ * Fever always lasts `seconds`, whatever the driving speed: the road is 2 or 3 bundle sections long and
+ * the speed is solved from its length. The sleigh crawls through the white flash first, as in the original.
+ */
+export const FEVER = {
+  seconds: 4.4,
+  ease: 0.9,
+  easeFrom: 0.15,
+  pace: 2, // about how many times faster than normal driving
+  minRoads: 2,
+  maxRoads: 3,
+  lanes: [1.3, 2.5, 3.7],
+  runway: 1.75, // seconds of straight normal road before the next corner
+  coinBonus: 1.25,
+}
+
+/** Set pieces measured from the reference run. Chances are per ordinary corner once the distance is reached. */
+export const PATTERN = {
+  fork: { from: 60, chance: 0.34, lane: 3, iceLane: 4, gap: [3, 4], chain: 0.48 },
+  zigzag: { from: 90, chance: 0.25, lane: 3, step: 5, pairs: [2, 3], columns: 4 },
+  bridge: { from: 150, chance: 0.16, lane: 2, approach: 4, length: [8, 10], pad: 5 },
+}
+
 export const FUEL = { max: 100, use: 3, usePerStage: 0.45, can: 45, low: 5 }
-export const SCORE = { perUnit: 10, coin: 100, fuel: 200, gift: 300 }
+export const SCORE = { perUnit: 16, coin: 100, fuel: 200, gift: 300 }
 export const GIFTS_PER_FEVER = 5
 export const STAGES = [0, 350, 900, 1700] // distance at which each stage and its BGM starts
 

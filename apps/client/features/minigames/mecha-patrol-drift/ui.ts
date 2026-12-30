@@ -42,7 +42,7 @@ const SCENES: { title: string; quote: string }[] = [
 const GUIDE: [string, string][] = [
   [
     'Mecha Patrol Drift',
-    'An endless snowy road is ahead. Drift through every corner, travel as far as you can and aim for a new high score.',
+    'An endless snowy road is ahead. Drift through every corner, pick an arm where the road splits, travel as far as you can and aim for a new high score.',
   ],
   [
     'Drift controls',
@@ -54,7 +54,7 @@ const GUIDE: [string, string][] = [
   ],
   [
     'Items',
-    'Coins give points and cans refill your fuel. Gifts fill the Fever gauge. When it is full, a Fever road packed with coins is on its way.',
+    'Coins give points and cans refill your fuel. Gifts fill the Fever gauge. Filling it starts Fever at once: a rainbow road packed with coins.',
   ],
   [
     'Upgrades',
@@ -599,8 +599,9 @@ export class Ui {
     el.style.opacity = v ? String(v.alpha) : '0'
     if (!v) return
     const r = (STORM.diameter / 2) * v.size,
-      edge = v.soft ? STORM.border : 4
-    el.style.background = `radial-gradient(circle at ${v.x * 1080}px ${v.y * this.height}px, transparent ${r - edge / 2}px, #171a2e ${r + edge / 2}px)`
+      edge = v.soft ? STORM.border : 4,
+      dark = v.soft ? '#030308' : '#171a2e'
+    el.style.background = `radial-gradient(circle at ${v.x * 1080}px ${v.y * this.height}px, transparent ${r - edge / 2}px, ${dark} ${r + edge / 2}px)`
   }
 
   shout() {

@@ -1102,25 +1102,21 @@
     transform: scaleX(-1);
   }
   .mpd-shout.mpd-go {
-    animation: mpd-shout 1.5s;
+    animation: mpd-shout 1s;
   }
   .mpd-count {
     position: absolute;
-    inset: 0;
+    inset: -360px 0 0; /* centred above the sleigh, clear of DRIFT READY */
     display: grid;
     place-items: center;
     opacity: 0;
   }
   .mpd-count.mpd-on {
     opacity: 1;
-    background: #0d0f1e66;
   }
   .mpd-count img {
     animation: mpd-stamp 0.25s;
-    height: 330px;
-  }
-  .mpd-count.mpd-banner {
-    background: none;
+    height: 230px;
   }
   .mpd-count.mpd-banner img {
     height: 150px;
@@ -1194,8 +1190,8 @@
     opacity: 0;
     transform: translateX(-500px) skewX(-20deg);
   }
-  18%,
-  78% {
+  40%,
+  60% {
     opacity: 1;
     transform: none;
   }
