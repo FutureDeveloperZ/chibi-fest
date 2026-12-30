@@ -118,28 +118,33 @@ try {
   await page.keyboard.press('Escape')
   await wheel.waitFor({ state: 'detached' })
   async function autoStart() {
-    const reveal = page.locator('.match-reveal')
-    await reveal.waitFor({ timeout: 90000 })
-    const opening = await reveal.evaluate((element) => {
-      const style = getComputedStyle(element)
-      return {
-        duration: parseFloat(style.animationDuration),
-        filter: style.backdropFilter,
-        color: style.backgroundColor,
-      }
-    })
+    // Read the reveal overlay and countdown digit in the same frame that finds them so slow
+    // software-WebGL frames cannot unmount the countdown between separate Playwright calls.
+    const opening = await page
+      .waitForFunction(
+        () => {
+          const reveal = document.querySelector('.match-reveal')
+          const digit = document.querySelector('.z-launch')
+          if (!reveal || !digit) return null
+          const style = getComputedStyle(reveal)
+          return {
+            duration: parseFloat(style.animationDuration),
+            filter: style.backdropFilter,
+            color: style.backgroundColor,
+            decoration: getComputedStyle(digit, '::before').content,
+          }
+        },
+        undefined,
+        { timeout: 90000 },
+      )
+      .then((handle) => handle.jsonValue())
     assert.ok(opening.duration > 0 && opening.duration <= 5)
     assert.match(opening.filter, /blur/)
     assert.match(opening.color, /^rgba?\(0, 0, 0/)
-    // Each digit remounts. Read its style in the same frame that finds it.
-    const countdown = await page.waitForFunction(() => {
-      const digit = document.querySelector('.z-launch')
-      if (digit) return { decoration: getComputedStyle(digit, '::before').content }
-    })
-    assert.equal((await countdown.jsonValue()).decoration, 'none')
+    assert.equal(opening.decoration, 'none')
     assert.equal(await button('Start').count(), 0, 'Play goes directly into the countdown')
     await page.locator('.magazine b').waitFor({ timeout: 90000 })
-    assert.equal(await reveal.count(), 0)
+    assert.equal(await page.locator('.match-reveal').count(), 0)
   }
   async function pauseMatch(name) {
     await page.keyboard.press('Escape')
