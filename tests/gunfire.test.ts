@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { gunfireClips } from '../packages/audio/gunfire.ts'
+import { customWeaponAudio, customWeaponTakes, gunfireClips } from '../packages/audio/gunfire.ts'
 import { applyFrame, encoder } from '../packages/networking/protocol.ts'
 import { createMatch, step } from '../packages/simulation/index.ts'
 import { equip } from '../packages/simulation/roster.ts'
+import { weaponCatalog } from '../packages/viewmodel/catalog.ts'
 
 test('rocket launch and detonation remain distinct through network playback', () => {
   const s = createMatch({ mode: 'zombies', map: 1 })
@@ -47,7 +48,8 @@ test('every weapon has three unique recorded takes and never repeats an adjacent
   const { nextTake } = await import('../packages/audio/gunfire.ts')
   const seen = new Set<string>()
   assert.equal(nextTake(undefined, 0.99), 1)
-  for (const weapon of Object.keys(weapons)) {
+  // The sword only has its own recordings, checked with the custom weapons below.
+  for (const weapon of Object.keys(weapons).filter((w) => w !== 'BLADE')) {
     for (let i = 1; i <= 3; i++) {
       const file = readFileSync(`packages/audio/clips/${weapon}-${i}.ogg`)
       assert.equal(file.toString('ascii', 0, 4), 'OggS')
@@ -90,4 +92,35 @@ test('room acoustics cover both maps and separate stacked spaces at the gun posi
   }
   assert.equal(gunRoom(2, { x: 0, z: 13, deck: -6 }), 'tunnel')
   assert.equal(gunRoom(2, { x: 0, z: 13, deck: 0 }), 'wide')
+})
+
+test('every custom 1:1 NIKKE weapon has valid mono Ogg Vorbis fire and reload SFX', () => {
+  const catalogCustom = weaponCatalog.map((v) => v.id)
+  assert.deepEqual([...customWeaponAudio].sort(), [...catalogCustom].sort())
+  const seenFire = new Set<string>()
+  for (const id of customWeaponAudio) {
+    const takes = customWeaponTakes[id] ?? 1
+    const burst = id === 'blade_goddeath' ? ['-hit'] : []
+    const suffixes = [
+      '',
+      ...burst,
+      ...(takes >= 2 ? ['-2'] : []),
+      ...(takes >= 3 ? ['-3'] : []),
+      '-reload',
+    ]
+    for (const suffix of suffixes) {
+      const file = readFileSync(`public/audio/weapons/${id}${suffix}.ogg`)
+      assert.equal(file.toString('ascii', 0, 4), 'OggS', `${id}${suffix}.ogg`)
+      const header = file.indexOf(Buffer.from('\x01vorbis'))
+      assert.ok(header >= 0, `${id}${suffix}.ogg missing vorbis header`)
+      assert.equal(file[header + 11], 1, `${id}${suffix}.ogg must be mono`)
+      assert.equal(file.readUInt32LE(header + 12), 32000, `${id}${suffix}.ogg sample rate`)
+      assert.ok(file.length > 3500, `${id}${suffix}.ogg non-trivial size`)
+      if (suffix !== '-reload') {
+        const sig = file.subarray(-1024).toString('base64')
+        assert.ok(!seenFire.has(sig), `${id}${suffix}.ogg must be unique`)
+        seenFire.add(sig)
+      }
+    }
+  }
 })

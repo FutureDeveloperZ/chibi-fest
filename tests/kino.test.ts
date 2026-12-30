@@ -13,6 +13,7 @@ import { theaterLane } from '../packages/simulation/entrance.ts'
 import { createMatch, open } from '../packages/simulation/index.ts'
 import { gallery, galleryView, kinoFloor, poweredBarrier } from '../packages/simulation/kino.ts'
 import { tickKino } from '../packages/simulation/kino-actions.ts'
+import { mysteryBox, tickBoxes } from '../packages/simulation/mystery-box.ts'
 import { player } from '../packages/simulation/roster.ts'
 import { chase, interact, nearStation } from '../packages/simulation/zombies.ts'
 
@@ -128,8 +129,15 @@ test('Kino perks, self-revive, third slot and rotating box', () => {
   assert.equal(p.hp, 250)
   assert.equal(p.perks?.length, 4)
   const price = p.points
-  const first = use('Mystery Box')
-  for (let i = 1; i < 5; i++) use('Mystery Box')
+  const first = s.stations.find((q) => q.device === 'box' && !q.open)!
+  for (let i = 0; i < 5; i++) {
+    use('Mystery Box')
+    s.tick += mysteryBox.roll
+    use('Mystery Box')
+    assert(!first.open, 'The box stays until its lid is shut')
+    s.tick += mysteryBox.close
+    tickBoxes(s)
+  }
   assert(first.open)
   assert.equal(s.stations.filter((q) => q.device === 'box' && !q.open).length, 1)
   assert.equal(p.points, price - 4750)
@@ -282,8 +290,13 @@ test('Kino power, perk slots and a shared trip survive the online frame codec', 
   assert.equal(peer.stations.find((q) => q.name === 'Stage power')!.openedAt, 90)
   assert(!peer.cover.some(poweredBarrier))
   use('Mule Kick')
-  use('Mystery Box')
-  use('Mystery Box')
+  for (let i = 0; i < 2; i++) {
+    use('Mystery Box')
+    s.tick += mysteryBox.roll
+    use('Mystery Box')
+    s.tick += mysteryBox.close
+    tickBoxes(s)
+  }
   assert.deepEqual(peer.players[0].perks, ['Mule Kick'])
   assert.equal(peer.players[0].third?.weapon, p.third?.weapon)
   use('Stage teleporter')

@@ -8,17 +8,17 @@ const filters = {
   quick: /content|maps|client|cloud-sync|feedback/,
   unit: /client|cloud-sync|feedback|zombie-audio|gunfire/,
   integration: /rooms|playback|sim-coop|cloud-sync/,
-  simulation: /motion|simulation|sim-|horde|coin|kino/,
-  gameplay: /motion|simulation|sim-|horde|coin|kino|feedback/,
+  simulation: /motion|simulation|sim-|horde|coin|kino|survival/,
+  gameplay: /motion|simulation|sim-|horde|coin|kino|feedback|survival/,
   characters: /character-visuals/,
-  weapons: /gunfire|feedback|sim-fps|simulation/,
+  weapons: /field-effects|weapon-catalog|gunfire|feedback|sim-fps|simulation/,
   abilities: /simulation|sim-strike/,
   enemies: /motion|horde|kino|coin/,
-  maps: /maps|coin|kino|horde|duel|overpass-surface/,
+  maps: /maps|coin|kino|horde|duel|overpass-surface|survival/,
   collision: /coin|kino|sim-fps/,
   ballistics: /feedback|sim-fps/,
   decals: /feedback/,
-  effects: /feedback|zombie-audio|gunfire/,
+  effects: /field-effects|feedback|zombie-audio|gunfire/,
   lighting: /feedback|world-light|world-post|client-graphics/,
   multiplayer: /rooms|playback|sim-coop|revive/,
   persistence: /cloud-sync|maps/,
@@ -125,6 +125,9 @@ if (full || ['visual', 'e2e', 'lighting', 'decals'].includes(scope)) {
     if (full || scope === 'e2e') {
       await run('lobby', ['tools/testing/lobby.mjs'])
       await run('practice', ['tools/testing/practice.mjs'])
+      await run('survival', ['tools/testing/survival.mjs'])
+      for (const map of ['1', '2'])
+        await run('mystery-box-' + map, ['tools/testing/mystery-box.mjs', map])
     }
     await run('browser', ['tools/testing/views.mjs'])
     if (full || scope === 'lighting') await run('world-graphics', ['tools/testing/world-graphics.mjs'])

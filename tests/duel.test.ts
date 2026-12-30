@@ -12,10 +12,12 @@ import {
   duelDepth,
   duelRoundWeapon,
   duelSpawns,
+  duelWeapons,
   duelWidth,
   duelZone,
 } from '../packages/simulation/duel'
 import { createMatch, step } from '../packages/simulation/index'
+import { equip, roles } from '../packages/simulation/roster'
 import { rules } from '../packages/simulation/types'
 
 test('1v1 Duel starts with symmetrical spawns, cover, and identical round-1 weapon', () => {
@@ -177,6 +179,7 @@ test('1v1 Duel opponent (team 1) is armed and not treated as infected in FieldAc
     play: () => {},
     update: () => {},
     setTimeScale: () => {},
+    setDefaultWeaponHidden: () => {},
     dispose: () => {},
   } as unknown as Character
   const infected = s.mode === 'zombies' && bot.team > 0
@@ -184,4 +187,74 @@ test('1v1 Duel opponent (team 1) is armed and not treated as infected in FieldAc
   actors.syncEquipment(bot, stubActor, true, infected)
   assert.ok(actors.getEquipment(bot.id), '1v1 duel opponent must have an equipped weapon controller')
   actors.dispose()
+})
+
+/** Two players 1.5 m apart on open floor, so every pellet lands. */
+function faceOff() {
+  const s = createMatch({ mode: 'duel', seed: 7, humans: 2 })
+  const [p, foe] = s.players
+  Object.assign(p, { x: 0, z: 6, aimX: 1, aimZ: 0, protection: 0 })
+  Object.assign(foe, { x: 1.5, z: 6, protection: 0 })
+  return { s, p, foe }
+}
+
+test('no single 1v1 Duel shot kills from full health, even an empowered headshot', () => {
+  const bodyShots = { AR: 9, HG: 9, SMG: 12, SG: 3, SR: 3 } as Record<string, number>
+  for (const weapon of duelWeapons)
+    for (const [pitch, empowered] of [
+      [-0.35, 0],
+      [0, 0],
+      [0, 3],
+    ]) {
+      const { s, p, foe } = faceOff()
+      equip(p, weapon)
+      p.empowered = empowered
+      const aim = { x: 0, z: 0, aimX: 1, aimZ: 0, pitch }
+      step(s, [{ ...aim, fire: true }])
+      const label = `${weapon} pitch ${pitch} empowered ${empowered}: ${foe.hp} HP left`
+      assert.ok(foe.hp > 0 && foe.hp < 100, label)
+      assert.equal(
+        s.events.some((e) => e.type === 'hit' && e.head),
+        pitch === 0,
+        label,
+      )
+      if (pitch) assert.equal(Math.ceil(100 / (100 - foe.hp)), bodyShots[weapon], label)
+    }
+})
+
+test('gun bash, grenades and every ability leave a full-health Duel player alive', () => {
+  const aim = { x: 0, z: 0, aimX: 1, aimZ: 0, pitch: -0.2 }
+  const actions = [
+    { name: 'bash', role: 0, input: { bash: true } },
+    { name: 'grenade', role: 0, input: { grenade: true } },
+    ...roles.map((_, role) => ({ name: 'ability ' + role, role, input: { skill: true } })),
+  ]
+  for (const { name, role, input } of actions) {
+    const { s, p, foe } = faceOff()
+    p.role = role
+    p.burst = 100
+    step(s, [{ ...aim, ...input }])
+    for (let i = 0; i < 90; i++) step(s, [aim])
+    assert.ok(foe.hp > 0, `${name}: ${foe.hp} HP left`)
+    if (!name.startsWith('ability')) assert.ok(foe.hp < 100, name + ' still hurts')
+  }
+})
+
+test('both Duel players can bash each other for the same damage and recovery', () => {
+  for (const attacker of [0, 1]) {
+    const { s } = faceOff()
+    const p = s.players[attacker]
+    const foe = s.players[1 - attacker]
+    const aim = { x: 0, z: 0, aimX: attacker ? -1 : 1, aimZ: 0 }
+    const inputs = attacker ? [{ ...aim, aimX: 1 }, aim] : [aim]
+    inputs[attacker] = { ...aim, bash: true } as typeof aim
+    step(s, inputs)
+    assert.equal(foe.hp, 55, 'player ' + attacker)
+    assert.equal(p.hp, 100)
+    assert.ok(p.bash > 0)
+    step(s, inputs)
+    assert.equal(foe.hp, 55, 'One hit per bash')
+    for (let i = 0; i < 45; i++) step(s, attacker ? [inputs[0], aim] : [aim])
+    assert.equal(p.bash, 0)
+  }
 })

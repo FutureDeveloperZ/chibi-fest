@@ -694,7 +694,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
     },
     {
       "kind": "kino",
@@ -705,7 +709,11 @@
       "boards": 0,
       "open": false,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
     },
     {
       "kind": "kino",
@@ -716,7 +724,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
     },
     {
       "kind": "kino",
@@ -727,7 +739,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
     },
     {
       "kind": "kino",
@@ -738,7 +754,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
     },
     {
       "kind": "kino",
@@ -749,7 +769,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 1,
+        "z": 0
+      }
     },
     {
       "kind": "kino",
@@ -760,7 +784,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": -1,
+        "z": 0
+      }
     },
     {
       "kind": "kino",
@@ -771,7 +799,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 0,
+        "z": -1
+      }
     },
     {
       "kind": "kino",
@@ -782,7 +814,11 @@
       "boards": 0,
       "open": true,
       "device": "box",
-      "name": "Mystery Box"
+      "name": "Mystery Box",
+      "normal": {
+        "x": 0,
+        "z": 1
+      }
     },
     {
       "kind": "AR",

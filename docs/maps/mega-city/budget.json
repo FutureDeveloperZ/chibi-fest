@@ -1,0 +1,131 @@
+{
+  "sweep": {
+    "viewport": "844x390 Low",
+    "spots": 307,
+    "calls": 56,
+    "callsAt": "-115,-28",
+    "triangles": 218795,
+    "trianglesAt": "-91,56",
+    "textures": "half map ~52.0 MiB",
+    "crowd": "140 striders, 2 elites, 1 boss"
+  },
+  "views": {
+    "start": {
+      "calls": 61,
+      "triangles": 25095,
+      "textures": "full map ~52.0 MiB",
+      "enemies": 8,
+      "shots": 0,
+      "gems": 0,
+      "level": 1,
+      "phase": "live"
+    },
+    "storm": {
+      "calls": 52,
+      "triangles": 95550,
+      "textures": "full map ~52.0 MiB",
+      "enemies": 83,
+      "shots": 10,
+      "gems": 83,
+      "level": 1,
+      "phase": "live"
+    },
+    "city": {
+      "calls": 575,
+      "triangles": 144872,
+      "enemies": 0,
+      "shots": 0,
+      "gems": 0,
+      "level": 1,
+      "phase": "live"
+    },
+    "swarm": {
+      "calls": 77,
+      "triangles": 102042,
+      "textures": "full map ~52.0 MiB",
+      "enemies": 72,
+      "shots": 4,
+      "gems": 19,
+      "level": 1,
+      "phase": "live"
+    },
+    "art": {
+      "calls": 273,
+      "triangles": 174861,
+      "enemies": 116,
+      "shots": 11,
+      "gems": 6,
+      "level": 1,
+      "phase": "live"
+    },
+    "skyline": {
+      "calls": 410,
+      "triangles": 99471,
+      "enemies": 0,
+      "shots": 0,
+      "gems": 0,
+      "level": 1,
+      "phase": "live"
+    },
+    "boss": {
+      "calls": 60,
+      "triangles": 99676,
+      "textures": "full map ~52.0 MiB",
+      "enemies": 76,
+      "shots": 21,
+      "gems": 15,
+      "level": 1,
+      "phase": "live"
+    },
+    "levelup": {
+      "calls": 64,
+      "triangles": 29877,
+      "textures": "full map ~52.0 MiB",
+      "enemies": 9,
+      "shots": 0,
+      "gems": 20,
+      "level": 2,
+      "phase": "levelup"
+    },
+    "phone": {
+      "calls": 46,
+      "triangles": 78677,
+      "textures": "half map ~52.0 MiB",
+      "enemies": 67,
+      "shots": 8,
+      "gems": 40,
+      "level": 1,
+      "phase": "live"
+    },
+    "phone-levelup": {
+      "calls": 35,
+      "triangles": 26841,
+      "textures": "half map ~52.0 MiB",
+      "enemies": 15,
+      "shots": 0,
+      "gems": 9,
+      "level": 2,
+      "phase": "levelup"
+    },
+    "phone-pause": {
+      "calls": 32,
+      "triangles": 15434,
+      "textures": "half map ~52.0 MiB",
+      "enemies": 8,
+      "shots": 0,
+      "gems": 0,
+      "level": 1,
+      "phase": "live"
+    },
+    "phone-over": {
+      "calls": 39,
+      "triangles": 40613,
+      "textures": "half map ~52.0 MiB",
+      "enemies": 39,
+      "shots": 9,
+      "gems": 69,
+      "level": 3,
+      "phase": "lost"
+    }
+  }
+}

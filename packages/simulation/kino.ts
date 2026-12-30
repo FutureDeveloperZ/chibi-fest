@@ -228,8 +228,13 @@ export function kino(s: Match) {
   for (const [x, z] of plan.turrets)
     place('kino', x, z, 1500, { device: 'turret', name: z === -17 ? 'Stage turret' : 'Foyer turret' })
   const first = Math.floor(random(s) * (plan.boxes.length - 1))
-  plan.boxes.forEach(([x, z], i) =>
-    place('kino', x, z, 950, { device: 'box', name: 'Mystery Box', open: i !== first }),
+  plan.boxes.forEach(([x, z, nx, nz], i) =>
+    place('kino', x, z, 950, {
+      device: 'box',
+      name: 'Mystery Box',
+      normal: { x: nx, z: nz },
+      open: i !== first,
+    }),
   )
   place('AR', -7, -24, 500, { normal: { x: 0, z: 1 } })
   place('door', 0, -24, 0, { name: powerName, normal: { x: 0, z: 1 } })

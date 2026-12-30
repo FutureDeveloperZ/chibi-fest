@@ -1,5 +1,8 @@
 import * as T from 'three'
 import type { Match } from '../simulation/types'
+import { weapons } from '../simulation/weapons'
+
+const spec = weapons.BLADE
 
 function createRocketMesh() {
   const g = new T.Group()
@@ -40,7 +43,44 @@ function createRocketMesh() {
   return g
 }
 
-/** One batch for in-flight streaks, plus pooled 3D warheads for rocket launchers. */
+/** Sword wave: a crescent bowed forward (+Z), with a hot leading edge and a fading tail. */
+function crescentGeometry() {
+  const steps = 18
+  const position: number[] = []
+  const color: number[] = []
+  const index: number[] = []
+  // Leading edge, core and two tails. The tails split up and down so it never turns edge-on.
+  const rows = [
+    { z: 0, y: 0, tone: [1, 0.42, 0.42] },
+    { z: -0.1, y: 0, tone: [0.8, 0.03, 0.06] },
+    { z: -0.6, y: 0.17, tone: [0, 0, 0] },
+    { z: -0.6, y: -0.17, tone: [0, 0, 0] },
+  ]
+  for (let i = 0; i <= steps; i++) {
+    const a = ((i / steps) * 2 - 1) * 1.25
+    const taper = Math.cos((a / 1.25) * (Math.PI / 2)) ** 0.7
+    for (const { z, y, tone } of rows) {
+      const r = 1.05 + z * taper
+      position.push(Math.sin(a) * r, y * taper, Math.cos(a) * r - 1.05)
+      color.push(...tone.map((v) => v * (0.25 + 0.75 * taper)))
+    }
+    if (i === steps) continue
+    const n = i * rows.length
+    for (const [p, q] of [
+      [0, 1],
+      [1, 2],
+      [1, 3],
+    ])
+      index.push(n + p, n + q, n + p + 4, n + q, n + q + 4, n + p + 4)
+  }
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.Float32BufferAttribute(position, 3))
+  geometry.setAttribute('color', new T.Float32BufferAttribute(color, 3))
+  geometry.setIndex(index)
+  return geometry
+}
+
+/** One batch for in-flight streaks, one for sword waves, plus pooled 3D warheads for launchers. */
 export class Tracers {
   private readonly head = new T.Vector3()
   private readonly tail = new T.Vector3()
@@ -61,8 +101,21 @@ export class Tracers {
     }),
     512,
   )
+  private readonly waves = new T.InstancedMesh(
+    crescentGeometry(),
+    new T.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+    }),
+    24,
+  )
   constructor() {
-    this.pool.frustumCulled = false
+    this.pool.frustumCulled = this.waves.frustumCulled = false
+    this.waves.count = 0
+    this.pool.add(this.waves)
     for (let i = 0; i < 16; i++) {
       const r = createRocketMesh()
       this.rockets.push(r)
@@ -89,6 +142,7 @@ export class Tracers {
     }
     let streakCount = 0
     let rocketCount = 0
+    let waveCount = 0
     const pulse = 0.85 + 0.3 * Math.sin(performance.now() * 0.045)
     for (let i = 0; i < s.bullets.length; i++) {
       const b = s.bullets[i]
@@ -103,6 +157,20 @@ export class Tracers {
           const flame = r.getObjectByName('flame')
           if (flame) flame.scale.set(1, pulse, 1)
         }
+        continue
+      }
+      if (b.kind === 'BLADE') {
+        if (waveCount >= 24) continue
+        const age = spec.range / spec.speed - b.life
+        // The player's own sword trail covers the first moments of their wave.
+        if (origin && b.owner === slot && age < 0.06) continue
+        stamp.position.copy(head)
+        stamp.quaternion.setFromUnitVectors(this.zAxis, forward)
+        // Lean with the cut, and open out of the sword instead of appearing at full size.
+        stamp.rotateZ(-0.32)
+        stamp.scale.setScalar(Math.min(1, 0.35 + age * 5))
+        stamp.updateMatrix()
+        this.waves.setMatrixAt(waveCount++, stamp.matrix)
         continue
       }
       if (streakCount >= 512) continue
@@ -125,6 +193,8 @@ export class Tracers {
       streakCount++
     }
     for (let i = rocketCount; i < rockets.length; i++) rockets[i].visible = false
+    this.waves.count = waveCount
+    if (waveCount) this.waves.instanceMatrix.needsUpdate = true
     pool.count = streakCount
     pool.instanceMatrix.needsUpdate = true
     if (pool.instanceColor) pool.instanceColor.needsUpdate = true

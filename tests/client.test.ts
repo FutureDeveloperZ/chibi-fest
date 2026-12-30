@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { PerspectiveCamera } from 'three'
 import { emotes } from '../packages/characters/emotes'
 import { Controls } from '../packages/engine/input'
 import { relative } from '../packages/engine/perspective'
@@ -13,6 +14,7 @@ import {
   quests,
   sanitizeHudLayout,
 } from '../packages/progression'
+import { createMatch } from '../packages/simulation/index'
 
 test('adaptive resolution falls under sustained load, ignores long suspensions and recovers', () => {
   const q = new ResolutionBudget()
@@ -89,6 +91,10 @@ test('touch controls support dual fire, drag-aim, toggles and auto-sprint lock',
     assert.ok(hipTurn > 0)
     c.toggleTouchAds()
     assert.equal(c.read().ads, true)
+    // Look speed follows the optic, which the match raises when it places the camera each frame.
+    const player = createMatch({ mode: 'zombies' }).players[0]
+    player.ads = true
+    c.rig.place(new PerspectiveCamera(), player, 0.2, 0, false)
     const y1 = c.rig.yaw
     c.lookTouch(20, 0)
     const adsTurn = c.rig.yaw - y1

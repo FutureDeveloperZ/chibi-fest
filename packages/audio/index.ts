@@ -1,9 +1,15 @@
 import { versionedAsset } from '../assets/version'
 import type { Profile } from '../progression'
+import { boxFaces, boxStep } from '../simulation/mystery-box'
+import { reloadTime } from '../simulation/roster'
+import type { Survivor } from '../simulation/survival'
 import type { GameEvent, Match, Weapon } from '../simulation/types'
+import { weapons } from '../simulation/weapons'
+import { resolveWeaponVariant, weaponClasses } from '../viewmodel/catalog'
 import { gunRoom } from './acoustics'
 import { Ambience } from './ambience'
 import { Gunfire } from './gunfire'
+import { SurvivalAudio } from './survival'
 import { announcement, ZombieRadio } from './zombie-radio'
 import { ZombieScore } from './zombie-score'
 
@@ -15,8 +21,10 @@ export class Sound {
   private timer?: number
   private current = 'Play'
   private isPaused = false
+  private boxSteps = new Map<number, number>()
   private score?: ZombieScore
   private radio?: ZombieRadio
+  private hunt?: SurvivalAudio
   private danceAudio?: HTMLAudioElement
 
   dance = (src?: string) => {
@@ -43,7 +51,15 @@ export class Sound {
   }
   set prefs(profile: Profile) {
     this.profile = profile
+    this.preloadEquipped()
     this.mix()
+  }
+  private variantFor(weapon: Weapon) {
+    return resolveWeaponVariant(weapon, this.profile.weaponSkins).id
+  }
+  private preloadEquipped() {
+    if (!this.gunfire) return
+    this.gunfire.preloadVariants(weaponClasses.map((w) => this.variantFor(w)))
   }
   get track() {
     return this.current
@@ -57,6 +73,8 @@ export class Sound {
     this.score = undefined
     this.radio?.dispose()
     this.radio = undefined
+    this.hunt?.dispose()
+    this.hunt = undefined
     this.current = next
     this.isPaused = false
     this.mix()
@@ -70,8 +88,16 @@ export class Sound {
     if (this.danceAudio)
       this.danceAudio.volume = Math.min(1, (this.profile.volume * this.profile.music) / 10000)
     if (!this.profile.volume || !this.profile.sfx) this.gunfire?.stop()
-    if (this.current !== 'zombies' || !this.ctx) return
+    if (!this.ctx) return
     const { volume, music, voice, sfx } = this.profile
+    if (this.current === 'survival') {
+      const level = (volume * music) / 10000
+      if (level) this.score ??= new ZombieScore(this.ctx)
+      this.score?.mix(level, this.isPaused)
+      this.hunt?.mix((volume * sfx) / 10000, this.isPaused)
+      return
+    }
+    if (this.current !== 'zombies') return
     this.ambience?.mix(this.isPaused ? 0 : (volume * sfx) / 10000)
     const level = (volume * music) / 10000
     if (level) this.score ??= new ZombieScore(this.ctx)
@@ -81,6 +107,14 @@ export class Sound {
     }
     this.radio?.mix((volume * sfx) / 10000, (volume * voice) / 10000, this.isPaused)
   }
+  /** Load one Survival run's clips. The next track change disposes them. */
+  survival({ character, fire }: Survivor) {
+    if (!this.ctx || this.current !== 'survival') return
+    this.hunt?.dispose()
+    this.hunt = new SurvivalAudio(this.ctx, character, fire)
+    this.mix()
+    return this.hunt
+  }
   environment(s: Match, slot: number) {
     if (!this.ctx || s.mode !== 'zombies' || this.isPaused || !this.profile.sfx || !this.profile.volume)
       return
@@ -89,11 +123,36 @@ export class Sound {
       this.mix()
     }
     this.ambience.update(s, slot)
+    this.rollTicks(s, slot)
+  }
+  /** One click per gun the box passes, falling in pitch as it slows, then a chord for the result. */
+  private rollTicks(s: Match, slot: number) {
+    const me = s.players[slot]
+    for (const [i, q] of s.stations.entries()) {
+      if (!q.roll) {
+        this.boxSteps.delete(i)
+        continue
+      }
+      const now = boxStep(s.tick - (q.openedAt ?? 0))
+      const last = this.boxSteps.get(i)
+      this.boxSteps.set(i, now)
+      const distance = Math.hypot(q.x - me.x, q.z - me.z)
+      if (last === undefined || last === now || distance > 14) continue
+      const pan = (-me.aimZ * (q.x - me.x) + me.aimX * (q.z - me.z)) / Math.max(3, distance)
+      const near = (1 - distance / 14) ** 1.5
+      if (now < boxFaces) this.note(1240 - 18 * now, 0.045, 0.13 * near, 'sfx', 820 - 12 * now, pan)
+      else
+        for (const tone of q.roll.weapon === 'BLADE' ? [440, 554, 659, 880] : [523, 659, 784])
+          this.note(tone, 0.8, 0.09 * near, 'sfx', tone, pan)
+    }
   }
   localShot(weapon: Weapon, s: Match, slot: number) {
     if (this.isPaused || document.hidden || !this.ctx || !this.profile.volume || !this.profile.sfx)
       return
-    this.gunfire ??= new Gunfire(this.ctx)
+    if (!this.gunfire) {
+      this.gunfire = new Gunfire(this.ctx)
+      this.preloadEquipped()
+    }
     const gain = (this.prefs.volume * this.prefs.sfx) / 10000
     this.gunfire.play(
       weapon,
@@ -106,6 +165,7 @@ export class Sound {
       0,
       -1,
       gunRoom(s.map, s.players[slot]),
+      this.variantFor(weapon),
     )
   }
   event(
@@ -130,7 +190,10 @@ export class Sound {
     const pan = (-me.aimZ * dx + me.aimX * dz) / Math.max(3, distance)
     if (e.weapon && (e.type === 'fire' || e.type === 'impact' || e.type === 'blast') && this.ctx) {
       if (distance >= 32) return
-      this.gunfire ??= new Gunfire(this.ctx)
+      if (!this.gunfire) {
+        this.gunfire = new Gunfire(this.ctx)
+        this.preloadEquipped()
+      }
       const gain =
         ((feedback?.occluded ? 0.22 : 1) *
           (1 - distance / 32) ** 2 *
@@ -150,8 +213,30 @@ export class Sound {
         e.type === 'fire'
           ? gunRoom(s.map, { x: e.x, z: e.z, deck: s.players[e.id]?.deck ?? e.deck })
           : undefined,
+        e.type === 'fire' ? this.variantFor(e.weapon) : undefined,
       )
       return
+    }
+    if (e.type === 'reload' && this.ctx && distance < 22) {
+      const actor = s.players[e.id]
+      const weapon = e.weapon ?? actor?.weapon
+      if (weapon) {
+        if (!this.gunfire) {
+          this.gunfire = new Gunfire(this.ctx)
+          this.preloadEquipped()
+        }
+        const gain =
+          ((feedback?.occluded ? 0.3 : 1) *
+            (1 - distance / 22) ** 2 *
+            this.prefs.volume *
+            this.prefs.sfx) /
+          10000
+        const rate = actor ? weapons[weapon].reload / Math.max(0.25, reloadTime(actor)) : 1
+        if (
+          this.gunfire.playReload(this.variantFor(weapon), pan, gain, distance, feedback?.occluded, rate)
+        )
+          return
+      }
     }
     if (e.type === 'hit' && e.id === slot) {
       if (e.head) {
@@ -166,7 +251,10 @@ export class Sound {
   }
   unlock = () => {
     this.ctx ??= new AudioContext()
-    this.gunfire ??= new Gunfire(this.ctx)
+    if (!this.gunfire) {
+      this.gunfire = new Gunfire(this.ctx)
+      this.preloadEquipped()
+    }
     if (this.ctx.state === 'suspended') void this.ctx.resume()
     this.mix()
     if (!this.timer) this.timer = window.setInterval(() => this.music(), 190)
@@ -197,7 +285,7 @@ export class Sound {
     o.stop(t + duration + 0.01)
   }
   private music() {
-    if (this.track === 'zombies' || this.danceAudio) return
+    if (this.track === 'zombies' || this.track === 'survival' || this.danceAudio) return
     const n = this.beat++,
       base = this.track === 'Play' ? 220 : 146.83 + this.track.length * 4
     const root = base * [1, 0.75, 0.84, 0.667][(n >> 4) % 4]

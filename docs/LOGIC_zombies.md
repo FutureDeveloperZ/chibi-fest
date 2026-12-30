@@ -21,7 +21,7 @@ Zombies is a 1–4 player wave-survival mode playable on Nino Theater (ID `1`) a
 On the final 2 m of a breach lane, two attackers can reserve opposite sides of the opening. Each tears a board every `1.55 s` in reach. Death frees its side and vaulting clears any unfinished swing. Survivors earn points for up to 6 repairs per round.
 
 ## Weapons, Pack-a-Punch and headshots
-Conventional Zombies firearms sweep their range in the firing tick (`flight: 'instant'` in `packages/simulation/weapons.ts`); rockets and skill pulses retain projectile flight. Survivors start with Soline's handgun (`HG`, 12/36 ammo).
+Conventional Zombies firearms sweep their range in the firing tick (`flight: 'instant'` in `packages/simulation/weapons.ts`); rockets, sword waves and skill pulses retain projectile flight. Survivors start with Soline's handgun (`HG`, 12/36 ammo).
 
 Pack-a-Punch (`packages/simulation/roster.ts` `damageMultiplier`) scales weapon damage by `2.2×`, `3.6×` and `5.5×` across tiers 1–3 (`5,000` / `15,000` / `30,000` points).
 
@@ -34,11 +34,36 @@ Pack-a-Punch (`packages/simulation/roster.ts` `damageMultiplier`) scales weapon 
 | `SG` (6 pellets) | 540 | 1080 | 2 / 1 |
 | `SR` | 550 | 2200 | 2 / 1 |
 | `RL` (direct) | 1100 | 1100 | 1 / 1 |
+| `BLADE` (wave) | 1000 | 1000 | 1 / 1 |
+| `BLADE` (swing) | 1200 | 1200 | 1 / 1 |
 
 - The upper head zone begins at `1.25 m` above the actor's feet (`0.86 m` crouched), subtracting deck and jump elevation (`projectileDamage` in `packages/simulation/combat.ts`). Splash and melee do not trigger headshots. Headshots award `10` points on hit and `100` points on kill (vs `5`/`60` for body shots), tag the `hit` event with `head: true`, and trigger a distinct headshot reticle and confirmation chime.
 - Purge marks gun shots at launch so direct and splash damage remain lethal even if the pickup expires mid-flight.
 - Ability charge and support healing use the original base weapon scale (`weapons.ts` `damage`), not the Zombies damage multiplier.
 - Every 16th kill drops the next bonus in the deterministic cycle (`ammo`, `double`, `purge`, `repair` in `packages/simulation/drops.ts`).
+
+### Damage over distance
+Guns reach across every map. `damageAt` (`packages/simulation/weapons.ts`) scales each hit by the distance to the target, in Zombies and 1v1 Duel alike: full damage to `falloff.start`, then an even drop to the `falloff.floor` share at `falloff.end` and beyond. Rockets, the sword and abilities have no falloff, and Purge ignores it.
+
+| Weapon | Full damage to | Lowest share |
+| --- | ---: | ---: |
+| `SG` | 6 m | 20% from 18 m |
+| `HG`, `SMG` | 12 m | 45% from 28 m |
+| `AR`, `MG` | 18 m | 55% from 38 m |
+| `SR` | 30 m | 85% from 50 m |
+
+## Mystery Box
+`packages/simulation/mystery-box.ts` owns the box on both maps; `useDevice` (`packages/simulation/kino-actions.ts`) hands it every purchase.
+- Paying `950` starts a roll of `mysteryBox.roll` (240 ticks). `Station.roll` holds the buyer and the result from the first tick, so clients draw the same roll from the match tick alone. `boxFace` slows the cycle down, never shows one gun twice in a row and ends on the result.
+- The buyer then has `mysteryBox.take` (600 ticks) to press Interact and take it for free. Nobody else can. If they bought the same gun off a wall during the roll, it refills instead. An unclaimed gun is lost without a refund.
+- The lid takes `mysteryBox.close` (45 ticks) to shut, and the box cannot be bought until it has. Nino Theater's box moves after `mysteryBox.moves` (5) rolls, once shut.
+- The pool holds every gun the buyer does not carry. Guns weigh 3 and the sword 2, so it comes up in about one roll in ten.
+
+## Goddeath's sword
+`BLADE` is a wonder weapon with its own class. It is not a launcher and appears only in the Mystery Box: never on walls, in bot hands or in 1v1 Duel.
+- `slash` (`packages/simulation/combat.ts`) hits every zombie within `bladeSwing.reach` (2.9 m) and about 70° either side of the aim for `1200`, pushes survivors back and needs line of sight.
+- Each swing with a charge also throws a wave (`weapons.BLADE`: 1000 damage, 20 charges, 24 m). It is `bladeSwing.waveRadius` (1.05 m) wide, passes through two zombies and bursts over 3 m on the third, on a wall or at full range. It never hits anyone the swing already cut.
+- With no charge or reserve left the sword still swings, without a wave. Pack-a-Punch scales both. Neither counts as a headshot or a gun bash, so points match body shots.
 
 ## Gun bash
 Gun bash (`V` on desktop, D-pad down, or the movable `BASH` touch button) resolves in `bash` (`packages/simulation/combat.ts`) using `gunBash` from `packages/simulation/weapons.ts`:

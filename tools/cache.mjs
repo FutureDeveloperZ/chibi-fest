@@ -23,13 +23,16 @@ const shell = revisions([
   ...bundles.filter((path) => !diagnostics.includes(path)),
   ...files('plaza'),
   '/modes.webp',
-  ...files('viewmodel'),
+  // Original models and Signal's SMG are kept in the repo but never load in the game.
+  ...files('viewmodel/custom').filter((path) => !path.endsWith('/smg_signal.glb')),
 ])
 const assets = revisions([
   ...diagnostics,
   ...files('environment'),
   ...files('characters'),
   ...files('dances'),
+  ...files('raptures'),
+  ...files('survival'),
 ])
 writeFileSync(
   'dist/sw.js',

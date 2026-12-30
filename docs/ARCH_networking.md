@@ -1,6 +1,6 @@
 # Online Rooms and Networking
 
-Solo sessions never call `connect` (`packages/networking/index.ts`). The optional room server (`apps/server/index.ts`, `apps/server/service.ts`, `apps/server/room.ts`) runs as a separate Node process (`npm run server`). Public search pairs waiting players by map; private rooms use 6-character codes. Zombies supports 1 local survivor or 2–4 online survivors.
+Solo sessions never call `connect` (`packages/networking/index.ts`). The optional room server (`apps/server/index.ts`, `apps/server/service.ts`, `apps/server/room.ts`) runs as a separate Node process (`npm run server`). Public search pairs waiting players by map; private rooms use 6-character codes. Zombies and Rapture Survival support 1 local survivor or 2–4 online survivors.
 
 ## Server configuration
 

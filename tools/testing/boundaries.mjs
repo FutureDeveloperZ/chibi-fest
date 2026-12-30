@@ -39,6 +39,13 @@ for (const path of [
   'coin-blanc.png',
   'coin-noir.png',
   'coin-777.png',
+  'megacity.glb',
+  'survival-vfx.webp',
 ]) {
   assert.ok(existsSync('public/environment/' + path), path)
 }
+for (const path of [
+  ...['mmg001', 'mmg004', 'bmg001', 'mma001', 'mcg001', 'bbg002'].map((id) => `raptures/${id}.glb`),
+  'survival/levelup.ogg',
+])
+  assert.ok(existsSync('public/' + path), path)

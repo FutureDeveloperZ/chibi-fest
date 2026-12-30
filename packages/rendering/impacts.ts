@@ -6,7 +6,7 @@ export const surfaces = {
     cutoff: 2600,
     stretch: 1,
     edge: 0xbda996,
-    dust: 0x958678,
+    dust: 0xa08674,
     size: 0.128,
   },
   timber: {
@@ -95,6 +95,8 @@ const samples = [
 ]
 export class Impacts {
   readonly batch: T.InstancedMesh
+  /** Visible point and outward normal of the surface found by the last successful `add`. */
+  readonly contact = { point: new T.Vector3(), normal: new T.Vector3() }
   private marks: (Mark | undefined)[] = []
   private next = 0
   private stamp = new T.Object3D()
@@ -162,6 +164,8 @@ export class Impacts {
       .clone()
       .applyNormalMatrix(new T.Matrix3().getNormalMatrix(mesh.matrixWorld))
     if (normal.dot(dir) > 0) normal.negate()
+    this.contact.point.copy(hit.point)
+    this.contact.normal.copy(normal)
     const attrs = mesh.geometry.attributes
     const tile =
       attrs.paintID?.getW(hit.face.a) ?? Math.round((attrs.color?.getW(hit.face.a) ?? 0) * 255)

@@ -22,6 +22,7 @@ import { FieldActors } from './field-actors'
 import { FieldEffects } from './field-effects'
 import { FieldMarkers } from './field-markers'
 import type { Controls } from './input'
+import { BoxDisplay } from './mystery-box'
 import type { Perf } from './perf'
 import { cosmetic, disposeTree } from './stage'
 import { station } from './stations'
@@ -44,6 +45,7 @@ export class Field {
   private disposed = false
   private t = 0
   private shock = 0
+  private boxes: BoxDisplay
   private drops: ReturnType<typeof dropDisplay>
   private stations: { index: number; detail: ReturnType<typeof station> }[] = []
   private shots = new Tracers()
@@ -59,6 +61,7 @@ export class Field {
   ) {
     this.drops = dropDisplay(this.scene)
     paintAmmo(this.scene, s)
+    this.boxes = new BoxDisplay(this.scene)
     this.impacts = new Impacts(prefs.quality < 2 ? 64 : 160)
     this.lights = new MuzzleLights(this.scene, slot, this.impacts, s.map)
     this.scene.add(this.impacts.batch)
@@ -125,10 +128,14 @@ export class Field {
         view && ((ax, az, bx, bz) => sight(view, { x: ax, z: az, deck }, { x: bx, z: bz, deck }, eye)),
       )
     }
+    if (e.cue === 'box' && e.id === this.slot) {
+      const roll = s?.stations.find((q) => q.roll?.owner === this.slot)?.roll
+      if (roll) void this.view.prepare(roll.weapon)
+    }
     const impact = e.type === 'impact' ? this.impacts.add(e, this.t) : undefined
     if (e.type === 'hit' && e.target === this.slot && this.prefs.shake) this.shock = 0.16
     if (e.type === 'blast' && this.prefs.shake) this.shock = Math.max(this.shock, 0.24)
-    this.effects.fromEvent(e, this.t, impact?.dust)
+    this.effects.fromEvent(e, this.t, impact?.dust, impact && this.impacts.contact)
     return { occluded, cutoff: impact?.cutoff }
   }
 
@@ -365,6 +372,7 @@ export class Field {
       detail.update(s.stations[index], s.tick, this.prefs.motion),
     )
     this.drops(s, me, this.cam, this.prefs.motion ? t : 0)
+    this.boxes.update(s, me, this.prefs.weaponSkins, this.prefs.motion ? t : 0)
     this.view.update(
       me,
       dt,
@@ -381,7 +389,7 @@ export class Field {
       this.view.muzzleNdc(this.muzzle, this.cam.aspect),
       (owner, out) => this.actors.muzzlePosition(owner, out),
     )
-    this.effects.update(s, t)
+    this.effects.update(s, t, this.prefs)
     const reset = r.info.autoReset
     if (reset) {
       r.info.reset()
@@ -409,6 +417,8 @@ export class Field {
     this.environment.dispose()
     this.actors.dispose()
     this.markers.dispose()
+    this.effects.dispose()
+    this.boxes.dispose()
     this.scene.traverse((m) => {
       if (m instanceof T.Sprite) {
         m.material.map?.dispose()

@@ -9,7 +9,7 @@ export const roles = [
   ['c020', 'SR', 2, 'Recon Overcharge'],
   ['c022', 'SMG', 1, 'Signal Pulse'],
 ] as const
-export const ladder: Exclude<Weapon, 'HG'>[] = ['RL', 'MG', 'SG', 'SMG', 'AR', 'SR']
+export const ladder: Exclude<Weapon, 'HG' | 'BLADE'>[] = ['RL', 'MG', 'SG', 'SMG', 'AR', 'SR']
 export { stats }
 export const maxUpgradeTier = 3
 export const upgradeCosts = [5000, 15000, 30000] as const
@@ -46,6 +46,18 @@ export function equip(p: Player, weapon: Weapon, upgraded: number | boolean = 0)
   p.maxAmmo = Math.ceil(stats[weapon].ammo * ammoMultipliers[tier])
   p.ammo = p.maxAmmo
   p.reload = p.spin = 0
+}
+export function giveWeapon(p: Player, w: Weapon) {
+  const old = {
+    weapon: p.weapon,
+    ammo: p.ammo,
+    reserve: p.reserve,
+    upgraded: p.upgraded,
+  }
+  if (!p.holster) p.holster = old
+  else if (p.perks?.includes('Mule Kick') && !p.third) p.third = old
+  equip(p, w)
+  p.reserve = p.maxAmmo * 3
 }
 export function player(s: Match, id: number, chosen?: string) {
   const fallback = [0, 3, 1, 4, 2, 5][id % 6]

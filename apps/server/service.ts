@@ -13,7 +13,8 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 function mode(value: unknown): value is Mode {
-  return typeof value === 'string' && Object.hasOwn(rules, value)
+  // Solo modes have no room simulation.
+  return typeof value === 'string' && Object.hasOwn(rules, value) && rules[value as Mode].players > 1
 }
 function axis(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(-1, value)) : 0
@@ -126,12 +127,27 @@ export function serve({
             party.emote(seat, msg.id)
             break
           case 'input':
-            if (party.match && record(msg.input)) {
+            if ((party.match || party.survival) && record(msg.input)) {
               seat.input = control(msg.input)
               seat.received = performance.now()
-              if (typeof msg.seq === 'number' && Number.isSafeInteger(msg.seq) && msg.seq > 0)
+              if (
+                party.match &&
+                typeof msg.seq === 'number' &&
+                Number.isSafeInteger(msg.seq) &&
+                msg.seq > 0
+              )
                 seat.ack = [msg.seq, party.match.tick + 1]
             }
+            break
+          case 'survival_pick':
+            if (
+              party.survival &&
+              typeof msg.index === 'number' &&
+              Number.isInteger(msg.index) &&
+              msg.index >= 0 &&
+              msg.index < 3
+            )
+              party.pickSurvival(seat, msg.index)
             break
           case 'outfit':
             if (typeof msg.character === 'string' && characters.has(msg.character))
@@ -170,7 +186,7 @@ export function serve({
         return reject('Invalid player')
       if (msg.kind === 'join') {
         party = rooms.get(code)
-        if (!party || party.match || party.full) return reject('Room unavailable')
+        if (!party || party.playing || party.full) return reject('Room unavailable')
       } else if (msg.kind === 'activity') {
         const instanceKey = typeof msg.code === 'string' ? msg.code.trim().slice(0, 64) : ''
         if (
@@ -182,7 +198,7 @@ export function serve({
         )
           return reject('Invalid activity room')
         const existing = rooms.get(instanceKey)
-        if (existing && !existing.match && !existing.full) {
+        if (existing && !existing.playing && !existing.full) {
           party = existing
         } else if (!existing) {
           if (rooms.size >= maxRooms) return reject('Party service is full')
@@ -214,7 +230,7 @@ export function serve({
               r.listed &&
               r.mode === msg.mode &&
               r.map === msg.map &&
-              !r.match &&
+              !r.playing &&
               !r.full &&
               r.seats.some((s) => s.socket),
           )

@@ -15,6 +15,14 @@ export const rules = {
     players: 2,
     maps: ['Reclamation Overpass'],
   },
+  /** 1–4 player horde survival. Runs on `createSurvival` rather than `createMatch`. */
+  survival: {
+    name: 'Rapture Survival',
+    seconds: 600,
+    target: 0,
+    players: 4,
+    maps: ['Ruined Mega-City', 'Ruined Mega-City · Endless'],
+  },
 }
 export type Mode = keyof typeof rules
 export interface MatchOptions {
@@ -190,6 +198,8 @@ export interface Station extends Point {
   until?: number
   cooldownUntil?: number
   uses?: number
+  /** Mystery Box: who paid and what they rolled, from purchase until taken or withdrawn. */
+  roll?: { owner: number; weapon: Weapon }
   linked?: boolean
   kind: 'kino' | 'window' | 'door' | 'bench' | 'lift' | Weapon
   name?: string

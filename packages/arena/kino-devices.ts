@@ -111,8 +111,7 @@ export function devices(root: T.Group, s: Match, handles: DeviceHandles) {
       effects.push((m, t) => {
         const cur = m.stations[id]
         beam.visible = !cur.open
-        const openAge = cur.openedAt !== undefined ? m.tick - cur.openedAt : 999
-        const surge = openAge >= 0 && openAge < 150 ? 1.35 : 1
+        const surge = cur.roll ? 1.35 : 1
         beam.scale.set((1 + 0.11 * Math.sin(t * 2)) * surge, surge, (1 + 0.11 * Math.sin(t * 2)) * surge)
       })
     }

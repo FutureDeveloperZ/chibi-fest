@@ -21,7 +21,7 @@ for (const { name, id } of zombieMaps)
       step(s, [input])
       assert.equal(s.events.find((e) => e.type === 'fire')?.weapon, weapon)
       assert.equal(p.ammo, stats[weapon].ammo - 1)
-      if (weapon === 'RL') assert.equal(s.bullets[0]?.kind, 'RL')
+      if (weapon === 'RL' || weapon === 'BLADE') assert.equal(s.bullets[0]?.kind, weapon)
       else {
         assert.equal(s.bullets.length, 0)
         const hits = s.events.filter((e) => e.type === 'impact')

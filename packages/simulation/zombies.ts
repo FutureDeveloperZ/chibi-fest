@@ -16,11 +16,13 @@ import {
   poweredBarrier,
   powerName,
 } from './kino.ts'
-import { giveWeapon, tickKino, useDevice } from './kino-actions.ts'
+import { tickKino, useDevice } from './kino-actions.ts'
 import { riding } from './lift.ts'
+import { tickBoxes } from './mystery-box.ts'
 import {
   ammoMultiplier,
   equip,
+  giveWeapon,
   maxUpgradeTier,
   player,
   stats,
@@ -52,6 +54,7 @@ function loadout(p: Player) {
 }
 
 export function stationCost(p: Player, q: Station) {
+  if (q.roll) return 0
   if (q.kind === 'bench') return upgradeCost(p.upgraded, q.cost)
   const owned =
     p.weapon === q.kind
@@ -423,6 +426,7 @@ export function waveSize({ round, humans }: Pick<Match, 'round' | 'humans'>) {
 export function waves(s: Match) {
   if (isCoin(s)) coinTick(s)
   if (isKino(s)) tickKino(s)
+  tickBoxes(s)
   if (!s.players.some((p) => !p.team && p.hp > 0 && !p.downed)) return finish(s, 1)
   s.double = Math.max(0, s.double - dt)
   s.purge = Math.max(0, s.purge - dt)

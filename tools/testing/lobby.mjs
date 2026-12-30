@@ -63,7 +63,7 @@ try {
   await page.locator('.choice').click()
   await checkMenuTheme('.discover')
   const modes = page.locator('.cards button')
-  assert.equal(await modes.count(), 2)
+  assert.equal(await modes.count(), 3)
   assert.equal(await modes.filter({ hasText: 'Experimental' }).count(), 1)
   assert.match(await modes.filter({ hasText: '1v1 Duel' }).innerText(), /2 slots.*experimental/is)
 
@@ -74,7 +74,7 @@ try {
           item.getBoundingClientRect().bottom <= item.closest('main').getBoundingClientRect().bottom + 1,
       ),
     ),
-    'Both modes fit on a landscape phone',
+    'All modes fit on a landscape phone',
   )
   await button('Lobby').click()
   await page.setViewportSize({ width: 1120, height: 680 })
@@ -215,8 +215,12 @@ try {
   await button('Lobby').click()
   await page.locator('button[title="Settings"]').click()
   await checkMenuTheme('.settings-panel')
-  await button('Weapons').click()
-  assert.equal(await page.locator('select[aria-label$="weapon model"]').count(), 7)
+  assert.deepEqual(await page.locator('.settings-nav button').allTextContents(), [
+    'Graphics',
+    'General',
+    'Controller',
+    'Controls',
+  ])
   await button('Controls').click()
   await button('Customize Layout').click()
   const editor = page.getByRole('dialog', { name: 'Customize mobile HUD and controls' })

@@ -5,7 +5,6 @@ import {
   type EquippedItemController,
   WeaponPropCache,
 } from '../characters/equipment'
-import { rifleElevation } from '../characters/rifle-pose'
 import type { Match, Player, Weapon } from '../simulation/types'
 import { massProduced } from '../simulation/zombies'
 import { resolveWeaponVariant, type WeaponSkins } from '../viewmodel/catalog'
@@ -21,6 +20,7 @@ const remoteFlashScale: Record<Weapon, number> = {
   MG: 0.86,
   SR: 0.88,
   RL: 0.82,
+  BLADE: 0,
 }
 
 function createStarGeometry() {
@@ -143,7 +143,7 @@ export class FieldActors {
       this.hidden = -1
       const actor = this.actors.get(meId)
       if (fp && actor) {
-        this.equipment.get(meId)?.sync({ weapon: null, visible: false })
+        this.equipment.get(meId)?.sync({ weapon: null, visible: false, keepNativeIfMatch: false })
         this.restore = shadowOnly(actor.root, cam)
         this.hidden = meId
       }
@@ -176,13 +176,11 @@ export class FieldActors {
       eq = createEquippedItem(actor, this.weaponCache)
       this.equipment.set(p.id, eq)
     }
-    const variant =
-      this.weaponSkins && p.maxAmmo > 0 ? resolveWeaponVariant(p.weapon, this.weaponSkins) : null
     eq.sync({
       weapon: p.maxAmmo > 0 ? p.weapon : null,
-      variantId: variant && !variant.classic ? variant.id : undefined,
+      variantId: resolveWeaponVariant(p.weapon, this.weaponSkins).id,
       upgraded: Boolean(p.upgraded),
-      keepNativeIfMatch: (!variant || Boolean(variant.classic)) && p.weapon !== 'AR',
+      keepNativeIfMatch: false,
       posePistol: p.hp > 0 && !p.downed,
       visible,
     })
@@ -229,19 +227,14 @@ export class FieldActors {
     const moving = pace > 0.15 && p.hp > 0
     const aiming = !infected && !p.downed && !emoting && p.hp > 0 && p.maxAmmo > 0
     const equipment = this.equipment.get(p.id)
-    const variant = this.weaponSkins && aiming ? resolveWeaponVariant(p.weapon, this.weaponSkins) : null
     const weaponVariantId =
-      aiming && variant && !variant.classic && equipment?.mountedWeapon === p.weapon
-        ? variant.id
-        : undefined
-    const riflePitch =
-      aiming && !weaponVariantId && p.weapon === 'AR' && equipment?.mountedWeapon === 'AR'
-        ? rifleElevation(age, p.pitch, p.ads, actor.root.scale)
+      aiming && equipment?.mountedWeapon === p.weapon
+        ? resolveWeaponVariant(p.weapon, this.weaponSkins).id
         : undefined
     const movingSurvivor = moving && aiming
     const attacking = infected
       ? p.interacting > 0 || p.cooldown > 0.82
-      : !movingSurvivor && !weaponVariantId && riflePitch === undefined && p.cooldown > 0.04
+      : !movingSurvivor && !weaponVariantId && p.cooldown > 0.04
     if (!emoting)
       actor.play(p.hp <= 0 ? 'death' : attacking ? 'shot' : moving ? (walking ? 'walk' : 'run') : 'idle')
     if (!infected)
@@ -250,12 +243,12 @@ export class FieldActors {
       )
     actor.update(
       dt,
-      weaponVariantId ? age : movingSurvivor && riflePitch === undefined ? age : Infinity,
+      weaponVariantId || movingSurvivor ? age : Infinity,
       aiming ? p.pitch : undefined,
-      riflePitch,
+      undefined,
       weaponVariantId,
     )
-    equipment?.update(age, p.pitch, riflePitch)
+    equipment?.update(age, p.pitch)
   }
 
   /** Track third-person muzzle flashes for all visible armed actors other than the first-person eye. */
@@ -265,7 +258,7 @@ export class FieldActors {
       const infected = s.mode === 'zombies' && p.team > 0
       if (infected || (fp && p.id === localId)) continue
       const state = this.flashStates.get(p.id)
-      if (!state) continue
+      if (!state || state.weapon === 'BLADE') continue
       if (state.age >= 0.075 || p.hp <= 0 || count >= 32) continue
       if (!this.muzzlePosition(p.id, this.flashPos)) continue
       const strength = state.age < 0.025 ? 1 : 1 - (state.age - 0.025) / 0.05

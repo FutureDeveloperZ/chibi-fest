@@ -18,7 +18,7 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 | `npm run test:visual` | Fixed camera spawn, wall, flash and recovery in Chromium |
 | `node tools/ui/lobby.mjs` | Lobby bounds at three UI scales, featured map selection, outfits, emotes and desktop and touch menu navigation |
 | `node --import tsx tools/ui/squad.ts` | Four-player room and lineup at nine viewport sizes using the production build, including outfit synchronization and guest departure |
-| `npm run test:e2e` | Lobby, solo practice and visual suites |
+| `npm run test:e2e` | Lobby, solo practice, Survival flow (`tools/testing/survival.mjs`), Mystery Box and visual suites |
 | `node tools/check.mjs --budget` | Low phone-size draw-call (`≤ 500`) and triangle (`≤ 230k`) sweep |
 | `npm run test:stress` | Deterministic 4-player simulations and 5,000 decal contacts |
 | `npm run test:coverage` | Node test coverage in the suite log |
@@ -43,6 +43,7 @@ Use Node 26, `npm ci` and Chromium (`/usr/bin/chromium` by default; override wit
 - `tests/character-visuals.test.ts` loads Rapi's Red Flavor outfit and checks custom emotes preserve lobby idle mesh visibility including hidden props.
 - `tools/testing/rifle-grid.js` (`pageGrid`) compares each outfit against a separate runner at the same speed for 72 simulation ticks. Open the generated index page in `artifacts/rifle-grid/` to search the side-by-side sheets. Mark tiles as Odd and filter to compare those outfits together. Hip travel is peak to peak in centimeters. The check also tests barrel direction, muzzle position, gaze and grip where the rig has those joints. Mechanical rigs without the shared chest are marked MECH.
 - `npm run test:weapons` covers panel-corner decal bounds, competing surfaces, clock-reset expiry, close-wall muzzle flash placement, PCM clips, Vorbis take headers and repeat prevention.
+- `tools/testing/mystery-box.mjs` rolls the Mystery Box on both maps and swings the sword in first and third person, saving frames to `.cache/rewrite/mystery-box`. It checks that every gun loads, the roll ends on its result and all models are freed. Pass `1` or `2` for one map, and set `VIEW_GPU=1` for sharp frames in seconds on a local GPU.
 
 ## Room tour (`npm run test:tour`)
 Sweeps all 43 rooms (`docs/maps/nino-theater/cameras.json` and `docs/maps/coin-rush/cameras.json`, 4 corner views + 1 overhead anchor + 1 flash per room at 384×216). Outputs land in `.cache/rewrite/tour/` (`report.json` replaces `partial.json` on completion). Reviewed sheets are indexed in [Nino Theater tour](maps/nino-theater/tour.md) and [Coin Rush tour](maps/coin-rush/tour.md).
@@ -51,4 +52,4 @@ Sweeps all 43 rooms (`docs/maps/nino-theater/cameras.json` and `docs/maps/coin-r
 Run `node tools/testing/practice.mjs` for the stereo rocket blast and four simultaneous shooters in Chromium. It compares the attack and decay of the same AR take across five room types and checks a remote shot below the listener. It uses the simulation to time bursts, including MG spin-up, and checks the offline Web Audio output and voice cleanup. For future changes, compare single shots and bursts at matched loudness and test a full match on hardware.
 
 ## Dev Gun & Aim Workbench
-In development (`npm run dev`), click **Dev Gun Range** above the lobby outfit selector (the crosshair button in portrait) (or open `/?debug`) to launch the `apps/client/features/dev/practice.ts` workbench. Use `Tab`/`F1` to toggle cursor lock, `[` / `]` or the catalog list to live-swap all 22 weapon models (15 custom 1:1 NIKKE guns + 7 classic originals), switch Pack-a-Punch tiers `0–3`, toggle God Mode / Infinite Ammo / Freeze AI, and spawn a stationary Target Dummy ahead of the player while inspecting live ADS mode, FOV, and movement speed.
+In development (`npm run dev`), click **Dev Gun Range** above the lobby outfit selector (the crosshair button in portrait) (or open `/?debug`) to launch the `apps/client/features/dev/practice.ts` workbench. Use `Tab`/`F1` to toggle cursor lock, `[` / `]` or the catalog list to live-swap all 15 custom 1:1 NIKKE weapon models, switch Pack-a-Punch tiers `0–3`, toggle God Mode / Infinite Ammo / Freeze AI, and spawn a stationary Target Dummy ahead of the player while inspecting live ADS mode, FOV, and movement speed.

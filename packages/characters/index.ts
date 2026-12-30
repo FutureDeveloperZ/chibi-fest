@@ -155,6 +155,7 @@ function instantiate(id: string, source: Source, release: () => void) {
       aimPitch?: number,
       riflePitch?: number,
       weaponVariantId?: string,
+      shotHold?: number,
     ) {
       if (disposed) return
       restorePose()
@@ -167,11 +168,13 @@ function instantiate(id: string, source: Source, release: () => void) {
         if (customWeapon) usedWeaponPose = customWeapon.apply(weaponVariantId, aimPitch ?? 0, shotAge)
       }
       if (!usedWeaponPose) {
-        if (shotAge < 0.45 && !upper && sharedSkeleton.spine) {
+        const aimHold = shotHold ?? 0.24
+        const fadeEnd = shotHold !== undefined ? shotHold + 0.22 : 0.45
+        if (shotAge < fadeEnd && !upper && sharedSkeleton.spine) {
           const shot = source.motion('shot') ?? source.motion('cover_shot')
           if (shot) upper = movingShot(rig, sharedSkeleton.spine.node, shot)
         }
-        upper?.apply(shotAge, dt)
+        upper?.apply(shotAge, dt, aimHold, fadeEnd)
         if (riflePitch !== undefined) {
           if (rifle === undefined) rifle = riflePose(root, sharedSkeleton) ?? null
           rifle?.apply(riflePitch)

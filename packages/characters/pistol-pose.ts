@@ -5,13 +5,13 @@ import type { Character } from './index'
 const grip = new Quaternion().setFromRotationMatrix(
   new Matrix4().makeBasis(new Vector3(0, 0, 1), new Vector3(1, 0, 0), new Vector3(0, 1, 0)),
 )
-const freeHand = new Quaternion().setFromRotationMatrix(
+export const freeHand = new Quaternion().setFromRotationMatrix(
   new Matrix4().makeBasis(new Vector3(0, -1, 0), new Vector3(0, 0, 1), new Vector3(-1, 0, 0)),
 )
 const side = new Vector3(1, 0, 0)
 
-/** One-handed pose in actor space. Restore before the mixer evaluates the next frame. */
-export function pistolPose(actor: Character) {
+/** Both arms, posed in actor space over the mixer. Restore before it evaluates the next frame. */
+export function armRig(actor: Character) {
   const s = actor.sharedSkeleton
   const arm = s.leftUpperArm?.node
   const forearm = s.leftForearm?.node
@@ -20,8 +20,9 @@ export function pistolPose(actor: Character) {
   const elbow = s.rightForearm?.node
   const wrist = s.rightHand?.node
   if (!arm || !forearm || !hand || !right || !elbow || !wrist) return
-  const bones = [arm, forearm, hand, right, elbow, wrist]
-  const saved = bones.map(() => new Quaternion())
+  const bones = { arm, forearm, hand, right, elbow, wrist }
+  const list = Object.values(bones)
+  const saved = list.map(() => new Quaternion())
   const current = new Vector3()
   const target = new Vector3()
   const parent = new Quaternion()
@@ -46,14 +47,30 @@ export function pistolPose(actor: Character) {
 
   function restore() {
     if (!applied) return
-    for (let i = 0; i < bones.length; i++) bones[i].quaternion.copy(saved[i])
+    list.forEach((bone, i) => bone.quaternion.copy(saved[i]))
     applied = false
   }
 
-  const apply = (age: number, aim: number) => {
+  function save() {
     restore()
-    for (let i = 0; i < bones.length; i++) saved[i].copy(bones[i].quaternion)
+    list.forEach((bone, i) => saved[i].copy(bone.quaternion))
     applied = true
+  }
+  return { bones, toParent, point, save, restore }
+}
+
+/** One-handed pistol pose. Returns the barrel pitch. */
+export function pistolPose(actor: Character) {
+  const rig = armRig(actor)
+  if (!rig) return
+  const { arm, forearm, hand, right, elbow, wrist } = rig.bones
+  const { point, toParent, restore } = rig
+  const s = actor.sharedSkeleton
+  const current = new Vector3()
+  const rotation = new Quaternion()
+
+  const apply = (age: number, aim: number) => {
+    rig.save()
 
     // Opposite foot drives the free elbow. Keep a bend even at the back of the swing.
     const clip = actor.currentClip()

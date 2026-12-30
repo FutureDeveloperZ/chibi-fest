@@ -250,6 +250,19 @@ nav button.on {
   .art.art-duel {
     background: #101d32 url(./art/duel.webp) center / cover no-repeat;
   }
+  .art.art-survival {
+    background: #17324d url(./art/survival.webp) center / cover no-repeat;
+  }
+  .art.art-survival::before {
+    background: linear-gradient(75deg, #071a33e6, #071a3380 38%, transparent 62%);
+  }
+  .art.art-survival strong {
+    width: min-content;
+    font:
+      italic 900 1.9rem / 0.92 Kanit,
+      sans-serif;
+    text-transform: uppercase;
+  }
   .art:is(.art-zombies, .art-duel)::before {
     content: none;
   }
@@ -720,7 +733,7 @@ output {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.2em;
 }
 .discover .cards button {

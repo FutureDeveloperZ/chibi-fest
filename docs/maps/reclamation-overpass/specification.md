@@ -91,6 +91,7 @@ Every piece below is defined in `packages/simulation/duel.ts`, authored 1:1 in B
 
 - **Spawn safety:** `W1` (`x = -14.2, h = 1.70 m`), `C0` (`x = 0, h = 1.85 m`), and `E1` (`x = +14.2, h = 1.70 m`) triple-block spawn-to-spawn sightlines (`sight(s, spawn0, spawn1) === false`). Neither player can be shot at spawn.
 - **No items / pickups:** 1v1 Duel uses symmetrical rotating weapons (`AR`, `SMG`, `SG`, `SR`, `HG`) each round with full HP and generous reserve ammo, so no map pickups are placed.
+- **Damage:** Duel guns use each weapon's base `damage`, not its Zombies damage, with the headshot, bash and ability values in `duelDamage` (`packages/simulation/weapons.ts`). No single trigger pull, bash or ability kills from 100 HP. Body shots to kill: `AR` 9, `HG` 9, `SMG` 12, `SG` 3 full blasts, `SR` 3 (2 headshots). These hold at close range; guns lose damage with distance through `damageAt`.
 
 ---
 

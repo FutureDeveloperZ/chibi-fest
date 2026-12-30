@@ -1,4 +1,7 @@
 import type { GameEvent, Match, Mode, Player, Station } from '../simulation/types'
+import type { SurvivalFrame, SurvivalSnapshot } from './survival-protocol'
+
+export type { SurvivalFrame, SurvivalSnapshot } from './survival-protocol'
 
 /** Time from match start notification to live play, including map preparation. */
 export const matchIntroMs = 5000
@@ -36,6 +39,8 @@ export type Message =
   | { kind: 'room'; room: Room; ticket: string }
   | { kind: 'start' | 'end'; match: Match; slot: number }
   | { kind: 'frame'; frame: Frame; acks?: Ack[]; emotes?: MatchEmote[] }
+  | { kind: 'survival_start' | 'survival_end'; survival: SurvivalSnapshot; slot: number }
+  | { kind: 'survival_frame'; frame: SurvivalFrame }
   | { kind: 'cancel' }
   | { kind: 'error'; message: string }
 
@@ -151,6 +156,7 @@ export function encoder() {
         old.boards !== q.boards ||
         old.brokenAt !== q.brokenAt ||
         old.uses !== q.uses ||
+        old.roll !== q.roll ||
         old.until !== q.until ||
         old.openedAt !== q.openedAt ||
         old.linked !== q.linked ||

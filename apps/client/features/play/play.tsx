@@ -534,6 +534,7 @@ export function Battle({
             toggle={toggleMap}
             pause={pause}
             layout={p.hudLayout}
+            weaponSkins={p.weaponSkins}
             onInteract={(on) => {
               if (on) controls.current?.keys.add(binds.interact)
               else controls.current?.keys.delete(binds.interact)

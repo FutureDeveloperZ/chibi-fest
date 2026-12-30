@@ -2,27 +2,16 @@ import { clear, dist } from './arena.ts'
 import { isCoin } from './coin.ts'
 import { damage } from './combat.ts'
 import { powerName } from './kino.ts'
-import { equip, stats } from './roster.ts'
-import { emit, type Match, type Player, random, type Station, type Weapon } from './types.ts'
+import { boxPrompt, useBox } from './mystery-box.ts'
+import { emit, type Match, type Player, type Station } from './types.ts'
 
-export function giveWeapon(p: Player, w: Weapon) {
-  const old = {
-    weapon: p.weapon,
-    ammo: p.ammo,
-    reserve: p.reserve,
-    upgraded: p.upgraded,
-  }
-  if (!p.holster) p.holster = old
-  else if (p.perks?.includes('Mule Kick') && !p.third) p.third = old
-  equip(p, w)
-  p.reserve = p.maxAmmo * 3
-}
 function pad(s: Match) {
   return s.stations.find((q) => q.device === 'pad')!
 }
 export function devicePrompt(s: Match, p: Player, q: Station) {
   const hint = (label: string, locked = false) => ({ label, locked })
-  if (q.device === 'box' || q.device === 'exit') return hint(q.name!)
+  if (q.device === 'box') return boxPrompt(q, p, s.tick)
+  if (q.device === 'exit') return hint(q.name!)
   if (
     q.name !== 'Quick Revive' &&
     !s.stations.find((a) => a.name === powerName || a.device === 'power')?.open
@@ -65,10 +54,10 @@ function travel(p: Player, boothUntil = 0) {
   })
 }
 export function useDevice(s: Match, p: Player, q: Station) {
+  if (q.device === 'box') return useBox(s, p, q)
   if (p.points < q.cost) return
   const stage = pad(s)
   if (
-    q.device !== 'box' &&
     q.device !== 'exit' &&
     q.name !== 'Quick Revive' &&
     !s.stations.find((a) => a.name === powerName || a.device === 'power')?.open
@@ -81,24 +70,6 @@ export function useDevice(s: Match, p: Player, q: Station) {
       p.perks = [...(p.perks ?? []), q.name!]
       if (q.name === 'Juggernog') p.hp = 250
       break
-    case 'box': {
-      const pool = (Object.keys(stats) as Weapon[]).filter(
-        (w) => ![p.weapon, p.holster?.weapon, p.third?.weapon].includes(w),
-      )
-      const w = pool[Math.floor(random(s) * pool.length)]
-      giveWeapon(p, w)
-      q.openedAt = s.tick
-      message = 'Mystery Box • ' + w
-      q.uses = (q.uses ?? 0) + 1
-      if (!isCoin(s) && q.uses >= 5) {
-        const others = s.stations.filter((a) => a.device === 'box' && a !== q)
-        others[Math.floor(random(s) * others.length)].open = false
-        q.open = true
-        q.uses = 0
-        message += ' • Box moved'
-      }
-      break
-    }
     case 'link':
       if (!stage.uses || stage.linked) return
       stage.linked = true
@@ -135,7 +106,7 @@ export function useDevice(s: Match, p: Player, q: Station) {
   }
   p.points -= q.cost
   const event = emit(s, 'interact', q, p.id, -1, message)
-  if (q.device === 'box' || q.device === 'perk' || q.device === 'link') event.cue = q.device
+  if (q.device === 'perk' || q.device === 'link') event.cue = q.device
   if (q.device === 'pad') event.cue = stage.uses ? 'link' : 'teleport'
   if (q.device === 'exit') event.cue = 'teleport'
 }

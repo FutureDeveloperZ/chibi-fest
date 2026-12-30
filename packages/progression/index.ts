@@ -99,9 +99,18 @@ export function sanitizeProfile(data: unknown): Profile {
         return typeof id === 'string' && /^[a-z0-9_-]{1,100}$/i.test(id) ? id : null
       })
     : defaultEmoteSlots.slice()
-  const mode: Mode = raw.mode === 'duel' ? 'duel' : 'zombies'
+  const mode: Mode = raw.mode === 'duel' || raw.mode === 'survival' ? raw.mode : 'zombies'
   const rawMap = mode === 'zombies' && merged.map === 5 ? 1 : merged.map
-  const map = mode === 'duel' ? 0 : isZombieMap(rawMap) ? rawMap : defaultZombieMap
+  const map =
+    mode === 'zombies'
+      ? isZombieMap(rawMap)
+        ? rawMap
+        : defaultZombieMap
+      : mode === 'survival'
+        ? rawMap === 1
+          ? 1
+          : 0
+        : 0
   const uniq = (list: unknown) =>
     Array.isArray(list) ? [...new Set(list.filter((v): v is string => typeof v === 'string'))] : []
   const owned = [...new Set([...defaults.owned, ...uniq(raw.owned)])]

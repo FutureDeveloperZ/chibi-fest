@@ -17,7 +17,9 @@ import { gamepadGlyph } from '../../packages/engine/gamepad'
 import { Stage } from '../../packages/engine/stage'
 import { connect, type OnlineSession, type RequestRoom, type Room } from '../../packages/networking'
 import { award, mergeProfiles, type Profile, type Result, read, save } from '../../packages/progression'
-import type { Match } from '../../packages/simulation/types'
+import { defaultZombieMap } from '../../packages/simulation/maps'
+import type { Survival as SurvivalState } from '../../packages/simulation/survival'
+import { type Match, rules } from '../../packages/simulation/types'
 import { useGamepadNav, useGamepadStatus } from './features/gamepad/useGamepad'
 import { Lobby, LobbyHeader, type Popup } from './features/lobby/Lobby'
 import { Career, Discover, Locker, modeLabel, Settings } from './features/lobby/menu'
@@ -31,6 +33,7 @@ import {
 import { bootDiscordActivity, isDiscordActivity } from './features/party/discord'
 import { PartyLobby } from './features/party/PartyLobby'
 import { Battle } from './features/play/play'
+import { Survival, survivalResult } from './features/survival/Survival'
 import { HudEditor } from './features/touch/LazyHudEditor'
 import { enterMobileFullscreen, MobileGuard } from './features/touch/MobileGuard'
 
@@ -47,13 +50,22 @@ let session: OnlineSession | undefined
 function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolean }) {
   const [showGraphicsWarning, setShowGraphicsWarning] = useState(limitedGraphics)
   const buildUpdate = useBuildUpdate()
-  const [p, set] = useState(initial),
+  const [p, set] = useState(
+      invite && rules[initial.mode].players === 1
+        ? { ...initial, mode: 'zombies' as const, map: defaultZombieMap }
+        : initial,
+    ),
     [page, show] = useState(invite ? 'Social' : 'Play'),
     [error, warn] = useState(''),
     [status, statusChange] = useState('Local play'),
     [code, enter] = useState(invite),
     [room, update] = useState<Room>(),
-    [game, start] = useState<{ match?: Match; slot: number; devRange?: boolean }>(),
+    [game, start] = useState<{
+      match?: Match
+      survival?: SurvivalState
+      slot: number
+      devRange?: boolean
+    }>(),
     [result, finish] = useState<Result>(),
     [pop, open] = useState<Popup>(''),
     [muted, mute] = useState(false),
@@ -78,6 +90,8 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
   const gamepad = useGamepadStatus(p.gamepadPrompts)
   const navTabs = ['Play', 'Discover', 'Locker', 'Career'] as const
   function go(s: string) {
+    // Parties only run room modes.
+    if (s === 'Social' && rules[p.mode].players === 1) patch({ mode: 'zombies', map: defaultZombieMap })
     if (s === 'Discover' && page !== 'Discover') returnTo(page === 'Social' ? 'Social' : 'Play')
     open('')
     show(pages.has(s) ? s : 'Play')
@@ -146,13 +160,14 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
     },
   ) {
     leave()
+    const solo = rules[override?.mode ?? p.mode].players === 1
     session = connect(
       {
         kind,
         code: override?.code ?? code,
         name: (override?.name ?? p.name) || 'Commander',
-        mode: override?.mode ?? p.mode,
-        map: override?.map ?? p.map,
+        mode: solo ? 'zombies' : (override?.mode ?? p.mode),
+        map: solo ? defaultZombieMap : (override?.map ?? p.map),
         character: override?.character ?? p.character,
       },
       {
@@ -166,6 +181,20 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
           start({ match, slot })
         },
         end: complete,
+        survivalStart: (survival, slot) => {
+          finish(undefined)
+          start({ survival, slot })
+        },
+        survivalEnd: (survival, slot) => {
+          const r = survivalResult(survival, Date.now(), true, slot)
+          set((old) => award(old, r))
+          start(undefined)
+          finish(r)
+          show('Results')
+          sound.track = 'Play'
+          sound.finish(r.win)
+          stage.emote(r.win ? 'talk_2' : 'death')
+        },
         cancel: () => {
           start(undefined)
           go('Social')
@@ -365,6 +394,28 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
       })
     },
   }
+  if (game && !game.match && !game.devRange && (game.survival || p.mode === 'survival'))
+    return (
+      <>
+        <Survival
+          p={p}
+          patch={patch}
+          stage={stage}
+          sound={sound}
+          online={game.survival ? session : undefined}
+          leader={room?.self === room?.leader}
+          initial={game.survival}
+          slot={game.slot}
+          members={room?.players}
+          record={(r) => set((old) => award(old, r))}
+          exit={() => {
+            leave()
+            go('Play')
+          }}
+        />
+        <MobileGuard />
+      </>
+    )
   if (game)
     return (
       <>
@@ -442,7 +493,13 @@ function App({ stage, limitedGraphics }: { stage: Stage; limitedGraphics: boolea
               </div>
               <div className="results-stats">
                 <div>
-                  <span>{result.mode === 'duel' ? 'Score' : 'Round'}</span>
+                  <span>
+                    {result.mode === 'survival'
+                      ? 'Squad Kills'
+                      : result.mode === 'duel'
+                        ? 'Score'
+                        : 'Round'}
+                  </span>
                   <b>{result.score}</b>
                 </div>
                 <div>

@@ -21,11 +21,6 @@ import {
 } from '../../../../packages/engine/gamepad'
 import { type Profile, quests } from '../../../../packages/progression'
 import { type Mode, rules } from '../../../../packages/simulation/types'
-import {
-  resolveWeaponVariant,
-  weaponClasses,
-  weaponVariantsFor,
-} from '../../../../packages/viewmodel/catalog'
 import type { GamepadStatus } from '../gamepad/useGamepad'
 import { GraphicsSettings } from './GraphicsSettings'
 import { MenuHeading } from './MenuHeading'
@@ -35,10 +30,13 @@ export { rosterUnitCode } from './locker-data'
 export const titles: Record<Mode, string> = {
   zombies: 'Survive the waves. Hold interact to repair barriers, unlock doors and buy upgrades.',
   duel: `Win ${rules.duel.target} rounds on Reclamation Overpass. Both players get the same weapon each round.`,
+  survival:
+    'Outlast the raptures for ten minutes. You steer and your weapons fire on their own. Collect cores to level up, then beat the Blacksmith.',
 }
 export const legacyModeNames: Record<string, string> = {
   zombies: rules.zombies.name,
   duel: rules.duel.name,
+  survival: rules.survival.name,
   cube_chase: 'Cube Chase',
   skirmish: '3v3 Skirmish',
   ffa: 'Free-for-All',
@@ -48,8 +46,7 @@ export const legacyModeNames: Record<string, string> = {
   royale: 'Wings of Victory',
 }
 export const modeLabel = (mode: string) => legacyModeNames[mode] ?? mode
-export const modes: Mode[] = ['zombies', 'duel']
-const activeModes: Mode[] = ['zombies', 'duel']
+export const modes: Mode[] = ['zombies', 'duel', 'survival']
 export function Art({ mode = 'zombies', children }: { mode?: Mode; children?: ReactNode }) {
   return <div className={'art art-' + mode}>{children}</div>
 }
@@ -87,6 +84,8 @@ export function Options({ p, patch }: MenuProps) {
 }
 export function Discover(props: MenuProps & { destination: string }) {
   const { p, patch, play, go } = props
+  // A party picks from room modes only.
+  const activeModes = props.destination === 'Social' ? modes.filter((m) => rules[m].players > 1) : modes
   const [q, search] = useState(''),
     [tab, filter] = useState('All games'),
     [detail, show] = useState(false)
@@ -98,9 +97,9 @@ export function Discover(props: MenuProps & { destination: string }) {
     Recent: recent,
     Favorites: activeModes.filter((m) => p.stars.includes(m)),
     Solo: activeModes,
-    Multiplayer: activeModes,
-    Cooperative: ['zombies'],
-    Survival: ['zombies'],
+    Multiplayer: activeModes.filter((m) => rules[m].players > 1),
+    Cooperative: ['zombies', 'survival'],
+    Survival: activeModes.filter((m) => m !== 'duel'),
   }
   const best = p.history.filter((h) => h.mode === p.mode).map((h) => h.score)
   const list = groups[tab].filter((m) => rules[m].name.toLowerCase().includes(q.toLowerCase()))
@@ -120,12 +119,16 @@ export function Discover(props: MenuProps & { destination: string }) {
               <strong>{rules[m].name}</strong>
             </Art>
             <span className="mode-slots">
-              <Users /> {rules[m].players} slots
+              <Users /> {rules[m].players === 1 ? 'Solo' : rules[m].players + ' slots'}
               {m === 'duel' && <span className="experimental">Experimental</span>}
               {p.stars.includes(m) && <Heart fill="#ff5799" />}
             </span>
             <span className="mode-caption">
-              {m === 'duel' ? 'First to ' + rules.duel.target + ' wins' : 'Endless survival'}
+              {m === 'duel'
+                ? 'First to ' + rules.duel.target + ' wins'
+                : m === 'survival'
+                  ? 'Survive ten minutes'
+                  : 'Endless survival'}
               <ChevronRight />
             </span>
           </button>
@@ -171,16 +174,20 @@ export function Discover(props: MenuProps & { destination: string }) {
             </Art>
             <p>{titles[p.mode]}</p>
             <p>
-              <Users /> {rules[p.mode].players} player slots •{' '}
-              {rules[p.mode].seconds
-                ? Math.ceil(rules[p.mode].seconds / 60) + ' min timer'
-                : 'Endless waves'}{' '}
+              <Users /> {rules[p.mode].players === 1 ? 'Solo' : rules[p.mode].players + ' player slots'}{' '}
+              •{' '}
+              {p.mode === 'survival' && p.map === 1
+                ? 'Endless waves'
+                : rules[p.mode].seconds
+                  ? Math.ceil(rules[p.mode].seconds / 60) + ' min timer'
+                  : 'Endless waves'}{' '}
               {best.length > 0 && ' • Best ' + Math.max(...best)}
             </p>
             <Options {...props} />
             <p>
-              Move with WASD, aim with the pointer and hold to fire. Use touch sticks or a gamepad on
-              supported devices.
+              {p.mode === 'survival'
+                ? 'Move with WASD or the arrow keys, drag anywhere on a touchscreen, or use a gamepad stick.'
+                : 'Move with WASD, aim with the pointer and hold to fire. Use touch sticks or a gamepad on supported devices.'}
             </p>
             <div className="row">
               <button onClick={() => show(false)}>Back</button>
@@ -354,7 +361,7 @@ export function Settings({
   openHudEditor,
   gamepad,
 }: MenuProps & { openHudEditor?: () => void; gamepad?: GamepadStatus }) {
-  const sections = ['Graphics', 'General', 'Weapons', 'Controller', 'Controls'] as const
+  const sections = ['Graphics', 'General', 'Controller', 'Controls'] as const
   const [section, selectSection] = useState<(typeof sections)[number]>('Graphics')
   const [key, set] = useState<keyof Profile['bindings']>()
   const padFamily = gamepad?.family ?? (p.gamepadPrompts === 'auto' ? 'xbox' : p.gamepadPrompts)
@@ -409,31 +416,6 @@ export function Settings({
               />
               {p.fov}°
             </label>
-          </>
-        )}
-        {section === 'Weapons' && (
-          <>
-            {weaponClasses.map((weapon) => {
-              const current = resolveWeaponVariant(weapon, p.weaponSkins)
-              return (
-                <div className="line" key={weapon}>
-                  {weapon}
-                  <select
-                    aria-label={`${weapon} weapon model`}
-                    value={current.id}
-                    onChange={(e) =>
-                      patch({ weaponSkins: { ...p.weaponSkins, [weapon]: e.target.value } })
-                    }
-                  >
-                    {weaponVariantsFor(weapon).map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )
-            })}
           </>
         )}
         {section === 'Controller' && (

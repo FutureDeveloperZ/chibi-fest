@@ -2,18 +2,22 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import {
   createEquippedItem,
   isNativeWeaponMatch,
   WeaponPropCache,
 } from '../packages/characters/equipment'
 import { type Character, isDefaultWeaponMesh, loadCharacter } from '../packages/characters/index'
+import { rifleElevation } from '../packages/characters/rifle-pose'
 import { bindSharedSkeleton } from '../packages/characters/shared-skeleton'
 import { isMassProducedVariant, withZombieShuffle } from '../packages/characters/zombie-shuffle'
 import { FieldActors } from '../packages/engine/field-actors'
 import { createMatch } from '../packages/simulation/index'
+import { equip } from '../packages/simulation/roster'
 import type { Weapon } from '../packages/simulation/types'
 import { massProduced } from '../packages/simulation/zombies'
+import { defaultWeaponSkins, weaponClasses } from '../packages/viewmodel/catalog'
 
 function makeWeaponScene(name: string) {
   const g = new T.Group()
@@ -772,6 +776,36 @@ test('a running pistol grip follows the palm, recoils and swings the free arm op
   assert.equal(mount.parent, null)
 })
 
+test('dual pistols mount one gun in each hand and release the pair on a swap', async (t) => {
+  const actor = await loadTestActor(t, 'c010_00')
+  const cache = new WeaponPropCache(async (w) => makeWeaponScene(w).group)
+  const eq = createEquippedItem(actor, cache)
+  t.after(() => {
+    eq.dispose()
+    cache.dispose()
+  })
+  eq.sync({ weapon: 'HG', variantId: 'hg_quency' })
+  await new Promise((r) => setTimeout(r, 10))
+  actor.play('run')
+  const at = (node: T.Object3D) => node.getWorldPosition(new T.Vector3())
+  for (let i = 0; i < 40; i++) {
+    const age = (i % 15) / 60
+    actor.update(1 / 60, age, 0, undefined, 'hg_quency')
+    eq.update(age)
+    actor.root.updateMatrixWorld(true)
+    const right = actor.root.getObjectByName('weapon_spine_mount')!
+    const left = actor.root.getObjectByName('weapon_offhand_mount')!
+    assert.ok(at(right).distanceTo(at(actor.sharedSkeleton.rightHand!.node)) < 0.32)
+    assert.ok(at(left).distanceTo(at(actor.sharedSkeleton.leftHand!.node)) < 0.32)
+    assert.ok(at(left).x - at(right).x > 0.2)
+  }
+  eq.sync({ weapon: 'SG', variantId: 'sg_neon' })
+  await new Promise((r) => setTimeout(r, 10))
+  assert.equal(eq.mountedWeapon, 'SG')
+  assert.equal(actor.root.getObjectByName('weapon_offhand_mount'), undefined)
+  assert.equal(cache.users('HG', 'hg_quency'), 0)
+})
+
 test('survivor gaze stays down the firing line throughout moving and standing bursts', async (t) => {
   const actor = await loadTestActor(t, 'c010_00')
   const actors = new FieldActors(new T.Scene())
@@ -803,23 +837,66 @@ test('survivor gaze stays down the firing line throughout moving and standing bu
   assert.ok(head.quaternion.angleTo(reference.sharedSkeleton.head!.node.quaternion) < 0.001)
 })
 
+test('match survivors only ever hold custom NIKKE weapons, even with no saved skins', async (t) => {
+  const requested: string[] = []
+  let fail = false
+  t.mock.method(GLTFLoader.prototype, 'loadAsync', async (url: string) => {
+    requested.push(url)
+    if (fail) throw Error('offline')
+    return { scene: makeWeaponScene('gun').group }
+  })
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const p = createMatch().players[0]
+  for (const skins of [undefined, { AR: 'classic_ar', SMG: 'smg_signal' }]) {
+    for (const weapon of weaponClasses) {
+      // Rapi's own model carries the original rifle, so it must stay hidden throughout.
+      const { actor } = makeFakeCharacter('c010_00')
+      const actors = new FieldActors(new T.Scene())
+      actors.setWeaponSkins(skins)
+      equip(p, weapon)
+      requested.length = 0
+      actors.syncEquipment(p, actor, true)
+      const item = actors.getEquipment(p.id)!
+      assert.equal(item.defaultHidden, true, weapon + ' while loading')
+      await settle()
+      assert.equal(item.mountedWeapon, weapon)
+      assert.deepEqual(requested, [`/viewmodel/custom/${defaultWeaponSkins[weapon]}.glb`])
+      actors.syncEquipment(p, actor, false)
+      assert.equal(item.defaultHidden, true, weapon + ' during an emote')
+      actors.dispose()
+    }
+  }
+  fail = true
+  const { actor } = makeFakeCharacter('c010_00')
+  const actors = new FieldActors(new T.Scene())
+  t.after(() => actors.dispose())
+  actors.syncEquipment(p, actor, true)
+  await settle()
+  assert.equal(actors.getEquipment(p.id)!.mountedWeapon, null)
+  assert.equal(actors.getEquipment(p.id)!.defaultHidden, true, 'after a failed load')
+})
+
 test('AR firing preserves the running gait, supports the barrel and follows aim through recoil', async (t) => {
   const actor = await loadTestActor(t, 'c010_00')
   const reference = await loadCharacter(actor.id)
-  const actors = new FieldActors(new T.Scene())
+  const item = createEquippedItem(actor, new WeaponPropCache(async () => new T.Group()))
   const p = createMatch().players[0]
-  Object.assign(p, { weapon: 'AR', vz: 5.6, pitch: 0.24 })
+  p.pitch = 0.24
   t.after(() => {
-    actors.dispose()
+    item.dispose()
     reference.dispose()
   })
-  t.mock.method(WeaponPropCache.prototype, 'acquire', async () => ({
-    scene: new T.Group(),
-    release() {},
-  }))
-  actors.syncEquipment(p, actor, true)
-  await Promise.resolve()
-  const item = actors.getEquipment(p.id)!
+  // The hand-anchored rifle hold, without a weapon-owned pose.
+  const sync = () => item.sync({ weapon: 'AR', keepNativeIfMatch: false })
+  let age = 1
+  const animate = (clip: string) => {
+    const pitch = rifleElevation(age, p.pitch, p.ads, actor.root.scale)
+    actor.play(clip)
+    actor.update(1 / 60, Infinity, p.pitch, pitch)
+    item.update(age, p.pitch, pitch)
+  }
+  sync()
+  await new Promise((resolve) => setImmediate(resolve))
   assert.equal(item.mountedWeapon, 'AR')
   const mount = actor.root.getObjectByName('equipped_weapon_mount')!
   actor.root.rotation.y = 1.1
@@ -828,9 +905,9 @@ test('AR firing preserves the running gait, supports the barrel and follows aim 
   const forward = new T.Vector3()
   const muzzle = new T.Vector3()
   for (let i = 0; i < 90; i++) {
-    p.cooldown = i >= 15 && i < 48 ? (11 - ((i - 15) % 11)) / 60 : 0
-    actors.syncEquipment(p, actor, true)
-    actors.animate(p, actor, 1 / 60, false, false)
+    age = i >= 15 && i < 48 && (i - 15) % 11 === 0 ? 0 : age + 1 / 60
+    sync()
+    animate('run')
     reference.play('run')
     reference.update(1 / 60)
     assert.ok(
@@ -857,14 +934,14 @@ test('AR firing preserves the running gait, supports the barrel and follows aim 
     if (i === 89) assert.ok(forward.y < -0.3)
   }
   p.ads = true
-  p.vz = 0
-  actors.animate(p, actor, 1 / 60, false, false)
+  age += 1 / 60
+  animate('idle')
   assert.ok(
     Math.abs(forward.set(0, 0, -1).applyQuaternion(mount.quaternion).y - Math.sin(p.pitch)) < 1e-5,
   )
   actor.play('talk_idle')
   reference.play('talk_idle')
-  actors.animate(p, actor, 0.5, false, true)
+  actor.update(0.5)
   reference.update(0.5)
   for (const key of ['leftHand', 'rightHand', 'chest', 'head'] as const)
     assert.ok(
@@ -981,5 +1058,62 @@ test('floor grounding ignores weapon meshes, far props (>10u), merged-skin parke
       footY > 0.01 && footY < 0.18,
       `${actor.id} talk_idle foot should touch the floor without sinking, got ${footY.toFixed(3)}`,
     )
+  }
+})
+
+test('survival-style running shots hold upper-body aim across slow cadences without breaking the run stride', async (t) => {
+  const actor = await loadTestActor(t, 'c222_00')
+  const reference = await loadCharacter(actor.id)
+  t.after(() => reference.dispose())
+  actor.play('run')
+  reference.play('run')
+  const dt = 1 / 60
+  const hold = 0.78
+  for (let frame = 0; frame < 90; frame++) {
+    const age = frame < 48 ? frame * dt : 0.48 + (frame - 48) * dt
+    actor.update(dt, age, 0, undefined, undefined, hold)
+    reference.update(dt)
+    assert.equal(actor.currentClip(), 'run')
+    for (const key of ['leftFoot', 'rightFoot'] as const) {
+      const foot = actor.sharedSkeleton[key]!.node.getWorldPosition(new T.Vector3())
+      const expected = reference.sharedSkeleton[key]!.node.getWorldPosition(new T.Vector3())
+      assert.ok(foot.distanceTo(expected) < 1e-5, `frame ${frame} ${key} deviated`)
+    }
+    const chest = actor.sharedSkeleton.chest!.node.getWorldPosition(new T.Vector3())
+    const baseline = reference.sharedSkeleton.chest!.node.getWorldPosition(new T.Vector3())
+    // At 0.50s (well past the legacy 0.24s cutoff), upper body still holds the shot pose.
+    if (frame === 30) assert.ok(chest.distanceTo(baseline) > 0.02, 'upper body held at 0.50s')
+    // Past hold + 0.22s release window, upper body restores cleanly to pure run.
+    if (frame === 89) assert.ok(chest.distanceTo(baseline) < 1e-5, 'upper body released cleanly')
+  }
+})
+
+test('movingShot animates detached weapon rigs like Cinderella Glass Slippers while running', async (t) => {
+  const actor = await loadTestActor(t, 'c511_00')
+  const reference = await loadCharacter(actor.id)
+  t.after(() => reference.dispose())
+  actor.play('run')
+  reference.play('run')
+  const pod = actor.rig.getObjectByName('Dummy_wp_root001')
+  const refPod = reference.rig.getObjectByName('Dummy_wp_root001')
+  assert.ok(pod && refPod, 'Cinderella has detached Glass Slipper pod root')
+  if (!pod || !refPod) throw Error('Missing Cinderella Glass Slipper pod root')
+  const dt = 1 / 60
+  const pos = new T.Vector3()
+  const refPos = new T.Vector3()
+  for (let frame = 0; frame < 75; frame++) {
+    const age = frame < 30 ? frame * dt : 0.8 + (frame - 30) * dt
+    actor.update(dt, age, 0, undefined, undefined, 0.6)
+    reference.update(dt)
+    if (frame === 12) {
+      pod.getWorldPosition(pos)
+      refPod.getWorldPosition(refPos)
+      assert.ok(pos.distanceTo(refPos) > 0.05, 'detached Glass Slipper pod animated during running shot')
+    }
+    if (frame === 74) {
+      pod.getWorldPosition(pos)
+      refPod.getWorldPosition(refPos)
+      assert.ok(pos.distanceTo(refPos) < 1e-4, 'detached Glass Slipper pod restored after firing')
+    }
   }
 })

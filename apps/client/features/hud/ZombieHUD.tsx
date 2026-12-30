@@ -25,10 +25,19 @@ import { duelWeaponNames } from '../../../../packages/simulation/duel'
 import { powerName } from '../../../../packages/simulation/kino'
 import { devicePrompt } from '../../../../packages/simulation/kino-actions'
 import { riding } from '../../../../packages/simulation/lift'
+import { boxPrompt } from '../../../../packages/simulation/mystery-box'
 import { rescue, reviveTarget, reviveTime } from '../../../../packages/simulation/revive'
 import { maxUpgradeTier, reloadTime, upgradeLevel } from '../../../../packages/simulation/roster'
-import { type Match, type Player, rules, type Station } from '../../../../packages/simulation/types'
+import {
+  type Match,
+  type Player,
+  rules,
+  type Station,
+  type Weapon,
+} from '../../../../packages/simulation/types'
+import { weapons } from '../../../../packages/simulation/weapons'
 import { nearStation, stationCost, waveSize } from '../../../../packages/simulation/zombies'
+import { resolveWeaponVariant, type WeaponSkins } from '../../../../packages/viewmodel/catalog'
 import { getChar } from '../lobby/menu'
 import { bearing, location, Radar } from './TacticalMap'
 import '@fontsource/barlow-condensed/latin-600.css'
@@ -47,6 +56,7 @@ type HUDProps = {
   pause: () => void
   onInteract?: (active: boolean) => void
   layout?: HudLayout
+  weaponSkins?: Partial<WeaponSkins>
 }
 const emblems: Record<string, [LucideIcon, string]> = {
   'Quick Revive': [HeartPulse, '#22a9e1'],
@@ -495,8 +505,20 @@ function Effects({ s, me, layout }: Pick<HUDProps, 's' | 'me' | 'layout'>) {
 }
 
 type Instruction = { label: string; locked?: boolean; cost?: number; hold?: boolean; bonus?: number }
-function instruction(s: Match, p: Player, q: Station): Instruction | undefined {
+function instruction(
+  s: Match,
+  p: Player,
+  q: Station,
+  weaponSkins?: Partial<WeaponSkins>,
+): Instruction | undefined {
   const cost = stationCost(p, q)
+  if (q.device === 'box') {
+    const { label, locked } = boxPrompt(q, p, s.tick)
+    if (locked) return { label, locked }
+    return q.roll
+      ? { label: 'Take ' + resolveWeaponVariant(q.roll.weapon, weaponSkins).name }
+      : { label, cost }
+  }
   if (isCoin(s)) {
     const hint = coinPrompt(s, q)
     if (hint && q.kind !== 'bench') return { ...hint, cost: hint.locked ? 0 : cost }
@@ -525,7 +547,10 @@ function instruction(s: Match, p: Player, q: Station): Instruction | undefined {
     }
     default: {
       const owned = [p.weapon, p.holster?.weapon, p.third?.weapon].includes(q.kind)
-      return { label: 'Buy ' + (q.name ?? q.kind) + (owned ? ' ammo' : ''), cost }
+      const label = Object.hasOwn(weapons, q.kind)
+        ? resolveWeaponVariant(q.kind as Weapon, weaponSkins).name
+        : (q.name ?? q.kind)
+      return { label: 'Buy ' + label + (owned ? ' ammo' : ''), cost }
     }
   }
 }
@@ -536,13 +561,14 @@ function Prompt({
   interactKey,
   onInteract,
   layout,
-}: Pick<HUDProps, 's' | 'me' | 'interactKey' | 'onInteract' | 'layout'>) {
+  weaponSkins,
+}: Pick<HUDProps, 's' | 'me' | 'interactKey' | 'onInteract' | 'layout' | 'weaponSkins'>) {
   if (me.hp <= 0 || me.downed) return null
   const target = reviveTarget(s, me)
   const q = target ? undefined : nearStation(s, me)
   const action: Instruction | undefined = target
     ? { label: 'Revive ' + getChar(target.character).name.split(' - ')[0], hold: true }
-    : q && instruction(s, me, q)
+    : q && instruction(s, me, q, weaponSkins)
   if (!action) return null
   const progress = target && me.reviveTarget === target.id ? me.reviveTicks / reviveTime(me) : 0
   const { label, locked, cost = 0, hold, bonus } = action

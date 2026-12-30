@@ -9,7 +9,7 @@ export interface Rig {
   readonly fp: boolean
   yaw: number
   pitch: number
-  look(dx: number, dy: number, ads: boolean): void
+  look(dx: number, dy: number): void
   command(value: Input): Input
   place(camera: T.PerspectiveCamera, p: Player, dt: number, shake: number, watching: boolean): void
 }
@@ -20,13 +20,16 @@ export class FirstPersonRig implements Rig {
   pitch = 0
   private gait = 0
   private aim = 0
+  private zoom = 1
   private sprint = 0
   private initial = true
   private crouch = 0
   private stride = 0
   constructor(private prefs: Profile) {}
-  look(dx: number, dy: number, ads: boolean) {
-    const k = this.prefs.sensitivity * (ads ? 0.55 : 1)
+  look(dx: number, dy: number) {
+    // Slow with the live magnification so a target crosses the lens at the same pace at any zoom.
+    // Reads the optic, not the button: holding aim through a reload keeps hipfire speed.
+    const k = this.prefs.sensitivity * T.MathUtils.lerp(1, Math.min(1, 1.1 / this.zoom), this.aim)
     this.yaw += dx * k
     this.pitch = T.MathUtils.clamp(this.pitch + (this.prefs.invert ? dy : -dy) * k, -1.4, 1.4)
   }
@@ -53,14 +56,15 @@ export class FirstPersonRig implements Rig {
     const eye = p.deck + p.jumpHeight + (p.downed ? rescue.eye : 1.42 - this.crouch)
     c.position.set(p.x, eye + bob, p.z)
     c.rotation.set(pitch, -yaw, shake * 0.045, 'YXZ')
-    // True optical magnification on ADS (2x for sights/scopes, 1.25x for braced sightless weapons).
-    const variant = resolveWeaponVariant(p.weapon, this.prefs.weaponSkins)
-    const zoom = Math.max(1, variant.zoom)
-    const zoomedFov = (2 * Math.atan(Math.tan((this.prefs.fov * Math.PI) / 360) / zoom) * 180) / Math.PI
+    // True optical magnification: the catalog zoom divides the hipfire view tangent.
+    // Field.draw rebuilds the projection matrix after every place call.
+    if (p.ads) this.zoom = Math.max(1, resolveWeaponVariant(p.weapon, this.prefs.weaponSkins).zoom)
+    const tangent = Math.tan((this.prefs.fov * Math.PI) / 360)
+    const zoomedFov = (Math.atan(tangent / this.zoom) * 360) / Math.PI
     c.fov =
       this.prefs.fov +
       (zoomedFov - this.prefs.fov) * this.aim +
-      (this.prefs.motion ? 7 * this.sprint : 0)
+      (this.prefs.motion ? 7 * this.sprint * (1 - this.aim) : 0)
   }
 }
 

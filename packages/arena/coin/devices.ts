@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { footprint } from '../../simulation/coin'
+import { boxLid } from '../../simulation/mystery-box'
 import type { Match, Station } from '../../simulation/types'
 import { faces, nearby } from './doors'
 import { Ink } from './ink'
@@ -166,9 +167,7 @@ export function machines(k: Kit, s: Match) {
       lid.position.set(q.x - 0.41 * q.normal!.x, y + 0.869, q.z - 0.41 * q.normal!.z)
       change.push((match, t, eye) => {
         lid.visible = nearby(q, eye)
-        const age = match.tick - (match.stations[i].openedAt ?? -600)
-        lid.rotation.x =
-          -1.41 * T.MathUtils.smoothstep(age, 0, 16) * (1 - T.MathUtils.smoothstep(age, 75, 112))
+        lid.rotation.x = -1.41 * boxLid(match.stations[i], match.tick)
       })
     } else if (q.device === 'encore' || q.kind === 'bench') {
       const finale = q.device === 'encore',

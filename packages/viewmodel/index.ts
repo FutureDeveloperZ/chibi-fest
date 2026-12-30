@@ -2,10 +2,12 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Player, Weapon } from '../simulation/types'
 import { gunBash, weapons } from '../simulation/weapons'
-import { resolveWeaponVariant, type WeaponSkins, type WeaponVariant } from './catalog'
+import { BladeView } from './blade'
+import { resolveWeaponVariant, viewScale, type WeaponSkins, type WeaponVariant } from './catalog'
 
 export * from './catalog'
 
+/** Characters whose own rig already carries the class weapon. */
 export const artwork: Record<Weapon, string> = {
   HG: 'c071_00',
   AR: 'c010_00',
@@ -14,6 +16,7 @@ export const artwork: Record<Weapon, string> = {
   SR: 'c020_00',
   SMG: 'c022_00',
   MG: 'c072_00',
+  BLADE: 'c472_00',
 }
 
 function free(model: T.Object3D) {
@@ -36,6 +39,19 @@ const flashScale: Record<Weapon, number> = {
   MG: 1.32,
   SR: 1.35,
   RL: 1.25,
+  BLADE: 0,
+}
+
+/** Reload motion per class: how far the gun sinks and tips, and how many hand beats it takes. */
+const reloads: Record<Weapon, { drop: number; pitch: number; roll: number; beats: number }> = {
+  HG: { drop: 0.11, pitch: 0.38, roll: 0.5, beats: 1 },
+  SMG: { drop: 0.1, pitch: 0.26, roll: 0.72, beats: 2 },
+  AR: { drop: 0.15, pitch: 0.29, roll: 0.89, beats: 2 },
+  SG: { drop: 0.1, pitch: 0.18, roll: 1.05, beats: 4 },
+  MG: { drop: 0.17, pitch: 0.14, roll: 0.45, beats: 3 },
+  SR: { drop: 0.13, pitch: 0.2, roll: 0.62, beats: 2 },
+  RL: { drop: 0.14, pitch: 0.36, roll: 0.3, beats: 1 },
+  BLADE: { drop: 0.06, pitch: 0.12, roll: 0.35, beats: 2 },
 }
 
 function glint() {
@@ -81,6 +97,7 @@ export class Viewmodel {
   private camera = new T.PerspectiveCamera(51, 16 / 9, 0.02, 4)
   private pivot = new T.Group()
   private flash = glint()
+  private blade = new BladeView()
   private loader = new GLTFLoader()
   private assets = new Map<string, T.Group>()
   private pending = new Map<string, Promise<void>>()
@@ -112,7 +129,7 @@ export class Viewmodel {
   private tinted?: number
   constructor() {
     this.scene.add(this.pivot)
-    this.pivot.add(this.flash)
+    this.pivot.add(this.flash, this.blade.group)
     this.flash.visible = false
   }
   setSkins(skins?: Partial<WeaponSkins>) {
@@ -125,7 +142,8 @@ export class Viewmodel {
     this.activeVariant = variant
     this.tinted = undefined
     if (cached) {
-      this.pivot.add(cached)
+      if (variant.weapon === 'BLADE') this.blade.hold(cached, viewScale(variant))
+      else this.pivot.add(cached)
       this.ease = 1
       return
     }
@@ -144,7 +162,7 @@ export class Viewmodel {
           return
         }
 
-        if (key === 'HG') scene.scale.setScalar(0.64)
+        scene.scale.setScalar(viewScale(variant))
         this.assets.set(variant.id, scene)
         if (this.current === variant.id) this.show(variant)
       })
@@ -156,6 +174,7 @@ export class Viewmodel {
   triggerShot(weapon: Weapon, _upgraded: number, motion: boolean, reducedFlashes = false) {
     this.impulse = motion ? weapons[weapon].flash.kick : 0
     this.flashAge = 0
+    if (weapon === 'BLADE') this.blade.swing()
     this.flashHold = weapon === 'SR' ? 0.025 : 0.03
     this.flashFade = weapon === 'SR' ? 0.04 : 0.05
     this.flashPeak = reducedFlashes ? 0.12 : motion ? 1 : 0.32
@@ -191,6 +210,7 @@ export class Viewmodel {
     if (autoFlash && (p.cooldown > this.lastCooldown + 0.001 || p.ammo < this.lastAmmo)) {
       this.triggerShot(p.weapon, p.upgraded, motion, reducedFlashes)
     }
+    this.blade.update(t, p.weapon === 'BLADE', motion, reducedFlashes)
     const sparkle =
       this.flashAge < this.flashHold
         ? this.flashPeak
@@ -201,6 +221,10 @@ export class Viewmodel {
     this.lastAmmo = p.ammo
     this.duration = p.reload ? Math.max(this.duration, p.reload) : 0
     const refresh = this.duration ? Math.sin((Math.PI * p.reload) / this.duration) : 0
+    const style = reloads[p.weapon]
+    // Magazine, shell or bolt beats inside the raised middle of the reload.
+    const insert = this.duration ? T.MathUtils.clamp((0.8 - p.reload / this.duration) / 0.6, 0, 1) : 0
+    const beat = motion ? Math.sin(Math.PI * style.beats * insert) ** 2 : 0
     const f = 1 - this.focus
     const brace = variant.adsMode === 'brace'
     const s = motion ? this.sprint * f : 0
@@ -208,7 +232,7 @@ export class Viewmodel {
     const sway = swing * 0.018 * Math.sin(this.cycle)
     const breathing =
       motion && bob ? 0.005 * Math.sin(this.time * 2.2) + 0.013 * swing * Math.cos(2 * this.cycle) : 0
-    const scale = p.weapon === 'HG' ? 0.64 : 1
+    const scale = viewScale(variant)
     if (brace) {
       // Sightless heavy weapons pull into a tight side-brace instead of blocking center screen.
       this.x = 0.21 - 0.065 * this.focus - 0.065 * s + sway * (1 - 0.7 * this.focus) + 0.08 * refresh
@@ -221,7 +245,7 @@ export class Viewmodel {
     }
     const crop =
       p.weapon === 'SMG'
-        ? 0.13
+        ? 0.03
         : p.weapon === 'SR'
           ? 0.045
           : p.weapon === 'RL'
@@ -236,22 +260,35 @@ export class Viewmodel {
       breathing -
       0.075 * s -
       0.26 * this.ease -
-      (motion ? 0.15 : 0.045) * refresh +
+      (motion ? style.drop : 0.045) * refresh +
+      0.022 * beat +
       0.009 * this.impulse
     const hipZ = -0.69 + 0.045 * this.impulse - 0.04 * s - 0.1 * this.ease - 0.12 * refresh
+    // Scaling the sight distance with the model keeps each tuned sight picture unchanged.
+    const adsDistance = (variant.adsZ * scale) / (p.weapon === 'HG' ? 0.64 : 1)
     const adsY = brace
       ? hipY + 0.032 + 0.006 * this.impulse
       : -variant.sightY * scale + 0.006 * this.impulse
-    const adsZ = brace ? hipZ + 0.055 + 0.032 * this.impulse : variant.adsZ + 0.032 * this.impulse
+    const adsZ = brace ? hipZ + 0.055 + 0.032 * this.impulse : adsDistance + 0.032 * this.impulse
     this.pivot.position.y = hipY + (adsY - hipY) * this.focus
     this.pivot.position.z = hipZ + (adsZ - hipZ) * this.focus
     const rotBlend = brace ? 1 - 0.65 * this.focus : f
     this.pivot.rotation.set(
-      (0.025 + 0.072 * this.impulse - 0.15 * s - 0.32 * this.ease + (motion ? 0.29 : 0) * refresh) *
+      (0.025 +
+        0.072 * this.impulse -
+        0.15 * s -
+        0.32 * this.ease +
+        (motion ? style.pitch : 0) * refresh) *
         rotBlend +
         0.042 * this.impulse * this.focus,
       0,
-      (-0.02 * rotBlend + 0.18 * s - 0.47 * this.ease - (motion ? 0.89 : 0) * refresh + sway) * rotBlend,
+      (-0.02 * rotBlend +
+        0.18 * s -
+        0.47 * this.ease -
+        (motion ? style.roll : 0) * refresh -
+        0.06 * beat +
+        sway) *
+        rotBlend,
     )
     if (p.bash > 0) {
       const progress = 1 - p.bash / gunBash.recovery
@@ -262,9 +299,8 @@ export class Viewmodel {
       this.pivot.position.y += 0.085 * strike
       this.pivot.rotation.z -= 0.54 * strike
     }
-    this.flash.visible = sparkle > 0
-    if (p.weapon === 'HG') this.flash.position.set(0, 0.085, -0.33)
-    else this.flash.position.set(0, 0.076, -0.51)
+    this.flash.visible = sparkle > 0 && p.weapon !== 'BLADE'
+    this.flash.position.set(variant.muzzle[0] * scale, variant.muzzle[1] * scale, -0.51 * scale)
     this.flash.rotation.z = this.flashRoll
     this.flash.scale.setScalar((0.55 + 0.65 * sparkle) * flashScale[p.weapon] * this.flashJitter)
     this.flash.material.opacity = sparkle
@@ -316,6 +352,7 @@ export class Viewmodel {
     this.disposed = true
     for (const model of this.assets.values()) free(model)
     free(this.flash)
+    this.blade.dispose()
     this.assets.clear()
     this.pivot.clear()
     this.scene.clear()

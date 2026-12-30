@@ -1,6 +1,8 @@
+import type { Survival, SurvivalEvent } from '../simulation/survival'
 import type { Input, Match } from '../simulation/types'
 import { Playback } from './playback'
 import { applyFrame, type MatchEmote, type Message, type RequestRoom, type Room } from './protocol'
+import { applySurvivalFrame, hydrateSurvival } from './survival-protocol'
 
 export type { RequestRoom, Room } from './protocol'
 
@@ -16,14 +18,19 @@ export interface OnlineSession {
   emote(id: string | null): void
   emotes(): readonly MatchEmote[]
   input(input: Input): void
+  pickUpgrade(index: number): void
   /** Sample once each render frame. Events are consumed by this call. */
   sample(): Match | null
+  /** Sample once each render frame for Co-Op Rapture Survival. Events are consumed by this call. */
+  sampleSurvival(): Survival | null
 }
 interface Callbacks {
   room(room: Room): void
   status(message: string): void
   start(match: Match, slot: number): void
   end(match: Match, slot: number): void
+  survivalStart?(survival: Survival, slot: number): void
+  survivalEnd?(survival: Survival, slot: number): void
   cancel(): void
 }
 
@@ -44,7 +51,9 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
   let retry: ReturnType<typeof setTimeout> | undefined,
     attempt = 0
   let current: Match | null = null
+  let currentSurvival: Survival | null = null
   let events: Match['events'] = []
+  let survivalEvents: SurvivalEvent[] = []
   let matchEmotes: MatchEmote[] = []
   let command: Input | undefined,
     sent = -Infinity,
@@ -57,7 +66,9 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
   function reset() {
     lastFrameTick = -1
     current = null
+    currentSurvival = null
     events = []
+    survivalEvents = []
     matchEmotes = []
     command = undefined
     playback = new Playback()
@@ -83,7 +94,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
           slot = packet.room.self
           cb.status('Connected')
           cb.room(packet.room)
-          if (!packet.room.playing && current) {
+          if (!packet.room.playing && (current || currentSurvival)) {
             reset()
             cb.cancel()
           }
@@ -94,6 +105,29 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
           slot = packet.slot
           current = packet.match
           if (!resumed) cb.start(current, packet.slot)
+          break
+        }
+        case 'survival_start': {
+          const resumed = !!currentSurvival
+          reset()
+          slot = packet.slot
+          currentSurvival = hydrateSurvival(packet.survival, slot)
+          if (!resumed) cb.survivalStart?.(currentSurvival, packet.slot)
+          break
+        }
+        case 'survival_frame':
+          if (currentSurvival) {
+            if (packet.frame.tick <= lastFrameTick) break
+            lastFrameTick = packet.frame.tick
+            applySurvivalFrame(currentSurvival, packet.frame, slot)
+            survivalEvents.push(...packet.frame.events)
+            if (survivalEvents.length > 256) survivalEvents.splice(0, survivalEvents.length - 256)
+          }
+          break
+        case 'survival_end': {
+          const ended = hydrateSurvival(packet.survival, packet.slot)
+          reset()
+          cb.survivalEnd?.(ended, packet.slot)
           break
         }
         case 'frame':
@@ -121,7 +155,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
           cb.status(packet.message)
           closed = true
           socket?.close()
-          if (current) {
+          if (current || currentSurvival) {
             reset()
             cb.cancel()
           }
@@ -134,7 +168,7 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       else {
         closed = true
         cb.status('Online service unavailable')
-        if (current) {
+        if (current || currentSurvival) {
           reset()
           cb.cancel()
         }
@@ -199,6 +233,9 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
         sent = now
       }
     },
+    pickUpgrade(index) {
+      send({ kind: 'survival_pick', index })
+    },
     sample() {
       if (!current) return null
       const frame = current
@@ -207,6 +244,12 @@ export function connect(request: RequestRoom, cb: Callbacks, url?: string): Onli
       const result = { ...frame, players, events }
       events = []
       return result
+    },
+    sampleSurvival() {
+      if (!currentSurvival) return null
+      currentSurvival.events = survivalEvents
+      survivalEvents = []
+      return currentSurvival
     },
   }
 }

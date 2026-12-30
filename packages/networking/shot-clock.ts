@@ -54,7 +54,7 @@ export class LocalShotClock {
       p.reload > 0 ||
       this.reload > 0 ||
       this.cooldown > 0 ||
-      this.ammo <= 0
+      (this.ammo <= 0 && (this.weapon ?? p.weapon) !== 'BLADE')
     ) {
       return undefined
     }

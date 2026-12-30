@@ -6,7 +6,7 @@ import { clearRevive, rescue } from './revive.ts'
 import { damageMultiplier, reloadTime, roles, stats } from './roster.ts'
 import { elimination, recordHit } from './scoring.ts'
 import { type Bullet, dt, emit, type Input, type Match, type Player, random } from './types.ts'
-import { gunBash } from './weapons.ts'
+import { bladeSwing, damageAt, duelDamage, gunBash } from './weapons.ts'
 
 function charge(p: Player, amount: number) {
   p.burst = Math.min(100, p.burst + amount)
@@ -218,7 +218,7 @@ function bash(s: Match, p: Player) {
   let target: Player | undefined
   let nearest = gunBash.reach
   for (const q of s.players) {
-    if (!q.team || !q.hp || q.protection || Math.abs(q.deck - p.deck) > 0.75) continue
+    if (q.team === p.team || !q.hp || q.protection || Math.abs(q.deck - p.deck) > 0.75) continue
     const distance = dist(p, q)
     if (distance > nearest || (q.x - p.x) * p.aimX + (q.z - p.z) * p.aimZ < distance * gunBash.minDot)
       continue
@@ -227,7 +227,8 @@ function bash(s: Match, p: Player) {
     target = q
   }
   if (!target) return
-  damage(s, target, s.purge ? target.hp + target.shield : gunBash.damage, p, 1, 12, {
+  const power = s.mode === 'duel' ? duelDamage.bash : gunBash.damage
+  damage(s, target, s.purge ? target.hp + target.shield : power, p, 1, 12, {
     melee: true,
     direction: [p.aimX, 0, p.aimZ],
   })
@@ -243,9 +244,29 @@ function bash(s: Match, p: Player) {
   }
 }
 
+/** Cut every enemy in the sword's arc. Returns their ids so the wave does not hit them twice. */
+function slash(s: Match, p: Player) {
+  const cut: number[] = []
+  const boost = damageMultiplier(p.upgraded) * (p.empowered ? 2 : 1) * (p.boost ? 1.2 : 1)
+  for (const q of s.players) {
+    if (q.team === p.team || !q.hp || q.protection || Math.abs(q.deck - p.deck) > 0.75) continue
+    const distance = dist(p, q)
+    const facing = (q.x - p.x) * p.aimX + (q.z - p.z) * p.aimZ
+    if (distance > bladeSwing.reach || (distance > 0.6 && facing < distance * bladeSwing.minDot))
+      continue
+    if (!sight(s, p, q, 1)) continue
+    cut.push(q.id)
+    const power = s.purge ? q.hp + q.shield : bladeSwing.damage * boost
+    damage(s, q, power, p, 1, 24, { direction: [p.aimX, 0, p.aimZ] })
+    if (q.hp > 0 && q.breach < 0) for (let i = 0; i < 4; i++) slide(s, q, p.aimX * 0.25, p.aimZ * 0.25)
+  }
+  return cut
+}
+
 export function attack(s: Match, p: Player, input: Input) {
   charge(p, 1.8 * dt)
-  if (!p.team && !p.downed) {
+  // Zombies swing on their own clock. Both Duel players carry a gun to bash with.
+  if ((!p.team || s.mode === 'duel') && !p.downed) {
     if (p.bash) return
     if (input.bash && !p.cooldown) return bash(s, p)
   }
@@ -271,22 +292,35 @@ export function attack(s: Match, p: Player, input: Input) {
     return
   }
   p.spin = clamp(p.spin + (input.fire ? 1.45 : -2.4) * dt, 0, 1)
-  if (!input.fire || p.cooldown || !p.ammo) return
   const w = p.weapon
-  const power = spec.zombies.damage * damageMultiplier(p.upgraded) * (p.empowered ? 2 : 1)
-  launch(
-    s,
-    p,
-    spec.pellets,
-    spec.spread,
-    power,
-    spec.flight === 'instant' ? spec.range / dt : spec.speed,
-    spec.range,
-    spec.splash,
-    spec.pierce,
-  )
+  const blade = w === bladeSwing.weapon
+  if (!input.fire || p.cooldown || (!p.ammo && !blade)) return
+  const duel = s.mode === 'duel'
+  const power =
+    (duel ? spec.damage : spec.zombies.damage) *
+    damageMultiplier(p.upgraded) *
+    (p.empowered ? (duel ? duelDamage.empowered : 2) : 1)
+  const wave = p.ammo > 0
+  // An empty sword still swings, without its wave.
+  if (!wave) emit(s, 'fire', p, p.id, -1, undefined, p.deck + 1.1 + p.jumpHeight).weapon = w
+  else
+    launch(
+      s,
+      p,
+      spec.pellets,
+      spec.spread,
+      power,
+      spec.flight === 'instant' ? spec.range / dt : spec.speed,
+      spec.range,
+      spec.splash,
+      spec.pierce,
+    )
+  if (blade) {
+    const cut = slash(s, p)
+    if (wave) s.bullets[s.bullets.length - 1].hits.push(...cut)
+  }
   if (p.empowered) p.empowered--
-  if (!(p.role === 3 && p.active)) p.ammo--
+  if (wave && !(p.role === 3 && p.active)) p.ammo--
   p.cooldown =
     (p.perks?.includes('Double Tap') ? 0.75 : 1) *
     (spec.delay - (w === 'MG' ? 0.095 * p.spin : 0)) *
@@ -304,20 +338,30 @@ function projectileDamage(
   impactY?: number,
 ) {
   const direction: [number, number, number] = [b.vx, b.vy, b.vz]
-  if (b.kind === 'pulse') return damage(s, target, power, p, impactY, power, { direction })
+  const duel = s.mode === 'duel'
+  if (b.kind === 'pulse') {
+    const amount = power * (duel ? duelDamage.ability : 1)
+    return damage(s, target, amount, p, impactY, power, { direction })
+  }
   const gun = stats[b.kind]
+  // Purge stays lethal at any distance.
+  power *= damageAt(gun, dist(p, target))
   // Contact height is already deck-relative. Splash has no head contact.
-  const head = impactY !== undefined && impactY - target.jumpHeight >= (target.crouching ? 0.86 : 1.25)
+  const head =
+    b.kind !== bladeSwing.weapon &&
+    impactY !== undefined &&
+    impactY - target.jumpHeight >= (target.crouching ? 0.86 : 1.25)
   const amount = b.purgeShot
     ? target.hp + target.shield
-    : power * (head ? gun.zombies.headMultiplier : 1)
+    : power * (head ? (duel ? duelDamage : gun.zombies).headMultiplier : 1)
   // Preserve skill charge and support healing on their original per-weapon scale.
-  damage(s, target, amount, p, impactY, (power * gun.damage) / gun.zombies.damage, { head, direction })
+  const charged = duel ? power : (power * gun.damage) / gun.zombies.damage
+  damage(s, target, amount, p, impactY, charged, { head, direction })
 }
 
 function blast(s: Match, p: Player, b: Bullet) {
   const event = emit(s, 'blast', b, p.id, -1, undefined, b.y)
-  if (b.kind === 'RL') event.weapon = b.kind
+  if (b.kind === 'RL' || b.kind === bladeSwing.weapon) event.weapon = b.kind
   for (const q of s.players) {
     if (
       (!isCoin(s) && Math.abs(q.deck - (b.deck ?? 0)) > 3.2) ||
@@ -352,8 +396,10 @@ export function projectiles(s: Match) {
           b.hits.includes(q.id)
         )
           continue
-        const t = actorContact(b, q, 0.48, duration, q.deck)
-        if (t < first) {
+        const wave = b.kind === bladeSwing.weapon
+        const t = actorContact(b, q, wave ? bladeSwing.waveRadius : 0.48, duration, q.deck)
+        // The wave is wide enough to overlap someone behind a wall it only passes.
+        if (t < first && (!wave || clear(s, b, q))) {
           first = t
           target = q
         }
@@ -361,7 +407,16 @@ export function projectiles(s: Match) {
       if (!target) break
       projectileDamage(s, p, b, target, b.power, b.y + b.vy * duration * first - target.deck)
       b.hits.push(target.id)
-      const push = b.kind === 'SG' ? 0.15 : b.kind === 'SR' ? 0.35 : b.kind === 'RL' ? 0.65 : 0
+      const push =
+        b.kind === 'SG'
+          ? 0.15
+          : b.kind === 'SR'
+            ? 0.35
+            : b.kind === 'RL'
+              ? 0.65
+              : b.kind === 'BLADE'
+                ? 0.5
+                : 0
       const pushTime =
         b.kind === 'pulse'
           ? duration
@@ -377,7 +432,7 @@ export function projectiles(s: Match) {
     b.life -= duration
     if (Number.isFinite(wall) && b.pierce) {
       const impact = emit(s, 'impact', b, b.owner, -1, undefined, b.y)
-      if (b.kind !== 'pulse' && b.kind !== 'RL') {
+      if (b.kind !== 'pulse' && b.kind !== 'RL' && b.kind !== bladeSwing.weapon) {
         impact.direction = [b.vx, b.vy, b.vz]
         impact.weapon = b.kind
       }

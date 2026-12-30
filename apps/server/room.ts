@@ -9,7 +9,15 @@ import {
   type Message,
 } from '../../packages/networking/protocol'
 import { actions, phrases } from '../../packages/networking/social'
+import { encodeSurvivalFrame, serializeSurvival } from '../../packages/networking/survival-protocol'
 import { createMatch, step } from '../../packages/simulation/index'
+import {
+  chooseUpgrade,
+  createSurvival,
+  type Survival,
+  type SurvivalEvent,
+  stepSurvival,
+} from '../../packages/simulation/survival'
 import { type Input, type Match, type Mode, rules } from '../../packages/simulation/types'
 import { Relationships } from './relationships'
 export interface Seat {
@@ -39,6 +47,7 @@ export function send(socket: WebSocket | null, packet: Message) {
 export class Party {
   seats: Seat[] = []
   match: Match | null = null
+  survival: Survival | null = null
   leader = 0
   private timer?: ReturnType<typeof setTimeout>
   private startTime = 0
@@ -46,6 +55,7 @@ export class Party {
   private encode = encoder()
   private forceFull = true
   private events: Match['events'] = []
+  private survivalEvents: SurvivalEvent[] = []
   constructor(
     readonly code: string,
     readonly mode: Mode,
@@ -55,6 +65,9 @@ export class Party {
     private destroy: () => void,
     private emoteDurations: ReadonlyMap<string, number>,
   ) {}
+  get playing() {
+    return !!(this.match || this.survival)
+  }
   get full() {
     return this.seats.length >= Math.min(this.limits.players, rules[this.mode].players)
   }
@@ -79,10 +92,16 @@ export class Party {
     seat.member.connected = true
     this.publish()
     if (this.match) send(socket, { kind: 'start', match: this.match, slot: seat.member.slot })
+    else if (this.survival)
+      send(socket, {
+        kind: 'survival_start',
+        survival: serializeSurvival(this.survival),
+        slot: seat.member.slot,
+      })
     this.schedule()
   }
   social(seat: Seat, msg: Record<string, unknown>) {
-    if (this.match) return
+    if (this.playing) return
     if (msg.kind === 'chat') {
       const text = phrases.find((t) => t === msg.text)
       if (text && seat.social.chat(seat, text, this.seats)) this.publish()
@@ -115,18 +134,18 @@ export class Party {
           leader: this.leader,
           self: seat.member.slot,
           players,
-          playing: !!this.match,
+          playing: this.playing,
         },
       })
   }
   outfit(seat: Seat, character: string) {
-    if (this.match || seat.member.character === character) return
+    if (this.playing || seat.member.character === character) return
     seat.member.character = character
     this.publish()
   }
   setMap(seat: Seat, map: number) {
     if (
-      this.match ||
+      this.playing ||
       seat.member.slot !== this.leader ||
       this.map === map ||
       !rules[this.mode].maps[map]
@@ -136,10 +155,26 @@ export class Party {
     this.publish()
   }
   ready(seat: Seat, value: boolean) {
-    if (this.match || seat.member.ready === value) return
+    if (this.playing || seat.member.ready === value) return
     seat.member.ready = value
     if (this.seats.length >= 2 && this.seats.every((s) => s.socket && s.member.ready)) {
       this.forceFull = true
+      if (this.mode === 'survival') {
+        this.survival = createSurvival({
+          characters: this.seats.map((s) => s.member.character),
+          seed: randomInt(1, 0x7fffffff),
+          difficulty: 2,
+          endless: this.map === 1,
+        })
+        this.survivalEvents = []
+        this.startTime = this.lastTick = performance.now() + this.limits.countdown
+        this.publish()
+        const snap = serializeSurvival(this.survival)
+        for (const s of this.seats)
+          send(s.socket, { kind: 'survival_start', survival: snap, slot: s.member.slot })
+        this.schedule()
+        return
+      }
       this.match = createMatch({
         mode: this.mode,
         map: this.map,
@@ -153,6 +188,10 @@ export class Party {
         send(s.socket, { kind: 'start', match: this.match, slot: s.member.slot })
       this.schedule()
     } else this.publish()
+  }
+  pickSurvival(seat: Seat, index: number) {
+    if (!this.survival) return
+    chooseUpgrade(this.survival, index, seat.member.slot)
   }
   emote(seat: Seat, id: unknown) {
     if (id === null) {
@@ -197,7 +236,7 @@ export class Party {
   }
 
   private schedule() {
-    if (this.timer || !this.match) return
+    if (this.timer || !this.playing) return
     // Schedule against the simulation clock. A drifting 16 ms interval used
     // to deliver a long gap every time it skipped past a 60 Hz boundary.
     const delay = this.lastTick + 1000 / 60 - performance.now()
@@ -211,6 +250,10 @@ export class Party {
     )
   }
   private pump() {
+    if (this.survival) {
+      this.pumpSurvival()
+      return
+    }
     const state = this.match
     const now = performance.now()
     if (!state || now < this.startTime) return
@@ -255,27 +298,70 @@ export class Party {
       this.events = []
     }
   }
+  private pumpSurvival() {
+    const state = this.survival
+    const now = performance.now()
+    if (!state || now < this.startTime) return
+    const interval = 1000 / 60
+    this.lastTick = Math.max(now - interval * 6, this.lastTick)
+    const previous = state.tick
+    while (now - this.lastTick >= interval) {
+      this.lastTick += interval
+      stepSurvival(
+        state,
+        this.seats.map((s) =>
+          now - s.received > 300 ? { x: 0, z: 0 } : { x: s.input.x, z: s.input.z },
+        ),
+      )
+      this.survivalEvents.push(...state.events)
+      if (state.phase === 'won' || state.phase === 'lost') {
+        this.finish(true)
+        return
+      }
+    }
+    if (Math.floor(state.tick / 2) > Math.floor(previous / 2)) {
+      const payload = JSON.stringify({
+        kind: 'survival_frame',
+        frame: encodeSurvivalFrame(state, this.survivalEvents),
+      })
+      for (const { socket } of this.seats)
+        if (socket?.readyState === WebSocket.OPEN && socket.bufferedAmount < 131072) socket.send(payload)
+      this.survivalEvents = []
+    }
+  }
   private stop() {
     clearTimeout(this.timer)
     this.timer = undefined
   }
   finish(complete = false) {
-    if (!this.match) return
+    if (!this.playing) return
     this.stop()
+    const endSnap = complete && this.survival ? serializeSurvival(this.survival) : null
     for (const s of this.seats) {
       s.member.ready = false
       s.ack = [0, 0]
       s.input = neutral()
       s.emote = undefined
       s.emoteAt = undefined
-      send(
-        s.socket,
-        complete ? { kind: 'end', match: this.match, slot: s.member.slot } : { kind: 'cancel' },
-      )
+      if (this.match) {
+        send(
+          s.socket,
+          complete ? { kind: 'end', match: this.match, slot: s.member.slot } : { kind: 'cancel' },
+        )
+      } else if (this.survival) {
+        send(
+          s.socket,
+          endSnap
+            ? { kind: 'survival_end', survival: endSnap, slot: s.member.slot }
+            : { kind: 'cancel' },
+        )
+      }
     }
     this.encode = encoder()
     this.match = null
+    this.survival = null
     this.events = []
+    this.survivalEvents = []
     this.publish()
   }
   detach(seat: Seat, immediate: boolean) {

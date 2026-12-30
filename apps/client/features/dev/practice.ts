@@ -35,6 +35,9 @@ export function practice(s: Match, field: Field, r: WebGLRenderer, opts?: Practi
   const ctx = plot.getContext('2d')
 
   const player = s.players[0]
+  // Snapshot live profile skins so testing other weapons in Dev Gun Range
+  // never permanently overwrites the player's Zombies / 1v1 Duel loadout.
+  const originalSkins = opts ? { ...opts.getProfile().weaponSkins } : undefined
   let godMode = !!opts?.range
   let infAmmo = !!opts?.range
   let freezeZombies = !!opts?.range
@@ -386,6 +389,7 @@ export function practice(s: Match, field: Field, r: WebGLRenderer, opts?: Practi
     },
     dispose() {
       window.removeEventListener('keydown', handle)
+      if (opts && originalSkins) opts.patch({ weaponSkins: originalSkins })
       root.remove()
       overlay.removeFromParent()
       edge.dispose()

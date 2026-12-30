@@ -214,7 +214,7 @@ export class Controls {
           }
           if (this.locked || (e.target === canvas && this.mouse)) {
             this.setDevice('kbm')
-            this.rig.look(e.movementX * 0.0026, e.movementY * 0.0026, this.ads)
+            this.rig.look(e.movementX * 0.0026, e.movementY * 0.0026)
           }
         } else {
           this.ax = e.clientX - innerWidth / 2
@@ -272,8 +272,7 @@ export class Controls {
     const speed = Math.hypot(dx, dy)
     const boost = 1 + Math.min(0.85, speed * 0.018)
     const scale = 0.0052 * boost
-    const aiming = this.ads || this.keys.has('ads') || this.touchAds
-    this.rig.look(dx * scale, dy * scale, aiming)
+    this.rig.look(dx * scale, dy * scale)
   }
   toggleTouchAds() {
     this.setDevice('touch')
@@ -435,7 +434,7 @@ export class Controls {
       const outerBoost =
         lookStick.magnitude > 0.85 ? 1 + ((lookStick.magnitude - 0.85) / 0.15) * 0.55 : 1
       const padSens = (this.p.gamepadSensitivity ?? 1) * outerBoost * aimSlowdown
-      this.rig.look(lookStick.x * dt * 3.4 * padSens, lookStick.y * dt * 2.35 * padSens, !!value.ads)
+      this.rig.look(lookStick.x * dt * 3.4 * padSens, lookStick.y * dt * 2.35 * padSens)
     }
     return this.rig.command(value)
   }

@@ -1,6 +1,7 @@
 import { clear, dist, waypoint } from './arena.ts'
 import { stats } from './roster.ts'
 import { type Input, type Match, type Player, random } from './types.ts'
+import type { WeaponDefinition } from './weapons.ts'
 
 /** Minimal AI for the development-only friendly practice survivor bot (F10). */
 export function think(s: Match, p: Player): Input {
@@ -21,14 +22,14 @@ export function think(s: Match, p: Player): Input {
   let x = Math.cos(direction),
     z = Math.sin(direction),
     fire = false
-  const profile = stats[p.weapon]
+  const profile: WeaponDefinition = stats[p.weapon]
   let aim = direction
   if (foe) {
     const d = dist(foe, p)
     const lead = (d / profile.speed) * (0.15 + 0.2 * s.difficulty)
     const jitter = (random(s) - 0.5) * (0.36 - 0.075 * s.difficulty)
     aim = Math.atan2(foe.z - p.z + foe.vz * lead, foe.x - p.x + foe.vx * lead) + jitter
-    fire = d < profile.range * 0.98 && clear(s, p, foe)
+    fire = d < (profile.falloff?.end ?? profile.range) * 0.98 && clear(s, p, foe)
   }
   if (dist(p, target) < 0.65) x = z = 0
   p.intent = {

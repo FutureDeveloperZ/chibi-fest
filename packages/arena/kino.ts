@@ -5,6 +5,7 @@ import type { MuzzleLights } from '../rendering/lighting'
 import { worldUniforms } from '../rendering/world-light'
 import { powerName } from '../simulation/kino'
 import plan from '../simulation/kino.json' with { type: 'json' }
+import { boxLid } from '../simulation/mystery-box'
 import type { Match } from '../simulation/types'
 import { halos } from './bunker-light'
 import { dust, projection } from './kino-atmosphere'
@@ -322,20 +323,8 @@ export function kinoScene(
         if (lid) lid.visible &&= !st.open
         const lidPivot = pivots.get('MysteryLid' + i)
         if (lidPivot) {
-          if (!st.open && st.openedAt !== undefined && t > 0) {
-            const elapsed = match.tick - st.openedAt
-            const openAmt =
-              elapsed >= 0 && elapsed < 160
-                ? elapsed < 20
-                  ? T.MathUtils.smoothstep(elapsed, 0, 20)
-                  : elapsed < 125
-                    ? 1
-                    : 1 - T.MathUtils.smoothstep(elapsed, 125, 160)
-                : 0
-            lidPivot.quaternion.setFromAxisAngle(boxAxes[i], -openAmt * 1.32)
-          } else {
-            lidPivot.quaternion.identity()
-          }
+          const lift = st.open ? 0 : boxLid(st, match.tick)
+          lidPivot.quaternion.setFromAxisAngle(boxAxes[i], -lift * 1.32)
         }
       })
     },

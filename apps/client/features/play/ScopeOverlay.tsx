@@ -95,7 +95,7 @@ export function ScopeOverlay({ variant, hit, headHit }: ScopeOverlayProps) {
           </g>
         ) : (
           <g>
-            {/* Tactical 2x ACOG crosshair + BDC drop ticks */}
+            {/* Tactical ACOG crosshair + BDC drop ticks */}
             <line x1={50 - r} y1="50" x2="46.2" y2="50" stroke="#080b10" strokeWidth="0.34" />
             <line x1="53.8" y1="50" x2={50 + r} y2="50" stroke="#080b10" strokeWidth="0.34" />
             <line x1="50" y1="53.2" x2="50" y2={50 + r} stroke="#080b10" strokeWidth="0.34" />

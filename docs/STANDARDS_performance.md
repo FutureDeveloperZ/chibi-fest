@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Per-view draw calls (Low, phone 844×390 DPR 2 × 0.68) | `≤ 500` calls | `node tools/check.mjs --budget` (`tools/testing/render-budget.ts`) |
 | Per-view submitted triangles (Low, phone) | `≤ 230,000` tris | `node tools/check.mjs --budget` |
-| Map download payload (compressed) | `≤ 8 MB` per map | `public/environment/kino.glb` (`4.4 MB` via `tools/kino/build.sh`), `public/environment/overpass.glb` (`1.90 MB` via `tools/duel/build.sh`) |
+| Map download payload (compressed) | `≤ 8 MB` per map | `public/environment/kino.glb` (`4.4 MB` via `tools/kino/build.sh`), `public/environment/overpass.glb` (`1.90 MB` via `tools/duel/build.sh`), `public/environment/megacity.glb` (`3.72 MB` via `tools/survival/build.sh`) |
 | Phone map texture RGBA8 estimate | `≤ 64 MiB` per map | `npm run test:textures` (`tools/testing/texture-profile.mjs`) |
 | Mid-range phone frame time (p95) | `≤ 33 ms` | `?perf&bench` on physical devices (pending) |
 | Simulation tick cost | `< 16.67 ms` (60 Hz) | `npm run test:stress` (`SIM_BUDGET_MS`) |
@@ -59,6 +59,8 @@ Measured at 844×390 DPR 2 × 0.68 scale with doors open, 8 headings per spawn a
 | Coin Rush | 1,512 | 53 | 166,447 | Solar Spin (`0, 8.63, deck 0, 0°`) | Pass |
 | Reclamation Overpass (1v1 Duel) | 16 | 13 | 109,554 | spawn 1 (`-18.2, 0, deck 0, 45°`) | Pass |
 
+Rapture Survival has its own sweep (`node tools/survival/shots.mjs budget-0 budget-1 budget-2 budget-3`). With a full horde in view at 307 streets of the Ruined Mega-City it peaks at `56` calls and `221,655` triangles ([budget data](maps/mega-city/budget.json)). `createHorde` (`packages/engine/survival/horde.ts`) samples each rapture's clips into a bone texture and draws every rapture of a kind in one instanced call. `createEffects` (`packages/engine/survival/effects.ts`) draws all sprites, shadows, telegraphs and shots in one more. The horde cap in `survivalRules` protects the triangle budget. `?perf&bench` does not cover this mode.
+
 The High 14-view Overpass photo sweep (`npx tsx tools/duel/check.mjs`, recorded in [budget.json](maps/reclamation-overpass/budget.json)) peaks at `16` draw calls and `217,608` triangles with shadows, reflections, sky dome, dust motes and fissure grass enabled (`public/environment/overpass.glb` `1.90 MB`).
 
 Coin Rush uses per-primitive 14 m spatial bucketing (`toolkit` in `packages/arena/coin/kit.ts`), portal-scoped inter-floor culling (`coinScene` in `packages/arena/coin/index.ts`), and reduced curved-primitive segment counts on Low (`quality === 1`), cutting peak Low view triangles by 48.8% (`325,400 → 166,447`) and peak calls (`60 → 53`).
@@ -70,3 +72,4 @@ Coin Rush uses per-primitive 14 m spatial bucketing (`toolkit` in `packages/aren
   - Nino Theater: `150.6 MiB` (Full, 46 textures) → `41.9 MiB` (Half, 46 textures).
   - Coin Rush: `47.3 MiB` (Half; 26 textures).
   - Reclamation Overpass: `146.2 MiB` (Full, 28 textures) → `41.4 MiB` (Half, 19 textures).
+  - Ruined Mega-City: `52.0 MiB` on every tier (15 textures at 1024 px or below), plus the `survival-vfx.webp` atlas at half size on phones.

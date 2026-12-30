@@ -9,6 +9,7 @@ Every top-level document in `docs/` is registered below. One fact lives in one f
 | [ARCH_client-and-simulation.md](ARCH_client-and-simulation.md) | Client/canvas/sim boundaries, lighting & impact placement, character rigs and dance import pipeline | Gameplay tuning tables, host deploy steps, open TODOs | Changing simulation architecture, rendering, rigs or emotes |
 | [ARCH_networking.md](ARCH_networking.md) | WebSocket rooms, protocol snapshots, client prediction/playback, social relationships | Simulation combat math, Vite/Docker hosting headers | Touching `apps/server/` or `packages/networking/` |
 | [LOGIC_zombies.md](LOGIC_zombies.md) | Current Zombies gameplay rules: waves, HP/pace curves, weapons, bash, headshots, barricades, revives, maps | Historical diaries, future plans, rendering shader details | Changing Zombies rules, balance, weapons or stations |
+| [LOGIC_survival.md](LOGIC_survival.md) | Rapture Survival rules: run clock, raptures, weapons, upgrades, controls | Map build steps, asset packing commands | Changing Survival rules, balance or HUD |
 | [STANDARDS_performance.md](STANDARDS_performance.md) | Performance budgets, `?perf` profiler, `?perf&bench`, draw budget sweep, texture & bake metrics | Gameplay mechanics, hosting headers | Touching maps, textures, shaders, HUD render loops or perf |
 | [STANDARDS_art-and-assets.md](STANDARDS_art-and-assets.md) | Visual direction, Zombies key art export commands, audio sample specs, asset inventory | Simulation rules, deployment steps | Updating artwork, audio samples or character/map assets |
 | [GUIDE_development.md](GUIDE_development.md) | Content generator (`npm run generate`), adding weapons/maps, solo practice (`/?debug`), character updates | Deployment headers, full test runner architecture | Adding new content, using practice mode or updating characters |
@@ -21,6 +22,7 @@ Every top-level document in `docs/` is registered below. One fact lives in one f
 | Task | Read |
 | --- | --- |
 | Zombies rules, weapons, perks, revives, bash | [LOGIC_zombies.md](LOGIC_zombies.md) |
+| Rapture Survival rules, waves, upgrades | [LOGIC_survival.md](LOGIC_survival.md), [mega-city specification](maps/mega-city/specification.md) |
 | Map edits or new maps | [skills/map-making-guide.md](skills/map-making-guide.md), [STANDARDS_performance.md](STANDARDS_performance.md), `docs/maps/<map>/specification.md` |
 | Online co-op, rooms, protocol, prediction | [ARCH_networking.md](ARCH_networking.md) |
 | Rendering, decals, muzzle lights, character rigs, emotes | [ARCH_client-and-simulation.md](ARCH_client-and-simulation.md) |

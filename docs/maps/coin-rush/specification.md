@@ -198,7 +198,7 @@ checked even when the same gate can open from either room.
 
 PWR requires Substation power. WIN requires the encore. The first Marquee side gates enter the C and D passages. The next gates enter Valet Garage and Night Market.
 
-The M14, MP40 and MPL use wall chalk. The freestanding blue kiosks and their collision boxes were removed. The M14 and MPL sit between pilasters.
+The Assault Rifle and both Submachine Guns use wall chalk. The freestanding blue kiosks and their collision boxes were removed. The Assault Rifle and the lower-deck Submachine Gun sit between pilasters.
 
 ## Gunshot acoustics
 

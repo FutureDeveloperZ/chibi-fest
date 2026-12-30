@@ -14,6 +14,8 @@ test('the benchmark covers each distinct map and starts a reproducible full roun
     new Set(scenarios.map((s) => s.name)),
     new Set(
       Object.values(rules)
+        // The solo Survival run has its own simulation and budget sweep.
+        .filter((r) => r !== rules.survival)
         .flatMap((r) => r.maps)
         .filter(Boolean),
     ),

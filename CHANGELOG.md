@@ -4,6 +4,13 @@ Player-facing milestones and notable updates.
 
 ## Unreleased (Incremental Strangler Refactor)
 
+- The Mystery Box now rolls. Pay 950, watch the guns cycle and slow down above the open box, then press Interact to take the result within 10 seconds. Only the player who paid can take it.
+- Added Goddeath's sword, a wonder weapon found only in the Mystery Box. Each swing cuts everyone in front of you and throws a red wave that passes through zombies and bursts. With no charge left it still cuts.
+- 1v1 Duel no longer ends in one shot. Guns, headshots, gun bash and abilities now have their own damage there, so a full-health player survives any single hit. Gun bash now works for both players.
+- Shots no longer vanish at a fixed range in Zombies and 1v1 Duel. Guns reach across the map and lose damage with distance instead: shotguns the most, snipers only a little.
+- Added Rapture Survival, a solo ten-minute mode in the Ruined Mega-City. Steer with a thumb or keys, level up from three cards and beat the Blacksmith.
+- Every gun in Zombies and 1v1 Duel is now a handmade NIKKE weapon. The original models are gone from wall buys, the Mystery Box, bots and old saves, and Settings no longer has a Weapons tab.
+- Sniper scopes now magnify 4x and Rapi's ACOG 2.5x, with steadier aim to match. Bullet impacts throw soft dust, sparks and chips instead of flat shards.
 - Added heavier AR and MG recordings and room-dependent gunshot echoes on both Zombies maps.
 - Focused the codebase on Zombies (Nino Theater and Coin Rush), removing unused arena/strike/royale modes, legacy maps and orphaned assets.
 - Consolidated project documentation into a checked `docs/` registry (`npm run check:docs`).

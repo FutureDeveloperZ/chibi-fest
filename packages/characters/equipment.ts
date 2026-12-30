@@ -2,9 +2,11 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { Weapon } from '../simulation/types'
 import { artwork, resolveWeaponVariant } from '../viewmodel'
+import { bladeGrip } from '../viewmodel/blade'
+import { bladePose } from './blade-pose'
 import type { Character } from './index'
 import { pistolPose } from './pistol-pose'
-import { getWeaponMountFrame, hasWeaponPose } from './weapon-pose'
+import { applyWeaponMount, getWeaponMountFrame, hasWeaponPose } from './weapon-pose'
 
 export interface WeaponPlacement {
   /** Character-normalized scale (character height = 2.0 in actor.root space). */
@@ -28,6 +30,7 @@ export const WEAPON_PLACEMENTS: Record<Weapon, WeaponPlacement> = {
   SR: { scale: 1.28, grip: [0, -0.07, 0.22] },
   SMG: { scale: 0.72, grip: [0, -0.07, 0.22] },
   MG: { scale: 1.38, grip: [0, -0.04, 0.18] },
+  BLADE: { scale: 1.6, grip: bladeGrip },
 }
 
 const NORMAL_TINT = 0xffffff
@@ -99,9 +102,7 @@ export class WeaponPropCache {
   private loadWeapon(weapon: Weapon, variantId?: string): Promise<T.Group> {
     if (this.loadFn) return this.loadFn(weapon, variantId)
     this.gltf ??= new GLTFLoader()
-    const url = variantId
-      ? resolveWeaponVariant(weapon, { [weapon]: variantId }).modelUrl
-      : '/viewmodel/' + artwork[weapon] + '.glb'
+    const url = resolveWeaponVariant(weapon, { [weapon]: variantId }).modelUrl
     return this.gltf.loadAsync(url).then((res) => res.scene)
   }
 
@@ -231,6 +232,8 @@ interface MountedProp {
   spineMounted: boolean
   group: T.Group
   kick: T.Group
+  /** Barrel mouth in `kick` space. Only set for spine-mounted variants. */
+  muzzle: T.Vector3
   materials: T.Material[]
   upgraded: boolean
   setUpgraded(upgraded: boolean): void
@@ -273,6 +276,7 @@ function instantiateWeaponProp(
   // Spine-mounted weapon-owned poses normalize the GLB to length 1.0 centered at origin;
   // hand-anchored fallback seats the pistol grip directly at the mount origin.
   const placement = WEAPON_PLACEMENTS[weapon]
+  const muzzle = new T.Vector3()
   let currentBodyScale = 0
   function setBodyScale(bodyScale: number) {
     if (spineMounted) {
@@ -284,6 +288,9 @@ function instantiateWeaponProp(
       const s = size.z > 1e-4 ? 1 / size.z : 1
       clone.scale.setScalar(s)
       clone.position.copy(center).multiplyScalar(-s)
+      const bore = variantId && resolveWeaponVariant(weapon, { [weapon]: variantId }).muzzle
+      if (bore) muzzle.set((bore[0] - center.x) * s, (bore[1] - center.y) * s, -0.5)
+      else muzzle.set(0, 0.03, -0.5)
       return
     }
     if (Math.abs(currentBodyScale - bodyScale) < 1e-4) return
@@ -317,6 +324,7 @@ function instantiateWeaponProp(
     spineMounted,
     group: wrapper,
     kick,
+    muzzle,
     materials,
     get upgraded() {
       return currentUpgraded
@@ -585,7 +593,8 @@ export interface EquippedItemState {
   /**
    * When true, if the character's native model already matches the unupgraded weapon
    * (e.g. Rapi c010_00 holding unupgraded AR), display the native default mesh instead of
-   * mounting an extra GLB.
+   * mounting an extra GLB. When false, the native mesh never shows, including while a GLB
+   * loads, after a failed load and while the prop is not visible.
    */
   keepNativeIfMatch?: boolean
 }
@@ -618,12 +627,17 @@ export function createEquippedItem(
   const spineNode = actor.sharedSkeleton.spine?.node ?? null
   const spineMount = new T.Group()
   spineMount.name = 'weapon_spine_mount'
+  const offhandMount = new T.Group()
+  offhandMount.name = 'weapon_offhand_mount'
+  let offhand: T.Object3D | null = null
   const arms = pistolPose(actor)
+  let sword: ReturnType<typeof bladePose> | null | undefined
   let posePistol = true
   let mounted: MountedProp | null = null
   let desiredWeapon: Weapon | null = null
   let desiredUpgraded = false
   let desiredVisible = true
+  let allowNative = true
   let loadingKey: string | null = null
   let failedKey: string | null = null
   let defaultHidden = false
@@ -637,6 +651,10 @@ export function createEquippedItem(
   }
 
   function unmountProp() {
+    // Clones share the mounted prop's geometry and materials, so detaching is enough.
+    offhand = null
+    offhandMount.clear()
+    offhandMount.removeFromParent()
     if (mounted) {
       mounted.dispose()
       mounted = null
@@ -650,16 +668,13 @@ export function createEquippedItem(
   }
 
   function applySpineTransform(variantId: string, shotAge = Infinity) {
-    const frame = getWeaponMountFrame(variantId, shotAge)
-    if (!frame || !mounted) return
-    spineMount.position.fromArray(frame.gunPos)
-    spineMount.quaternion.fromArray(frame.gunQuat).normalize()
-    spineMount.scale.setScalar(frame.gunScale)
+    if (!mounted || !applyWeaponMount(variantId, shotAge, spineMount, offhandMount)) return
     const kickDur = mounted.weapon === 'RL' ? 0.18 : 0.09
     mounted.kick.position.z =
       shotAge < kickDur
         ? Math.sin((1 - shotAge / kickDur) * Math.PI * 0.5) * (mounted.weapon === 'RL' ? 0.09 : 0.035)
         : 0
+    if (offhand) offhand.position.z = mounted.kick.position.z
   }
 
   function mountAcquired(weapon: Weapon, acquired: AcquiredWeapon, variantId?: string) {
@@ -669,6 +684,11 @@ export function createEquippedItem(
     if (useSpine && spineNode && variantId) {
       if (!spineMount.parent) spineNode.add(spineMount)
       spineMount.add(mounted.group)
+      if (getWeaponMountFrame(variantId)?.offhand) {
+        offhand = mounted.kick.clone(true)
+        offhandMount.add(offhand)
+        spineNode.add(offhandMount)
+      }
       applySpineTransform(variantId)
     } else {
       if (!anchor.mount.parent) anchor.parent.add(anchor.mount)
@@ -682,6 +702,7 @@ export function createEquippedItem(
   function sync(state: EquippedItemState) {
     if (disposed) return
     arms?.restore()
+    sword?.restore()
     posePistol = state.posePistol ?? true
     const weapon = state.weapon
     const variantId = state.variantId
@@ -692,13 +713,14 @@ export function createEquippedItem(
     desiredWeapon = weapon
     desiredUpgraded = upgraded
     desiredVisible = visible
+    allowNative = keepNative
 
     if (!visible) {
       requestId++
       loadingKey = null
       failedKey = null
       unmountProp()
-      setDefaultHidden(false)
+      setDefaultHidden(!keepNative)
       return
     }
 
@@ -707,10 +729,11 @@ export function createEquippedItem(
       loadingKey = null
       failedKey = null
       unmountProp()
-      setDefaultHidden(false)
+      setDefaultHidden(!keepNative)
       return
     }
 
+    if (!keepNative) setDefaultHidden(true)
     const reqKey = variantId ?? weapon
     if (failedKey !== null && failedKey !== reqKey) {
       failedKey = null
@@ -761,7 +784,7 @@ export function createEquippedItem(
         failedKey = reqKey
         // Avoid leaving a wrong stale prop attached if replacement failed.
         unmountProp()
-        setDefaultHidden(false)
+        setDefaultHidden(!allowNative)
       })
   }
 
@@ -773,6 +796,15 @@ export function createEquippedItem(
         applySpineTransform(mounted.variantId, shotAge)
         return
       }
+      if (mounted.weapon === 'BLADE' && desiredWeapon === 'BLADE' && posePistol) {
+        if (sword === undefined) sword = bladePose(actor) ?? null
+        if (sword) {
+          sword.apply(shotAge, aimPitch)
+          anchor.update(true)
+          setMountBasis(anchor.mount, sword.tip, sword.edge)
+          return
+        }
+      }
       const pistol = mounted.weapon === 'HG'
       const pitch =
         pistol && posePistol && desiredWeapon === 'HG' ? arms?.apply(shotAge, aimPitch) : undefined
@@ -782,8 +814,8 @@ export function createEquippedItem(
       if (disposed || !mounted || !desiredVisible) return false
       if (mounted.spineMounted) {
         if (!spineMount.parent) return false
-        spineMount.updateWorldMatrix(true, false)
-        out.set(0, 0.03, -0.5).applyMatrix4(spineMount.matrixWorld)
+        mounted.kick.updateWorldMatrix(true, false)
+        out.copy(mounted.muzzle).applyMatrix4(mounted.kick.matrixWorld)
         return true
       }
       if (!anchor.mount.parent) return false
@@ -807,6 +839,7 @@ export function createEquippedItem(
       if (disposed) return
       disposed = true
       arms?.restore()
+      sword?.restore()
       requestId++
       loadingKey = null
       failedKey = null

@@ -64,7 +64,8 @@ function samplePose(owner, clipName, bp, advanceSec) {
   const sp = new T.Vector3(), spineRootQuat = new T.Quaternion(), ss = new T.Vector3()
   spineWorld.decompose(sp, spineRootQuat, ss)
 
-  const fromNorm = new T.Matrix4().fromArray(bp.mounts[0].fromNormMatrix)
+  const primaryMount = bp.mounts.find((m) => m.boneName === bp.primaryBone)
+  const fromNorm = new T.Matrix4().fromArray(primaryMount.fromNormMatrix)
   const gunInSpine = spineNode.matrixWorld.clone().invert().multiply(primaryBone.matrixWorld).multiply(fromNorm)
   const gp = new T.Vector3(), gq = new T.Quaternion(), gs = new T.Vector3()
   gunInSpine.decompose(gp, gq, gs)
@@ -89,12 +90,46 @@ function samplePose(owner, clipName, bp, advanceSec) {
     if (node) joints[j] = qArr(node.quaternion)
   }
 
+  // Dual pistols are posed independently by the owner. Turn each wrist, with its gun, about the
+  // hand so both barrels share the firing line while the palm keeps its authored grip.
+  const forward = new T.Vector3(0, 0, 1).applyQuaternion(spineRootQuat.clone().invert())
+  const straighten = (joint, pos, quat) => {
+    const hand = owner.sharedSkeleton[joint].node
+    const spineInv = spineNode.matrixWorld.clone().invert()
+    const pivot = hand.getWorldPosition(new T.Vector3()).applyMatrix4(spineInv)
+    const muzzle = new T.Vector3(0, 0, -1).applyQuaternion(quat)
+    const turn = new T.Quaternion().setFromUnitVectors(muzzle, forward)
+    pos.sub(pivot).applyQuaternion(turn).add(pivot)
+    quat.premultiply(turn)
+    const arm = new T.Quaternion()
+    for (let n = hand.parent; n && n !== spineNode; n = n.parent) arm.premultiply(n.quaternion)
+    joints[joint] = qArr(arm.clone().invert().multiply(turn).multiply(arm).multiply(hand.quaternion))
+  }
+
+  let offhand
+  if (bp.dualWield) {
+    straighten('rightHand', gp, gq)
+    const mount = bp.mounts.find((m) => m.boneName !== bp.primaryBone)
+    let bone = null
+    owner.rig.traverse((n) => {
+      if (n.isBone && n.name === mount.boneName) bone = n
+    })
+    if (!bone) throw new Error('Missing offhand bone ' + mount.boneName + ' on ' + owner.id)
+    const pos = new T.Vector3(), quat = new T.Quaternion()
+    spineNode.matrixWorld.clone().invert().multiply(bone.matrixWorld)
+      .multiply(new T.Matrix4().fromArray(mount.fromNormMatrix))
+      .decompose(pos, quat, new T.Vector3())
+    straighten('leftHand', pos, quat)
+    offhand = { pos: vArr(pos), quat: qArr(quat) }
+  }
+
   return {
     spineRootQuat: qArr(spineRootQuat),
     joints,
     gunPos: vArr(gp),
     gunQuat: qArr(gq),
     gunScale: r4((gs.x + gs.y + gs.z) / 3),
+    ...(offhand && { offhand }),
   }
 }
 
@@ -106,7 +141,8 @@ window.extractAll = async function(list, bps) {
     const holdClip = owner.clips.includes('aim_idle') ? 'aim_idle' : (owner.clips.includes('cover_shot') ? 'cover_shot' : 'shot')
     const shotClip = owner.clips.includes('cover_shot') && bp.dualWield ? 'cover_shot' : 'shot'
     const hold = samplePose(owner, holdClip, bp, 0.05)
-    const shot = samplePose(owner, shotClip, bp, 0.14)
+    // Dual-pistol clips flip both guns skyward mid-loop. 0.4 s in, both barrels are level.
+    const shot = samplePose(owner, shotClip, bp, bp.dualWield ? 0.4 : 0.14)
     owner.dispose()
     out[key] = { owner: charId, hold, shot }
   }

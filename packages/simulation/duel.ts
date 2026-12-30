@@ -13,6 +13,7 @@ export const duelWeaponNames: Record<Weapon, string> = {
   HG: 'Pistol',
   MG: 'Machine Gun',
   RL: 'Launcher',
+  BLADE: 'Goddeath Blade',
 }
 
 export const duelWidth = 44

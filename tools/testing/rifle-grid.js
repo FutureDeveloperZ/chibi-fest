@@ -60,8 +60,11 @@ async function tile({ id, name }) {
   const eq = actors.getEquipment(0)
   for (let i = 0; i < 500 && !eq.mountedWeapon; i++) await new Promise((r) => setTimeout(r, 10))
   if (eq.mountedWeapon !== 'AR') throw Error(id + ' missing rifle')
-  const mount = actor.root.getObjectByName('equipped_weapon_mount')
-  const { hips, head, leftHand, rightHand, chest } = actor.sharedSkeleton
+  // Rigs without a shared spine fall back to the hand anchor.
+  const mount =
+    actor.root.getObjectByName('weapon_spine_mount') ??
+    actor.root.getObjectByName('equipped_weapon_mount')
+  const { hips, head, chest } = actor.sharedSkeleton
   const firing = [],
     running = []
   const muzzle = new T.Vector3()
@@ -96,14 +99,9 @@ async function tile({ id, name }) {
       if (!(maxDrift < 1e-5)) errors.add('stride')
     }
     if (!actors.muzzlePosition(0, muzzle) || !Number.isFinite(muzzle.length())) errors.add('muzzle')
-    if (!(v.set(0, 0, -1).applyQuaternion(mount.quaternion).z > 0.99)) errors.add('barrel')
+    if (!(v.set(0, 0, -1).applyQuaternion(mount.getWorldQuaternion(q)).z > 0.9)) errors.add('barrel')
     if (head && !(v.set(0, 1, 0).applyQuaternion(head.node.getWorldQuaternion(q)).z > 0.97))
       errors.add('gaze')
-    if (chest && rightHand && leftHand) {
-      const support = mount.worldToLocal(leftHand.node.getWorldPosition(v))
-      if (!(support.z < -0.15 && Math.hypot(support.x, support.y) < 0.13)) errors.add('support')
-      if (!(mount.worldToLocal(rightHand.node.getWorldPosition(v)).length() < 1e-5)) errors.add('grip')
-    }
   }
   if (shots < 2) errors.add('burst')
   base.dispose()

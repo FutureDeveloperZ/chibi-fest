@@ -74,8 +74,9 @@ try {
     await bank.ready
     sound.ctx = ctx
     sound.gunfire = bank
+    const quantum = (i) => Math.floor((i * 3 * rate) / 128) * 128
     cases.forEach(([map, x, z, deck], i) => {
-      ctx.suspend(i * 3).then(() => {
+      ctx.suspend(quantum(i) / rate).then(() => {
         // Same recording, pitch and return across rooms.
         bank.previous.clear()
         const random = Math.random
@@ -96,8 +97,11 @@ try {
     })
     const pcm = (await ctx.startRendering()).getChannelData(0)
     return cases.map((_, i) => {
+      const base = quantum(i)
       const energy = (a, b) =>
-        pcm.subarray((3 * i + a) * rate, (3 * i + b) * rate).reduce((sum, v) => sum + v * v, 0)
+        pcm
+          .subarray(base + Math.round(a * rate), base + Math.round(b * rate))
+          .reduce((sum, v) => sum + v * v, 0)
       return { attack: energy(0, 0.045), tail: energy(0.2, 1.7), late: energy(1.3, 2.5) }
     })
   })
@@ -111,7 +115,7 @@ try {
     const { createMatch, step } = await import('/packages/simulation/index.ts')
     const { equip } = await import('/packages/simulation/roster.ts')
     const { weapons } = await import('/packages/simulation/weapons.ts')
-    const ctx = new OfflineAudioContext(2, 44100 * 50, 44100)
+    const ctx = new OfflineAudioContext(2, 44100 * 57, 44100)
     const bank = new Gunfire(ctx)
     await bank.ready
     const schedule = []
